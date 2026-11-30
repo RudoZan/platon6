@@ -47,11 +47,18 @@
       let assetItemsHtml = '';
 
       if (currentJob) {
+        const currentPerf = typeof getWorkPerformance === 'function' ? getWorkPerformance(currentJob) : null;
+        const perfColor = !currentPerf ? '#475569'
+          : currentPerf.score >= 26 ? '#047857'
+            : currentPerf.score >= 18 ? '#0369a1'
+              : currentPerf.score >= 14 ? '#b45309'
+                : '#dc2626';
         assetItemsHtml += `
           <div class="personal-asset-item">
             <div class="personal-asset-icon">${currentJob.icon || '💼'}</div>
             <div class="personal-asset-type">Trabajo</div>
             <div class="personal-asset-name">${typeof currentJob === 'string' ? currentJob : currentJob.name}</div>
+            ${currentPerf ? `<div style="margin-top:3px;font-size:0.56rem;font-weight:800;color:${perfColor};">Desempeño: ${currentPerf.level}</div>` : ''}
           </div>
         `;
       }

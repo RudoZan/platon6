@@ -172,7 +172,7 @@
                       ${salaryAccounts.map(account => `<option value="${account.id}" ${salaryAccountId === account.id ? 'selected' : ''}>${account.icon || '🏦'} ${account.name}</option>`).join('')}
                     </select>
                   </label>
-                  ${curJob.performanceReview ? `<div style="font-size:.59rem;line-height:1.35;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:5px 7px;">Revisión de desempeño activa. Debes alcanzar un nivel de desempeño Regular antes del ${formatCourseDate(curJob.performanceReview.deadlineDate)}.</div>` : ''}
+                  ${curJob.performanceReview ? `<div style="font-size:.59rem;line-height:1.35;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:5px 7px;">Revisión de desempeño activa. Debes alcanzar al menos un nivel de desempeño ${curJob.performanceReview.requiredLevel || 'Regular'} antes del ${formatCourseDate(curJob.performanceReview.deadlineDate)}.</div>` : ''}
                   <div style="display:flex;justify-content:flex-end;">
                     <button type="button" onclick="confirmResignationModal()" style="background:none;border:none;font-size:.68rem;color:#b91c1c;font-weight:700;cursor:pointer;text-decoration:underline;padding:1px 0;">${curJob.isFreelance ? 'Dejar actividad independiente' : 'Renunciar al empleo'}</button>
                   </div>

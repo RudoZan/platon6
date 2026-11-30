@@ -1865,6 +1865,49 @@
       };
     }
 
+    function settleFractionalPropertyAtMaturity(position) {
+      if (!position || position.categoryId !== 'fraccionada') return null;
+      const catalogItem = findOtherInvCatalogItem(position.itemTypeId)?.item || null;
+      const durationYears = Number(position.durationYears) || Number(catalogItem?.durationYears) || 0;
+      const maturityMonths = durationYears * 12;
+      if (maturityMonths <= 0 || (Number(position.monthsSimulated) || 0) < maturityMonths) return null;
+
+      const proceeds = Math.max(0, Math.round(Number(position.currentBalance) || 0));
+      const contributed = Math.round(Number(position.contributedCapital) || 0);
+      const gain = proceeds - contributed;
+      const bankAccounts = Array.isArray(state.finances.bankAccounts) ? state.finances.bankAccounts : [];
+      const targetAcc = bankAccounts[0] || null;
+      const destLabel = targetAcc ? targetAcc.name : 'Dinero en Efectivo';
+      const detail = `Venta al plazo inversión fraccionada — ${position.name}`;
+
+      if (proceeds > 0) {
+        const doCredit = () => {
+          if (targetAcc && typeof creditBankAccount === 'function') {
+            creditBankAccount(targetAcc.id, proceeds);
+          } else if (targetAcc) {
+            targetAcc.balance = (Number(targetAcc.balance) || 0) + proceeds;
+          } else {
+            state.finances.cash = (Number(state.finances.cash) || 0) + proceeds;
+          }
+        };
+        if (typeof withFinancialMovementDetail === 'function') {
+          withFinancialMovementDetail(detail, doCredit);
+        } else {
+          doCredit();
+        }
+      }
+
+      return {
+        id: position.id,
+        name: position.fullName || position.name,
+        durationYears,
+        contributed,
+        proceeds,
+        gain,
+        destLabel
+      };
+    }
+
     function processMonthlyInvestmentEvents() {
       const walletAccount = getDigitalWalletAccount();
       if (walletAccount) {
@@ -1884,6 +1927,7 @@
 
       if (!Array.isArray(state.finances.otherInvestments)) state.finances.otherInvestments = [];
       const bankruptPositions = [];
+      const maturedFractionalPositions = [];
       state.finances.otherInvestments.forEach(position => {
         if (position.categoryId === 'startups') {
           const stepResult = processStartupMonthlyStep(position);
@@ -1913,7 +1957,18 @@
 
         if (position.categoryId === 'fraccionada' && Number(position.propertyValue) > 0) {
           const rent = Math.round((Number(position.monthlyRent) || 0) * (Number(position.contributedCapital) || 0) / Number(position.propertyValue));
-          state.finances.cash = (Number(state.finances.cash) || 0) + rent;
+          if (rent > 0) {
+            const rentDetail = `Arriendo inversión fraccionada — ${position.fullName || position.name}`;
+            if (typeof withFinancialMovementDetail === 'function') {
+              withFinancialMovementDetail(rentDetail, () => {
+                state.finances.cash = (Number(state.finances.cash) || 0) + rent;
+              });
+            } else {
+              state.finances.cash = (Number(state.finances.cash) || 0) + rent;
+            }
+          }
+          const matured = settleFractionalPropertyAtMaturity(position);
+          if (matured) maturedFractionalPositions.push(matured);
         }
       });
 
@@ -1930,6 +1985,25 @@
         });
         if (state.interface.activeHudTab === 'inversiones' && state.interface.investmentSubView === 'startups') {
           renderOtherInvestmentCategoryView('startups');
+        }
+      }
+
+      if (maturedFractionalPositions.length > 0) {
+        const maturedIds = new Set(maturedFractionalPositions.map(item => item.id));
+        state.finances.otherInvestments = state.finances.otherInvestments.filter(pos => !maturedIds.has(pos.id));
+        maturedFractionalPositions.forEach(item => {
+          if (typeof alertUpcomingBankFeature === 'function') {
+            const gainText = item.gain >= 0
+              ? `+$${item.gain.toLocaleString('es-CL')} de plusvalía`
+              : `-$${Math.abs(item.gain).toLocaleString('es-CL')} respecto a tu aporte`;
+            alertUpcomingBankFeature(
+              '🏢 Venta al plazo completada',
+              `Se cumplió el plazo de ${item.durationYears} años en ${item.name}. Tu participación se vendió automáticamente (sin comisión de salida anticipada) por $${item.proceeds.toLocaleString('es-CL')} (${gainText}), abonados en ${item.destLabel}.`
+            );
+          }
+        });
+        if (state.interface.activeHudTab === 'inversiones' && state.interface.investmentSubView === 'fraccionada') {
+          renderOtherInvestmentCategoryView('fraccionada');
         }
       }
 
@@ -2025,8 +2099,28 @@
       { id: 'startup', label: 'Startup' }
     ];
 
+    function getActiveInversionesFilters() {
+      if (Array.isArray(state.interface.investmentFilters)) {
+        return state.interface.investmentFilters.filter(id => id && id !== 'all');
+      }
+      const legacy = state.interface.investmentFilter;
+      if (legacy && legacy !== 'all') return [legacy];
+      return [];
+    }
+
     function setInversionesFilter(filterId) {
-      state.interface.investmentFilter = filterId || 'all';
+      if (!filterId || filterId === 'all') {
+        state.interface.investmentFilters = [];
+        state.interface.investmentFilter = 'all';
+        renderInversionesStage('main');
+        return;
+      }
+      const current = getActiveInversionesFilters();
+      const next = current.includes(filterId)
+        ? current.filter(id => id !== filterId)
+        : [...current, filterId];
+      state.interface.investmentFilters = next;
+      state.interface.investmentFilter = next.length === 0 ? 'all' : next[0];
       renderInversionesStage('main');
     }
 
@@ -2146,14 +2240,15 @@
         return;
       }
 
-      const activeFilter = state.interface.investmentFilter || 'all';
+      const activeFilters = getActiveInversionesFilters();
+      const isAllFilter = activeFilters.length === 0;
       const allItems = getCuentasInversionesItems();
-      const visibleItems = activeFilter === 'all'
+      const visibleItems = isAllFilter
         ? allItems
-        : allItems.filter(item => item.category === activeFilter);
+        : allItems.filter(item => activeFilters.includes(item.category));
 
       const activeRentals = (state.assets.rentedProperties || []).filter(rental => rental.active);
-      const showActiveRentals = activeRentals.length > 0 && (activeFilter === 'all' || activeFilter === 'inmuebles');
+      const showActiveRentals = activeRentals.length > 0 && (isAllFilter || activeFilters.includes('inmuebles'));
       const fundingSources = showActiveRentals && typeof getCorredoraFundingSources === 'function'
         ? getCorredoraFundingSources()
         : [];
@@ -2162,11 +2257,13 @@
         <div class="personal-subview-box">
           <!-- BOTONES DE FILTRO -->
           <div class="inv-filter-bar" role="group" aria-label="Filtrar opciones de cuentas e inversiones">
-            ${cuentasInversionesFilters.map(filter => `
-              <button type="button" class="inv-filter-btn ${activeFilter === filter.id ? 'active' : ''}"
-                aria-pressed="${activeFilter === filter.id}"
-                onclick="setInversionesFilter('${filter.id}')">${filter.label}</button>
-            `).join('')}
+            ${cuentasInversionesFilters.map(filter => {
+              const isActive = filter.id === 'all' ? isAllFilter : activeFilters.includes(filter.id);
+              return `
+              <button type="button" class="inv-filter-btn ${isActive ? 'active' : ''}"
+                aria-pressed="${isActive}"
+                onclick="setInversionesFilter('${filter.id}')">${filter.label}</button>`;
+            }).join('')}
           </div>
 
           <!-- GRID 2 COLUMNAS DE OPCIONES FILTRADAS -->
@@ -2977,6 +3074,24 @@
 
       pos.currentBalance = marketUpdatedBalance;
       pos.monthsSimulated = (pos.monthsSimulated || 0) + 1;
+
+      if (pos.categoryId === 'fraccionada') {
+        const matured = settleFractionalPropertyAtMaturity(pos);
+        if (matured) {
+          state.finances.otherInvestments.splice(posIndex, 1);
+          if (typeof syncInvestedTotal === 'function') syncInvestedTotal();
+          renderOtherInvestmentCategoryView('fraccionada');
+          if (typeof updateHUD === 'function') updateHUD();
+          const gainText = matured.gain >= 0
+            ? `+$${matured.gain.toLocaleString('es-CL')} de plusvalía`
+            : `-$${Math.abs(matured.gain).toLocaleString('es-CL')} respecto a tu aporte`;
+          alertUpcomingBankFeature(
+            '🏢 Venta al plazo completada',
+            `Se cumplió el plazo de ${matured.durationYears} años en ${matured.name}. Tu participación se vendió automáticamente (sin comisión de salida anticipada) por $${matured.proceeds.toLocaleString('es-CL')} (${gainText}), abonados en ${matured.destLabel}.`
+          );
+          return;
+        }
+      }
 
       const delta = pos.currentBalance - prevBalance;
       const pctMonth = (monthlyReturn * 100).toFixed(2);

@@ -160,6 +160,22 @@ function createState(defaultState) {
               accountId: isCash ? 'cash' : (account.id || 'bank_account'),
               accountName
             });
+            if (isCash && difference > 0) {
+              const debt = Math.max(0, Math.round(Number(target.cashDebt) || 0));
+              const cashNow = Math.max(0, Math.round(Number(target.cash) || 0));
+              const autoPayment = Math.min(debt, cashNow);
+              if (autoPayment > 0) {
+                target.cash = cashNow - autoPayment;
+                target.cashDebt = debt - autoPayment;
+                recordFinancialMovement({
+                  detail: 'Amortización automática de deuda en efectivo',
+                  amount: autoPayment,
+                  direction: 'expense',
+                  accountId: 'cash',
+                  accountName: 'Efectivo'
+                });
+              }
+            }
           }
         }
         if (changed) scheduleSaveSimulationSession();
@@ -1240,7 +1256,7 @@ function getWorkPerformance(job = state.work.currentJob, monthIndex = getSimulat
   const wellbeingTotal = getWellbeingBreakdown().total;
   const rawScore = Math.round(wellbeingTotal * 0.36);
   const jobMonth = getCurrentJobMonthNumber(job, monthIndex);
-  const maximumByTenure = jobMonth <= 3 ? 21 : jobMonth === 4 ? 25 : jobMonth === 5 ? 29 : 36;
+  const maximumByTenure = jobMonth <= 2 ? 21 : jobMonth === 3 ? 25 : jobMonth === 4 ? 29 : 36;
   const score = Math.min(rawScore, maximumByTenure);
   const isFreelance = Boolean(job && job.isFreelance);
   const level = score >= 34 ? 'Excepcional'
@@ -1408,6 +1424,7 @@ function syncDefaultAnchorsUI() {
 
 // INICIALIZACIÓN
 window.addEventListener('DOMContentLoaded', () => {
+  payCashDebtFromCash();
   renderSimulationDate();
   if (typeof initTopMenu === 'function') initTopMenu();
   renderBolitas();

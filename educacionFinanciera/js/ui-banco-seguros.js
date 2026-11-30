@@ -3501,6 +3501,27 @@
       return amount;
     }
 
+    function getJobPerformanceDismissalRule(job) {
+      if (!job || job.isFreelance) return null;
+      const rulesByJobId = {
+        job_op1: { maxBadScore: 21, requiredScore: 22, requiredLevel: 'Satisfactorio', warningMonths: 3, graceMonths: 3 },
+        job_op2: { maxBadScore: 21, requiredScore: 22, requiredLevel: 'Satisfactorio', warningMonths: 6, graceMonths: 6 },
+        job_op3: { maxBadScore: 17, requiredScore: 18, requiredLevel: 'Regular', warningMonths: 6, graceMonths: 6 },
+        job_op4: { maxBadScore: 17, requiredScore: 18, requiredLevel: 'Regular', warningMonths: 3, graceMonths: 3 },
+        job_op5: null,
+        job_op6: null
+      };
+      if (Object.prototype.hasOwnProperty.call(rulesByJobId, job.id)) {
+        return rulesByJobId[job.id];
+      }
+      const lowerName = String(job.name || '').toLowerCase();
+      if (lowerName.includes('directiv')) return rulesByJobId.job_op1;
+      if (lowerName.includes('especializ')) return rulesByJobId.job_op2;
+      if (lowerName.includes('operativa') || lowerName.includes('administrativa')) return rulesByJobId.job_op3;
+      if (lowerName.includes('comercial') || job.isCommercial) return rulesByJobId.job_op4;
+      return null;
+    }
+
     function processMonthlyJobPerformance() {
       const job = state.work.currentJob;
       if (!job) return null;
@@ -3523,28 +3544,43 @@
       if (job.performanceHistory.length > 24) job.performanceHistory.shift();
       job.performanceScore = performance.score;
       job.performanceLevel = performance.level;
-      job.poorPerformanceMonths = performance.score < 10
+
+      const rule = getJobPerformanceDismissalRule(job);
+      if (!rule) {
+        job.poorPerformanceMonths = 0;
+        job.performanceReview = null;
+        return { job, performance: evaluation, terminate: false };
+      }
+
+      const isBelowThreshold = performance.score <= rule.maxBadScore;
+      job.poorPerformanceMonths = isBelowThreshold
         ? (Number(job.poorPerformanceMonths) || 0) + 1
         : 0;
 
-      if (job.performanceReview && performance.score >= 18) {
-        const reviewStartedAt = job.performanceReview.startedAt;
+      if (job.performanceReview && !isBelowThreshold) {
         job.performanceReview = null;
+        job.poorPerformanceMonths = 0;
         if (typeof alertUpcomingBankFeature === 'function') {
-          alertUpcomingBankFeature('Revisión de desempeño superada', `Alcanzaste un nivel de desempeño <strong>${performance.level}</strong>. La revisión iniciada el ${formatCourseDate(reviewStartedAt)} queda cerrada.`);
+          alertUpcomingBankFeature(
+            'Revisión de desempeño superada',
+            `Alcanzaste un nivel de desempeño <strong>${performance.level}</strong> en <strong>${job.name}</strong>. La advertencia queda cerrada y tu contador se ha reiniciado.`
+          );
         }
       } else if (job.performanceReview) {
         const deadlineIndex = getSimulationMonthIndex(job.performanceReview.deadlineDate.year, job.performanceReview.deadlineDate.month);
         if (currentMonthIndex >= deadlineIndex) return { job, performance: evaluation, terminate: true };
-      } else if (job.poorPerformanceMonths >= 3 && !job.isFreelance) {
+      } else if (job.poorPerformanceMonths >= rule.warningMonths) {
         job.performanceReview = {
           startedAt: getSimulationDateForMonthIndex(currentMonthIndex),
-          deadlineDate: getSimulationDateForMonthIndex(currentMonthIndex + 6)
+          deadlineDate: getSimulationDateForMonthIndex(currentMonthIndex + rule.graceMonths),
+          graceMonths: rule.graceMonths,
+          requiredLevel: rule.requiredLevel,
+          requiredScore: rule.requiredScore
         };
         if (typeof alertUpcomingBankFeature === 'function') {
           alertUpcomingBankFeature(
-            'Inicio de revisión de desempeño',
-            `El desempeño de los últimos 3 meses ha sido perjudicial para la empresa. Tienes 6 meses, hasta el ${formatCourseDate(job.performanceReview.deadlineDate)}, para alcanzar al menos un nivel de desempeño Regular. De lo contrario, se cancelará tu contrato.`
+            '⚠️ Advertencia de desempeño',
+            `Tu desempeño es <strong>${performance.level}</strong> durante los últimos ${rule.warningMonths} meses en <strong>${job.name}</strong>. Si no mejoras al menos a nivel <strong>${rule.requiredLevel}</strong> en los próximos ${rule.graceMonths} meses (hasta el ${formatCourseDate(job.performanceReview.deadlineDate)}), se pondrá término a tu contrato.`
           );
         }
       }
@@ -3574,10 +3610,11 @@
       if (!state.work.jobHistory.some(item => item.id === job.id && item.name === job.name)) {
         state.work.jobHistory.push({ id: job.id, name: job.name });
       }
+      const requiredLevel = job.performanceReview?.requiredLevel || 'Regular';
       if (typeof archiveCurrentJobExperience === 'function') archiveCurrentJobExperience();
       state.work.currentJob = null;
       if (typeof alertUpcomingBankFeature === 'function') {
-        alertUpcomingBankFeature('Contrato cancelado', `No alcanzaste un nivel de desempeño Regular antes del fin del plazo de mejora. Se canceló el contrato de <strong>${job.name}</strong>.`);
+        alertUpcomingBankFeature('Contrato terminado por desempeño', `No alcanzaste al menos un nivel de desempeño <strong>${requiredLevel}</strong> antes del fin del plazo de mejora. Se puso término a tu contrato en <strong>${job.name}</strong>.`);
       }
       if (typeof renderTrabajoStage === 'function') renderTrabajoStage('main');
     }
