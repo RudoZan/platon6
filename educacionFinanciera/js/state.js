@@ -1579,7 +1579,11 @@ function renderHubCentralStage(tabName) {
   if (subtitleElem) subtitleElem.innerText = data.subtitle;
 
   if (container) {
+    const disabledNotice = (tabName === 'comercio' || tabName === 'actividades')
+      ? `<div style="background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.72rem; font-weight: 700; text-align: center;">⚠️ Esta sección no se encuentra habilitada</div>`
+      : '';
     container.innerHTML = `
+          ${disabledNotice}
           <div class="hub-grid-2col">
             ${data.sections.map(sec => `
               <div class="hub-option-card" ${sec.action ? `onclick="${sec.action}"` : ''}>
