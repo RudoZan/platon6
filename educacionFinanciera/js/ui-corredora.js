@@ -1,3 +1,60 @@
+const CORREDORA_ANNUAL_APPRECIATION_RATE = 0.04; // ~4,0% anual promedio (plusvalía inmobiliaria razonable)
+
+const PROPERTY_CONDITION_LEVELS = {
+  normal: { id: 'normal', label: 'Normal', modifierPct: 0, badgeText: 'Normal (0%)', color: '#475569', bg: '#f1f5f9' },
+  leves_deterioros: { id: 'leves_deterioros', label: 'Leves deterioros', modifierPct: -0.05, badgeText: 'Leves deterioros (-5%)', color: '#b45309', bg: '#fef3c7' },
+  grandes_deterioros: { id: 'grandes_deterioros', label: 'Grandes deterioros', modifierPct: -0.15, badgeText: 'Grandes deterioros (-15%)', color: '#b91c1c', bg: '#fee2e2' },
+  leves_mejoras: { id: 'leves_mejoras', label: 'Leves mejoras', modifierPct: 0.05, badgeText: 'Leves mejoras (+5%)', color: '#0369a1', bg: '#e0f2fe' },
+  grandes_mejoras: { id: 'grandes_mejoras', label: 'Grandes mejoras', modifierPct: 0.10, badgeText: 'Grandes mejoras (+10%)', color: '#047857', bg: '#dcfce7' }
+};
+
+function getPropertyConditionMeta(conditionId) {
+  return PROPERTY_CONDITION_LEVELS[conditionId] || PROPERTY_CONDITION_LEVELS.normal;
+}
+
+function syncPropertyValuation(property) {
+  if (!property || typeof property !== 'object') return 0;
+  const catalogRef = (typeof corredoraHousingCatalog !== 'undefined' && Array.isArray(corredoraHousingCatalog))
+    ? corredoraHousingCatalog.find(item => item.id === property.catalogId)
+    : null;
+  if (!Number(property.purchaseValue)) {
+    property.purchaseValue = Number(property.value) || Number(catalogRef?.value) || 0;
+  }
+  if (!Number(property.baseMarketValue)) {
+    property.baseMarketValue = Number(property.purchaseValue) || Number(property.value) || 0;
+  }
+  if (!PROPERTY_CONDITION_LEVELS[property.conditionState]) {
+    property.conditionState = 'normal';
+  }
+  const meta = getPropertyConditionMeta(property.conditionState);
+  property.value = Math.max(0, Math.round(Number(property.baseMarketValue) * (1 + meta.modifierPct)));
+  return property.value;
+}
+
+function setPropertyConditionState(propertyId, conditionId) {
+  if (!PROPERTY_CONDITION_LEVELS[conditionId]) return false;
+  const property = (state.assets.properties || []).find(item => item && item.id === propertyId);
+  if (!property) return false;
+  syncPropertyValuation(property);
+  property.conditionState = conditionId;
+  syncPropertyValuation(property);
+  if (typeof updateHUD === 'function') updateHUD();
+  return true;
+}
+
+function processMonthlyCorredoraAppreciation() {
+  if (!Array.isArray(state.assets.properties) || !state.assets.properties.length) return;
+  const baseMonthlyRate = Math.pow(1 + CORREDORA_ANNUAL_APPRECIATION_RATE, 1 / 12) - 1;
+  state.assets.properties.forEach(property => {
+    if (!property || typeof property !== 'object') return;
+    syncPropertyValuation(property);
+    const noise = (Math.random() * 0.003) - 0.0015; // ±0,15% mensual moderado
+    const monthlyRate = Math.max(-0.005, baseMonthlyRate + noise);
+    property.baseMarketValue = Math.max(1000000, Math.round(Number(property.baseMarketValue) * (1 + monthlyRate)));
+    syncPropertyValuation(property);
+  });
+}
+
 function renderCorredoraStage(mode) {
   const container = document.getElementById('hub-stage-sections');
   if (!container || !['venta', 'arriendo', 'ambos'].includes(mode)) return;
@@ -138,11 +195,15 @@ function renderCorredoraSalesManagement() {
       </div>
       ${availableProperties.length ? `
         <div style="display:grid;gap:6px;margin-bottom:12px;">
-          ${availableProperties.map(property => `
+          ${availableProperties.map(property => {
+            syncPropertyValuation(property);
+            const cond = getPropertyConditionMeta(property.conditionState);
+            return `
             <article style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;">
-              <div style="min-width:0;"><div style="font-size:.66rem;font-weight:800;color:#0f172a;">${property.icon || '🏠'} ${property.name}</div><div style="font-size:.57rem;color:#64748b;">Valor referencial: $${Number(property.value || 0).toLocaleString('es-CL')}${property.mortgageDebtId ? ' · Crédito hipotecario activo' : ''}</div></div>
+              <div style="min-width:0;"><div style="font-size:.66rem;font-weight:800;color:#0f172a;">${property.icon || '🏠'} ${property.name}</div><div style="font-size:.57rem;color:#64748b;">Valor actual: $${Number(property.value || 0).toLocaleString('es-CL')}${property.mortgageDebtId ? ' · Crédito hipotecario activo' : ''}</div><div style="margin-top:2px;"><span style="display:inline-block;padding:1px 5px;border-radius:4px;font-size:.52rem;font-weight:700;color:${cond.color};background:${cond.bg};">Estado: ${cond.badgeText}</span></div></div>
               <button type="button" onclick="openCorredoraSaleModal('${property.id}')" style="flex-shrink:0;padding:7px 10px;border:0;border-radius:5px;background:#0369a1;color:#fff;font-size:.57rem;font-weight:800;cursor:pointer;">Publicar venta</button>
-            </article>`).join('')}
+            </article>`;
+          }).join('')}
         </div>` : '<div style="padding:12px;border:1px solid #e2e8f0;border-radius:7px;background:#f8fafc;color:#64748b;font-size:.64rem;margin-bottom:10px;">No tienes propiedades disponibles para publicar. Compra una propiedad para ponerla en venta.</div>'}
       ${activeListings.length ? `
         <section style="border-top:1px solid #e2e8f0;padding-top:10px;">
@@ -720,6 +781,9 @@ function confirmCorredoraTransaction(propertyId, transactionType, returnMode = '
       sub: property.preferenceName,
       icon: property.icon,
       value: property.value,
+      purchaseValue: property.value,
+      baseMarketValue: property.value,
+      conditionState: 'normal',
       priceUF: property.priceUF,
       bedrooms: property.bedrooms,
       bathrooms: property.bathrooms,

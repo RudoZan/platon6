@@ -64,8 +64,10 @@
       }
 
       properties.forEach(p => {
+        if (typeof syncPropertyValuation === 'function') syncPropertyValuation(p);
         const icon = typeof p === 'object' && p.icon ? p.icon : '🏠';
         const name = typeof p === 'object' && p.name ? p.name : p;
+        const cond = typeof getPropertyConditionMeta === 'function' ? getPropertyConditionMeta(p.conditionState) : null;
         const isPrimary = primaryResidence && primaryResidence.type === 'owned' && primaryResidence.id === p.id;
         const isRentedOut = typeof isOwnedPropertyRentedOut === 'function' && isOwnedPropertyRentedOut(p.id);
         assetItemsHtml += `
@@ -73,6 +75,7 @@
             <div class="personal-asset-icon">${icon}</div>
             <div class="personal-asset-type">Propiedad${isPrimary ? ' · Vivo aquí' : (isRentedOut ? ' · Arrendada' : '')}</div>
             <div class="personal-asset-name">${name}</div>
+            ${cond ? `<div style="margin-top:2px;font-size:0.53rem;font-weight:700;color:${cond.color};">Estado: ${cond.badgeText}</div>` : ''}
             ${isPrimary
               ? '<div style="margin-top:3px;font-size:0.55rem;font-weight:800;color:#047857;">📍 Vivienda habitual</div>'
               : (!isRentedOut

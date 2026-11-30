@@ -239,7 +239,12 @@ const rawState = {
     month: 0,
     year: 1,
     clockRunning: true,
-    maxYears: 50
+    maxYears: 50,
+    randomEvents: {
+      scheduled: null,
+      pendingRefunds: [],
+      history: []
+    }
   },
   finances: {
     cash: 5000000,

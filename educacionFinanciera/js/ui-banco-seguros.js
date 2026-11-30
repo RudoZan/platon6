@@ -261,7 +261,7 @@
             <div style="font-size: 1.30rem; font-weight: 800; color: #047857; font-family: var(--font-title);">
               $${balance.toLocaleString('es-CL')}
             </div>
-            <div style="font-size: 0.58rem; color: #065f46;">Saldo disponible en esta cuenta</div>
+            <div style="font-size: 0.58rem; color: #065f46;">Saldo disponible en esta cuenta${isAhorro ? ` · Intereses acumulados: $${Math.round(Number(acc.interestEarned) || 0).toLocaleString('es-CL')} (~4,5% anual est.)` : ''}</div>
           </div>
 
           <!-- DESCRIPCIÓN DETALLADA DEL PRODUCTO -->
@@ -1655,7 +1655,8 @@
           state.assets.properties.push({
             id: newMortgagePropertyId,
             catalogId: property.id, name: property.name, sub: property.preferenceName,
-            icon: property.icon, value: property.value, priceUF: property.priceUF,
+            icon: property.icon, value: property.value, purchaseValue: property.value,
+            baseMarketValue: property.value, conditionState: 'normal', priceUF: property.priceUF,
             bedrooms: property.bedrooms, bathrooms: property.bathrooms,
             landArea: property.landArea || null, mortgageDebtId: debt.id,
             purchaseDate: { year: Number(state.simulation.year) || 1, month: Number(state.simulation.month) || 0, day: Number(state.simulation.day) || 1 }
@@ -3691,6 +3692,466 @@
       updateMonthlyDebtTotal();
     }
 
+    // ==========================================================================
+    // EVENTOS ALEATORIOS MENSUALES (PROB. 1/20 AL MES, DÍA 1..28, 9 EVENTOS)
+    // ==========================================================================
+    const RANDOM_EVENT_MONTHLY_PROBABILITY = 1 / 20;
+    const RANDOM_EVENT_CATALOG = [
+      { id: 'vivienda_dano_grave', label: 'Daño grave en vivienda propia' },
+      { id: 'vivienda_dano_leve', label: 'Deterioro en vivienda propia' },
+      { id: 'clonacion_debito', label: 'Clonación de tarjeta débito (Ley 21.234)' },
+      { id: 'asalto_cajero', label: 'Asalto en cajero / giro bajo intimidación' },
+      { id: 'urgencia_medica', label: 'Urgencia médica' },
+      { id: 'restaurante_exclusivo', label: 'Cuenta sorpresa en restaurante exclusivo' },
+      { id: 'pasajes_luna_miel', label: 'Pasajes luna de miel' },
+      { id: 'computador_danado', label: 'Reposición de computador' },
+      { id: 'estafa_vehiculo', label: 'Estafa en reserva de vehículo' }
+    ];
+
+    function ensureRandomEventsState() {
+      if (!state.simulation.randomEvents || typeof state.simulation.randomEvents !== 'object') {
+        state.simulation.randomEvents = { scheduled: null, pendingRefunds: [], history: [] };
+      }
+      if (!Array.isArray(state.simulation.randomEvents.pendingRefunds)) {
+        state.simulation.randomEvents.pendingRefunds = [];
+      }
+      if (!Array.isArray(state.simulation.randomEvents.history)) {
+        state.simulation.randomEvents.history = [];
+      }
+      return state.simulation.randomEvents;
+    }
+
+    function randomRoundedAmount(min, max, step) {
+      const steps = Math.floor((max - min) / step);
+      return min + Math.floor(Math.random() * (steps + 1)) * step;
+    }
+
+    function getActiveCuentaCorrienteWithBalance() {
+      const accounts = Array.isArray(state.finances.bankAccounts) ? state.finances.bankAccounts : [];
+      return accounts.find(a => a && ((a.id || '').includes('corriente') || (a.type || '').includes('corriente')) && Number(a.balance) > 0) || null;
+    }
+
+    function findApplicablePropertyInsurance(property, propIdx, isGrave) {
+      const insurances = Array.isArray(state.finances.insurances) ? state.finances.insurances : [];
+      const homePolicy = insurances.find(ins =>
+        ins && ins.type === 'vivienda'
+        && (ins.assetId === property.id || ins.assetId === `prop_${propIdx}` || ins.associatedTo === property.name)
+      );
+      if (homePolicy) {
+        return { policy: homePolicy, label: 'Seguro de Vivienda / Hogar', coveragePct: 0.80 };
+      }
+      if (isGrave) {
+        const mortgageFirePolicy = insurances.find(ins =>
+          ins && ins.type === 'incendio_sismo'
+          && ((property.mortgageDebtId && ins.loanId === property.mortgageDebtId) || ins.associatedTo === property.name)
+        );
+        if (mortgageFirePolicy) {
+          return { policy: mortgageFirePolicy, label: 'Seguro de Incendio y Sismo Hipotecario', coveragePct: 0.80 };
+        }
+      }
+      return null;
+    }
+
+    function hasActiveFraudeInsurance() {
+      const insurances = Array.isArray(state.finances.insurances) ? state.finances.insurances : [];
+      return insurances.some(i => i && (i.type === 'fraude' || i.id === 'fraude' || i.id === 'fraude_corriente' || i.id === 'fraude_tarjeta'));
+    }
+
+    function hasActiveSaludInsurance() {
+      const insurances = Array.isArray(state.finances.insurances) ? state.finances.insurances : [];
+      return insurances.some(i => i && (i.type === 'salud' || i.id === 'salud'));
+    }
+
+    function getEligibleRandomEventIds() {
+      const hasOwnedProps = Array.isArray(state.assets.properties) && state.assets.properties.length > 0;
+      const hasCCFunds = Boolean(getActiveCuentaCorrienteWithBalance());
+      return RANDOM_EVENT_CATALOG
+        .filter(ev => {
+          if (ev.id === 'vivienda_dano_grave' || ev.id === 'vivienda_dano_leve') return hasOwnedProps;
+          if (ev.id === 'clonacion_debito' || ev.id === 'asalto_cajero') return hasCCFunds;
+          return true;
+        })
+        .map(ev => ev.id);
+    }
+
+    function schedulePendingEventRefund({ amount, targetAccountId, days = 10, detail, title, description }) {
+      const store = ensureRandomEventsState();
+      store.pendingRefunds.push({
+        id: `refund_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+        daysRemaining: Math.max(1, Math.round(Number(days) || 10)),
+        amount: Math.max(0, Math.round(Number(amount) || 0)),
+        targetAccountId: targetAccountId || 'cash',
+        detail: detail || 'Devolución por reclamo/seguro',
+        title: title || 'Devolución acreditada',
+        description: description || ''
+      });
+    }
+
+    function openRandomEventModal(config) {
+      const show = () => {
+        const modalRoot = document.getElementById('banco-modal-root');
+        if (!modalRoot) return;
+        const headerBg = config.headerBg || 'linear-gradient(135deg, #d97706 0%, #b45309 100%)';
+        const borderColor = config.borderColor || '#f59e0b';
+        modalRoot.innerHTML = `
+          <div class="job-modal-backdrop">
+            <div class="job-modal-card" style="border-color: ${borderColor}; max-width: 445px;">
+              <div class="job-modal-header" style="background: ${headerBg}; color: #ffffff; padding: 12px 14px;">
+                <div class="job-modal-icon-badge" style="background: rgba(255, 255, 255, 0.2); color: #ffffff; border: 1.5px solid rgba(255, 255, 255, 0.4); font-size: 1.2rem; width: 36px; height: 36px;">
+                  ${config.icon || '⚡'}
+                </div>
+                <div>
+                  <div class="job-modal-title" style="color: #ffffff; font-size: 0.94rem;">${config.title}</div>
+                  ${config.subtitle ? `<div class="job-modal-subtitle" style="font-size: 0.68rem; color: rgba(255,255,255,0.9); margin-top: 2px;">${config.subtitle}</div>` : ''}
+                </div>
+              </div>
+              <div class="job-modal-body" style="padding: 13px 15px;">
+                <div style="font-size: 0.68rem; color: #334155; line-height: 1.45; margin-bottom: 10px;">
+                  ${config.bodyHtml}
+                </div>
+                ${config.extraHtml || ''}
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                  ${config.buttonsHtml}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      };
+      if (typeof enqueueModalNotification === 'function') {
+        enqueueModalNotification(show);
+      } else {
+        show();
+      }
+    }
+
+    function getRandomEventPaymentOptionsHtml() {
+      const cash = Math.max(0, Math.round(Number(state.finances.cash) || 0));
+      const accounts = (Array.isArray(state.finances.bankAccounts) ? state.finances.bankAccounts : [])
+        .filter(a => a && a.type !== 'credit');
+      return [
+        `<option value="cash">💵 Efectivo ($${cash.toLocaleString('es-CL')})</option>`,
+        ...accounts.map(a => `<option value="${a.id}">${a.icon || '🏦'} ${a.name} ($${Math.round(Number(a.balance) || 0).toLocaleString('es-CL')})</option>`)
+      ].join('');
+    }
+
+    function resolvePropertyDamageEvent(propertyId, isGrave, repair, netCost, totalCost, insuranceLabel) {
+      const properties = Array.isArray(state.assets.properties) ? state.assets.properties : [];
+      const property = properties.find(p => p && p.id === propertyId);
+      const sourceId = document.getElementById('random-event-source-select')?.value || 'cash';
+      closeBancoModal();
+      if (!property) return;
+
+      if (repair) {
+        if (typeof payObligatoryExpense === 'function') {
+          payObligatoryExpense({
+            amount: netCost,
+            sourceId,
+            detail: `Reparación ${isGrave ? 'daño grave' : 'deterioro'} — ${property.name}${insuranceLabel ? ` (${insuranceLabel})` : ''}`
+          });
+        }
+        if (typeof updateHUD === 'function') updateHUD();
+        alertUpcomingBankFeature(
+          '🔧 Propiedad reparada',
+          `Reparaste <strong>${property.name}</strong>${insuranceLabel ? ` con cobertura de <strong>${insuranceLabel}</strong> (pagaste $${netCost.toLocaleString('es-CL')} de un total de $${totalCost.toLocaleString('es-CL')})` : ` por $${netCost.toLocaleString('es-CL')}`}. Su estado de conservación se mantiene sin deterioro.`
+        );
+        return;
+      }
+
+      const currentState = property.conditionState || 'normal';
+      const targetState = isGrave
+        ? 'grandes_deterioros'
+        : (currentState === 'grandes_deterioros' ? 'grandes_deterioros' : 'leves_deterioros');
+      if (typeof setPropertyConditionState === 'function') {
+        setPropertyConditionState(property.id, targetState);
+      } else {
+        property.conditionState = targetState;
+      }
+      if (typeof updateHUD === 'function') updateHUD();
+      const condMeta = typeof getPropertyConditionMeta === 'function' ? getPropertyConditionMeta(targetState) : { badgeText: targetState };
+      alertUpcomingBankFeature(
+        '🏚️ Propiedad sin reparar',
+        `Decidiste no reparar <strong>${property.name}</strong>. Su estado quedó en <strong>${condMeta.badgeText}</strong>, lo que afecta su valor de tasación.`
+      );
+    }
+
+    function claimFraudRefundAction(mode, amount, accountId) {
+      closeBancoModal();
+      const isLaw = mode === 'ley_fraudes';
+      const label = isLaw ? 'Ley de Fraudes 21.234' : 'Seguro de Fraude';
+      schedulePendingEventRefund({
+        amount,
+        targetAccountId: accountId,
+        days: 10,
+        detail: `Devolución ${label}`,
+        title: `✅ Devolución por ${label}`,
+        description: `Se acreditaron $${amount.toLocaleString('es-CL')} de vuelta en tu cuenta tras completarse los 10 días del trámite por ${label}.`
+      });
+      alertUpcomingBankFeature(
+        `📋 Trámite ingresado (${label})`,
+        `Se registró tu solicitud por $${amount.toLocaleString('es-CL')} mediante <strong>${label}</strong>. El dinero será devuelto a tu cuenta en <strong>10 días simulados</strong>.`
+      );
+    }
+
+    function triggerRandomEvent(eventId) {
+      const store = ensureRandomEventsState();
+      const dateStamp = { year: Number(state.simulation.year) || 1, month: Number(state.simulation.month) || 0, day: Number(state.simulation.day) || 1 };
+
+      if (eventId === 'vivienda_dano_grave' || eventId === 'vivienda_dano_leve') {
+        const properties = Array.isArray(state.assets.properties) ? state.assets.properties : [];
+        if (!properties.length) return false;
+        const propIdx = Math.floor(Math.random() * properties.length);
+        const property = properties[propIdx];
+        const isGrave = eventId === 'vivienda_dano_grave';
+        const totalCost = isGrave
+          ? randomRoundedAmount(1400000, 2600000, 10000)
+          : randomRoundedAmount(400000, 600000, 10000);
+        const insMatch = findApplicablePropertyInsurance(property, propIdx, isGrave);
+        const coveredAmount = insMatch ? Math.round(totalCost * insMatch.coveragePct) : 0;
+        const netCost = Math.max(0, totalCost - coveredAmount);
+        const safeInsLabel = insMatch ? insMatch.label.replace(/'/g, '') : '';
+        const noRepairDesc = isGrave
+          ? 'pasará a estado <strong>Grandes deterioros (-15%)</strong>'
+          : (property.conditionState === 'grandes_deterioros'
+            ? 'se mantendrá en <strong>Grandes deterioros (-15%)</strong>'
+            : 'pasará a estado <strong>Leves deterioros (-5%)</strong>');
+
+        openRandomEventModal({
+          icon: isGrave ? '🏚️' : '🔧',
+          title: isGrave ? 'Daño grave en tu vivienda' : 'Deterioro en tu vivienda',
+          subtitle: property.name,
+          headerBg: isGrave ? 'linear-gradient(135deg, #b91c1c 0%, #991b1b 100%)' : 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
+          borderColor: isGrave ? '#ef4444' : '#f59e0b',
+          bodyHtml: `
+            Tu propiedad <strong>${property.name}</strong> sufrió ${isGrave ? 'un <strong>daño grave</strong>' : 'un <strong>deterioro</strong>'}.<br/>
+            El costo total del arreglo es de <strong>$${totalCost.toLocaleString('es-CL')}</strong>.
+            ${insMatch
+              ? `<div style="margin-top:7px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #86efac;color:#065f46;font-size:0.63rem;">🛡️ <strong>${insMatch.label} activo:</strong> cubre el 80% ($${coveredAmount.toLocaleString('es-CL')}). Solo pagas <strong>$${netCost.toLocaleString('es-CL')}</strong> de deducible.</div>`
+              : `<div style="margin-top:7px;padding:7px 9px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.63rem;">No cuentas con seguro aplicable vigente para esta propiedad.</div>`}
+            <div style="margin-top:7px;font-size:0.63rem;color:#475569;">Si decides no arreglarla, la propiedad ${noRepairDesc}.</div>
+          `,
+          extraHtml: `
+            <div style="margin-top:8px;">
+              <label for="random-event-source-select" style="display:block;font-size:0.62rem;font-weight:700;color:#334155;margin-bottom:3px;">Pagar arreglo desde:</label>
+              <select id="random-event-source-select" style="width:100%;padding:7px 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:0.66rem;font-weight:700;">
+                ${getRandomEventPaymentOptionsHtml()}
+              </select>
+            </div>
+          `,
+          buttonsHtml: `
+            <button type="button" onclick="resolvePropertyDamageEvent('${property.id}', ${isGrave}, false, ${netCost}, ${totalCost}, '${safeInsLabel}')" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:0.69rem;font-weight:700;cursor:pointer;">No arreglar</button>
+            <button type="button" onclick="resolvePropertyDamageEvent('${property.id}', ${isGrave}, true, ${netCost}, ${totalCost}, '${safeInsLabel}')" style="flex:1.4;padding:8px;border:0;border-radius:6px;background:#0369a1;color:#fff;font-size:0.69rem;font-weight:800;cursor:pointer;">Arreglar ($${netCost.toLocaleString('es-CL')})</button>
+          `
+        });
+        store.history.push({ eventId, date: dateStamp, amount: netCost, totalCost, propertyId: property.id });
+        return true;
+      }
+
+      if (eventId === 'clonacion_debito') {
+        const cc = getActiveCuentaCorrienteWithBalance();
+        if (!cc) return false;
+        const stolen = Math.min(Math.round(Number(cc.balance) || 0), 820000);
+        if (stolen <= 0) return false;
+        withFinancialMovementDetail('Clonación de tarjeta débito — cargo no autorizado', () => {
+          cc.balance = Math.max(0, (Number(cc.balance) || 0) - stolen);
+        });
+        if (typeof updateHUD === 'function') updateHUD();
+        openRandomEventModal({
+          icon: '💳',
+          title: 'Clonación de tarjeta de débito',
+          subtitle: 'Cuenta Corriente · Ley de Fraudes 21.234',
+          headerBg: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
+          borderColor: '#ef4444',
+          bodyHtml: `
+            Te han clonado la tarjeta de débito de tu <strong>Cuenta Corriente</strong> y realizaron giros/compras no autorizadas por <strong>$${stolen.toLocaleString('es-CL')}</strong>.<br/>
+            <div style="margin-top:8px;padding:7px 9px;border-radius:6px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:0.63rem;">
+              ⚖️ <strong>Ley de Fraudes 21.234:</strong> En Chile, las clonaciones y transacciones electrónicas no autorizadas están cubiertas <strong>gratis por ley</strong> por el banco (tengas o no Seguro de Fraude adicional).
+            </div>
+          `,
+          buttonsHtml: `
+            <button type="button" onclick="closeBancoModal()" style="flex:0.8;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:0.68rem;font-weight:700;cursor:pointer;">Ignorar</button>
+            <button type="button" onclick="claimFraudRefundAction('ley_fraudes', ${stolen}, '${cc.id}')" style="flex:1.5;padding:8px;border:0;border-radius:6px;background:#0284c7;color:#fff;font-size:0.69rem;font-weight:800;cursor:pointer;">Reclamar por Ley de Fraudes</button>
+          `
+        });
+        store.history.push({ eventId, date: dateStamp, amount: stolen });
+        return true;
+      }
+
+      if (eventId === 'asalto_cajero') {
+        const cc = getActiveCuentaCorrienteWithBalance();
+        if (!cc) return false;
+        const stolen = Math.min(Math.round(Number(cc.balance) || 0), 820000);
+        if (stolen <= 0) return false;
+        const hasFraude = hasActiveFraudeInsurance();
+        withFinancialMovementDetail('Giro forzado por asalto presencial en cajero', () => {
+          cc.balance = Math.max(0, (Number(cc.balance) || 0) - stolen);
+        });
+        if (typeof updateHUD === 'function') updateHUD();
+        openRandomEventModal({
+          icon: '🚨',
+          title: 'Asalto presencial en cajero',
+          subtitle: hasFraude ? 'Cuenta Corriente · Seguro de Fraude activo' : 'Cuenta Corriente · Sin Seguro de Fraude',
+          headerBg: 'linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%)',
+          borderColor: '#dc2626',
+          bodyHtml: `
+            Sufriste un asalto presencial al girar dinero de tu <strong>Cuenta Corriente</strong> bajo intimidación y perdiste <strong>$${stolen.toLocaleString('es-CL')}</strong>.<br/>
+            ${hasFraude
+              ? `<div style="margin-top:8px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #86efac;color:#065f46;font-size:0.63rem;">🛡️ <strong>Seguro de Fraude activo:</strong> Este tipo de robo presencial no lo cubre la Ley de Fraudes, pero sí tu póliza adicional. Si lo aplicas, recuperarás el dinero en <strong>10 días simulados</strong>.</div>`
+              : `<div style="margin-top:8px;padding:7px 9px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.63rem;">⚠️ La Ley de Fraudes 21.234 no cubre asaltos presenciales ni giros con clave bajo intimidación. Al no contar con <strong>Seguro de Fraude</strong> contratado, no es posible recuperar el monto.</div>`}
+          `,
+          buttonsHtml: hasFraude
+            ? `
+              <button type="button" onclick="closeBancoModal()" style="flex:0.8;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:0.68rem;font-weight:700;cursor:pointer;">Cerrar</button>
+              <button type="button" onclick="claimFraudRefundAction('seguro_fraude', ${stolen}, '${cc.id}')" style="flex:1.5;padding:8px;border:0;border-radius:6px;background:#047857;color:#fff;font-size:0.69rem;font-weight:800;cursor:pointer;">Aplicar Seguro de Fraude</button>
+            `
+            : `<button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:0;border-radius:6px;background:#334155;color:#fff;font-size:0.70rem;font-weight:800;cursor:pointer;">Entendido</button>`
+        });
+        store.history.push({ eventId, date: dateStamp, amount: stolen, insured: hasFraude });
+        return true;
+      }
+
+      if (eventId === 'urgencia_medica') {
+        const totalCost = randomRoundedAmount(50000, 500000, 10000);
+        const hasSalud = hasActiveSaludInsurance();
+        const covered = hasSalud ? Math.round(totalCost * 0.70) : 0;
+        const netCost = Math.max(0, totalCost - covered);
+        if (typeof payObligatoryExpense === 'function') {
+          payObligatoryExpense({
+            amount: netCost,
+            sourceId: 'cash',
+            detail: `Urgencia médica${hasSalud ? ' (con Seguro de Salud Complementario)' : ''}`
+          });
+        }
+        if (typeof updateHUD === 'function') updateHUD();
+        openRandomEventModal({
+          icon: '🏥',
+          title: 'Problemas de salud · Urgencias',
+          subtitle: 'Gasto imprevisto de salud',
+          headerBg: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+          borderColor: '#0284c7',
+          bodyHtml: `
+            Terminaste en urgencias por un problema de salud imprevisto. Los costos médicos sumaron <strong>$${totalCost.toLocaleString('es-CL')}</strong>.
+            ${hasSalud
+              ? `<div style="margin-top:8px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #86efac;color:#065f46;font-size:0.63rem;">🛡️ <strong>Seguro de Salud Complementario activo:</strong> cubrió el 70% ($${covered.toLocaleString('es-CL')}). Se descontaron solo <strong>$${netCost.toLocaleString('es-CL')}</strong>.</div>`
+              : `<div style="margin-top:8px;padding:7px 9px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.63rem;">Sin Seguro de Salud Complementario activo: asumiste el 100% del gasto (<strong>$${netCost.toLocaleString('es-CL')}</strong>).</div>`}
+          `,
+          buttonsHtml: `<button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:0;border-radius:6px;background:#0369a1;color:#fff;font-size:0.70rem;font-weight:800;cursor:pointer;">Entendido</button>`
+        });
+        store.history.push({ eventId, date: dateStamp, amount: netCost, totalCost, insured: hasSalud });
+        return true;
+      }
+
+      const directEvents = {
+        restaurante_exclusivo: {
+          icon: '🍽️',
+          title: 'Cuenta sorpresa en restaurante exclusivo',
+          subtitle: 'Gasto inesperado de ocio',
+          amount: () => randomRoundedAmount(35000, 99000, 500),
+          detail: 'Cuenta en restaurante exclusivo',
+          text: amt => `Saliste a comer a un lugar exclusivo donde la carta ni siquiera tenía precios y resultó mucho más caro de lo que imaginabas. La cuenta fue de <strong>$${amt.toLocaleString('es-CL')}</strong>.`
+        },
+        pasajes_luna_miel: {
+          icon: '✈️',
+          title: 'Pasajes de luna de miel',
+          subtitle: 'Compromiso personal imprevisto',
+          amount: () => randomRoundedAmount(750000, 1200000, 10000),
+          detail: 'Regalo de matrimonio — pasajes luna de miel',
+          text: amt => `Se casan dos de tus grandes amistades. Les habías prometido regalar los pasajes de la luna de miel y no puedes retractarte. El costo total fue de <strong>$${amt.toLocaleString('es-CL')}</strong>.`
+        },
+        computador_danado: {
+          icon: '💻',
+          title: 'Tu computador dejó de funcionar',
+          subtitle: 'Reposición de equipo',
+          amount: () => randomRoundedAmount(450000, 900000, 10000),
+          detail: 'Compra imprevista de computador nuevo',
+          text: amt => `Tu computador simplemente dejó de funcionar sin reparación posible y debiste comprar uno nuevo de emergencia por <strong>$${amt.toLocaleString('es-CL')}</strong>.`
+        },
+        estafa_vehiculo: {
+          icon: '🚗',
+          title: 'Estafa en reserva de vehículo',
+          subtitle: 'Pérdida por fraude comercial',
+          amount: () => 300000,
+          detail: 'Pérdida por estafa en reserva de vehículo',
+          text: amt => `Encontraste una excelente oferta para comprar un vehículo y solo te pedían <strong>$${amt.toLocaleString('es-CL')}</strong> de reserva, pero resultó ser una estafa y perdiste el dinero.`
+        }
+      };
+
+      const directSpec = directEvents[eventId];
+      if (!directSpec) return false;
+      const amount = directSpec.amount();
+      if (typeof payObligatoryExpense === 'function') {
+        payObligatoryExpense({ amount, sourceId: 'cash', detail: directSpec.detail });
+      }
+      if (typeof updateHUD === 'function') updateHUD();
+      openRandomEventModal({
+        icon: directSpec.icon,
+        title: directSpec.title,
+        subtitle: directSpec.subtitle,
+        headerBg: 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
+        borderColor: '#f59e0b',
+        bodyHtml: directSpec.text(amount),
+        buttonsHtml: `<button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:0;border-radius:6px;background:#b45309;color:#fff;font-size:0.70rem;font-weight:800;cursor:pointer;">Entendido</button>`
+      });
+      store.history.push({ eventId, date: dateStamp, amount });
+      return true;
+    }
+
+    function checkAndTriggerScheduledRandomEvent() {
+      const store = ensureRandomEventsState();
+      const sched = store.scheduled;
+      if (!sched || sched.triggered) return false;
+      if (Number(sched.year) === Number(state.simulation.year)
+        && Number(sched.month) === Number(state.simulation.month)
+        && Number(sched.day) === Number(state.simulation.day)) {
+        sched.triggered = true;
+        return triggerRandomEvent(sched.eventId);
+      }
+      return false;
+    }
+
+    function processMonthlyRandomEventSchedule() {
+      const store = ensureRandomEventsState();
+      store.scheduled = null;
+      if (Math.random() >= RANDOM_EVENT_MONTHLY_PROBABILITY) return;
+      const eligible = getEligibleRandomEventIds();
+      if (!eligible.length) return;
+      const eventId = eligible[Math.floor(Math.random() * eligible.length)];
+      const day = 1 + Math.floor(Math.random() * 28);
+      store.scheduled = {
+        year: Number(state.simulation.year) || 1,
+        month: Number(state.simulation.month) || 0,
+        day,
+        eventId,
+        triggered: false
+      };
+      if (day === Number(state.simulation.day)) {
+        checkAndTriggerScheduledRandomEvent();
+      }
+    }
+
+    function processDailyRandomEvents() {
+      const store = ensureRandomEventsState();
+      for (let i = store.pendingRefunds.length - 1; i >= 0; i -= 1) {
+        const refund = store.pendingRefunds[i];
+        refund.daysRemaining = (Number(refund.daysRemaining) || 1) - 1;
+        if (refund.daysRemaining > 0) continue;
+        store.pendingRefunds.splice(i, 1);
+        const targetAcc = (state.finances.bankAccounts || []).find(a => a && a.id === refund.targetAccountId);
+        withFinancialMovementDetail(refund.detail, () => {
+          if (targetAcc && typeof creditBankAccount === 'function') {
+            creditBankAccount(targetAcc.id, refund.amount);
+          } else if (targetAcc) {
+            targetAcc.balance = (Number(targetAcc.balance) || 0) + refund.amount;
+          } else {
+            state.finances.cash = (Number(state.finances.cash) || 0) + refund.amount;
+          }
+        });
+        if (typeof alertUpcomingBankFeature === 'function') {
+          alertUpcomingBankFeature(refund.title, refund.description);
+        }
+      }
+      checkAndTriggerScheduledRandomEvent();
+    }
+
     function processDailyFinancialEvents() {
       processDailyMortgagePayments();
       accrueRevolvingCreditDailyInterest();
@@ -3699,8 +4160,32 @@
       if (typeof processDailyInvestmentEvents === 'function') processDailyInvestmentEvents();
       processDailyTermDeposits();
       if (typeof processDailyCourseEvents === 'function') processDailyCourseEvents();
+      processDailyRandomEvents();
       if (typeof syncInvestedTotal === 'function') syncInvestedTotal();
       if (typeof updateHUD === 'function') updateHUD();
+    }
+
+    const SAVINGS_ACCOUNT_ANNUAL_RATE = 0.045; // Reajuste UF (~3,5%) + 1,0% anual
+
+    function processMonthlySavingsInterest() {
+      const bankAccounts = Array.isArray(state.finances.bankAccounts) ? state.finances.bankAccounts : [];
+      const monthlyRate = Math.pow(1 + SAVINGS_ACCOUNT_ANNUAL_RATE, 1 / 12) - 1;
+      let updated = false;
+      bankAccounts.forEach(account => {
+        const isAhorro = account && ((account.id || '').includes('ahorro') || (account.type || '').includes('ahorro'));
+        const balance = Number(account?.balance) || 0;
+        if (!isAhorro || balance <= 0) return;
+        const interest = Math.round(balance * monthlyRate);
+        if (interest <= 0) return;
+        withFinancialMovementDetail('Interés mensual — Cuenta de Ahorro (UF + 1% anual)', () => {
+          account.balance = balance + interest;
+        });
+        account.interestEarned = (Number(account.interestEarned) || 0) + interest;
+        updated = true;
+      });
+      if (updated && state.interface.activeHudTab === 'inversiones' && state.interface.investmentSubView === 'banco_cuenta_ahorro') {
+        renderBankAccountView('ahorro');
+      }
     }
 
     function processMonthlyFinancialEvents() {
@@ -3708,11 +4193,14 @@
       const jobEvaluation = processMonthlyJobPerformance();
       processMonthlyJobIncome(jobEvaluation);
       if (jobEvaluation?.terminate) terminatePoorPerformanceJob();
+      processMonthlySavingsInterest();
       if (typeof processMonthlyInvestmentEvents === 'function') processMonthlyInvestmentEvents();
+      if (typeof processMonthlyCorredoraAppreciation === 'function') processMonthlyCorredoraAppreciation();
       if (typeof processMonthlyCorredoraPayments === 'function') processMonthlyCorredoraPayments();
       if (typeof processMonthlyCorredoraRentals === 'function') processMonthlyCorredoraRentals();
       processMonthlyBankCharges();
       processMonthlyLoanPayments();
+      processMonthlyRandomEventSchedule();
       if (typeof syncInvestedTotal === 'function') syncInvestedTotal();
       if (typeof updateHUD === 'function') updateHUD();
     }
