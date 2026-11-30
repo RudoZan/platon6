@@ -258,6 +258,8 @@ const rawState = {
     mutualFunds: [],
     otherInvestments: [],
     startupScenarios: {},
+    activitySubscriptions: [],
+    activityHistory: [],
     foreignCurrencies: {},
     debts: [],
     reserves: 0,
@@ -293,6 +295,7 @@ const rawState = {
     rentedProperties: [],
     primaryResidence: null,
     vehicles: [],
+    homeGoods: [],
     pets: []
   },
   work: {
@@ -309,6 +312,8 @@ const rawState = {
     interestsPoints: 0,
     interestsPreferencesPoints: 0,
     liquidityPoints: 0,
+    healthPenalty: 0,
+    healthConditions: [],
     totalPoints: 0,
     mentalPeace: 0,
     riskTestResult: null
@@ -531,8 +536,91 @@ function debitFoodInstallmentSilently(amount) {
   return { totalPaid, sourcesUsed };
 }
 
+function isPetFemaleDogOrCat(pet) {
+  if (!pet) return false;
+  const isDogOrCat = pet.species === 'perro' || pet.species === 'gato';
+  if (!isDogOrCat) return false;
+  if (pet.sex === 'F') return true;
+  return ['pet_perrita_pequena', 'pet_perrita_mediana', 'pet_perra_grande', 'pet_gata'].includes(pet.catalogId);
+}
+
+function addSimulationDays(startDate, daysToAdd) {
+  let year = Number(startDate?.year) || 1;
+  let month = Number(startDate?.month) || 0;
+  let day = Number(startDate?.day) || 1;
+  let remaining = Math.max(0, Math.round(Number(daysToAdd) || 0));
+  while (remaining > 0) {
+    const lengths = [31, isSimulationLeapYear(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    day += 1;
+    if (day > lengths[month]) {
+      day = 1;
+      month += 1;
+      if (month >= 12) {
+        month = 0;
+        year += 1;
+      }
+    }
+    remaining -= 1;
+  }
+  return { year, month, day };
+}
+
+function formatSimulationDateShort(dateObj) {
+  if (!dateObj) return 'Por definir';
+  const monthNames = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  return `${String(Number(dateObj.day) || 1).padStart(2, '0')} ${monthNames[Number(dateObj.month) || 0] || 'ene'} Año ${Number(dateObj.year) || 1}`;
+}
+
+function getPetEffectiveMonthlyFoodCost(pet) {
+  if (!pet) return 0;
+  const base = Math.max(0, Math.round(Number(pet.monthlyFoodCost) || 0));
+  if (!base || !pet.isOffspring) return base;
+  const cycles = Math.max(0, Math.floor(Number(pet.foodCyclesPassed) || 0));
+  // Hasta completar la 2.ª fecha de cálculo mensual: $0 (lactancia materna)
+  if (cycles < 2) return 0;
+  if (cycles === 2) return Math.round(base / 4);
+  if (cycles === 3) return Math.round(base / 3);
+  if (cycles === 4) return Math.round(base / 2);
+  return base;
+}
+
+function getMonthlyPetsFoodCost() {
+  const pets = Array.isArray(state.assets?.pets) ? state.assets.pets : [];
+  return pets.reduce((sum, pet) => sum + getPetEffectiveMonthlyFoodCost(pet), 0);
+}
+
 function closeMonthlyFoodExpense(closingDate) {
   const tracker = getFoodExpenseTracker();
+  const closingMonthKey = closingDate ? `${closingDate.year}-${closingDate.month}` : null;
+  const petFoodCost = getMonthlyPetsFoodCost();
+  let petFoodPaid = 0;
+
+  // Cobro mensual de alimento para mascotas: se aplica solo una vez al mes dentro de Alimentación
+  if (!closingMonthKey || tracker.lastPetFoodChargeMonth !== closingMonthKey) {
+    if (petFoodCost > 0) {
+      const { totalPaid, sourcesUsed } = debitFoodInstallmentSilently(petFoodCost);
+      if (totalPaid > 0) {
+        petFoodPaid = totalPaid;
+        tracker.currentMonthTotal = (Number(tracker.currentMonthTotal) || 0) + totalPaid;
+        for (const src of sourcesUsed) {
+          const prev = tracker.currentMonthSources[src.accountId];
+          tracker.currentMonthSources[src.accountId] = {
+            accountName: src.accountName,
+            amount: (Number(prev?.amount) || 0) + src.amount
+          };
+        }
+      }
+    }
+    // Avanzar en 1 el ciclo mensual alimenticio de cada cría nacida
+    const pets = Array.isArray(state.assets?.pets) ? state.assets.pets : [];
+    for (const pet of pets) {
+      if (pet && pet.isOffspring) {
+        pet.foodCyclesPassed = Math.max(0, Math.floor(Number(pet.foodCyclesPassed) || 0)) + 1;
+      }
+    }
+    if (closingMonthKey) tracker.lastPetFoodChargeMonth = closingMonthKey;
+  }
+
   const totalSpent = Math.max(0, Math.round(Number(tracker.currentMonthTotal) || 0));
 
   if (totalSpent > 0) {
@@ -547,7 +635,9 @@ function closeMonthlyFoodExpense(closingDate) {
       accountName = 'Efectivo / Cuentas';
     }
     recordFinancialMovement({
-      detail: 'Gasto mensual de alimentación',
+      detail: petFoodPaid > 0
+        ? `Gasto mensual de alimentación (incluye mascotas: $${petFoodPaid.toLocaleString('es-CL')})`
+        : 'Gasto mensual de alimentación',
       amount: totalSpent,
       direction: 'expense',
       accountId,
@@ -884,6 +974,7 @@ function advanceSimulationDay() {
     chargeMonthlyLeisureExpense(previousDate);
   }
   processDailyFoodExpense();
+  if (typeof processDailyPetPregnancies === 'function') processDailyPetPregnancies();
   if (typeof processDailyFinancialEvents === 'function') processDailyFinancialEvents();
   if (state.simulation.day === 1 && typeof processMonthlyFinancialEvents === 'function') {
     processMonthlyFinancialEvents();
@@ -1232,6 +1323,29 @@ function calculateWellbeingInterestsPreferencesPoints() {
   return Math.min(80, Math.max(0, Math.round((preferencesTotal + interestsTotal) * 100) / 100));
 }
 
+function getActiveHealthPenalty() {
+  const list = Array.isArray(state.wellbeing?.healthConditions) ? state.wellbeing.healthConditions : [];
+  return list.reduce((sum, item) => sum + Math.max(0, Number(item?.currentPenalty) || 0), 0);
+}
+
+function getSickPetPenaltyPerPet() {
+  const stars = getInterestStars('mascotas');
+  if (stars >= 3) return 14;
+  if (stars === 2) return 8;
+  return 4;
+}
+
+function getActivePetHealthPenalty() {
+  const pets = Array.isArray(state.assets?.pets) ? state.assets.pets : [];
+  const affectedCount = pets.reduce((count, pet) => {
+    if (!pet) return count;
+    const sickCount = pet.sick ? 1 : 0;
+    const uncheckedPregnancyCount = (pet.pregnancy && !pet.pregnancy.checkedAtVet) ? 1 : 0;
+    return count + sickCount + uncheckedPregnancyCount;
+  }, 0);
+  return affectedCount * getSickPetPenaltyPerPet();
+}
+
 function getWellbeingBreakdown() {
   const preferencesDetail = calculateWellbeingPreferencesBreakdown();
   const preferencesPoints = preferencesDetail.total;
@@ -1239,11 +1353,15 @@ function getWellbeingBreakdown() {
   const interestsPoints = interestsDetail.total;
   const interestsPreferencesPoints = Math.min(80, Math.max(0, Math.round((preferencesPoints + interestsPoints) * 100) / 100));
   const liquidityPoints = calculateWellbeingLiquidityPoints();
-  const total = Math.min(100, Math.max(0, Math.round((interestsPreferencesPoints + liquidityPoints) * 100) / 100));
+  const healthPenalty = getActiveHealthPenalty();
+  const petHealthPenalty = getActivePetHealthPenalty();
+  const total = Math.min(100, Math.max(0, Math.round((interestsPreferencesPoints + liquidityPoints - healthPenalty - petHealthPenalty) * 100) / 100));
   state.wellbeing.preferencesPoints = preferencesPoints;
   state.wellbeing.interestsPoints = interestsPoints;
   state.wellbeing.interestsPreferencesPoints = interestsPreferencesPoints;
   state.wellbeing.liquidityPoints = liquidityPoints;
+  state.wellbeing.healthPenalty = healthPenalty;
+  state.wellbeing.petHealthPenalty = petHealthPenalty;
   state.wellbeing.totalPoints = total;
   state.wellbeing.mentalPeace = total;
   return {
@@ -1253,6 +1371,8 @@ function getWellbeingBreakdown() {
     interestsDetail,
     interestsPreferencesPoints,
     liquidityPoints,
+    healthPenalty,
+    petHealthPenalty,
     total
   };
 }
@@ -1601,18 +1721,16 @@ function renderHubCentralStage(tabName) {
   if (subtitleElem) subtitleElem.innerText = data.subtitle;
 
   if (container) {
-    const disabledNotice = (tabName === 'comercio' || tabName === 'actividades')
-      ? `<div style="background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.72rem; font-weight: 700; text-align: center;">⚠️ Esta sección no se encuentra habilitada</div>`
-      : '';
     container.innerHTML = `
-          ${disabledNotice}
           <div class="hub-grid-2col">
             ${data.sections.map(sec => `
-              <div class="hub-option-card" ${sec.action ? `onclick="${sec.action}"` : ''}>
+              <div class="hub-option-card ${sec.disabled ? 'hub-option-disabled' : ''}" ${!sec.disabled && sec.action ? `onclick="${sec.action}"` : ''} style="${sec.disabled ? 'opacity:0.72;cursor:not-allowed;' : ''}">
                 <div class="hub-option-icon">${sec.icon || '📌'}</div>
                 <div class="hub-option-text">
                   <div class="hub-option-name">${sec.name}</div>
-                  ${sec.desc ? `<div class="hub-option-desc">${sec.desc}</div>` : ''}
+                  ${sec.disabled
+                    ? '<div class="hub-option-desc" style="color:#b45309;font-weight:700;">No habilitado</div>'
+                    : (sec.desc ? `<div class="hub-option-desc">${sec.desc}</div>` : '')}
                 </div>
               </div>
             `).join('')}

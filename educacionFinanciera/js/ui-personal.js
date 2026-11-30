@@ -42,6 +42,7 @@
       const activeRentals = (Array.isArray(state.assets.rentedProperties) ? state.assets.rentedProperties : []).filter(r => r && r.active);
       const primaryResidence = typeof getPrimaryResidenceRecord === 'function' ? getPrimaryResidenceRecord() : null;
       const vehicles = Array.isArray(state.assets.vehicles) ? state.assets.vehicles : [];
+      const pets = Array.isArray(state.assets.pets) ? state.assets.pets : [];
       const cashDebt = Math.max(0, Math.round(Number(state.finances.cashDebt) || 0));
 
       let assetItemsHtml = '';
@@ -100,13 +101,40 @@
       });
 
       vehicles.forEach(v => {
+        if (typeof v === 'object' && typeof syncVehicleValuation === 'function') syncVehicleValuation(v);
         const icon = typeof v === 'object' && v.icon ? v.icon : '🚗';
         const name = typeof v === 'object' && v.name ? v.name : v;
+        const usageLabel = typeof v === 'object' && v.usageLabel ? v.usageLabel : '';
+        const dmg = typeof v === 'object' && v.damageState && v.damageState !== 'none' && typeof getVehicleDamageMeta === 'function'
+          ? getVehicleDamageMeta(v.damageState)
+          : null;
         assetItemsHtml += `
           <div class="personal-asset-item">
             <div class="personal-asset-icon">${icon}</div>
-            <div class="personal-asset-type">Vehículo</div>
+            <div class="personal-asset-type">Vehículo${usageLabel ? ` · ${usageLabel}` : ''}</div>
             <div class="personal-asset-name">${name}</div>
+            ${dmg ? `<div style="margin-top:2px;font-size:0.53rem;font-weight:800;color:${dmg.color};">${dmg.badgeText}</div>` : ''}
+          </div>
+        `;
+      });
+
+      pets.forEach(pet => {
+        if (!pet) return;
+        const icon = pet.icon || '🐾';
+        const label = pet.typeLabel && pet.typeLabel !== pet.name ? `${pet.name} (${pet.typeLabel})` : pet.name;
+        const statusBadge = pet.sick
+          ? `<div style="margin-top:2px;font-size:0.53rem;font-weight:800;color:#dc2626;">🩺 Enferma · Ir al veterinario</div>`
+          : (pet.pregnancy && !pet.pregnancy.checkedAtVet)
+            ? `<div style="margin-top:2px;font-size:0.53rem;font-weight:800;color:#be185d;">🐾 Embarazada · Control pendiente</div>`
+            : pet.pregnancy
+              ? `<div style="margin-top:2px;font-size:0.53rem;font-weight:700;color:#0369a1;">🐾 Embarazada</div>`
+              : `<div style="margin-top:2px;font-size:0.53rem;font-weight:700;color:#047857;">✅ Sana</div>`;
+        assetItemsHtml += `
+          <div class="personal-asset-item">
+            <div class="personal-asset-icon">${icon}</div>
+            <div class="personal-asset-type">Mascota</div>
+            <div class="personal-asset-name">${label}</div>
+            ${statusBadge}
           </div>
         `;
       });
@@ -145,6 +173,8 @@
                 <span class="personal-kpi-icon" style="font-size: 1.15rem;">${getBienestarFace(wellbeing.total)}</span>
               </div>
               ${renderHeartsMeter(wellbeing.total)}
+              ${wellbeing.healthPenalty > 0 ? `<div style="font-size: 0.56rem; font-weight: 800; color: #dc2626; margin-top: 3px;">🩺 Salud: -${Math.round(wellbeing.healthPenalty)} pts</div>` : ''}
+              ${wellbeing.petHealthPenalty > 0 ? `<div style="font-size: 0.56rem; font-weight: 800; color: #dc2626; margin-top: 2px;">🐾 Mascotas: -${Math.round(wellbeing.petHealthPenalty)} pts</div>` : ''}
             </div>
 
             <div class="personal-kpi-card kpi-efectivo">
@@ -652,16 +682,29 @@
                 </div>
                 ${(properties.length || vehicles.length) ? `
                   <div style="display:grid;gap:3px;margin-top:5px;font-size:.62rem;color:#334155;">
-                    ${properties.map(property => `
+                    ${properties.map(property => {
+                      if (typeof property === 'object' && typeof syncPropertyValuation === 'function') syncPropertyValuation(property);
+                      const cond = typeof property === 'object' && typeof getPropertyConditionMeta === 'function'
+                        ? getPropertyConditionMeta(property.conditionState)
+                        : null;
+                      return `
                       <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #f1f5f9;padding-top:3px;">
-                        <span style="min-width:0;">🏠 ${typeof property === 'object' ? property.name || 'Propiedad' : property}</span>
+                        <span style="min-width:0;">🏠 ${typeof property === 'object' ? property.name || 'Propiedad' : property}${cond && cond.id !== 'normal' ? ` <span style="font-size:.55rem;font-weight:700;color:${cond.color};">(${cond.label})</span>` : ''}</span>
                         <strong style="flex-shrink:0;">$${Number(typeof property === 'object' ? property.value : 0).toLocaleString('es-CL')}</strong>
-                      </div>`).join('')}
-                    ${vehicles.map(vehicle => `
+                      </div>`;
+                    }).join('')}
+                    ${vehicles.map(vehicle => {
+                      if (typeof vehicle === 'object' && typeof syncVehicleValuation === 'function') syncVehicleValuation(vehicle);
+                      const dmg = typeof vehicle === 'object' && vehicle.damageState && vehicle.damageState !== 'none' && typeof getVehicleDamageMeta === 'function'
+                        ? getVehicleDamageMeta(vehicle.damageState)
+                        : null;
+                      const usageTag = typeof vehicle === 'object' && vehicle.usageLabel ? ` · ${vehicle.usageLabel}` : '';
+                      return `
                       <div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #f1f5f9;padding-top:3px;">
-                        <span style="min-width:0;">🚗 ${typeof vehicle === 'object' ? vehicle.name || 'Vehículo' : vehicle}</span>
+                        <span style="min-width:0;">${typeof vehicle === 'object' && vehicle.icon ? vehicle.icon : '🚗'} ${typeof vehicle === 'object' ? vehicle.name || 'Vehículo' : vehicle}<span style="font-size:.55rem;color:#64748b;">${usageTag}</span>${dmg ? ` <span style="font-size:.55rem;font-weight:700;color:${dmg.color};">(${dmg.label})</span>` : ''}</span>
                         <strong style="flex-shrink:0;">$${Number(typeof vehicle === 'object' ? vehicle.value : 0).toLocaleString('es-CL')}</strong>
-                      </div>`).join('')}
+                      </div>`;
+                    }).join('')}
                   </div>
                 ` : '<div style="font-size:.62rem;color:#94a3b8;font-style:italic;margin-top:3px;">Sin bienes raíces ni vehículos registrados ($0)</div>'}
               </div>

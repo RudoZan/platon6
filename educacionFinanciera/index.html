@@ -35,7 +35,8 @@
       <div class="topbar-actions">
         <p class="simulation-date" id="slide-top-date">01 de enero <span>Año 1</span></p>
         <div class="menu-wrap">
-          <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="top-menu">
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"
+            aria-controls="top-menu">
             <span></span><span></span><span></span>
           </button>
           <div class="top-menu" id="top-menu" hidden>
@@ -59,11 +60,14 @@
         <div class="welcome-panel">
           <h1 id="welcome-title">Simulador de<br><span>decisiones financieras</span></h1>
           <p class="welcome-lead">Experimenta el impacto de tus decisiones.</p>
-          <p class="welcome-copy">Vive de manera interactiva cómo tus decisiones financieras influyen tanto en tu dinero como en tu bienestar personal.</p>
-          <div class="panel-rule" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="welcome-copy">Vive de manera interactiva cómo tus decisiones financieras influyen tanto en tu dinero
+            como en tu bienestar personal.</p>
+          <div class="panel-rule" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span>
+          </div>
           <blockquote>
             <span class="quote-mark" aria-hidden="true">“</span>
-            <p>La riqueza no es un fin en sí misma, sino un medio para tener la libertad de llevar el tipo de vida que valoramos.</p>
+            <p>La riqueza no es un fin en sí misma, sino un medio para tener la libertad de llevar el tipo de vida que
+              valoramos.</p>
             <cite>Amartya Sen <span>·</span> 2000</cite>
           </blockquote>
         </div>
@@ -88,7 +92,9 @@
 
         <!-- Tarjeta de Intereses (Listado Sencillo de Categorías y 25 Estrellas) -->
         <div class="glass-card setup-tab-card">
-          <p class="setup-section-instruction">Marca con estrellas las actividades y aspectos que te motivan y te hacen sentir bien. Distribuye hasta 25 estrellas (no es necesario ocuparlas todas). Pincha las estrellas para agregar o quitar.</p>
+          <p class="setup-section-instruction">Marca con estrellas las actividades y aspectos que te motivan y te hacen
+            sentir bien. Distribuye hasta 25 estrellas (no es necesario ocuparlas todas). Pincha las estrellas para
+            agregar o quitar.</p>
           <!-- Listado único de categorías -->
           <div class="categories-single-list" id="cats-list">
             <!-- Renderizado dinámico con JS -->
@@ -128,7 +134,10 @@
         </div>
 
         <div class="glass-card setup-tab-card">
-          <p class="setup-section-instruction">Elige las opciones de vivienda, trabajo y transporte que más te acomodan. <strong>Selecciona 2 en cada caso</strong>: no refleja tu situación actual, sino lo que prefieres o valoras más.</p>
+          <p class="setup-section-instruction">Elige las opciones de vivienda, trabajo y transporte que más te acomodan.
+            <strong>Selecciona 2 en cada caso</strong>: no refleja tu situación actual, sino lo que prefieres o valoras
+            más.
+          </p>
           <!-- 1. Vivienda (4 opciones) -->
           <div class="anchor-block block-home" style="margin-top: 1px;">
             <div class="anchor-block-title">
@@ -149,7 +158,8 @@
                   <div class="anchor-cost">Cerca de servicios y transporte.</div>
                 </div>
               </div>
-              <div class="anchor-option" onclick="selectAnchor('home', 2, this, 'Casa o departamento en vida de barrio')">
+              <div class="anchor-option"
+                onclick="selectAnchor('home', 2, this, 'Casa o departamento en vida de barrio')">
                 <div class="anchor-icon">🏡</div>
                 <div class="anchor-text-block">
                   <div class="anchor-name">Casa o departamento en vida de barrio</div>
@@ -348,7 +358,8 @@
         </button>
 
         <!-- 3. Comercio y Servicios -->
-        <button class="hud-dock-tab tab-comercio" onclick="selectHudTab('comercio')" id="tab-comercio" title="Comercio y Servicios">
+        <button class="hud-dock-tab tab-comercio" onclick="selectHudTab('comercio')" id="tab-comercio"
+          title="Comercio y Servicios">
           <div class="dock-icon-box icon-comercio">
             <span>🛍️</span>
           </div>
@@ -373,7 +384,8 @@
         </button>
 
         <!-- 6. Asesor Financiero -->
-        <button class="hud-dock-tab tab-asesor" onclick="selectHudTab('asesor')" id="tab-asesor" title="Asesor Financiero">
+        <button class="hud-dock-tab tab-asesor" onclick="selectHudTab('asesor')" id="tab-asesor"
+          title="Asesor Financiero">
           <div class="dock-icon-box icon-asesor">
             <span>🧭</span>
           </div>
@@ -399,6 +411,7 @@
   <script src="js/ui-banco-seguros.js"></script>
   <script src="js/ui-inversiones.js"></script>
   <script src="js/ui-corredora.js"></script>
+  <script src="js/ui-comercio.js"></script>
   <script src="js/ui-personal.js"></script>
 </body>
 

@@ -3699,9 +3699,15 @@
     const RANDOM_EVENT_CATALOG = [
       { id: 'vivienda_dano_grave', label: 'Daño grave en vivienda propia' },
       { id: 'vivienda_dano_leve', label: 'Deterioro en vivienda propia' },
+      { id: 'vehiculo_dano_menor', label: 'Daño menor en vehículo propio' },
+      { id: 'vehiculo_dano_grave', label: 'Daño grave en vehículo propio' },
       { id: 'clonacion_debito', label: 'Clonación de tarjeta débito (Ley 21.234)' },
       { id: 'asalto_cajero', label: 'Asalto en cajero / giro bajo intimidación' },
       { id: 'urgencia_medica', label: 'Urgencia médica' },
+      { id: 'salud_molestia_leve', label: 'Molestia leve de salud' },
+      { id: 'salud_molestia_grave', label: 'Molestia grave de salud' },
+      { id: 'mascota_enferma', label: 'Enfermedad de mascota' },
+      { id: 'mascota_embarazada', label: 'Embarazo de mascota' },
       { id: 'restaurante_exclusivo', label: 'Cuenta sorpresa en restaurante exclusivo' },
       { id: 'pasajes_luna_miel', label: 'Pasajes luna de miel' },
       { id: 'computador_danado', label: 'Reposición de computador' },
@@ -3764,10 +3770,20 @@
 
     function getEligibleRandomEventIds() {
       const hasOwnedProps = Array.isArray(state.assets.properties) && state.assets.properties.length > 0;
+      const hasOwnedVehicles = Array.isArray(state.assets.vehicles) && state.assets.vehicles.length > 0;
+      const hasHealthySickablePet = Array.isArray(state.assets.pets) && state.assets.pets.some(p =>
+        p && !p.sick && (p.canGetSick === true || p.species === 'perro' || p.species === 'gato')
+      );
+      const hasEligiblePregnantPet = Array.isArray(state.assets.pets) && state.assets.pets.some(p =>
+        p && !p.pregnancy && (typeof isPetFemaleDogOrCat === 'function' ? isPetFemaleDogOrCat(p) : false)
+      );
       const hasCCFunds = Boolean(getActiveCuentaCorrienteWithBalance());
       return RANDOM_EVENT_CATALOG
         .filter(ev => {
           if (ev.id === 'vivienda_dano_grave' || ev.id === 'vivienda_dano_leve') return hasOwnedProps;
+          if (ev.id === 'vehiculo_dano_menor' || ev.id === 'vehiculo_dano_grave') return hasOwnedVehicles;
+          if (ev.id === 'mascota_enferma') return hasHealthySickablePet;
+          if (ev.id === 'mascota_embarazada') return hasEligiblePregnantPet;
           if (ev.id === 'clonacion_debito' || ev.id === 'asalto_cajero') return hasCCFunds;
           return true;
         })
@@ -3874,6 +3890,50 @@
       );
     }
 
+    function resolveVehicleDamageEvent(vehicleId, isGrave, repairNow, netCost, totalCost, insuranceLabel) {
+      const vehicles = Array.isArray(state.assets.vehicles) ? state.assets.vehicles : [];
+      const vehicle = vehicles.find(v => v && v.id === vehicleId);
+      const sourceId = document.getElementById('random-event-source-select')?.value || 'cash';
+      closeBancoModal();
+      if (!vehicle) return;
+
+      if (repairNow) {
+        if (typeof payObligatoryExpense === 'function') {
+          payObligatoryExpense({
+            amount: netCost,
+            sourceId,
+            detail: `Reparación ${isGrave ? 'daño grave' : 'daño menor'} — ${vehicle.name}${insuranceLabel ? ` (${insuranceLabel})` : ''}`
+          });
+        }
+        if (typeof updateHUD === 'function') updateHUD();
+        alertUpcomingBankFeature(
+          '🔧 Vehículo reparado',
+          `Reparaste <strong>${vehicle.name}</strong>${insuranceLabel ? ` con cobertura de <strong>${insuranceLabel}</strong> (pagaste $${netCost.toLocaleString('es-CL')} de $${totalCost.toLocaleString('es-CL')})` : ` por $${netCost.toLocaleString('es-CL')}`}.`
+        );
+        return;
+      }
+
+      const currentDamage = vehicle.damageState || 'none';
+      const targetDamage = isGrave
+        ? 'grave'
+        : (currentDamage === 'grave' ? 'grave' : 'minor');
+      const repairEstimate = targetDamage === 'grave'
+        ? Math.max(totalCost, Number(vehicle.pendingRepairCost) || 0)
+        : totalCost;
+      if (typeof setVehicleDamageState === 'function') {
+        setVehicleDamageState(vehicle.id, targetDamage, repairEstimate);
+      } else {
+        vehicle.damageState = targetDamage;
+        vehicle.pendingRepairCost = repairEstimate;
+      }
+      if (typeof updateHUD === 'function') updateHUD();
+      const dmgMeta = typeof getVehicleDamageMeta === 'function' ? getVehicleDamageMeta(targetDamage) : { badgeText: targetDamage };
+      alertUpcomingBankFeature(
+        '🚗 Daño pendiente en vehículo',
+        `<strong>${vehicle.name}</strong> quedó con estado <strong>${dmgMeta.badgeText}</strong>. Puedes llevarlo a <strong>Comercio y Servicios → Mecánico</strong> cuando quieras repararlo.`
+      );
+    }
+
     function claimFraudRefundAction(mode, amount, accountId) {
       closeBancoModal();
       const isLaw = mode === 'ley_fraudes';
@@ -3909,11 +3969,6 @@
         const coveredAmount = insMatch ? Math.round(totalCost * insMatch.coveragePct) : 0;
         const netCost = Math.max(0, totalCost - coveredAmount);
         const safeInsLabel = insMatch ? insMatch.label.replace(/'/g, '') : '';
-        const noRepairDesc = isGrave
-          ? 'pasará a estado <strong>Grandes deterioros (-15%)</strong>'
-          : (property.conditionState === 'grandes_deterioros'
-            ? 'se mantendrá en <strong>Grandes deterioros (-15%)</strong>'
-            : 'pasará a estado <strong>Leves deterioros (-5%)</strong>');
 
         openRandomEventModal({
           icon: isGrave ? '🏚️' : '🔧',
@@ -3927,7 +3982,7 @@
             ${insMatch
               ? `<div style="margin-top:7px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #86efac;color:#065f46;font-size:0.63rem;">🛡️ <strong>${insMatch.label} activo:</strong> cubre el 80% ($${coveredAmount.toLocaleString('es-CL')}). Solo pagas <strong>$${netCost.toLocaleString('es-CL')}</strong> de deducible.</div>`
               : `<div style="margin-top:7px;padding:7px 9px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.63rem;">No cuentas con seguro aplicable vigente para esta propiedad.</div>`}
-            <div style="margin-top:7px;font-size:0.63rem;color:#475569;">Si decides no arreglarla, la propiedad ${noRepairDesc}.</div>
+            <div style="margin-top:7px;font-size:0.63rem;color:#475569;">Si no la arreglas ahora, podrás repararla después en <strong>Reparaciones del hogar</strong>.</div>
           `,
           extraHtml: `
             <div style="margin-top:8px;">
@@ -3943,6 +3998,53 @@
           `
         });
         store.history.push({ eventId, date: dateStamp, amount: netCost, totalCost, propertyId: property.id });
+        return true;
+      }
+
+      if (eventId === 'vehiculo_dano_menor' || eventId === 'vehiculo_dano_grave') {
+        const vehicles = Array.isArray(state.assets.vehicles) ? state.assets.vehicles : [];
+        if (!vehicles.length) return false;
+        const vehIdx = Math.floor(Math.random() * vehicles.length);
+        const vehicle = vehicles[vehIdx];
+        const isGrave = eventId === 'vehiculo_dano_grave';
+        const totalCost = isGrave
+          ? randomRoundedAmount(900000, 2200000, 10000)
+          : randomRoundedAmount(180000, 450000, 10000);
+        const insMatch = typeof findApplicableVehicleInsurance === 'function'
+          ? findApplicableVehicleInsurance(vehicle, vehIdx)
+          : null;
+        const coveredAmount = insMatch ? Math.round(totalCost * insMatch.coveragePct) : 0;
+        const netCost = Math.max(0, totalCost - coveredAmount);
+        const safeInsLabel = insMatch ? insMatch.label.replace(/'/g, '') : '';
+
+        openRandomEventModal({
+          icon: isGrave ? '💥' : '🔧',
+          title: isGrave ? 'Daño grave en tu vehículo' : 'Daño menor en tu vehículo',
+          subtitle: vehicle.name,
+          headerBg: isGrave ? 'linear-gradient(135deg, #b91c1c 0%, #991b1b 100%)' : 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
+          borderColor: isGrave ? '#ef4444' : '#f59e0b',
+          bodyHtml: `
+            Tu vehículo <strong>${vehicle.name}</strong> sufrió un <strong>${isGrave ? 'daño grave' : 'daño menor'}</strong>.<br/>
+            El costo de reparación en taller es de <strong>$${totalCost.toLocaleString('es-CL')}</strong>.
+            ${insMatch
+              ? `<div style="margin-top:7px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #86efac;color:#065f46;font-size:0.63rem;">🛡️ <strong>${insMatch.label} activo:</strong> cubre el 80% ($${coveredAmount.toLocaleString('es-CL')}). Solo pagas <strong>$${netCost.toLocaleString('es-CL')}</strong>.</div>`
+              : `<div style="margin-top:7px;padding:7px 9px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.63rem;">No cuentas con Seguro Automotriz activo para este vehículo.</div>`}
+            <div style="margin-top:7px;font-size:0.63rem;color:#475569;">Si no lo reparas ahora podrás arreglarlo después en <strong>Mecánico</strong>.</div>
+          `,
+          extraHtml: `
+            <div style="margin-top:8px;">
+              <label for="random-event-source-select" style="display:block;font-size:0.62rem;font-weight:700;color:#334155;margin-bottom:3px;">Pagar arreglo desde:</label>
+              <select id="random-event-source-select" style="width:100%;padding:7px 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:0.66rem;font-weight:700;">
+                ${getRandomEventPaymentOptionsHtml()}
+              </select>
+            </div>
+          `,
+          buttonsHtml: `
+            <button type="button" onclick="resolveVehicleDamageEvent('${vehicle.id}', ${isGrave}, false, ${netCost}, ${totalCost}, '${safeInsLabel}')" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:0.68rem;font-weight:700;cursor:pointer;">Ir después al mecánico</button>
+            <button type="button" onclick="resolveVehicleDamageEvent('${vehicle.id}', ${isGrave}, true, ${netCost}, ${totalCost}, '${safeInsLabel}')" style="flex:1.35;padding:8px;border:0;border-radius:6px;background:#0369a1;color:#fff;font-size:0.69rem;font-weight:800;cursor:pointer;">Reparar ahora ($${netCost.toLocaleString('es-CL')})</button>
+          `
+        });
+        store.history.push({ eventId, date: dateStamp, amount: netCost, totalCost, vehicleId: vehicle.id });
         return true;
       }
 
@@ -4006,6 +4108,191 @@
             : `<button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:0;border-radius:6px;background:#334155;color:#fff;font-size:0.70rem;font-weight:800;cursor:pointer;">Entendido</button>`
         });
         store.history.push({ eventId, date: dateStamp, amount: stolen, insured: hasFraude });
+        return true;
+      }
+
+      if (eventId === 'salud_molestia_leve' || eventId === 'salud_molestia_grave') {
+        const isGrave = eventId === 'salud_molestia_grave';
+        const penalty = isGrave ? 40 : 10;
+        const hospitalCost = randomRoundedAmount(50000, 600000, 10000);
+        const needsMedicine = Math.random() < 0.75; // 3 de 4 veces requiere receta; 1 de 4 mejora de inmediato
+        const medicineCost = randomRoundedAmount(2000, 120000, 1000);
+        const medicineInsuranceCoveragePct = (50 + Math.floor(Math.random() * 11) * 5) / 100; // 50% a 100%
+
+        if (!Array.isArray(state.wellbeing.healthConditions)) state.wellbeing.healthConditions = [];
+        const condition = {
+          id: `health_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          severity: isGrave ? 'grave' : 'leve',
+          label: isGrave ? 'Molestia grave de salud' : 'Molestia leve de salud',
+          initialPenalty: penalty,
+          currentPenalty: penalty,
+          status: 'pending_hospital',
+          hospitalCost,
+          needsMedicine,
+          medicineCost,
+          medicineInsuranceCoveragePct,
+          createdAt: dateStamp
+        };
+        state.wellbeing.healthConditions.push(condition);
+        if (typeof updateHUD === 'function') updateHUD();
+
+        const hasSalud = hasActiveSaludInsurance();
+        const netHospitalCost = hasSalud ? Math.round(hospitalCost * 0.10) : hospitalCost;
+        const hasCard = Boolean(state.finances?.creditCard);
+        const cardOption = hasCard && typeof getCreditCardAvailableLimit === 'function'
+          ? `<option value="tarjeta_credito">💳 Tarjeta de Crédito (Cupo: $${getCreditCardAvailableLimit().toLocaleString('es-CL')})</option>`
+          : '';
+
+        openRandomEventModal({
+          icon: isGrave ? '🚑' : '🤒',
+          title: isGrave ? 'Molestia grave de salud' : 'Molestia leve de salud',
+          subtitle: 'Atención en Hospital y Urgencia',
+          headerBg: isGrave ? 'linear-gradient(135deg, #b91c1c 0%, #991b1b 100%)' : 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
+          borderColor: isGrave ? '#ef4444' : '#f59e0b',
+          bodyHtml: `
+            Presentas una <strong>${isGrave ? 'molestia grave de salud' : 'molestia leve de salud'}</strong> que afecta tu Bienestar mientras no la resuelvas.<br/>
+            La atención en <strong>Hospital y Urgencia</strong> cuesta <strong>$${hospitalCost.toLocaleString('es-CL')}</strong>.
+            ${hasSalud
+              ? `<div style="margin-top:7px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #86efac;color:#065f46;font-size:0.63rem;">🛡️ <strong>Seguro de Salud Complementario activo:</strong> cubre el 90% de la atención. Solo pagas <strong>$${netHospitalCost.toLocaleString('es-CL')}</strong> (10%).</div>`
+              : `<div style="margin-top:7px;padding:7px 9px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.63rem;">Sin Seguro de Salud Complementario: pagas el 100% de la atención (<strong>$${netHospitalCost.toLocaleString('es-CL')}</strong>).</div>`}
+            <div style="margin-top:7px;font-size:0.62rem;color:#475569;">Puedes atenderte de inmediato o ir después a <strong>Comercio y Servicios → Hospital y Urgencia</strong>.</div>
+          `,
+          extraHtml: `
+            <div style="margin-top:8px;">
+              <label for="random-event-source-select" style="display:block;font-size:0.62rem;font-weight:700;color:#334155;margin-bottom:3px;">Pagar atención desde:</label>
+              <select id="random-event-source-select" style="width:100%;padding:7px 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:0.66rem;font-weight:700;">
+                ${getRandomEventPaymentOptionsHtml()}
+                ${cardOption}
+              </select>
+            </div>
+          `,
+          buttonsHtml: `
+            <button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:0.68rem;font-weight:700;cursor:pointer;">Ir después al Hospital</button>
+            <button type="button" onclick="attendHealthConditionFromEvent('${condition.id}')" style="flex:1.4;padding:8px;border:0;border-radius:6px;background:#0369a1;color:#fff;font-size:0.69rem;font-weight:800;cursor:pointer;">Atenderse ahora ($${netHospitalCost.toLocaleString('es-CL')})</button>
+          `
+        });
+        store.history.push({ eventId, date: dateStamp, amount: netHospitalCost, totalCost: hospitalCost, conditionId: condition.id });
+        return true;
+      }
+
+      if (eventId === 'mascota_enferma') {
+        const eligiblePets = (Array.isArray(state.assets.pets) ? state.assets.pets : []).filter(p =>
+          p && !p.sick && (p.canGetSick === true || p.species === 'perro' || p.species === 'gato')
+        );
+        if (!eligiblePets.length) return false;
+        const pet = eligiblePets[Math.floor(Math.random() * eligiblePets.length)];
+        const illnesses = [
+          'Gastroenteritis aguda',
+          'Infección urinaria',
+          'Otitis severa',
+          'Infección respiratoria',
+          'Lesión articular',
+          'Intoxicación alimentaria'
+        ];
+        const illnessTitle = illnesses[Math.floor(Math.random() * illnesses.length)];
+        const vetCost = randomRoundedAmount(35000, 280000, 5000);
+        pet.sick = true;
+        pet.illness = { title: illnessTitle, vetCost, diagnosedAt: dateStamp };
+        if (typeof updateHUD === 'function') updateHUD();
+
+        const penaltyPerPet = typeof getSickPetPenaltyPerPet === 'function' ? getSickPetPenaltyPerPet() : 4;
+        const stars = typeof getInterestStars === 'function' ? getInterestStars('mascotas') : 1;
+        const hasCard = Boolean(state.finances?.creditCard);
+        const cardOption = hasCard && typeof getCreditCardAvailableLimit === 'function'
+          ? `<option value="tarjeta_credito">💳 Tarjeta de Crédito (Cupo: $${getCreditCardAvailableLimit().toLocaleString('es-CL')})</option>`
+          : '';
+        const petLabel = pet.typeLabel && pet.typeLabel !== pet.name ? `${pet.name} (${pet.typeLabel})` : pet.name;
+
+        openRandomEventModal({
+          icon: pet.icon || '🐾',
+          title: 'Tu mascota se enfermó',
+          subtitle: petLabel,
+          headerBg: 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
+          borderColor: '#f59e0b',
+          bodyHtml: `
+            Tu mascota <strong>${petLabel}</strong> presentó <strong>${illnessTitle}</strong> y necesita atención veterinaria.<br/>
+            El costo de la consulta y tratamiento es de <strong>$${vetCost.toLocaleString('es-CL')}</strong>.
+            <div style="margin-top:7px;font-size:0.62rem;color:#475569;">Puedes llevarla ahora al veterinario o atenderla más adelante en <strong>Comercio y Servicios → Veterinario y albergue de adopciones</strong>.</div>
+          `,
+          extraHtml: `
+            <div style="margin-top:8px;">
+              <label for="random-event-source-select" style="display:block;font-size:0.62rem;font-weight:700;color:#334155;margin-bottom:3px;">Pagar atención desde:</label>
+              <select id="random-event-source-select" style="width:100%;padding:7px 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:0.66rem;font-weight:700;">
+                ${getRandomEventPaymentOptionsHtml()}
+                ${cardOption}
+              </select>
+            </div>
+          `,
+          buttonsHtml: `
+            <button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:0.68rem;font-weight:700;cursor:pointer;">Ir después al veterinario</button>
+            <button type="button" onclick="attendSickPetFromEvent('${pet.id}')" style="flex:1.4;padding:8px;border:0;border-radius:6px;background:#0369a1;color:#fff;font-size:0.69rem;font-weight:800;cursor:pointer;">Llevar ahora ($${vetCost.toLocaleString('es-CL')})</button>
+          `
+        });
+        store.history.push({ eventId, date: dateStamp, amount: vetCost, petId: pet.id });
+        return true;
+      }
+
+      if (eventId === 'mascota_embarazada') {
+        const eligibleFemales = (Array.isArray(state.assets.pets) ? state.assets.pets : []).filter(p =>
+          p && !p.pregnancy && (typeof isPetFemaleDogOrCat === 'function' ? isPetFemaleDogOrCat(p) : false)
+        );
+        if (!eligibleFemales.length) return false;
+        const pet = eligibleFemales[Math.floor(Math.random() * eligibleFemales.length)];
+        const offspringCount = 1 + Math.floor(Math.random() * 4); // 1 a 4 crías
+        const daysUntilBirth = 15 + Math.floor(Math.random() * 26); // 15 a 40 días
+        const curDate = {
+          year: Number(state.simulation?.year) || 1,
+          month: Number(state.simulation?.month) || 0,
+          day: Number(state.simulation?.day) || 1
+        };
+        const dueDate = typeof addSimulationDays === 'function'
+          ? addSimulationDays(curDate, daysUntilBirth)
+          : { year: curDate.year, month: curDate.month, day: Math.min(28, curDate.day + 20) };
+        const checkupCost = randomRoundedAmount(12000, 30000, 1000);
+
+        pet.pregnancy = {
+          offspringCount,
+          dueDate,
+          checkupCost,
+          checkedAtVet: false,
+          diagnosedAt: dateStamp
+        };
+        if (typeof updateHUD === 'function') updateHUD();
+
+        const speciesWord = pet.species === 'gato' ? 'gata' : 'perra';
+        const penaltyPerPet = typeof getSickPetPenaltyPerPet === 'function' ? getSickPetPenaltyPerPet() : 4;
+        const stars = typeof getInterestStars === 'function' ? getInterestStars('mascotas') : 1;
+        const hasCard = Boolean(state.finances?.creditCard);
+        const cardOption = hasCard && typeof getCreditCardAvailableLimit === 'function'
+          ? `<option value="tarjeta_credito">💳 Tarjeta de Crédito (Cupo: $${getCreditCardAvailableLimit().toLocaleString('es-CL')})</option>`
+          : '';
+
+        openRandomEventModal({
+          icon: pet.icon || '🐾',
+          title: '¡Sorpresa! Mascota embarazada',
+          subtitle: pet.name,
+          headerBg: 'linear-gradient(135deg, #db2777 0%, #9d174d 100%)',
+          borderColor: '#ec4899',
+          bodyHtml: `
+            ¡Sorpresa! Tu ${speciesWord} <strong>${pet.name}</strong> está embarazada. Llévala a un control veterinario.<br/>
+            El costo del control veterinario es de <strong>$${checkupCost.toLocaleString('es-CL')}</strong>.
+            <div style="margin-top:7px;font-size:0.62rem;color:#475569;">Puedes llevarla ahora al control o más adelante en <strong>Comercio y Servicios → Veterinario y albergue de adopciones</strong>.</div>
+          `,
+          extraHtml: `
+            <div style="margin-top:8px;">
+              <label for="random-event-source-select" style="display:block;font-size:0.62rem;font-weight:700;color:#334155;margin-bottom:3px;">Pagar control desde:</label>
+              <select id="random-event-source-select" style="width:100%;padding:7px 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:0.66rem;font-weight:700;">
+                ${getRandomEventPaymentOptionsHtml()}
+                ${cardOption}
+              </select>
+            </div>
+          `,
+          buttonsHtml: `
+            <button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:0.68rem;font-weight:700;cursor:pointer;">Ir después al veterinario</button>
+            <button type="button" onclick="attendPetPregnancyFromEvent('${pet.id}')" style="flex:1.4;padding:8px;border:0;border-radius:6px;background:#be185d;color:#fff;font-size:0.69rem;font-weight:800;cursor:pointer;">Llevar a control ($${checkupCost.toLocaleString('es-CL')})</button>
+          `
+        });
+        store.history.push({ eventId, date: dateStamp, amount: checkupCost, petId: pet.id, offspringCount, dueDate });
         return true;
       }
 
@@ -4161,6 +4448,7 @@
       processDailyTermDeposits();
       if (typeof processDailyCourseEvents === 'function') processDailyCourseEvents();
       processDailyRandomEvents();
+      if (typeof processDailyHealthRecovery === 'function') processDailyHealthRecovery();
       if (typeof syncInvestedTotal === 'function') syncInvestedTotal();
       if (typeof updateHUD === 'function') updateHUD();
     }
@@ -4196,6 +4484,8 @@
       processMonthlySavingsInterest();
       if (typeof processMonthlyInvestmentEvents === 'function') processMonthlyInvestmentEvents();
       if (typeof processMonthlyCorredoraAppreciation === 'function') processMonthlyCorredoraAppreciation();
+      if (typeof processMonthlyComercioVehicles === 'function') processMonthlyComercioVehicles();
+      if (typeof processMonthlyActivitySubscriptions === 'function') processMonthlyActivitySubscriptions();
       if (typeof processMonthlyCorredoraPayments === 'function') processMonthlyCorredoraPayments();
       if (typeof processMonthlyCorredoraRentals === 'function') processMonthlyCorredoraRentals();
       processMonthlyBankCharges();

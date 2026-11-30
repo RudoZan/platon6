@@ -1063,7 +1063,7 @@
       }
 
       if (missingReqs.length === 0) {
-        // CUMPLE REQUISITOS: Pide confirmar aceptación del empleo
+        // CUMPLE REQUISITOS: Freelance confirma directo; empleo dependiente pasa a entrevista de trabajo
         modalRoot.innerHTML = `
           <div class="job-modal-backdrop" onclick="if(event.target === this) closeJobModal()">
             <div class="job-modal-card success-card">
@@ -1071,7 +1071,7 @@
                 <div class="job-modal-icon-badge success-badge">✓</div>
                 <div>
                   <div class="job-modal-title">${job.hasCourseReq || job.hasExpReq ? '¡Cumples con los Requisitos!' : 'Postulación Disponible'}</div>
-                  <div class="job-modal-subtitle">${job.hasCourseReq || job.hasExpReq ? 'Postulación aprobada por el empleador' : 'Este puesto no exige requisitos previos de entrada'}</div>
+                  <div class="job-modal-subtitle">${job.isFreelance ? 'Actividad independiente disponible' : 'Postulación lista para entrevista laboral'}</div>
                 </div>
               </div>
 
@@ -1120,10 +1120,10 @@
 
                 <div style="text-align: center; margin: 9px 0 6px 0;">
                   <div style="font-size: 0.76rem; font-weight: 800; color: #0f172a;">
-                    ${job.isFreelance ? '¿Confirmas que deseas trabajar como independiente?' : '¿Confirmas que aceptas este puesto de trabajo?'}
+                    ${job.isFreelance ? '¿Confirmas que deseas trabajar como independiente?' : '¿Deseas realizar la entrevista de trabajo?'}
                   </div>
                   <div style="font-size: 0.63rem; color: #64748b; margin-top: 2px;">
-                    ${job.isFreelance ? 'Al confirmar, comenzarás a trabajar por cuenta propia.' : 'Al aceptar, se firmará tu contratación y se actualizarán tus ingresos.'}
+                    ${job.isFreelance ? 'Al confirmar, comenzarás a trabajar por cuenta propia.' : 'Tu desempeño en la entrevista dependerá de tu nivel actual de bienestar.'}
                   </div>
                 </div>
 
@@ -1134,9 +1134,15 @@
                 ` : ''}
 
                 <div style="display: flex; gap: 8px; margin-top: 10px;">
-                  <button type="button" class="btn-job-modal-confirm" onclick="confirmJobAcceptance('${job.id}')">
-                    ${job.isFreelance ? 'Confirmo' : 'Aceptar Empleo'}
-                  </button>
+                  ${job.isFreelance ? `
+                    <button type="button" class="btn-job-modal-confirm" onclick="confirmJobAcceptance('${job.id}')">
+                      Confirmo
+                    </button>
+                  ` : `
+                    <button type="button" class="btn-job-modal-confirm" onclick="runJobInterview('${job.id}')">
+                      Hacer la entrevista de trabajo
+                    </button>
+                  `}
                   <button type="button" class="btn-job-modal-cancel" onclick="closeJobModal()">
                     Cancelar
                   </button>
@@ -1182,6 +1188,120 @@
 
                 <div style="font-size: 0.63rem; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px; line-height: 1.35; margin-bottom: 10px;">
                   💡 <strong>¿Cómo cumplir los requisitos?</strong> Puedes obtener la certificación de un curso en la sección de <strong>Capacitación</strong> y adquirir experiencia laboral previa postulando a opciones sin requisitos de entrada (Gestión Comercial, Freelance o Apoyo Operativo).
+                </div>
+
+                <button type="button" class="btn-job-modal-close" onclick="closeJobModal()">
+                  Entendido
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function getJobInterviewHiringRule(job) {
+      if (!job || job.isFreelance || job.id === 'job_op5' || job.id === 'job_op6') {
+        return { minScore: 0, requiredLevel: null };
+      }
+      if (job.id === 'job_op1' || job.id === 'job_op2') {
+        // Directivo y Especializado: no contratan con Deficiente o menos (score <= 17)
+        return { minScore: 18, requiredLevel: 'Regular' };
+      }
+      if (job.id === 'job_op3' || job.id === 'job_op4') {
+        // Operativa y Comercial: no contratan con Paupérrimo o menos (score <= 13)
+        return { minScore: 14, requiredLevel: 'Deficiente' };
+      }
+      return { minScore: 0, requiredLevel: null };
+    }
+
+    function evaluateJobInterview(job) {
+      const wellbeingTotal = typeof getWellbeingBreakdown === 'function'
+        ? getWellbeingBreakdown().total
+        : Math.max(0, Math.min(100, Number(state.wellbeing?.mentalPeace) || 0));
+      const rawScore = Math.round(wellbeingTotal * 0.36);
+      const level = rawScore >= 34 ? 'Excepcional'
+        : rawScore >= 30 ? 'Destacable'
+          : rawScore >= 26 ? 'Bueno'
+            : rawScore >= 22 ? 'Satisfactorio'
+              : rawScore >= 18 ? 'Regular'
+                : rawScore >= 14 ? 'Deficiente'
+                  : rawScore >= 10 ? 'Paupérrimo'
+                    : 'Muy bajo';
+      const rule = getJobInterviewHiringRule(job);
+      const passed = rawScore >= rule.minScore;
+      return { rawScore, level, passed, requiredLevel: rule.requiredLevel };
+    }
+
+    function runJobInterview(jobId) {
+      const job = jobOffersData.find(j => j.id === jobId);
+      const modalRoot = document.getElementById('job-modal-root');
+      if (!job || !modalRoot) return;
+
+      const result = evaluateJobInterview(job);
+      const levelColor = result.rawScore >= 26 ? '#047857'
+        : result.rawScore >= 18 ? '#0369a1'
+          : result.rawScore >= 14 ? '#b45309'
+            : '#b91c1c';
+
+      if (result.passed) {
+        const passedLabel = result.rawScore <= 21 ? 'Aceptable' : result.level;
+        const passedColor = result.rawScore <= 21 ? '#0369a1' : levelColor;
+        modalRoot.innerHTML = `
+          <div class="job-modal-backdrop" onclick="if(event.target === this) closeJobModal()">
+            <div class="job-modal-card success-card">
+              <div class="job-modal-header">
+                <div class="job-modal-icon-badge success-badge">✓</div>
+                <div>
+                  <div class="job-modal-title">¡Entrevista superada!</div>
+                  <div class="job-modal-subtitle">${job.icon} ${job.name}</div>
+                </div>
+              </div>
+
+              <div class="job-modal-body">
+                <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.72rem; color: #166534; line-height: 1.45;">
+                  Tu desempeño en la entrevista fue <strong style="color: ${passedColor};">${passedLabel}</strong>.<br/>
+                  La empresa decidió avanzar con tu contratación para el cargo de <strong>${job.name}</strong>.
+                </div>
+
+                ${state.work.currentJob ? `
+                  <div style="font-size: 0.62rem; color: #b45309; background: #fffbeb; border: 1px solid #fef3c7; border-radius: 6px; padding: 5px 7px; text-align: center; margin-bottom: 8px;">
+                    ⚠️ Nota: Al aceptar, este empleo reemplazará tu ocupación actual (<em>${state.work.currentJob.name}</em>).
+                  </div>
+                ` : ''}
+
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                  <button type="button" class="btn-job-modal-confirm" onclick="confirmJobAcceptance('${job.id}')">
+                    Aceptar empleo
+                  </button>
+                  <button type="button" class="btn-job-modal-cancel" onclick="closeJobModal()">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        modalRoot.innerHTML = `
+          <div class="job-modal-backdrop" onclick="if(event.target === this) closeJobModal()">
+            <div class="job-modal-card reject-card">
+              <div class="job-modal-header">
+                <div class="job-modal-icon-badge reject-badge">✕</div>
+                <div>
+                  <div class="job-modal-title" style="color: #b91c1c;">Entrevista no superada</div>
+                  <div class="job-modal-subtitle">${job.icon} ${job.name}</div>
+                </div>
+              </div>
+
+              <div class="job-modal-body">
+                <div style="background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.72rem; color: #7f1d1d; line-height: 1.45;">
+                  Tu desempeño en la entrevista fue <strong style="color: ${levelColor};">${result.level}</strong>.<br/>
+                  Lamentamos esta situación, pero no dudes en volver a postular cuando te sientas en condiciones.
+                </div>
+
+                <div style="font-size: 0.63rem; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 9px; margin-bottom: 10px; line-height: 1.4;">
+                  💡 Mejora tu nivel de <strong>Bienestar</strong>. Cuando no estás bien, se nota y afecta tu desempeño y tu relación con otras personas.
                 </div>
 
                 <button type="button" class="btn-job-modal-close" onclick="closeJobModal()">

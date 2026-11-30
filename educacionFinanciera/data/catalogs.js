@@ -475,30 +475,30 @@
         title: "Comercio y Servicios",
         subtitle: "Compras, consumo y servicios cotidianos",
         sections: [
-          { name: "Comida", icon: "🛒" },
-          { name: "Farmacia", icon: "💊" },
-          { name: "Multitienda", icon: "🏬" },
-          { name: "Muebles y Electrónicos", icon: "🛋️" },
-          { name: "Automotora", icon: "🚗" },
-          { name: "Compra de Oro, Plata y Joyas", icon: "💍" },
-          { name: "Tienda de Hobbies", icon: "🎨" },
-          { name: "Ropa e implementos deportivos", icon: "🏅" },
-          { name: "Reparaciones del hogar", icon: "🛠️" },
-          { name: "Mecánico", icon: "🔧" },
-          { name: "Veterinario", icon: "🐾" },
-          { name: "Hospital y Urgencia", icon: "🏥" }
+          { name: "Comida", icon: "🛒", disabled: true },
+          { name: "Farmacia", icon: "💊", desc: "Compra medicamentos recetados para recuperar tu bienestar.", action: "renderComercioStage('farmacia')" },
+          { name: "Multitienda", icon: "🏬", disabled: true },
+          { name: "Muebles y Electrónicos", icon: "🛋️", desc: "Muebles para el hogar y equipos electrónicos de distintas gamas.", action: "renderComercioStage('muebles_electronica')" },
+          { name: "Automotora", icon: "🚗", desc: "Compra y venta de autos, motos, SUV y vehículos de lujo.", action: "renderComercioStage('automotora')" },
+          { name: "Compra de Oro, Plata y Joyas", icon: "💍", disabled: true },
+          { name: "Tienda de Hobbies", icon: "🎨", disabled: true },
+          { name: "Ropa e implementos deportivos", icon: "🏅", disabled: true },
+          { name: "Reparaciones del hogar", icon: "🛠️", desc: "Repara deterioros o realiza mejoras en tus propiedades.", action: "renderComercioStage('reparaciones')" },
+          { name: "Mecánico", icon: "🔧", desc: "Taller para reparar daños menores o graves de tus vehículos.", action: "renderComercioStage('mecanico')" },
+          { name: "Veterinario y albergue de adopciones", icon: "🐾", desc: "Adopta una mascota y atiende consultas veterinarias.", action: "renderComercioStage('veterinario')" },
+          { name: "Hospital y Urgencia", icon: "🏥", desc: "Atención médica para molestias leves o graves de salud.", action: "renderComercioStage('hospital')" }
         ]
       },
       actividades: {
         title: "Actividades",
         subtitle: "Recreación, eventos y vida social",
         sections: [
-          { name: "Cine", icon: "🎬" },
-          { name: "Conciertos", icon: "🎸" },
-          { name: "Restaurant", icon: "🍽️" },
-          { name: "Deporte y Gimnasio", icon: "🏋️" },
-          { name: "Viajes y Turismo", icon: "✈️" },
-          { name: "Celebraciones", icon: "🎉" }
+          { name: "Cine y Teatro", icon: "🎬", desc: "Películas por género y obras de teatro.", action: "renderActividadesStage('cine_teatro')" },
+          { name: "Conciertos", icon: "🎸", desc: "Bares locales, salas especializadas y grandes recintos.", action: "renderActividadesStage('conciertos')" },
+          { name: "Restaurant", icon: "🍽️", desc: "Gastronomía variada desde fuente de soda hasta cocina gourmet.", action: "renderActividadesStage('restaurant')" },
+          { name: "Deporte y Gimnasio", icon: "🏋️", desc: "Talleres, clases, ligas y planes de gimnasio.", action: "renderActividadesStage('deporte')" },
+          { name: "Viajes y Turismo", icon: "✈️", desc: "Paseos, destinos nacionales e internacionales.", action: "renderActividadesStage('viajes')" },
+          { name: "Celebraciones", icon: "🎉", desc: "Servicio a domicilio y reserva de salas de eventos.", action: "renderActividadesStage('celebraciones')" }
         ]
       },
       trabajo: {
@@ -1393,5 +1393,418 @@
         ],
         tip: "Consejo práctico: nunca compares créditos solo por la tasa mensual o por el valor de la cuota. Revisa siempre CAE, CTC y condiciones de prepago antes de firmar."
       }
+    ];
+
+    const comercioVehiclesCatalog = [
+      // Tipo City car o moto (preferenceIndex: 1)
+      {
+        id: 'veh_scooter_50',
+        name: 'Scooter compacta 50 cc',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: true,
+        icon: '🛵',
+        price: 1200000,
+        insuranceMonthly: 18000,
+        desc: 'Movilidad urbana ultra económica y ágil para trayectos cortos.'
+      },
+      {
+        id: 'veh_moto_150',
+        name: 'Moto urbana baja cilindrada 150 cc',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: true,
+        icon: '🏍️',
+        price: 1900000,
+        insuranceMonthly: 20000,
+        desc: 'Bajo consumo de combustible y mantenimiento accesible para uso diario.'
+      },
+      {
+        id: 'veh_vespa_125',
+        name: 'Motoneta Vespa clásica 125 cc',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: true,
+        icon: '🛵',
+        price: 3200000,
+        insuranceMonthly: 22000,
+        desc: 'Diseño clásico italiano, cómoda y eficiente en ciudad.'
+      },
+      {
+        id: 'veh_maxiscooter_300',
+        name: 'Maxi-scooter 300 cc',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: true,
+        icon: '🛵',
+        price: 4500000,
+        insuranceMonthly: 25000,
+        desc: 'Mayor potencia y espacio bajo el asiento para ciudad y autopistas urbanas.'
+      },
+      {
+        id: 'veh_citycar_usado',
+        name: 'City car (usado)',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: false,
+        icon: '🚗',
+        price: 5500000,
+        insuranceMonthly: 28000,
+        desc: 'Compacto económico ya depreciado, ideal como primer automóvil.'
+      },
+      {
+        id: 'veh_moto_450',
+        name: 'Moto urbana media cilindrada 450 cc',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: true,
+        icon: '🏍️',
+        price: 5800000,
+        insuranceMonthly: 28000,
+        desc: 'Equilibrio entre agilidad urbana y capacidad para escapadas en carretera.'
+      },
+      {
+        id: 'veh_citycar_nuevo',
+        name: 'City car (nuevo)',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: true,
+        icon: '🚗',
+        price: 9500000,
+        insuranceMonthly: 28000,
+        desc: 'Compacto cero kilómetro, bajo rendimiento de combustible y garantía.'
+      },
+      {
+        id: 'veh_citycar_maleta',
+        name: 'City car media maleta',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: true,
+        icon: '🚗',
+        price: 10800000,
+        insuranceMonthly: 28000,
+        desc: 'Compacto con maletero ampliado para compras y viajes de fin de semana.'
+      },
+      {
+        id: 'veh_hatchback',
+        name: 'Hatchback',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: true,
+        icon: '🚗',
+        price: 12500000,
+        insuranceMonthly: 30000,
+        desc: 'Versátil, con mejor equipamiento interior y estabilidad en ruta.'
+      },
+      {
+        id: 'veh_moto_1200',
+        name: 'Moto urbana alta cilindrada 1200 cc',
+        category: 'city_moto',
+        categoryLabel: 'City Car o Moto',
+        preferenceIndex: 1,
+        isNewAtPurchase: true,
+        icon: '🏍️',
+        price: 14500000,
+        insuranceMonthly: 36000,
+        desc: 'Alta cilindrada y prestaciones superiores; mayor costo de mantención.'
+      },
+
+      // Tipo SUV o Camioneta (preferenceIndex: 0)
+      {
+        id: 'veh_camioneta_simple',
+        name: 'Camioneta cabina simple',
+        category: 'suv_camioneta',
+        categoryLabel: 'SUV o Camioneta',
+        preferenceIndex: 0,
+        isNewAtPurchase: true,
+        icon: '🛻',
+        price: 14000000,
+        insuranceMonthly: 38000,
+        desc: 'Orientada a carga y trabajo; amplia tolva y estructura robusta.'
+      },
+      {
+        id: 'veh_suv_usada',
+        name: 'SUV (usada)',
+        category: 'suv_camioneta',
+        categoryLabel: 'SUV o Camioneta',
+        preferenceIndex: 0,
+        isNewAtPurchase: false,
+        icon: '🚙',
+        price: 15000000,
+        insuranceMonthly: 38000,
+        desc: 'Comodidad familiar y buena altura al suelo a un precio ya ajustado.'
+      },
+      {
+        id: 'veh_camioneta_doble_usada',
+        name: 'Camioneta doble cabina (usada)',
+        category: 'suv_camioneta',
+        categoryLabel: 'SUV o Camioneta',
+        preferenceIndex: 0,
+        isNewAtPurchase: false,
+        icon: '🛻',
+        price: 16500000,
+        insuranceMonthly: 38000,
+        desc: 'Combina 5 plazas cómodas con pickup utilitaria ya depreciada.'
+      },
+      {
+        id: 'veh_suv_nueva',
+        name: 'SUV (nueva)',
+        category: 'suv_camioneta',
+        categoryLabel: 'SUV o Camioneta',
+        preferenceIndex: 0,
+        isNewAtPurchase: true,
+        icon: '🚙',
+        price: 24000000,
+        insuranceMonthly: 38000,
+        desc: 'Espaciosa, segura y equipada para familia, ciudad y caminos mixtos.'
+      },
+      {
+        id: 'veh_camioneta_doble_nueva',
+        name: 'Camioneta doble cabina (nueva)',
+        category: 'suv_camioneta',
+        categoryLabel: 'SUV o Camioneta',
+        preferenceIndex: 0,
+        isNewAtPurchase: true,
+        icon: '🛻',
+        price: 26000000,
+        insuranceMonthly: 38000,
+        desc: 'Doble cabina cero kilómetro con gran capacidad de carga y tracción.'
+      },
+
+      // Tipo Deportivo o de lujo (preferenceIndex: 3)
+      {
+        id: 'veh_sedan_deportivo_usado',
+        name: 'Sedán deportivo (usado)',
+        category: 'deportivo_lujo',
+        categoryLabel: 'Deportivo o de lujo',
+        preferenceIndex: 3,
+        isNewAtPurchase: false,
+        icon: '🏎️',
+        price: 22000000,
+        insuranceMonthly: 65000,
+        desc: 'Desempeño deportivo y acabados premium con depreciación inicial absorbida.'
+      },
+      {
+        id: 'veh_sedan_deportivo_nuevo',
+        name: 'Sedán deportivo (nuevo)',
+        category: 'deportivo_lujo',
+        categoryLabel: 'Deportivo o de lujo',
+        preferenceIndex: 3,
+        isNewAtPurchase: true,
+        icon: '🏎️',
+        price: 38000000,
+        insuranceMonthly: 65000,
+        desc: 'Potencia, diseño y tecnología de gama alta; elevado costo de seguro.'
+      },
+      {
+        id: 'veh_descapotable',
+        name: 'Descapotable',
+        category: 'deportivo_lujo',
+        categoryLabel: 'Deportivo o de lujo',
+        preferenceIndex: 3,
+        isNewAtPurchase: true,
+        icon: '🏎️',
+        price: 45000000,
+        insuranceMonthly: 65000,
+        desc: 'Vehículo exclusivo de techo retráctil y alto estatus.'
+      },
+      {
+        id: 'veh_limusina',
+        name: 'Limusina',
+        category: 'deportivo_lujo',
+        categoryLabel: 'Deportivo o de lujo',
+        preferenceIndex: 3,
+        isNewAtPurchase: true,
+        icon: '🚘',
+        price: 65000000,
+        insuranceMonthly: 75000,
+        desc: 'Máximo lujo y amplitud interior con altos costos de operación.'
+      }
+    ];
+
+    const comercioMueblesElectronicaCatalog = [
+      // Muebles (5 tipos x 2 gamas = 10)
+      { id: 'mueb_lampara_eco', group: 'Lámpara de pie', category: 'muebles', categoryLabel: 'Muebles', tier: 'Económica', icon: '🛋️', price: 29000, desc: 'Lámpara de pie básica de iluminación cálida.' },
+      { id: 'mueb_lampara_prem', group: 'Lámpara de pie', category: 'muebles', categoryLabel: 'Muebles', tier: 'Gama alta', icon: '🛋️', price: 145000, desc: 'Lámpara de pie diseño arco con LED regulable.' },
+      { id: 'mueb_sillon_eco', group: 'Sillón reclinable', category: 'muebles', categoryLabel: 'Muebles', tier: 'Económica', icon: '🛋️', price: 189000, desc: 'Sillón reclinable manual tapizado en tela.' },
+      { id: 'mueb_sillon_prem', group: 'Sillón reclinable', category: 'muebles', categoryLabel: 'Muebles', tier: 'Gama alta', icon: '🛋️', price: 690000, desc: 'Sillón reclinable eléctrico tapizado en cuero.' },
+      { id: 'mueb_sofa_eco', group: 'Sofá', category: 'muebles', categoryLabel: 'Muebles', tier: 'Económica', icon: '🛋️', price: 269000, desc: 'Sofá de 3 cuerpos en tela estándar.' },
+      { id: 'mueb_sofa_prem', group: 'Sofá', category: 'muebles', categoryLabel: 'Muebles', tier: 'Gama alta', icon: '🛋️', price: 1290000, desc: 'Sofá seccional modular premium de gran formato.' },
+      { id: 'mueb_comedor_eco', group: 'Juego de comedor', category: 'muebles', categoryLabel: 'Muebles', tier: 'Económica', icon: '🪑', price: 219000, desc: 'Juego de comedor compacto con 4 sillas.' },
+      { id: 'mueb_comedor_prem', group: 'Juego de comedor', category: 'muebles', categoryLabel: 'Muebles', tier: 'Gama alta', icon: '🪑', price: 1150000, desc: 'Juego de comedor en madera sólida con 8 sillas.' },
+      { id: 'mueb_terraza_eco', group: 'Juego de terraza', category: 'muebles', categoryLabel: 'Muebles', tier: 'Económica', icon: '🪴', price: 119000, desc: 'Juego de terraza para balcón: 2 sillas y mesa.' },
+      { id: 'mueb_terraza_prem', group: 'Juego de terraza', category: 'muebles', categoryLabel: 'Muebles', tier: 'Gama alta', icon: '🪴', price: 890000, desc: 'Juego de terraza exterior para 6 personas en aluminio y ratán.' },
+
+      // Electrónicos (4 tipos x 4 gamas = 16)
+      { id: 'elec_pc_eco', group: 'Computador', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Básico', icon: '💻', price: 389000, desc: 'Notebook uso básico para navegación y ofimática.' },
+      { id: 'elec_pc_med1', group: 'Computador', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Intermedio', icon: '💻', price: 649000, desc: 'Notebook gama media para estudio y teletrabajo fluido.' },
+      { id: 'elec_pc_med2', group: 'Computador', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Intermedio alto', icon: '💻', price: 1090000, desc: 'Notebook rendimiento avanzado para diseño y multitarea exigente.' },
+      { id: 'elec_pc_prem', group: 'Computador', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Gama alta', icon: '💻', price: 1650000, desc: 'Computador profesional de alto rendimiento y pantalla pro.' },
+
+      { id: 'elec_tablet_eco', group: 'Tablet', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Básico', icon: '📱', price: 149000, desc: 'Tablet 10" estándar para lectura y contenido.' },
+      { id: 'elec_tablet_med1', group: 'Tablet', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Intermedio', icon: '📱', price: 299000, desc: 'Tablet 11" multimedia con buena autonomía.' },
+      { id: 'elec_tablet_med2', group: 'Tablet', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Intermedio alto', icon: '📱', price: 569000, desc: 'Tablet Air con pantalla de alta resolución y gran fluidez.' },
+      { id: 'elec_tablet_prem', group: 'Tablet', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Gama alta', icon: '📱', price: 899000, desc: 'Tablet Pro con pantalla OLED y lápiz digital incluido.' },
+
+      { id: 'elec_cel_eco', group: 'Celular', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Básico', icon: '📲', price: 139000, desc: 'Celular gama de entrada para mensajería y llamadas.' },
+      { id: 'elec_cel_med1', group: 'Celular', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Intermedio', icon: '📲', price: 329000, desc: 'Celular gama media equilibrado con buena batería.' },
+      { id: 'elec_cel_med2', group: 'Celular', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Intermedio alto', icon: '📲', price: 649000, desc: 'Celular gama media-alta con cámara avanzada y carga rápida.' },
+      { id: 'elec_cel_prem', group: 'Celular', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Gama alta', icon: '📲', price: 1199000, desc: 'Celular gama alta de última generación.' },
+
+      { id: 'elec_audio_eco', group: 'Equipo de música', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Básico', icon: '🔊', price: 89000, desc: 'Parlante Bluetooth compacto para habitación.' },
+      { id: 'elec_audio_med1', group: 'Equipo de música', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Intermedio', icon: '🔊', price: 199000, desc: 'Parlante Bluetooth potente portátil con bajos reforzados.' },
+      { id: 'elec_audio_med2', group: 'Equipo de música', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Intermedio alto', icon: '🔊', price: 379000, desc: 'Barra de sonido estéreo para living y cine en casa.' },
+      { id: 'elec_audio_prem', group: 'Equipo de música', category: 'electronica', categoryLabel: 'Electrónicos', tier: 'Gama alta', icon: '🔊', price: 649000, desc: 'Equipo Hi-Fi de alta fidelidad con subwoofer inalámbrico.' }
+    ];
+
+    const actividadesCatalog = {
+      cine_teatro: {
+        title: 'Cine y Teatro',
+        subtitle: 'Películas por género y obras de teatro',
+        icon: '🎬',
+        filters: [
+          { id: 'all', label: 'Mostrar todo' },
+          { id: 'Cine', label: 'Cine' },
+          { id: 'Teatro', label: 'Teatro' }
+        ],
+        items: [
+          { id: 'act_cine_accion', subtype: 'Cine', name: 'Película de acción', icon: '🎬', price: 6500, desc: 'Estreno en sala tradicional con adrenalina y efectos especiales.' },
+          { id: 'act_cine_romantica', subtype: 'Cine', name: 'Película romántica', icon: '🎬', price: 6500, desc: 'Función de comedia o drama romántico en cartelera.' },
+          { id: 'act_cine_terror', subtype: 'Cine', name: 'Película de terror', icon: '🎬', price: 6500, desc: 'Función nocturna de cine de terror.' },
+          { id: 'act_cine_suspenso', subtype: 'Cine', name: 'Película de suspenso', icon: '🎬', price: 6500, desc: 'Thriller e intriga en pantalla grande.' },
+          { id: 'act_cine_anime', subtype: 'Cine', name: 'Película de anime', icon: '🎬', price: 7000, desc: 'Función especial subtitulada de animación japonesa.' },
+          { id: 'act_cine_clasica', subtype: 'Cine', name: 'Cine clásico', icon: '🎞️', price: 5500, desc: 'Ciclo de cine clásico y de autor en sala arte.' },
+          { id: 'act_teatro_comedia', subtype: 'Teatro', name: 'Comedia clásica', icon: '🎭', price: 14000, desc: 'Montaje teatral de comedia clásica en sala cultural.' },
+          { id: 'act_teatro_monologos', subtype: 'Teatro', name: 'Monólogos de un loco', icon: '🎭', price: 12000, desc: 'Obra unipersonal de teatro contemporáneo.' },
+          { id: 'act_teatro_dialogos', subtype: 'Teatro', name: 'Diálogos y memorias', icon: '🎭', price: 16000, desc: 'Obra dramática de repertorio en teatro principal.' }
+        ]
+      },
+      restaurant: {
+        title: 'Restaurant',
+        subtitle: 'Salidas gastronómicas para distintos presupuestos',
+        icon: '🍽️',
+        items: [
+          { id: 'act_rest_fuente', subtype: 'Local', name: 'Fuente de soda', icon: '🥪', price: 11000, desc: 'Sándwiches clásicos, completos y jugos naturales.' },
+          { id: 'act_rest_pizzeria', subtype: 'Local', name: 'Pizzería', icon: '🍕', price: 16000, desc: 'Pizza artesanal a la piedra con bebestible.' },
+          { id: 'act_rest_china', subtype: 'Internacional', name: 'Comida china', icon: '🥡', price: 18000, desc: 'Platos tradicionales salteados al wok y arrollados.' },
+          { id: 'act_rest_sushi', subtype: 'Internacional', name: 'Sushi', icon: '🍣', price: 22000, desc: 'Rolls variados y tablas frescas de cocina japonesa.' },
+          { id: 'act_rest_turca', subtype: 'Internacional', name: 'Cocina turca', icon: '🥙', price: 23000, desc: 'Kebabs, mezze, pan pita y postres tradicionales.' },
+          { id: 'act_rest_trattoria', subtype: 'Internacional', name: 'Trattoria Pastas', icon: '🍝', price: 24000, desc: 'Pastas frescas, salsas caseras y cocina italiana.' },
+          { id: 'act_rest_india', subtype: 'Internacional', name: 'Comida de la India', icon: '🍛', price: 25000, desc: 'Currys aromáticos, pan naan y especias tradicionales.' },
+          { id: 'act_rest_peruana', subtype: 'Internacional', name: 'Comida peruana', icon: '🍋', price: 27000, desc: 'Ceviche, lomo saltado y gastronomía peruana.' },
+          { id: 'act_rest_restobar', subtype: 'Nocturno', name: 'Restobar', icon: '🍹', price: 28000, desc: 'Tablas para compartir, hamburguesas y coctelería.' },
+          { id: 'act_rest_mariscos', subtype: 'Especialidad', name: 'Pescados y mariscos', icon: '🦞', price: 32000, desc: 'Paila marina, pescados frescos y preparaciones del mar.' },
+          { id: 'act_rest_tematico', subtype: 'Experiencia', name: 'Restaurant temático', icon: '🎪', price: 35000, desc: 'Ambientación especial y carta conceptual.' },
+          { id: 'act_rest_gourmet', subtype: 'Alta cocina', name: 'Cocina gourmet', icon: '🍷', price: 55000, desc: 'Menú de autor de varios tiempos y servicio de mesa.' }
+        ]
+      },
+      conciertos: {
+        title: 'Conciertos',
+        subtitle: 'Música en vivo en bares, salas y arenas',
+        icon: '🎸',
+        items: [
+          { id: 'act_conc_rockpop', subtype: 'Bar local', name: 'Bar local Rock & Pop', icon: '🎸', price: 12000, desc: 'Bandas en vivo en ambiente cercano y relajado.' },
+          { id: 'act_conc_folklore', subtype: 'Peña / Cultural', name: 'La Pérgola del Folklore', icon: '🪕', price: 15000, desc: 'Música tradicional y raíces latinoamericanas en vivo.' },
+          { id: 'act_conc_experimental', subtype: 'Sala indie', name: 'Sala de música experimental', icon: '🎛️', price: 18000, desc: 'Propuestas sonoras alternativas y electrónica en vivo.' },
+          { id: 'act_conc_urbana', subtype: 'Club', name: 'La Casa de la Música Urbana', icon: '🎤', price: 25000, desc: 'Conciertos de hip-hop, trap y ritmos urbanos.' },
+          { id: 'act_conc_jazz', subtype: 'Club de jazz', name: 'El Salón del Jazz & Blues', icon: '🎷', price: 28000, desc: 'Sesiones íntimas de jazz y blues en vivo.' },
+          { id: 'act_conc_clasica', subtype: 'Teatro', name: 'Sala de música clásica', icon: '🎻', price: 32000, desc: 'Orquesta sinfónica y conciertos de cámara.' },
+          { id: 'act_conc_arena', subtype: 'Masivo', name: 'Arena Internacional', icon: '🏟️', price: 85000, desc: 'Gira de artistas internacionales en gran recinto.' }
+        ]
+      },
+      deporte: {
+        title: 'Deporte y Gimnasio',
+        subtitle: 'Talleres gratuitos, clases puntuales y planes de gimnasio',
+        icon: '🏋️',
+        items: [
+          { id: 'act_dep_tenis_mesa', subtype: 'Gratuito', name: 'Taller de tenis de mesa', icon: '🏓', price: 0, mode: 'free', desc: 'Taller municipal comunitario sin costo.' },
+          { id: 'act_dep_running', subtype: 'Gratuito', name: 'Club de running y trekking comunitario', icon: '🏃', price: 0, mode: 'free', desc: 'Salidas grupales al aire libre sin costo.' },
+          { id: 'act_dep_ski', subtype: 'Pack 6 clases', name: 'Clases de ski (6 clases)', icon: '⛷️', price: 240000, mode: 'once', desc: 'Curso de 6 clases de esquí en centro de montaña (pago único).' },
+          { id: 'act_dep_futbol', subtype: 'Mensual', name: 'Liga de fútbol', icon: '⚽', price: 20000, mode: 'monthly', supportsPrepaidPlans: false, desc: 'Inscripción mensual en liga amateur semanal.' },
+          { id: 'act_dep_gym_barrio', subtype: 'Gimnasio · Económico', name: 'Gimnasio de barrio', icon: '🏋️', price: 22000, mode: 'gym', supportsPrepaidPlans: true, desc: 'Máquinas básicas y pesas cerca de casa. Permite plan 6m (-5%) o 12m (-15%).' },
+          { id: 'act_dep_yoga', subtype: 'Bienestar · Medio-bajo', name: 'Yoga & Pilates', icon: '🧘', price: 32000, mode: 'gym', supportsPrepaidPlans: true, desc: 'Clases guiadas de flexibilidad, postura y respiración. Plan 6m (-5%) o 12m (-15%).' },
+          { id: 'act_dep_bodystyle', subtype: 'Gimnasio · Medio', name: 'Body Style Fitness', icon: '💪', price: 45000, mode: 'gym', supportsPrepaidPlans: true, desc: 'Salas equipadas y clases grupales variadas. Plan 6m (-5%) o 12m (-15%).' },
+          { id: 'act_dep_natacion', subtype: 'Deporte · Medio', name: 'Natación en piscina temperada', icon: '🏊', price: 48000, mode: 'gym', supportsPrepaidPlans: true, desc: 'Acceso a carriles temperados todo el año. Plan 6m (-5%) o 12m (-15%).' },
+          { id: 'act_dep_gym_star', subtype: 'Gimnasio · Premium', name: 'Gimnasio STAR', icon: '⭐', price: 78000, mode: 'gym', supportsPrepaidPlans: true, desc: 'Instalaciones premium, spa y entrenamiento personalizado. Plan 6m (-5%) o 12m (-15%).' }
+        ]
+      },
+      viajes: {
+        title: 'Viajes y Turismo',
+        subtitle: 'Reserva fecha, cantidad de días y tipo de habitación',
+        icon: '✈️',
+        allowConsumerCredit: true,
+        filters: [
+          { id: 'all', label: 'Mostrar todo' },
+          { id: 'Nacional', label: 'Nacional' },
+          { id: 'Internacional', label: 'Internacional' }
+        ],
+        items: [
+          { id: 'com_viajes_lago_villarrica', subtype: 'Nacional', transport: 'Bus', name: 'Paseo al lago Villarrica', icon: '🏞️', ticketPrice: 38000, lodgingStandard: 45000, lodgingExclusive: 85000, desc: 'Escapada junto al lago Villarrica y entorno natural.' },
+          { id: 'com_viajes_los_vilos', subtype: 'Nacional', transport: 'Bus', name: 'Viaje a Los Vilos', icon: '🌊', ticketPrice: 22000, lodgingStandard: 38000, lodgingExclusive: 70000, desc: 'Costa del Choapa, playas tranquilas y caleta pesquera.' },
+          { id: 'com_viajes_vina_del_mar', subtype: 'Nacional', transport: 'Bus', name: 'Viaje a Viña del Mar / Valparaíso', icon: '🏖️', ticketPrice: 12000, lodgingStandard: 48000, lodgingExclusive: 95000, desc: 'Playas, cerros patrimoniales, miradores y ascensores.' },
+          { id: 'com_viajes_constitucion_iloca', subtype: 'Nacional', transport: 'Bus', name: 'Viaje a Constitución / Iloca', icon: '🌊', ticketPrice: 24000, lodgingStandard: 40000, lodgingExclusive: 68000, desc: 'Litoral maulino, playas extensas y gastronomía costera.' },
+          { id: 'com_viajes_tongoy_la_serena', subtype: 'Nacional', transport: 'Bus', name: 'Viaje a Tongoy / La Serena', icon: '☀️', ticketPrice: 36000, lodgingStandard: 48000, lodgingExclusive: 90000, desc: 'Playas del norte chico, Avenida del Mar y paseo costero.' },
+          { id: 'com_viajes_valdivia', subtype: 'Nacional', transport: 'Bus', name: 'Viaje a Valdivia', icon: '🌉', ticketPrice: 38000, lodgingStandard: 48000, lodgingExclusive: 95000, desc: 'Ríos navegables, mercado fluvial y selva valdiviana.' },
+          { id: 'com_viajes_valle_nevado', subtype: 'Nacional', transport: 'Bus', name: 'Viaje a Valle Nevado', icon: '🏔️', ticketPrice: 25000, lodgingStandard: 95000, lodgingExclusive: 190000, desc: 'Jornadas de nieve y montaña en la cordillera.' },
+          { id: 'com_viajes_puerto_montt_varas', subtype: 'Nacional', transport: 'Bus', name: 'Viaje a Puerto Montt / Puerto Varas', icon: '🌋', ticketPrice: 42000, lodgingStandard: 52000, lodgingExclusive: 105000, desc: 'Lago Llanquihue, vista al volcán Osorno y Angelmó.' },
+          { id: 'com_viajes_pucon', subtype: 'Nacional', transport: 'Bus', name: 'Viaje a Pucón', icon: '🌋', ticketPrice: 40000, lodgingStandard: 55000, lodgingExclusive: 115000, desc: 'Lagos, termas y turismo aventura en La Araucanía.' },
+          { id: 'com_viajes_chiloe', subtype: 'Nacional', transport: 'Avión', name: 'Viaje a Chiloé', icon: '⛵', ticketPrice: 110000, lodgingStandard: 48000, lodgingExclusive: 95000, desc: 'Palafitos, iglesias patrimoniales y gastronomía sureña.' },
+          { id: 'com_viajes_arica', subtype: 'Nacional', transport: 'Avión', name: 'Viaje a Arica', icon: '☀️', ticketPrice: 140000, lodgingStandard: 45000, lodgingExclusive: 85000, desc: 'Playas del norte grande y valles desérticos.' },
+          { id: 'com_viajes_san_pedro_de_atacama', subtype: 'Nacional', transport: 'Avión', name: 'Viaje a San Pedro de Atacama', icon: '🏜️', ticketPrice: 150000, lodgingStandard: 65000, lodgingExclusive: 145000, desc: 'Desierto, salares, géiseres y astroturismo.' },
+          { id: 'com_viajes_puerto_natales', subtype: 'Nacional', transport: 'Avión', name: 'Viaje a Puerto Natales', icon: '🧭', ticketPrice: 180000, lodgingStandard: 62000, lodgingExclusive: 130000, desc: 'Fiordos y puerta de entrada a la Patagonia.' },
+          { id: 'com_viajes_punta_arenas', subtype: 'Nacional', transport: 'Avión', name: 'Viaje a Punta Arenas', icon: '🐧', ticketPrice: 170000, lodgingStandard: 55000, lodgingExclusive: 105000, desc: 'Estrecho de Magallanes y patrimonio austral.' },
+          { id: 'com_viajes_torres_del_paine', subtype: 'Nacional', transport: 'Avión', name: 'Viaje a Torres del Paine', icon: '⛰️', ticketPrice: 220000, lodgingStandard: 85000, lodgingExclusive: 175000, desc: 'Parque Nacional ícono mundial del trekking.' },
+          { id: 'com_viajes_isla_de_pascua', subtype: 'Nacional', transport: 'Avión', name: 'Viaje a Isla de Pascua', icon: '🗿', ticketPrice: 290000, lodgingStandard: 80000, lodgingExclusive: 165000, desc: 'Rapa Nui: moáis, volcanes y cultura polinésica.' },
+          { id: 'com_viajes_mendoza', subtype: 'Internacional', transport: 'Bus', name: 'Viaje a Mendoza', icon: '🍇', ticketPrice: 75000, lodgingStandard: 50000, lodgingExclusive: 100000, desc: 'Ruta del vino y gastronomía cruzando la cordillera.' },
+          { id: 'com_viajes_buenos_aires', subtype: 'Internacional', transport: 'Avión', name: 'Viaje a Buenos Aires', icon: '🎭', ticketPrice: 210000, lodgingStandard: 65000, lodgingExclusive: 130000, desc: 'Cultura, teatros, librerías y barrios porteños.' },
+          { id: 'com_viajes_lima', subtype: 'Internacional', transport: 'Avión', name: 'Viaje a Lima, Perú', icon: '🇵🇪', ticketPrice: 240000, lodgingStandard: 60000, lodgingExclusive: 125000, desc: 'Capital gastronómica e historia virreinal.' },
+          { id: 'com_viajes_rio_de_janeiro', subtype: 'Internacional', transport: 'Avión', name: 'Viaje a Río de Janeiro, Brasil', icon: '🇧🇷', ticketPrice: 420000, lodgingStandard: 85000, lodgingExclusive: 170000, desc: 'Playas icónicas, Pan de Azúcar y música brasileña.' },
+          { id: 'com_viajes_miami', subtype: 'Internacional', transport: 'Avión', name: 'Viaje a Miami, Estados Unidos', icon: '🇺🇸', ticketPrice: 650000, lodgingStandard: 140000, lodgingExclusive: 240000, desc: 'Playas, compras y vida urbana en Florida.' },
+          { id: 'com_viajes_madrid', subtype: 'Internacional', transport: 'Avión', name: 'Viaje a Madrid, España', icon: '🇪🇸', ticketPrice: 950000, lodgingStandard: 130000, lodgingExclusive: 220000, desc: 'Museos, arquitectura y escapada europea.' },
+          { id: 'com_viajes_londres', subtype: 'Internacional', transport: 'Avión', name: 'Viaje a Londres, Reino Unido', icon: '🇬🇧', ticketPrice: 1100000, lodgingStandard: 160000, lodgingExclusive: 270000, desc: 'Historia, parques reales y escena cultural global.' },
+          { id: 'com_viajes_el_cairo', subtype: 'Internacional', transport: 'Avión', name: 'Viaje a El Cairo, Egipto', icon: '🇪🇬', ticketPrice: 1250000, lodgingStandard: 75000, lodgingExclusive: 145000, desc: 'Pirámides de Guiza, río Nilo y cultura milenaria.' },
+          { id: 'com_viajes_tokio', subtype: 'Internacional', transport: 'Avión', name: 'Viaje a Tokio, Japón', icon: '🇯🇵', ticketPrice: 1700000, lodgingStandard: 135000, lodgingExclusive: 235000, desc: 'Tradición, tecnología y gastronomía japonesa.' }
+        ]
+      },
+      celebraciones: {
+        title: 'Celebraciones',
+        subtitle: 'Servicio a domicilio y reserva de salas de eventos',
+        icon: '🎉',
+        addons: [
+          { id: 'coctel', label: 'Cóctel de bienvenida', pricePerPerson: 12000, fixedPrice: 0 },
+          { id: 'comida_servicio', label: 'Comida y servicio de mesa', pricePerPerson: 24000, fixedPrice: 0 },
+          { id: 'musica_vivo', label: 'Música en vivo', pricePerPerson: 0, fixedPrice: 280000 }
+        ],
+        items: [
+          { id: 'cel_domicilio', subtype: 'A domicilio', name: 'Servicio a domicilio: cocina, garzones y meseras', icon: '🍽️', price: 30000, pricePerPerson: 8000, maxGuests: 30, defaultGuests: 12, allowAddons: false, desc: 'Personal de cocina y atención a la mesa en tu domicilio ($30.000 base + $8.000 por persona).' },
+          { id: 'cel_sala_15', subtype: 'Hasta 15 personas', name: 'Sala de eventos hasta 15 personas con karaoke', icon: '🎤', price: 140000, maxGuests: 15, defaultGuests: 12, allowAddons: false, desc: 'Espacio privado equipado con sistema de karaoke y audio.' },
+          { id: 'cel_sala_45', subtype: 'Hasta 45 personas', name: 'Sala de eventos hasta 45 personas con karaoke', icon: '🎤', price: 320000, maxGuests: 45, defaultGuests: 30, allowAddons: true, desc: 'Salón mediano con karaoke; permite sumar cóctel, comida y música en vivo.' },
+          { id: 'cel_sala_90', subtype: 'Hasta 90 personas', name: 'Sala de eventos hasta 90 personas', icon: '🥂', price: 680000, maxGuests: 90, defaultGuests: 60, allowAddons: true, desc: 'Salón amplio para celebraciones grandes con servicios adicionales opcionales.' },
+          { id: 'cel_sala_180', subtype: 'Hasta 180 personas', name: 'Sala de eventos hasta 180 personas', icon: '🏛️', price: 1350000, maxGuests: 180, defaultGuests: 120, allowAddons: true, desc: 'Gran centro de eventos para matrimonios, fiestas o galas con extras a elección.' }
+        ]
+      }
+    };
+
+    const veterinarioPetsCatalog = [
+      { id: 'pet_perrito_pequeno', name: 'Perrito pequeño', species: 'perro', sex: 'M', size: 'pequeno', icon: '🐕', monthlyFoodCost: 22000, canGetSick: true, desc: 'Compañía alegre de tamaño pequeño.' },
+      { id: 'pet_perrita_pequena', name: 'Perrita pequeña', species: 'perro', sex: 'F', size: 'pequeno', icon: '🐕', monthlyFoodCost: 22000, canGetSick: true, desc: 'Compañía alegre de tamaño pequeño.' },
+      { id: 'pet_perrito_mediano', name: 'Perrito mediano', species: 'perro', sex: 'M', size: 'mediano', icon: '🐶', monthlyFoodCost: 38000, canGetSick: true, desc: 'Activo y sociable, disfruta de paseos diarios.' },
+      { id: 'pet_perrita_mediana', name: 'Perrita mediana', species: 'perro', sex: 'F', size: 'mediano', icon: '🐶', monthlyFoodCost: 38000, canGetSick: true, desc: 'Activa y sociable, disfruta de paseos diarios.' },
+      { id: 'pet_perro_grande', name: 'Perro grande', species: 'perro', sex: 'M', size: 'grande', icon: '🦮', monthlyFoodCost: 60000, canGetSick: true, desc: 'Noble, fiel y lleno de energía.' },
+      { id: 'pet_perra_grande', name: 'Perra grande', species: 'perro', sex: 'F', size: 'grande', icon: '🦮', monthlyFoodCost: 60000, canGetSick: true, desc: 'Noble, fiel y llena de energía.' },
+      { id: 'pet_gato', name: 'Gato', species: 'gato', sex: 'M', size: null, icon: '🐱', monthlyFoodCost: 28000, canGetSick: true, desc: 'Independiente y cariñoso, ideal para hogar o departamento.' },
+      { id: 'pet_gata', name: 'Gata', species: 'gato', sex: 'F', size: null, icon: '🐱', monthlyFoodCost: 28000, canGetSick: true, desc: 'Independiente y cariñosa, ideal para hogar o departamento.' },
+      { id: 'pet_pareja_aves', name: 'Pareja de aves', species: 'aves', sex: null, size: null, icon: '🐦', monthlyFoodCost: 12000, canGetSick: false, desc: 'Aves ornamentales que llenan de canto el hogar.' },
+      { id: 'pet_pareja_cuyes', name: 'Pareja de cuyes', species: 'cuyes', sex: null, size: null, icon: '🐹', monthlyFoodCost: 15000, canGetSick: false, desc: 'Tranquilos y sociables, disfrutan de heno y verduras.' },
+      { id: 'pet_pareja_hamsters', name: 'Pareja de hámsters', species: 'hamsters', sex: null, size: null, icon: '🐹', monthlyFoodCost: 10000, canGetSick: false, desc: 'Pequeños roedores activos y curiosos.' }
     ];
 
