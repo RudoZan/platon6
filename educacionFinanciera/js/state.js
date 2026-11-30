@@ -167,6 +167,7 @@ function createState(defaultState) {
               if (autoPayment > 0) {
                 target.cash = cashNow - autoPayment;
                 target.cashDebt = debt - autoPayment;
+                if (target.cashDebt <= 0) target.cashDebtMonths = 0;
                 recordFinancialMovement({
                   detail: 'Amortización automática de deuda en efectivo',
                   amount: autoPayment,
@@ -249,6 +250,8 @@ const rawState = {
   finances: {
     cash: 5000000,
     cashDebt: 0,
+    cashDebtMonths: 0,
+    judicialHistory: [],
     bankAccounts: [],
     financialMovements: [],
     creditCard: null,
@@ -314,6 +317,7 @@ const rawState = {
     liquidityPoints: 0,
     healthPenalty: 0,
     healthConditions: [],
+    interestReminders: {},
     totalPoints: 0,
     mentalPeace: 0,
     riskTestResult: null
@@ -489,6 +493,7 @@ function payCashDebtFromCash() {
   withFinancialMovementDetail('Pago de deuda pendiente en efectivo', () => {
     state.finances.cash = cash - payment;
     state.finances.cashDebt = debt - payment;
+    if (state.finances.cashDebt <= 0) state.finances.cashDebtMonths = 0;
   });
   if (typeof updateHUD === 'function') updateHUD();
   return true;
@@ -1287,7 +1292,51 @@ function getInterestStars(interestId) {
   return Math.max(0, Math.min(3, Math.round(Number(item?.dots) || 0)));
 }
 
-function calculateWellbeingInterestsBreakdown() {
+function getSimulationDayNumber(dateObj) {
+  const year = Math.max(1, Math.round(Number(dateObj?.year) || 1));
+  const month = Math.max(0, Math.min(11, Math.round(Number(dateObj?.month) || 0)));
+  const day = Math.max(1, Math.round(Number(dateObj?.day) || 1));
+  let total = 0;
+  for (let y = 1; y < year; y += 1) {
+    total += isSimulationLeapYear(y) ? 366 : 365;
+  }
+  const lengths = [31, isSimulationLeapYear(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  for (let m = 0; m < month; m += 1) {
+    total += lengths[m];
+  }
+  return total + (day - 1);
+}
+
+function getCurrentSimulationDayNumber() {
+  return getSimulationDayNumber({
+    year: state.simulation?.year || 1,
+    month: state.simulation?.month || 0,
+    day: state.simulation?.day || 1
+  });
+}
+
+function getDaysSinceLastActivity(sectionIds) {
+  const allowed = Array.isArray(sectionIds) ? sectionIds : [sectionIds];
+  const history = Array.isArray(state.finances?.activityHistory) ? state.finances.activityHistory : [];
+  const today = getCurrentSimulationDayNumber();
+  let bestElapsed = null;
+
+  for (const entry of history) {
+    if (!entry || !allowed.includes(entry.sectionId)) continue;
+    const rawDate = entry.date || entry.eventDate || entry.travelDate;
+    if (!rawDate) continue;
+    const entryDay = getSimulationDayNumber(rawDate);
+    // Si es una reserva futura (viaje/celebración ya contratada), cuenta como cubierta hoy (0 días)
+    const elapsed = Math.max(0, today - entryDay);
+    if (bestElapsed === null || elapsed < bestElapsed) {
+      bestElapsed = elapsed;
+    }
+  }
+  return bestElapsed;
+}
+
+function evaluateCoverableInterestsStatus() {
+  const today = getCurrentSimulationDayNumber();
   const primaryHome = getPrimaryResidenceRecord();
   const hasHome = Boolean(primaryHome);
   const hasParcela = Boolean(primaryHome && getPropertyPreferenceIndex(primaryHome.record) === 3);
@@ -1295,20 +1344,102 @@ function calculateWellbeingInterestsBreakdown() {
   const hasPet = Array.isArray(state.assets?.pets) && state.assets.pets.length > 0;
   const completedCourses = Array.isArray(state.work?.courses) ? state.work.courses.length : 0;
 
+  // 1. Tech (Muebles y Electrónicos -> categoría electronica)
+  const techStars = getInterestStars('tech');
+  const electronics = (Array.isArray(state.assets?.homeGoods) ? state.assets.homeGoods : [])
+    .filter(item => item && item.category === 'electronica');
+  const hasHighTierTech = electronics.some(item => item.tier === 'Intermedio alto' || item.tier === 'Gama alta');
+  const techLevel = (electronics.length >= 2 || hasHighTierTech) ? 3 : (electronics.length >= 1 ? 2 : 0);
+  const techCovered = techLevel >= techStars;
+  const techPoints = techLevel > 0 ? Math.min(techStars, techLevel) : (techStars === 1 ? 1 : 0);
+
+  // 2. Viajes (180d para 3★, 365d para 2★)
+  const viajesStars = getInterestStars('viajes');
+  const daysSinceViaje = getDaysSinceLastActivity('viajes');
+  const viajesWindow = viajesStars >= 3 ? 180 : 365;
+  const viajesCovered = daysSinceViaje !== null && daysSinceViaje <= viajesWindow;
+  const viajesPoints = viajesCovered ? viajesStars : (viajesStars === 1 ? 1 : 0);
+
+  // 3. Gastronomía (45d para 3★, 90d para 2★)
+  const gastroStars = getInterestStars('gastronomia');
+  const daysSinceGastro = getDaysSinceLastActivity('restaurant');
+  const gastroWindow = gastroStars >= 3 ? 45 : 90;
+  const gastroCovered = daysSinceGastro !== null && daysSinceGastro <= gastroWindow;
+  const gastroPoints = gastroCovered ? gastroStars : (gastroStars === 1 ? 1 : 0);
+
+  // 4. Conciertos (90d para 3★, 180d para 2★)
+  const concStars = getInterestStars('conciertos');
+  const daysSinceConc = getDaysSinceLastActivity('conciertos');
+  const concWindow = concStars >= 3 ? 90 : 180;
+  const concCovered = daysSinceConc !== null && daysSinceConc <= concWindow;
+  const concPoints = concCovered ? concStars : (concStars === 1 ? 1 : 0);
+
+  // 5. Deporte (suscripción activa o actividad en 30d para 3★ / 60d para 2★)
+  const deporteStars = getInterestStars('deporte');
+  const hasActiveSportSub = (Array.isArray(state.finances?.activitySubscriptions) ? state.finances.activitySubscriptions : [])
+    .some(sub => sub && sub.active);
+  const daysSinceDeporte = hasActiveSportSub ? 0 : getDaysSinceLastActivity('deporte');
+  const deporteWindow = deporteStars >= 3 ? 30 : 60;
+  const deporteCovered = hasActiveSportSub || (daysSinceDeporte !== null && daysSinceDeporte <= deporteWindow);
+  const deportePoints = deporteCovered ? deporteStars : (deporteStars === 1 ? 1 : 0);
+
+  // 6. Seguridad / Paz Financiera y Reservas
+  const seguridadStars = getInterestStars('seguridad');
+  const cashDebtNow = Math.max(0, Math.round(Number(state.finances?.cashDebt) || 0));
+  const hasLoanArrears = (Array.isArray(state.finances?.debts) ? state.finances.debts : [])
+    .some(d => d && (Number(d.missedPayments) || 0) > 0);
+  const liquidAccountsSum = (Array.isArray(state.finances?.bankAccounts) ? state.finances.bankAccounts : [])
+    .filter(acc => acc && acc.type !== 'credit')
+    .reduce((sum, acc) => sum + Math.max(0, Number(acc.balance) || 0), 0);
+  const totalSafetyBuffer = Math.max(0, Number(state.finances?.cash) || 0) + liquidAccountsSum + Math.max(0, Number(state.finances?.invested) || 0);
+  const estMonthlyExpenses = Math.max(250000, calculateEstimatedMonthlyFoodExpense() + 200000);
+  const hasGoodBuffer = totalSafetyBuffer >= estMonthlyExpenses * 3;
+  const hasAnyInsurance = Array.isArray(state.finances?.insurances) && state.finances.insurances.length > 0;
+  const noArrears = cashDebtNow === 0 && !hasLoanArrears;
+  const seguridadLevel = !noArrears ? 0 : (hasGoodBuffer && hasAnyInsurance ? 3 : (hasGoodBuffer || hasAnyInsurance ? 2 : 0));
+  const seguridadCovered = seguridadLevel >= seguridadStars;
+  const seguridadPoints = seguridadLevel > 0 ? Math.min(seguridadStars, seguridadLevel) : (seguridadStars === 1 ? 1 : 0);
+
+  // 7. Familia & Amigos (celebración en 180d o cine/teatro/restaurant en 45d/90d)
+  const familiaStars = getInterestStars('familia');
+  const daysSinceCelebracion = getDaysSinceLastActivity('celebraciones');
+  const daysSinceSocial = getDaysSinceLastActivity(['cine_teatro', 'restaurant']);
+  const familiaSocialWindow = familiaStars >= 3 ? 45 : 90;
+  const familiaCovered = (daysSinceCelebracion !== null && daysSinceCelebracion <= 180)
+    || (daysSinceSocial !== null && daysSinceSocial <= familiaSocialWindow);
+  const daysSinceFamilia = daysSinceCelebracion !== null && daysSinceSocial !== null
+    ? Math.min(daysSinceCelebracion, daysSinceSocial)
+    : (daysSinceCelebracion !== null ? daysSinceCelebracion : daysSinceSocial);
+  const familiaPoints = familiaCovered ? familiaStars : (familiaStars === 1 ? 1 : 0);
+
   const viviendaStars = getInterestStars('vivienda');
   const movilidadStars = getInterestStars('movilidad');
   const mascotasStars = getInterestStars('mascotas');
   const educacionStars = getInterestStars('educacion');
   const naturalezaStars = getInterestStars('naturaleza');
 
-  const byId = {
-    vivienda: hasHome ? viviendaStars : (3 - viviendaStars),
-    movilidad: hasVehicle ? movilidadStars : (3 - movilidadStars),
-    mascotas: hasPet ? mascotasStars : (3 - mascotasStars),
-    educacion: Math.min(completedCourses, educacionStars, 3),
-    naturaleza: hasParcela ? naturalezaStars : 0
+  return {
+    vivienda: { stars: viviendaStars, covered: hasHome, points: hasHome ? viviendaStars : (3 - viviendaStars), kind: 'possession', elapsedDays: today },
+    movilidad: { stars: movilidadStars, covered: hasVehicle, points: hasVehicle ? movilidadStars : (3 - movilidadStars), kind: 'possession', elapsedDays: today },
+    mascotas: { stars: mascotasStars, covered: hasPet, points: hasPet ? mascotasStars : (3 - mascotasStars), kind: 'possession', elapsedDays: today },
+    educacion: { stars: educacionStars, covered: completedCourses >= educacionStars, points: Math.min(completedCourses, educacionStars, 3), kind: 'periodic', elapsedDays: today, threshold3: 120, threshold2: 180 },
+    naturaleza: { stars: naturalezaStars, covered: hasParcela, points: hasParcela ? naturalezaStars : 0, kind: 'possession', elapsedDays: today },
+    tech: { stars: techStars, covered: techCovered, points: techPoints, kind: 'possession', elapsedDays: today },
+    viajes: { stars: viajesStars, covered: viajesCovered, points: viajesPoints, kind: 'periodic', elapsedDays: daysSinceViaje !== null ? daysSinceViaje : today, threshold3: 180, threshold2: 365 },
+    gastronomia: { stars: gastroStars, covered: gastroCovered, points: gastroPoints, kind: 'periodic', elapsedDays: daysSinceGastro !== null ? daysSinceGastro : today, threshold3: 45, threshold2: 90 },
+    conciertos: { stars: concStars, covered: concCovered, points: concPoints, kind: 'periodic', elapsedDays: daysSinceConc !== null ? daysSinceConc : today, threshold3: 90, threshold2: 180 },
+    deporte: { stars: deporteStars, covered: deporteCovered, points: deportePoints, kind: 'periodic', elapsedDays: daysSinceDeporte !== null ? daysSinceDeporte : today, threshold3: 30, threshold2: 60 },
+    seguridad: { stars: seguridadStars, covered: seguridadCovered, points: seguridadPoints, kind: 'possession', elapsedDays: today },
+    familia: { stars: familiaStars, covered: familiaCovered, points: familiaPoints, kind: 'periodic', elapsedDays: daysSinceFamilia !== null ? daysSinceFamilia : today, threshold3: 45, threshold2: 90 }
   };
+}
 
+function calculateWellbeingInterestsBreakdown() {
+  const details = evaluateCoverableInterestsStatus();
+  const byId = {};
+  for (const [id, info] of Object.entries(details)) {
+    byId[id] = info.points;
+  }
   const total = Math.min(45, Math.max(0, Object.values(byId).reduce((sum, pts) => sum + pts, 0)));
   return { byId, total };
 }

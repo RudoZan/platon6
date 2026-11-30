@@ -3644,6 +3644,10 @@
         debt.totalDebt = debt.remainingBalance;
         debt.amount = debt.remainingBalance;
         debt.remainingTermMonths = Math.max(0, (Number(debt.remainingTermMonths) || 0) - 1);
+        if ((Number(debt.missedPayments) || 0) > 0) {
+          debt.missedPayments = Math.max(0, Number(debt.missedPayments) - 1);
+          if (debt.missedPayments === 0) debt.lastJudicialStageNotified = 0;
+        }
         if (debt.remainingBalance <= 1) {
           state.finances.debts.splice(index, 1);
           state.finances.insurances = (state.finances.insurances || []).filter(policy => policy.loanId !== debt.id);
@@ -3681,6 +3685,10 @@
         debt.totalDebt = debt.remainingBalance;
         debt.amount = debt.remainingBalance;
         debt.remainingTermMonths = Math.max(0, (Number(debt.remainingTermMonths) || 0) - 1);
+        if ((Number(debt.missedPayments) || 0) > 0) {
+          debt.missedPayments = Math.max(0, Number(debt.missedPayments) - 1);
+          if (debt.missedPayments === 0) debt.lastJudicialStageNotified = 0;
+        }
         debt.lastPaymentDate = { year: Number(state.simulation.year), month: Number(state.simulation.month), day: currentDay };
         debt.nextPaymentMonthIndex = monthIndex + 1;
         if (debt.remainingBalance <= 1) {
@@ -4490,9 +4498,532 @@
       if (typeof processMonthlyCorredoraRentals === 'function') processMonthlyCorredoraRentals();
       processMonthlyBankCharges();
       processMonthlyLoanPayments();
+      processMonthlyJudicialDelinquency();
       processMonthlyRandomEventSchedule();
+      processMonthlyInterestReminders();
       if (typeof syncInvestedTotal === 'function') syncInvestedTotal();
       if (typeof updateHUD === 'function') updateHUD();
+    }
+
+    // ==========================================================================
+    // SEGUIMIENTO DE MORA, PROCESO JUDICIAL Y VENTA FORZADA DE ACTIVOS
+    // ==========================================================================
+    function getJudicialDelinquencyStatus() {
+      const cashDebt = Math.max(0, Math.round(Number(state.finances?.cashDebt) || 0));
+      const cashDebtMonths = cashDebt > 0 ? Math.max(0, Math.floor(Number(state.finances?.cashDebtMonths) || 0)) : 0;
+      const debts = Array.isArray(state.finances?.debts) ? state.finances.debts : [];
+      const overdueLoans = debts.filter(d => d && (Number(d.missedPayments) || 0) >= 2 && Number(d.remainingBalance ?? d.totalDebt ?? d.amount ?? 0) > 0);
+      const maxLoanMissed = overdueLoans.reduce((m, d) => Math.max(m, Number(d.missedPayments) || 0), 0);
+      const maxMonths = Math.max(cashDebtMonths, maxLoanMissed);
+      const stage = maxMonths >= 4 ? 'embargo'
+        : maxMonths >= 3 ? 'judicial'
+          : maxMonths >= 2 ? 'prejudicial'
+            : 'none';
+      return { cashDebt, cashDebtMonths, overdueLoans, maxLoanMissed, maxMonths, stage };
+    }
+
+    function liquidateSinglePropertyForcibly(propIndex, liquidatedItems, debtIdSetToSkipMortgage) {
+      const properties = Array.isArray(state.assets?.properties) ? state.assets.properties : [];
+      const prop = properties[propIndex];
+      if (!prop) return 0;
+      if (typeof syncPropertyValuation === 'function') syncPropertyValuation(prop);
+      const marketVal = Math.max(0, Math.round(Number(prop.value) || 0));
+      const auctionProceeds = Math.round(marketVal * 0.80);
+
+      // Eliminar propiedad y limpiar listados/seguros/vivienda habitual
+      properties.splice(propIndex, 1);
+      if (Array.isArray(state.assets.propertyListings)) {
+        state.assets.propertyListings = state.assets.propertyListings.filter(l => l && l.propertyId !== prop.id);
+      }
+      if (Array.isArray(state.assets.propertyRentalListings)) {
+        state.assets.propertyRentalListings = state.assets.propertyRentalListings.filter(l => l && l.propertyId !== prop.id);
+      }
+      if (Array.isArray(state.finances.insurances)) {
+        state.finances.insurances = state.finances.insurances.filter(ins =>
+          ins && ins.assetId !== prop.id && ins.associatedTo !== prop.name && (!prop.mortgageDebtId || ins.loanId !== prop.mortgageDebtId)
+        );
+      }
+      if (state.assets.primaryResidence && state.assets.primaryResidence.type === 'owned' && state.assets.primaryResidence.id === prop.id) {
+        const nextOwned = properties[0];
+        const nextRental = (Array.isArray(state.assets.rentedProperties) ? state.assets.rentedProperties : []).find(r => r && r.active);
+        state.assets.primaryResidence = nextOwned
+          ? { type: 'owned', id: nextOwned.id }
+          : nextRental
+            ? { type: 'rented', id: nextRental.id }
+            : null;
+      }
+
+      // Buscar hipoteca asociada a esta propiedad
+      let netToPool = auctionProceeds;
+      const debts = Array.isArray(state.finances.debts) ? state.finances.debts : [];
+      const mortgageIdx = debts.findIndex(d =>
+        d && d.loanType === 'hipotecario'
+        && ((prop.mortgageDebtId && d.id === prop.mortgageDebtId) || (prop.catalogId && d.propertyCatalogId === prop.catalogId))
+      );
+      if (mortgageIdx >= 0) {
+        const mortgage = debts[mortgageIdx];
+        const mortgageBal = Math.max(0, Math.round(Number(mortgage.remainingBalance ?? mortgage.totalDebt ?? mortgage.amount) || 0));
+        if (debtIdSetToSkipMortgage && debtIdSetToSkipMortgage.has(mortgage.id)) {
+          // Esta hipoteca ya está dentro de la deuda exigida por embargo: todo el remate va al pool
+          netToPool = auctionProceeds;
+        } else {
+          // Hipoteca vigente no morosa: se liquida primero con el remate
+          const paidMortgage = Math.min(auctionProceeds, mortgageBal);
+          netToPool = Math.max(0, auctionProceeds - paidMortgage);
+          const leftoverMortgage = mortgageBal - paidMortgage;
+          if (leftoverMortgage <= 1) {
+            debts.splice(mortgageIdx, 1);
+          } else {
+            mortgage.remainingBalance = leftoverMortgage;
+            mortgage.totalDebt = leftoverMortgage;
+            mortgage.amount = leftoverMortgage;
+          }
+        }
+      }
+
+      liquidatedItems.push({
+        label: `🏠 Propiedad rematada: ${prop.name} (80% tasación)`,
+        recovered: auctionProceeds,
+        netApplied: netToPool
+      });
+      return netToPool;
+    }
+
+    function executeForcedAssetLiquidation() {
+      const cashDebt = Math.max(0, Math.round(Number(state.finances?.cashDebt) || 0));
+      const cashDebtMonths = Math.max(0, Math.floor(Number(state.finances?.cashDebtMonths) || 0));
+      const debts = Array.isArray(state.finances?.debts) ? state.finances.debts : [];
+
+      const cashDebtInEmbargo = cashDebt > 0 && cashDebtMonths >= 4;
+      const embargoLoans = debts.filter(d => d && (Number(d.missedPayments) || 0) >= 4 && Number(d.remainingBalance ?? d.totalDebt ?? d.amount ?? 0) > 0);
+      if (!cashDebtInEmbargo && !embargoLoans.length) return false;
+
+      const embargoLoanIds = new Set(embargoLoans.map(d => d.id));
+      const baseRequired = (cashDebtInEmbargo ? cashDebt : 0)
+        + embargoLoans.reduce((sum, d) => sum + Math.max(0, Math.round(Number(d.remainingBalance ?? d.totalDebt ?? d.amount) || 0)), 0);
+      if (baseRequired <= 0) return false;
+
+      const courtCosts = Math.round(baseRequired * 0.05);
+      const totalRequired = baseRequired + courtCosts;
+      let pool = 0;
+      const liquidatedItems = [];
+
+      // 0. Remate prioritario de propiedades cuya hipoteca está en embargo (>= 4 cuotas impagas)
+      for (const loan of embargoLoans) {
+        if (loan.loanType !== 'hipotecario') continue;
+        const props = Array.isArray(state.assets?.properties) ? state.assets.properties : [];
+        const pIdx = props.findIndex(p =>
+          p && ((p.mortgageDebtId && p.mortgageDebtId === loan.id) || (loan.propertyCatalogId && p.catalogId === loan.propertyCatalogId))
+        );
+        if (pIdx >= 0) {
+          pool += liquidateSinglePropertyForcibly(pIdx, liquidatedItems, embargoLoanIds);
+        }
+      }
+
+      // 1. Cuentas bancarias con saldo positivo (100%)
+      if (pool < totalRequired) {
+        const accounts = (Array.isArray(state.finances.bankAccounts) ? state.finances.bankAccounts : [])
+          .filter(a => a && a.type !== 'credit' && (Number(a.balance) || 0) > 0);
+        for (const acc of accounts) {
+          if (pool >= totalRequired) break;
+          const avail = Math.max(0, Math.round(Number(acc.balance) || 0));
+          const take = Math.min(avail, totalRequired - pool);
+          if (take <= 0) continue;
+          withoutFinancialMovementRecording(() => { acc.balance = avail - take; });
+          pool += take;
+          liquidatedItems.push({ label: `🏦 Retención judicial en ${acc.name || 'Cuenta bancaria'}`, recovered: take, netApplied: take });
+        }
+      }
+
+      // 2. Monedas extranjeras (100% valor de venta)
+      if (pool < totalRequired && state.finances.foreignCurrencies && typeof foreignCurrenciesCatalog !== 'undefined') {
+        for (const curr of foreignCurrenciesCatalog) {
+          if (pool >= totalRequired) break;
+          const units = Number(state.finances.foreignCurrencies[curr.id]) || 0;
+          const sellPrice = Number(curr.sellPrice) || 0;
+          if (units <= 0 || sellPrice <= 0) continue;
+          const fullVal = Math.round(units * sellPrice);
+          const needed = totalRequired - pool;
+          if (fullVal <= needed) {
+            state.finances.foreignCurrencies[curr.id] = 0;
+            pool += fullVal;
+            liquidatedItems.push({ label: `💱 Liquidación ${curr.name} (${curr.code})`, recovered: fullVal, netApplied: fullVal });
+          } else {
+            const unitsToSell = Math.min(units, Math.ceil(needed / sellPrice));
+            const recovered = Math.round(unitsToSell * sellPrice);
+            state.finances.foreignCurrencies[curr.id] = Math.max(0, units - unitsToSell);
+            pool += recovered;
+            liquidatedItems.push({ label: `💱 Liquidación parcial ${curr.name} (${curr.code})`, recovered, netApplied: recovered });
+          }
+        }
+      }
+
+      // 3. Fondos Mutuos (100%)
+      if (pool < totalRequired && Array.isArray(state.finances.mutualFunds)) {
+        for (let i = state.finances.mutualFunds.length - 1; i >= 0 && pool < totalRequired; i -= 1) {
+          const pos = state.finances.mutualFunds[i];
+          const val = Math.max(0, Math.round(Number(pos?.currentBalance) || 0));
+          if (val <= 0) continue;
+          const take = Math.min(val, totalRequired - pool);
+          if (take >= val) {
+            state.finances.mutualFunds.splice(i, 1);
+          } else {
+            pos.currentBalance = val - take;
+          }
+          pool += take;
+          liquidatedItems.push({ label: `📈 Rescate forzado Fondo Mutuo (${pos.name || pos.fundName || 'FFMM'})`, recovered: take, netApplied: take });
+        }
+      }
+
+      // 4. Depósitos a Plazo (95% por término anticipado)
+      if (pool < totalRequired && Array.isArray(state.finances.termDeposits)) {
+        for (let i = state.finances.termDeposits.length - 1; i >= 0 && pool < totalRequired; i -= 1) {
+          const dap = state.finances.termDeposits[i];
+          const principal = Math.max(0, Math.round(Number(dap?.principal) || 0));
+          const recovered = Math.round(principal * 0.95);
+          state.finances.termDeposits.splice(i, 1);
+          if (recovered > 0) {
+            pool += recovered;
+            liquidatedItems.push({ label: `🧾 Liquidación anticipada DAP ${dap.name || ''} (95%)`, recovered, netApplied: recovered });
+          }
+        }
+      }
+
+      // 5. Otras inversiones (90% por venta forzada)
+      if (pool < totalRequired && Array.isArray(state.finances.otherInvestments)) {
+        for (let i = state.finances.otherInvestments.length - 1; i >= 0 && pool < totalRequired; i -= 1) {
+          const pos = state.finances.otherInvestments[i];
+          const val = Math.max(0, Math.round(Number(pos?.currentBalance) || 0));
+          const recovered = Math.round(val * 0.90);
+          state.finances.otherInvestments.splice(i, 1);
+          if (recovered > 0) {
+            pool += recovered;
+            liquidatedItems.push({ label: `📊 Venta forzada inversión: ${pos.name || pos.itemName || 'Inversión'} (90%)`, recovered, netApplied: recovered });
+          }
+        }
+      }
+
+      // 6. Cuenta 2 y APV (90%)
+      if (pool < totalRequired && state.finances.cuenta2Account && (Number(state.finances.cuenta2Account.balance) || 0) > 0) {
+        const bal = Math.round(Number(state.finances.cuenta2Account.balance) || 0);
+        const recovered = Math.round(bal * 0.90);
+        state.finances.cuenta2Account.balance = 0;
+        pool += recovered;
+        liquidatedItems.push({ label: '🏦 Retiro forzado Cuenta 2 (90%)', recovered, netApplied: recovered });
+      }
+      if (pool < totalRequired && state.finances.apvAccount && (Number(state.finances.apvAccount.balance) || 0) > 0) {
+        const bal = Math.round(Number(state.finances.apvAccount.balance) || 0);
+        const recovered = Math.round(bal * 0.90);
+        state.finances.apvAccount.balance = 0;
+        pool += recovered;
+        liquidatedItems.push({ label: '🏦 Retiro forzado APV (90%)', recovered, netApplied: recovered });
+      }
+
+      // 7. Muebles y Electrónicos (60%, de mayor a menor valor)
+      if (pool < totalRequired && Array.isArray(state.assets?.homeGoods) && state.assets.homeGoods.length) {
+        state.assets.homeGoods.sort((a, b) => (Number(b?.price) || 0) - (Number(a?.price) || 0));
+        while (pool < totalRequired && state.assets.homeGoods.length > 0) {
+          const item = state.assets.homeGoods.shift();
+          const recovered = Math.round(Math.max(0, Number(item?.price) || 0) * 0.60);
+          if (recovered > 0) {
+            pool += recovered;
+            liquidatedItems.push({ label: `🛋️ Remate bien mueble: ${item.name || 'Artículo'} (60%)`, recovered, netApplied: recovered });
+          }
+        }
+      }
+
+      // 8. Vehículos propios (75% del valor vigente)
+      if (pool < totalRequired && Array.isArray(state.assets?.vehicles) && state.assets.vehicles.length) {
+        state.assets.vehicles.forEach(v => { if (typeof syncVehicleValuation === 'function') syncVehicleValuation(v); });
+        state.assets.vehicles.sort((a, b) => (Number(b?.value) || 0) - (Number(a?.value) || 0));
+        while (pool < totalRequired && state.assets.vehicles.length > 0) {
+          const veh = state.assets.vehicles.shift();
+          const recovered = Math.round(Math.max(0, Number(veh?.value) || 0) * 0.75);
+          if (Array.isArray(state.finances.insurances)) {
+            state.finances.insurances = state.finances.insurances.filter(ins =>
+              ins && !(ins.type === 'automotriz' && (ins.assetId === veh.id || ins.associatedTo === veh.name))
+            );
+          }
+          if (recovered > 0) {
+            pool += recovered;
+            liquidatedItems.push({ label: `🚗 Remate vehículo: ${veh.name || 'Vehículo'} (75%)`, recovered, netApplied: recovered });
+          }
+        }
+      }
+
+      // 9. Propiedades restantes (80%, inversión primero y vivienda habitual al final)
+      if (pool < totalRequired && Array.isArray(state.assets?.properties) && state.assets.properties.length) {
+        while (pool < totalRequired && state.assets.properties.length > 0) {
+          const primaryId = state.assets.primaryResidence?.type === 'owned' ? state.assets.primaryResidence.id : null;
+          let targetIdx = state.assets.properties.findIndex(p => p && p.id !== primaryId);
+          if (targetIdx < 0) targetIdx = 0;
+          pool += liquidateSinglePropertyForcibly(targetIdx, liquidatedItems, embargoLoanIds);
+        }
+      }
+
+      // Aplicar fondos recaudados: costas judiciales -> cashDebt -> créditos en embargo -> remanente a Efectivo
+      let remainingPool = pool;
+      const paidCourtCosts = Math.min(remainingPool, courtCosts);
+      remainingPool -= paidCourtCosts;
+
+      let paidCashDebt = 0;
+      if (cashDebtInEmbargo) {
+        paidCashDebt = Math.min(remainingPool, cashDebt);
+        remainingPool -= paidCashDebt;
+        state.finances.cashDebt = Math.max(0, cashDebt - paidCashDebt);
+        state.finances.cashDebtMonths = state.finances.cashDebt > 0 ? 1 : 0;
+      }
+
+      let paidLoansTotal = 0;
+      for (let i = state.finances.debts.length - 1; i >= 0; i -= 1) {
+        const d = state.finances.debts[i];
+        if (!d || !embargoLoanIds.has(d.id)) continue;
+        const bal = Math.max(0, Math.round(Number(d.remainingBalance ?? d.totalDebt ?? d.amount) || 0));
+        const paid = Math.min(remainingPool, bal);
+        remainingPool -= paid;
+        paidLoansTotal += paid;
+        const left = Math.max(0, bal - paid);
+        if (left <= 1) {
+          state.finances.debts.splice(i, 1);
+          state.finances.insurances = (state.finances.insurances || []).filter(ins => ins.loanId !== d.id);
+        } else {
+          d.remainingBalance = left;
+          d.totalDebt = left;
+          d.amount = left;
+          d.missedPayments = 1;
+          d.lastJudicialStageNotified = 0;
+        }
+      }
+
+      const surplusReturned = Math.max(0, Math.round(remainingPool));
+      if (surplusReturned > 0) {
+        withoutFinancialMovementRecording(() => {
+          state.finances.cash = Math.max(0, Math.round(Number(state.finances.cash) || 0)) + surplusReturned;
+        });
+      }
+
+      const totalAppliedToDebts = paidCourtCosts + paidCashDebt + paidLoansTotal;
+      if (totalAppliedToDebts > 0) {
+        recordFinancialMovement({
+          detail: 'Embargo y venta forzada judicial (pago de deudas y costas)',
+          amount: totalAppliedToDebts,
+          direction: 'expense',
+          accountId: 'judicial',
+          accountName: 'Cobranza Judicial'
+        });
+      }
+      if (surplusReturned > 0) {
+        recordFinancialMovement({
+          detail: 'Remanente de remate judicial abonado a Efectivo',
+          amount: surplusReturned,
+          direction: 'income',
+          accountId: 'cash',
+          accountName: 'Efectivo'
+        });
+      }
+
+      if (!Array.isArray(state.finances.judicialHistory)) state.finances.judicialHistory = [];
+      state.finances.judicialHistory.push({
+        date: { year: Number(state.simulation?.year) || 1, month: Number(state.simulation?.month) || 0, day: Number(state.simulation?.day) || 1 },
+        totalRequired,
+        recoveredTotal: pool,
+        surplusReturned,
+        itemsCount: liquidatedItems.length
+      });
+
+      if (typeof syncInvestedTotal === 'function') syncInvestedTotal();
+      if (typeof updateMonthlyDebtTotal === 'function') updateMonthlyDebtTotal();
+      if (typeof updateHUD === 'function') updateHUD();
+
+      const remainingUnpaid = Math.max(0, totalRequired - pool);
+      const itemsHtml = liquidatedItems.length
+        ? `<ul style="margin:6px 0 0 16px;padding:0;font-size:0.61rem;color:#334155;">${liquidatedItems.map(it => `<li>${it.label}: <strong>$${it.recovered.toLocaleString('es-CL')}</strong></li>`).join('')}</ul>`
+        : '<div style="margin-top:6px;font-size:0.62rem;color:#991b1b;">No existían activos disponibles para rematar.</div>';
+
+      openRandomEventModal({
+        icon: '⚖️',
+        title: 'Embargo y venta forzada ejecutados',
+        subtitle: 'Cobranza judicial por mora prolongada',
+        headerBg: 'linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%)',
+        borderColor: '#dc2626',
+        bodyHtml: `
+          Por acumular <strong>4 o más meses de mora</strong>, el tribunal ejecutó el embargo y la venta forzada de tus activos.<br/>
+          Monto exigido (deuda + 5% costas judiciales): <strong>$${totalRequired.toLocaleString('es-CL')}</strong>.<br/>
+          Total recaudado: <strong>$${pool.toLocaleString('es-CL')}</strong>.
+          ${itemsHtml}
+          ${surplusReturned > 0
+            ? `<div style="margin-top:7px;padding:6px 8px;border-radius:6px;background:#ecfdf5;border:1px solid #86efac;color:#065f46;font-size:0.62rem;">✅ Deuda saldada. Se devolvió un remanente de <strong>$${surplusReturned.toLocaleString('es-CL')}</strong> a tu Efectivo.</div>`
+            : remainingUnpaid > 0
+              ? `<div style="margin-top:7px;padding:6px 8px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:0.62rem;">⚠️ Tras liquidar todo tu patrimonio disponible aún resta un saldo insoluto de <strong>$${remainingUnpaid.toLocaleString('es-CL')}</strong>.</div>`
+              : `<div style="margin-top:7px;padding:6px 8px;border-radius:6px;background:#ecfdf5;border:1px solid #86efac;color:#065f46;font-size:0.62rem;">✅ La deuda morosa quedó completamente saldada.</div>`}
+        `,
+        buttonsHtml: `<button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:0;border-radius:6px;background:#991b1b;color:#fff;font-size:0.70rem;font-weight:800;cursor:pointer;">Entendido</button>`
+      });
+      return true;
+    }
+
+    function processMonthlyJudicialDelinquency() {
+      const cashDebt = Math.max(0, Math.round(Number(state.finances?.cashDebt) || 0));
+      if (cashDebt > 0) {
+        state.finances.cashDebtMonths = Math.max(0, Math.floor(Number(state.finances.cashDebtMonths) || 0)) + 1;
+      } else {
+        state.finances.cashDebtMonths = 0;
+      }
+
+      const status = getJudicialDelinquencyStatus();
+      if (status.stage === 'embargo') {
+        executeForcedAssetLiquidation();
+        return;
+      }
+
+      const debts = Array.isArray(state.finances?.debts) ? state.finances.debts : [];
+      if (status.stage === 'judicial') {
+        const shouldNotifyCash = status.cashDebtMonths === 3;
+        const newlyJudicialLoans = debts.filter(d => d && Number(d.missedPayments) === 3 && Number(d.lastJudicialStageNotified || 0) < 3);
+        if (shouldNotifyCash || newlyJudicialLoans.length) {
+          newlyJudicialLoans.forEach(d => { d.lastJudicialStageNotified = 3; });
+          const reasons = [];
+          if (shouldNotifyCash) reasons.push(`Deuda pendiente en efectivo ($${cashDebt.toLocaleString('es-CL')} · 3 meses en mora)`);
+          newlyJudicialLoans.forEach(d => reasons.push(`${d.name || 'Crédito'} (3 cuotas impagas)`));
+          openRandomEventModal({
+            icon: '⚖️',
+            title: 'Proceso judicial iniciado',
+            subtitle: 'Último plazo antes del embargo',
+            headerBg: 'linear-gradient(135deg, #b91c1c 0%, #991b1b 100%)',
+            borderColor: '#ef4444',
+            bodyHtml: `
+              Se ha iniciado una <strong>demanda de cobranza judicial</strong> por:<br/>
+              <ul style="margin:6px 0 6px 16px;padding:0;font-size:0.62rem;">${reasons.map(r => `<li><strong>${r}</strong></li>`).join('')}</ul>
+              Si no regularizas tus pagos antes del próximo mes, se ordenará el <strong>embargo y venta forzada</strong> de tus cuentas, inversiones y bienes.
+            `,
+            buttonsHtml: `<button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:0;border-radius:6px;background:#b91c1c;color:#fff;font-size:0.70rem;font-weight:800;cursor:pointer;">Entendido</button>`
+          });
+        }
+        return;
+      }
+
+      if (status.stage === 'prejudicial') {
+        const shouldNotifyCash = status.cashDebtMonths === 2;
+        const newlyPreLoans = debts.filter(d => d && Number(d.missedPayments) === 2 && Number(d.lastJudicialStageNotified || 0) < 2);
+        if (shouldNotifyCash || newlyPreLoans.length) {
+          newlyPreLoans.forEach(d => { d.lastJudicialStageNotified = 2; });
+          const reasons = [];
+          if (shouldNotifyCash) reasons.push(`Deuda pendiente en efectivo ($${cashDebt.toLocaleString('es-CL')} · 2 meses en mora)`);
+          newlyPreLoans.forEach(d => reasons.push(`${d.name || 'Crédito'} (2 cuotas impagas)`));
+          openRandomEventModal({
+            icon: '⚠️',
+            title: 'Aviso de cobranza prejudicial',
+            subtitle: '2 meses de mora acumulada',
+            headerBg: 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
+            borderColor: '#f59e0b',
+            bodyHtml: `
+              Registras <strong>2 meses de atraso</strong> en:<br/>
+              <ul style="margin:6px 0 6px 16px;padding:0;font-size:0.62rem;">${reasons.map(r => `<li><strong>${r}</strong></li>`).join('')}</ul>
+              Regulariza tu situación para evitar que la deuda escale a un proceso judicial.
+            `,
+            buttonsHtml: `<button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:0;border-radius:6px;background:#b45309;color:#fff;font-size:0.70rem;font-weight:800;cursor:pointer;">Entendido</button>`
+          });
+        }
+      }
+    }
+
+    // ==========================================================================
+    // RECORDATORIOS PERSONALES SEGÚN INTERESES (3★ Y 2★)
+    // ==========================================================================
+    function formatElapsedTimePhrase(days) {
+      const d = Math.max(1, Math.round(Number(days) || 30));
+      if (d >= 360) return 'un año';
+      const months = Math.max(1, Math.round(d / 30));
+      if (months === 1) return 'un mes';
+      return `${months} meses`;
+    }
+
+    function buildInterestReminderMessage(interestId, info) {
+      const elapsedPhrase = formatElapsedTimePhrase(info.elapsedDays);
+      if (info.stars >= 3) {
+        const templates3 = {
+          mascotas: { icon: '🐾', title: 'Pensando en tu bienestar', text: 'A ti te gustan las mascotas y los animales; quizás si adoptas una mascota te sentirás mejor.' },
+          vivienda: { icon: '🏠', title: 'Pensando en tu bienestar', text: 'A ti te importa mucho tener tu propio hogar; quizás si buscas una vivienda que te acomode te sentirás mejor.' },
+          movilidad: { icon: '🚗', title: 'Pensando en tu bienestar', text: 'A ti te gusta moverte con comodidad; quizás si adquieres un vehículo te sentirás mejor.' },
+          naturaleza: { icon: '🏕️', title: 'Pensando en tu bienestar', text: 'A ti te encanta la naturaleza y la vida al aire libre; quizás si eliges vivir en una parcela o acercarte al entorno natural te sentirás mejor.' },
+          tech: { icon: '💻', title: 'Pensando en tu bienestar', text: 'A ti te gusta la tecnología y contar con buenas herramientas; quizás si sumas o renuevas algún equipo electrónico te sentirás mejor.' },
+          seguridad: { icon: '🛡️', title: 'Pensando en tu bienestar', text: 'A ti te importa mucho tu tranquilidad financiera; quizás si fortaleces tus reservas o contratas un seguro te sentirás mejor.' },
+          viajes: { icon: '✈️', title: 'Pensando en tu bienestar', text: `A ti te gusta viajar y hace ${elapsedPhrase} que no lo haces; sería bueno que planifiques una escapada o unas vacaciones.` },
+          gastronomia: { icon: '🍽️', title: 'Pensando en tu bienestar', text: `A ti te gusta la gastronomía y hace ${elapsedPhrase} que no sales a comer; sería bueno que disfrutes de un buen restaurante.` },
+          conciertos: { icon: '🎸', title: 'Pensando en tu bienestar', text: `A ti te gustan los conciertos y hace ${elapsedPhrase} que no vas a uno; sería bueno que vayas a disfrutar música en vivo.` },
+          deporte: { icon: '🏋️', title: 'Pensando en tu bienestar', text: `A ti te gusta el deporte y hace ${elapsedPhrase} que no practicas actividad física; sería bueno que te inscribas en un gimnasio o participes en algún taller.` },
+          familia: { icon: '🤝', title: 'Pensando en tu bienestar', text: `A ti te importa compartir con tu familia y amistades y hace ${elapsedPhrase} que no organizas un panorama; sería bueno que disfruten una salida o celebración.` },
+          educacion: { icon: '📚', title: 'Pensando en tu bienestar', text: `A ti te gusta aprender y capacitarte y hace ${elapsedPhrase} que no tomas un curso; sería bueno que te inscribas en una nueva capacitación.` }
+        };
+        return templates3[interestId] || null;
+      }
+      if (info.stars === 2) {
+        const templates2 = {
+          mascotas: { icon: '🐾', title: 'Un consejo para tu bienestar', text: 'Te haría bien considerar adoptar una mascota si te sientes en condiciones.' },
+          vivienda: { icon: '🏠', title: 'Un consejo para tu bienestar', text: 'Te haría bien evaluar opciones para mejorar tu vivienda de vez en cuando.' },
+          movilidad: { icon: '🚗', title: 'Un consejo para tu bienestar', text: 'Te haría bien evaluar opciones para movilizarte con mayor comodidad de vez en cuando.' },
+          naturaleza: { icon: '🏕️', title: 'Un consejo para tu bienestar', text: 'Te haría bien acercarte a la naturaleza o disfrutar del aire libre de vez en cuando.' },
+          tech: { icon: '💻', title: 'Un consejo para tu bienestar', text: 'Te haría bien renovar o sumar algún equipo tecnológico de vez en cuando.' },
+          seguridad: { icon: '🛡️', title: 'Un consejo para tu bienestar', text: 'Te haría bien fortalecer tus ahorros o revisar tus seguros de vez en cuando.' },
+          viajes: { icon: '✈️', title: 'Un consejo para tu bienestar', text: 'Te haría bien hacer un viaje o una escapada de vez en cuando.' },
+          gastronomia: { icon: '🍽️', title: 'Un consejo para tu bienestar', text: 'Te haría bien salir a comer a un buen restaurante de vez en cuando.' },
+          conciertos: { icon: '🎸', title: 'Un consejo para tu bienestar', text: 'Te haría bien ir a un concierto o escuchar música en vivo de vez en cuando.' },
+          deporte: { icon: '🏋️', title: 'Un consejo para tu bienestar', text: 'Te haría bien practicar algún deporte o actividad física de vez en cuando.' },
+          familia: { icon: '🤝', title: 'Un consejo para tu bienestar', text: 'Te haría bien compartir una salida o celebración con tu familia y amistades de vez en cuando.' },
+          educacion: { icon: '📚', title: 'Un consejo para tu bienestar', text: 'Te haría bien tomar algún curso o aprender algo nuevo de vez en cuando.' }
+        };
+        return templates2[interestId] || null;
+      }
+      return null;
+    }
+
+    function processMonthlyInterestReminders() {
+      if (typeof evaluateCoverableInterestsStatus !== 'function') return false;
+      if (!state.wellbeing.interestReminders || typeof state.wellbeing.interestReminders !== 'object') {
+        state.wellbeing.interestReminders = {};
+      }
+      const remindersStore = state.wellbeing.interestReminders;
+      const monthIndex = getSimulationMonthIndex();
+      // Máximo 1 recordatorio por mes para no saturar al jugador
+      if (Number(remindersStore._lastAnyMonth) === monthIndex) return false;
+
+      const statusMap = evaluateCoverableInterestsStatus();
+      const candidates = [];
+
+      for (const [id, info] of Object.entries(statusMap)) {
+        if (!info || info.covered || info.stars < 2) continue;
+        const threshold = info.kind === 'periodic'
+          ? (info.stars >= 3 ? info.threshold3 : info.threshold2)
+          : (info.stars >= 3 ? 60 : 90);
+        if ((Number(info.elapsedDays) || 0) < threshold) continue;
+
+        const cooldownMonths = id === 'viajes' ? 6 : 3;
+        const lastNotified = remindersStore[id];
+        if (lastNotified !== undefined && (monthIndex - Number(lastNotified)) < cooldownMonths) continue;
+
+        candidates.push({ id, info });
+      }
+
+      if (!candidates.length) return false;
+      // Priorizar intereses de 3★ sobre 2★, y luego el que lleve más tiempo sin cubrirse
+      candidates.sort((a, b) => (b.info.stars - a.info.stars) || ((b.info.elapsedDays || 0) - (a.info.elapsedDays || 0)));
+      const chosen = candidates[0];
+      const msg = buildInterestReminderMessage(chosen.id, chosen.info);
+      if (!msg) return false;
+
+      remindersStore[chosen.id] = monthIndex;
+      remindersStore._lastAnyMonth = monthIndex;
+
+      openRandomEventModal({
+        icon: msg.icon,
+        title: msg.title,
+        subtitle: chosen.info.stars >= 3 ? 'Tus intereses personales' : 'Sugerencia de bienestar',
+        headerBg: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+        borderColor: '#38bdf8',
+        bodyHtml: `<div style="font-size:0.69rem;color:#1e293b;line-height:1.5;">${msg.text}</div>`,
+        buttonsHtml: `<button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:0;border-radius:6px;background:#0369a1;color:#fff;font-size:0.70rem;font-weight:800;cursor:pointer;">Entendido</button>`
+      });
+      return true;
     }
 
     function executeRenewableDAPDecision(dapId, decision) {

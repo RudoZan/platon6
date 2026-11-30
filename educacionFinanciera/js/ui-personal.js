@@ -164,6 +164,9 @@
         const wellbeing = typeof getWellbeingBreakdown === 'function'
           ? getWellbeingBreakdown()
           : { total: Math.max(0, Math.min(100, Number(state.wellbeing.mentalPeace) || 0)) };
+        const judicialStatus = typeof getJudicialDelinquencyStatus === 'function'
+          ? getJudicialDelinquencyStatus()
+          : { stage: 'none' };
         container.innerHTML = `
           <!-- 1. INDICADORES DIRECTOS: BIENESTAR EN 20 CORAZONES Y DINERO EN EFECTIVO -->
           <div class="personal-kpis-row">
@@ -185,6 +188,11 @@
               <div class="personal-kpi-value">$${totalLiquid.toLocaleString('es-CL')}</div>
               <div style="font-size: 0.58rem; color: #64748b; margin-top: 2px;">Liquidez Total</div>
               ${cashDebt > 0 ? `<div style="font-size: 0.62rem; font-weight: 800; color: #dc2626; margin-top: 2px;">Deuda: $${cashDebt.toLocaleString('es-CL')}</div>` : ''}
+              ${judicialStatus.stage === 'judicial' || judicialStatus.stage === 'embargo'
+                ? '<div style="font-size: 0.56rem; font-weight: 800; color: #991b1b; margin-top: 2px;">⚖️ Proceso judicial activo</div>'
+                : judicialStatus.stage === 'prejudicial'
+                  ? '<div style="font-size: 0.56rem; font-weight: 800; color: #b45309; margin-top: 2px;">⚠️ Cobranza prejudicial</div>'
+                  : ''}
             </div>
           </div>
 
