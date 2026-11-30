@@ -39,7 +39,10 @@
       // Al partir no tiene nada; si no tiene trabajo, propiedades o vehículos, simplemente no se muestra.
       const currentJob = state.work.currentJob;
       const properties = Array.isArray(state.assets.properties) ? state.assets.properties : [];
+      const activeRentals = (Array.isArray(state.assets.rentedProperties) ? state.assets.rentedProperties : []).filter(r => r && r.active);
+      const primaryResidence = typeof getPrimaryResidenceRecord === 'function' ? getPrimaryResidenceRecord() : null;
       const vehicles = Array.isArray(state.assets.vehicles) ? state.assets.vehicles : [];
+      const cashDebt = Math.max(0, Math.round(Number(state.finances.cashDebt) || 0));
 
       let assetItemsHtml = '';
 
@@ -56,11 +59,32 @@
       properties.forEach(p => {
         const icon = typeof p === 'object' && p.icon ? p.icon : '🏠';
         const name = typeof p === 'object' && p.name ? p.name : p;
+        const isPrimary = primaryResidence && primaryResidence.type === 'owned' && primaryResidence.id === p.id;
+        const isRentedOut = typeof isOwnedPropertyRentedOut === 'function' && isOwnedPropertyRentedOut(p.id);
         assetItemsHtml += `
           <div class="personal-asset-item">
             <div class="personal-asset-icon">${icon}</div>
-            <div class="personal-asset-type">Propiedad</div>
+            <div class="personal-asset-type">Propiedad${isPrimary ? ' · Vivo aquí' : (isRentedOut ? ' · Arrendada' : '')}</div>
             <div class="personal-asset-name">${name}</div>
+            ${isPrimary
+              ? '<div style="margin-top:3px;font-size:0.55rem;font-weight:800;color:#047857;">📍 Vivienda habitual</div>'
+              : (!isRentedOut
+                ? `<button type="button" onclick="openResidenceMoveModal({ targetType: 'owned', targetId: '${p.id}', mode: 'manual' })" style="margin-top:4px;padding:3px 7px;border:1px solid #0284c7;border-radius:5px;background:#f0f9ff;color:#0369a1;font-size:0.56rem;font-weight:700;cursor:pointer;">Mudarme aquí</button>`
+                : '')}
+          </div>
+        `;
+      });
+
+      activeRentals.forEach(r => {
+        const isPrimary = primaryResidence && primaryResidence.type === 'rented' && primaryResidence.id === r.id;
+        assetItemsHtml += `
+          <div class="personal-asset-item">
+            <div class="personal-asset-icon">🔑</div>
+            <div class="personal-asset-type">Arriendo${isPrimary ? ' · Vivo aquí' : ''}</div>
+            <div class="personal-asset-name">${r.name}</div>
+            ${isPrimary
+              ? '<div style="margin-top:3px;font-size:0.55rem;font-weight:800;color:#047857;">📍 Vivienda habitual</div>'
+              : `<button type="button" onclick="openResidenceMoveModal({ targetType: 'rented', targetId: '${r.id}', mode: 'manual' })" style="margin-top:4px;padding:3px 7px;border:1px solid #0284c7;border-radius:5px;background:#f0f9ff;color:#0369a1;font-size:0.56rem;font-weight:700;cursor:pointer;">Mudarme aquí</button>`}
           </div>
         `;
       });
@@ -99,15 +123,18 @@
       const salary = currentJob ? (currentJob.salary || 0) : 0;
 
       if (subView === 'main') {
+        const wellbeing = typeof getWellbeingBreakdown === 'function'
+          ? getWellbeingBreakdown()
+          : { total: Math.max(0, Math.min(100, Number(state.wellbeing.mentalPeace) || 0)) };
         container.innerHTML = `
           <!-- 1. INDICADORES DIRECTOS: BIENESTAR EN 20 CORAZONES Y DINERO EN EFECTIVO -->
           <div class="personal-kpis-row">
             <div class="personal-kpi-card kpi-bienestar">
               <div class="personal-kpi-top">
                 <span class="personal-kpi-label">Bienestar</span>
-                <span class="personal-kpi-icon" style="font-size: 1.15rem;">${getBienestarFace(state.wellbeing.mentalPeace)}</span>
+                <span class="personal-kpi-icon" style="font-size: 1.15rem;">${getBienestarFace(wellbeing.total)}</span>
               </div>
-              ${renderHeartsMeter(state.wellbeing.mentalPeace)}
+              ${renderHeartsMeter(wellbeing.total)}
             </div>
 
             <div class="personal-kpi-card kpi-efectivo">
@@ -117,6 +144,7 @@
               </div>
               <div class="personal-kpi-value">$${totalLiquid.toLocaleString('es-CL')}</div>
               <div style="font-size: 0.58rem; color: #64748b; margin-top: 2px;">Liquidez Total</div>
+              ${cashDebt > 0 ? `<div style="font-size: 0.62rem; font-weight: 800; color: #dc2626; margin-top: 2px;">Deuda: $${cashDebt.toLocaleString('es-CL')}</div>` : ''}
             </div>
           </div>
 
@@ -270,8 +298,11 @@
         const grid = document.getElementById('personal-dilemmas-grid');
         if (grid) renderPersonalDilemmasGrid(grid);
       } else if (subView === 'presupuesto') {
+        if (typeof syncHousingAndInvestmentBudgetReal === 'function') syncHousingAndInvestmentBudgetReal();
         const baseItems = Array.isArray(state.finances.budgetItems) ? state.finances.budgetItems : [];
-        const debtItems = (Array.isArray(state.finances.debts) && state.finances.debts.length > 0) ? state.finances.debts.map(d => ({
+        const nonMortgageDebts = (Array.isArray(state.finances.debts) ? state.finances.debts : [])
+          .filter(d => d && d.loanType !== 'hipotecario');
+        const debtItems = nonMortgageDebts.length > 0 ? nonMortgageDebts.map(d => ({
           id: d.id,
           name: d.name,
           desc: d.desc || 'Cuota mensual de deuda',
@@ -328,7 +359,7 @@
                   <tbody>
                     <tr style="border-top: 1px solid #f1f5f9;">
                       <td style="padding: 4px 2px; color: #334155; font-size: 0.70rem;">
-                        <span style="margin-right: 2px;">💵</span> Efectivo
+                        <span style="margin-right: 2px;">💵</span> Efectivo${cashDebt > 0 ? ` <span style="color: #dc2626; font-weight: 800; font-size: 0.62rem;">Deuda: $${cashDebt.toLocaleString('es-CL')}</span>` : ''}
                       </td>
                       <td style="padding: 4px 2px; text-align: right; font-weight: 700; color: #0f172a; font-size: 0.70rem; white-space: nowrap;">
                         $${(state.finances.cash || 0).toLocaleString('es-CL')}
@@ -380,7 +411,29 @@
                           <span style="font-size: 0.90rem;">${item.icon || '📌'}</span>
                           <div style="line-height: 1.25;">
                             <div style="font-weight: 700; color: #0f172a; font-size: 0.75rem;">${item.name}</div>
-                            <div style="font-size: 0.62rem; color: #64748b;">${item.desc || ''}</div>
+                            <div style="font-size: 0.62rem; color: #64748b;">${(() => {
+                              const baseDesc = item.desc || '';
+                              if (item.id === 'alimentacion' && typeof calculateEstimatedMonthlyFoodExpense === 'function') {
+                                return `${baseDesc} · Estimado: $${calculateEstimatedMonthlyFoodExpense().toLocaleString('es-CL')}/mes`;
+                              }
+                              if (item.id === 'servicios' && typeof calculateEstimatedMonthlyServicesBaseExpense === 'function') {
+                                const v = calculateEstimatedMonthlyServicesBaseExpense();
+                                return v > 0 ? `${baseDesc} · Base: ~$${v.toLocaleString('es-CL')}/mes` : baseDesc;
+                              }
+                              if (item.id === 'bencina_tags' && typeof calculateEstimatedMonthlyFuelTagsBaseExpense === 'function') {
+                                const v = calculateEstimatedMonthlyFuelTagsBaseExpense();
+                                return v > 0 ? `${baseDesc} · Base: ~$${v.toLocaleString('es-CL')}/mes` : baseDesc;
+                              }
+                              if (item.id === 'tarjeta_bip' && typeof calculateEstimatedMonthlyBipUberBaseExpense === 'function') {
+                                const v = calculateEstimatedMonthlyBipUberBaseExpense();
+                                return v > 0 ? `${baseDesc} · Base: ~$${v.toLocaleString('es-CL')}/mes` : baseDesc;
+                              }
+                              if (item.id === 'salidas_ocio' && typeof calculateEstimatedMonthlyLeisureBaseExpense === 'function') {
+                                const v = calculateEstimatedMonthlyLeisureBaseExpense();
+                                return v > 0 ? `${baseDesc} · Base: ~$${v.toLocaleString('es-CL')}/mes` : baseDesc;
+                              }
+                              return baseDesc;
+                            })()}</div>
                           </div>
                           ${item.id && item.id.startsWith('custom_') ? `
                             <button type="button" onclick="deleteCustomBudgetItem('${item.id}')" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.68rem; margin-left: auto; padding: 0 4px;" title="Eliminar ítem">✖</button>
@@ -399,7 +452,7 @@
                           </div>
                         `}
                       </td>
-                      <td style="padding: 6px 8px; text-align: right; font-weight: 700; color: #334155; font-size: 0.74rem;">
+                      <td id="budget-real-${item.id}" style="padding: 6px 8px; text-align: right; font-weight: 700; color: #334155; font-size: 0.74rem;">
                         $${(item.real !== undefined ? item.real : (item.budget || 0)).toLocaleString('es-CL')}
                       </td>
                     </tr>
@@ -409,7 +462,7 @@
                   <tr style="border-top: 1.5px solid #cbd5e1; background: #f8fafc; font-weight: 800;">
                     <td style="padding: 6px 8px; color: #0f172a; font-size: 0.74rem;">Total Gastos</td>
                     <td style="padding: 6px 8px; text-align: right; color: #0284c7; font-size: 0.76rem;">$${totalBudget.toLocaleString('es-CL')}</td>
-                    <td style="padding: 6px 8px; text-align: right; color: #0f172a; font-size: 0.76rem;">$${totalReal.toLocaleString('es-CL')}</td>
+                    <td id="budget-total-real" style="padding: 6px 8px; text-align: right; color: #0f172a; font-size: 0.76rem;">$${totalReal.toLocaleString('es-CL')}</td>
                   </tr>
                   ${salary > 0 ? `
                     <tr style="background: ${netBudgetDifference >= 0 ? '#f0fdf4' : '#fef2f2'}; font-size: 0.68rem;">
@@ -494,7 +547,7 @@
         const propertiesValue = (state.assets.properties || []).reduce((acc, p) => acc + (p.value || 0), 0);
         const vehiclesValue = (state.assets.vehicles || []).reduce((acc, v) => acc + (v.value || 0), 0);
         const totalAssets = totalLiquid + reservesAmount + investedAmount + propertiesValue + vehiclesValue;
-        const totalDebtBalance = (state.finances.debts || []).reduce((acc, d) => acc + (d.totalDebt || d.monthlyPayment || 0), 0);
+        const totalDebtBalance = (state.finances.debts || []).reduce((acc, d) => acc + (d.totalDebt || d.monthlyPayment || 0), 0) + cashDebt;
         const netWorth = totalAssets - totalDebtBalance;
 
         const monthlyExpenses = (state.finances.budgetItems || []).reduce((acc, i) => acc + (i.real !== undefined ? i.real : (i.budget || 0)), 0);
@@ -529,8 +582,8 @@
                   <strong style="font-size: 0.82rem; font-weight: 800; color: #0284c7;">$${totalLiquid.toLocaleString('es-CL')}</strong>
                 </div>
                 <div style="font-size: 0.68rem; color: #334155; display: flex; flex-direction: column; gap: 3px;">
-                  <div style="display: flex; justify-content: space-between;">
-                    <span>• Efectivo físico:</span>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                    <span>• Efectivo físico:${cashDebt > 0 ? ` <strong style="color: #dc2626;">Deuda: $${cashDebt.toLocaleString('es-CL')}</strong>` : ''}</span>
                     <strong>$${(state.finances.cash || 0).toLocaleString('es-CL')}</strong>
                   </div>
                   ${liquidAccounts.length > 0 ? liquidAccounts.map(a => `
@@ -667,10 +720,10 @@
             </div>
           </div>`;
       } else if (subView === 'secret_summary') {
-        const hPhysical = state.wellbeing.healthPhysical !== undefined ? state.wellbeing.healthPhysical : 20;
-        const hEmotional = state.wellbeing.healthEmotional !== undefined ? state.wellbeing.healthEmotional : 40;
-        const hMental = state.wellbeing.healthMental !== undefined ? state.wellbeing.healthMental : 40;
-        const peace = Math.max(0, Math.min(100, hPhysical + hEmotional + hMental));
+        const wellbeing = typeof getWellbeingBreakdown === 'function'
+          ? getWellbeingBreakdown()
+          : { interestsPreferencesPoints: 0, liquidityPoints: 0, total: 0 };
+        const peace = Math.max(0, Math.min(100, wellbeing.total));
         const peaceHearts = Math.min(20, Math.max(0, Math.round(peace / 5)));
         const peaceFace = getBienestarFace(peace);
 
@@ -750,18 +803,23 @@
                 <div style="flex: 1;">
                   ${renderHeartsMeter(peace)}
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 2px; font-size: 0.58rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 6px; min-width: 108px; flex-shrink: 0;">
+                <div style="display: flex; flex-direction: column; gap: 2px; font-size: 0.58rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 6px; min-width: 142px; flex-shrink: 0;">
                   <div style="display: flex; justify-content: space-between; gap: 4px;">
-                    <span style="color: #64748b;">Física:</span>
-                    <strong style="color: #0f172a; font-family: monospace;">${hPhysical}/20</strong>
+                    <span style="color: #64748b;">Preferencias:</span>
+                    <strong style="color: #0f172a; font-family: monospace;">${wellbeing.preferencesPoints || 0}/35</strong>
+                  </div>
+                  <div style="font-size: 0.52rem; color: #64748b; display: flex; justify-content: space-between; gap: 4px;">
+                    <span>Trab ${wellbeing.preferencesDetail?.workPoints || 0}</span>
+                    <span>Viv ${wellbeing.preferencesDetail?.housingPoints || 0}</span>
+                    <span>Trans ${wellbeing.preferencesDetail?.transportPoints || 0}</span>
                   </div>
                   <div style="display: flex; justify-content: space-between; gap: 4px;">
-                    <span style="color: #64748b;">Emocional:</span>
-                    <strong style="color: #0f172a; font-family: monospace;">${hEmotional}/40</strong>
+                    <span style="color: #64748b;">Intereses:</span>
+                    <strong style="color: #0f172a; font-family: monospace;">${wellbeing.interestsPoints || 0}/45</strong>
                   </div>
                   <div style="display: flex; justify-content: space-between; gap: 4px;">
-                    <span style="color: #64748b;">Mental:</span>
-                    <strong style="color: #0f172a; font-family: monospace;">${hMental}/40</strong>
+                    <span style="color: #64748b;">Liquidez:</span>
+                    <strong style="color: #0f172a; font-family: monospace;">${wellbeing.liquidityPoints || 0}/20</strong>
                   </div>
                 </div>
               </div>
@@ -1491,7 +1549,10 @@
       closeButton.textContent = financialDilemmasConfig.textos.cerrar;
       closeButton.addEventListener('click', () => dialog.close());
 
-      dialog.addEventListener('close', () => dialog.remove());
+      dialog.addEventListener('close', () => {
+        dialog.remove();
+        if (typeof flushNextModalNotification === 'function') flushNextModalNotification();
+      });
       dialog.addEventListener('click', (event) => {
         if (event.target === dialog) dialog.close();
       });

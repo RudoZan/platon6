@@ -1276,7 +1276,7 @@
         icon: '🚀',
         actionLabel: 'Invertir Capital',
         requiresRiskProfile: true,
-        ruleNote: '<strong>⚠️ Capital de riesgo e iliquidez:</strong> Los mínimos, canales y plazos de salida son referenciales. Una ronda puede perder todo su valor y no garantiza una venta; las salidas suelen depender de una adquisición, recompra o mercado secundario. El equivalente de referencia usa dólar a $984,49 (noviembre de 2026).',
+        ruleNote: '<strong>⚠️ Capital de riesgo e iliquidez:</strong> Los mínimos, canales y plazos de salida son referenciales. Una ronda puede perder todo su valor y no garantiza una venta; las salidas suelen depender de una adquisición, recompra o mercado secundario.',
         items: [
           {
             id: 'startup_saas',
@@ -1287,12 +1287,15 @@
             monthlyVolatility: 0.0600,
             rateDisplay: 'Salida estimada: 4–6 años · retorno no garantizado',
             volatilityDisplay: 'Riesgo medio-alto · ilíquida',
-            costDisplay: 'Descuento de liquidez simulado al vender: 10%',
+            costDisplay: 'Descuento de liquidez simulado al vender: 5%',
             entryFeePct: 0,
-            exitPenaltyPct: 0.10,
+            exitPenaltyPct: 0.05,
             rescueDays: 10,
-            minAmount: 500000,
-            minimumDisplay: '$500.000 CLP (crowdfunding) · US$ 10.000 ≈ $9.844.900 CLP (directo/ángel)',
+            minAmount: 120000,
+            totalCapital: 60000000,
+            dividendPeriodMonths: 1,
+            dividendPeriodLabel: 'Mensual',
+            minimumDisplay: '$120.000 CLP',
             lockMonths: 0,
             desc: 'Software empresarial para automatizar contabilidad o RR.HH. de pymes. Puede escalar con bajo costo por cliente; acceso referencial vía crowdfunding (p. ej., Broota) o redes ángeles.'
           },
@@ -1305,12 +1308,15 @@
             monthlyVolatility: 0.0800,
             rateDisplay: 'Salida estimada: 5–7 años · retorno no garantizado',
             volatilityDisplay: 'Riesgo alto · ilíquida y regulada',
-            costDisplay: 'Descuento de liquidez simulado al vender: 10%',
+            costDisplay: 'Descuento de liquidez simulado al vender: 5%',
             entryFeePct: 0,
-            exitPenaltyPct: 0.10,
+            exitPenaltyPct: 0.05,
             rescueDays: 10,
-            minAmount: 500000,
-            minimumDisplay: '$500.000 CLP (crowdfunding) · US$ 10.000 ≈ $9.844.900 CLP (directo/ángel)',
+            minAmount: 130000,
+            totalCapital: 130000000,
+            dividendPeriodMonths: 3,
+            dividendPeriodLabel: 'Trimestral (cada 3 meses)',
+            minimumDisplay: '$130.000 CLP',
             lockMonths: 0,
             desc: 'Pagos, factoraje digital o billetera especializada. La adquisición de usuarios y el cumplimiento regulatorio, incluida la Ley Fintech, elevan la necesidad de capital.'
           },
@@ -1323,12 +1329,15 @@
             monthlyVolatility: 0.0900,
             rateDisplay: 'Salida estimada: 5–8 años · retorno no garantizado',
             volatilityDisplay: 'Riesgo alto · ilíquida',
-            costDisplay: 'Descuento de liquidez simulado al vender: 10%',
+            costDisplay: 'Descuento de liquidez simulado al vender: 5%',
             entryFeePct: 0,
-            exitPenaltyPct: 0.10,
+            exitPenaltyPct: 0.05,
             rescueDays: 10,
-            minAmount: 500000,
-            minimumDisplay: '$500.000 CLP (crowdfunding) · US$ 10.000 ≈ $9.844.900 CLP (directo/ángel)',
+            minAmount: 130000,
+            totalCapital: 100000000,
+            dividendPeriodMonths: 4,
+            dividendPeriodLabel: 'Cuatrimestral (cada 4 meses)',
+            minimumDisplay: '$130.000 CLP',
             lockMonths: 0,
             desc: 'Plataforma de servicios a domicilio o última milla. Su desafío es alcanzar masa crítica de oferta y demanda; puede requerir subsidios iniciales.'
           },
@@ -1341,12 +1350,15 @@
             monthlyVolatility: 0.1000,
             rateDisplay: 'Salida estimada: 6–8 años · retorno no garantizado',
             volatilityDisplay: 'Riesgo alto · ciclo comercial largo',
-            costDisplay: 'Descuento de liquidez simulado al vender: 10%',
+            costDisplay: 'Descuento de liquidez simulado al vender: 5%',
             entryFeePct: 0,
-            exitPenaltyPct: 0.10,
+            exitPenaltyPct: 0.05,
             rescueDays: 10,
-            minAmount: 9844900,
-            minimumDisplay: 'US$ 10.000–25.000 (≈ $9.844.900–$24.612.250 CLP)',
+            minAmount: 140000,
+            totalCapital: 175000000,
+            dividendPeriodMonths: 6,
+            dividendPeriodLabel: 'Semestral (cada 6 meses)',
+            minimumDisplay: '$140.000 CLP',
             lockMonths: 0,
             desc: 'Sensores y monitoreo para agricultura o minería. Los pilotos y ciclos de venta a grandes empresas pueden extenderse antes de lograr contratos recurrentes; referencia de acceso vía redes ángeles o venture corporativo.'
           },
@@ -1359,12 +1371,15 @@
             monthlyVolatility: 0.1400,
             rateDisplay: 'Salida estimada: 7–9 años · retorno no garantizado',
             volatilityDisplay: 'Riesgo muy alto · intensiva en capital',
-            costDisplay: 'Descuento de liquidez simulado al vender: 10%',
+            costDisplay: 'Descuento de liquidez simulado al vender: 5%',
             entryFeePct: 0,
-            exitPenaltyPct: 0.10,
+            exitPenaltyPct: 0.05,
             rescueDays: 10,
-            minAmount: 500000,
-            minimumDisplay: '$500.000 CLP (crowdfunding puntual) · US$ 15.000+ ≈ $14.767.350+ CLP (directo)',
+            minAmount: 150000,
+            totalCapital: 250000000,
+            dividendPeriodMonths: 6,
+            dividendPeriodLabel: 'Semestral (cada 6 meses)',
+            minimumDisplay: '$150.000 CLP',
             lockMonths: 0,
             desc: 'Sustitutos plant-based o envases bio. Plantas piloto, permisos sanitarios y distribución física elevan el capital requerido; el ticket bajo de crowdfunding es ocasional.'
           },
@@ -1377,18 +1392,128 @@
             monthlyVolatility: 0.2200,
             rateDisplay: 'Salida estimada: 8–12 años · retorno no garantizado',
             volatilityDisplay: 'Riesgo extremo · riesgo científico y regulatorio',
-            costDisplay: 'Descuento de liquidez simulado al vender: 10%',
+            costDisplay: 'Descuento de liquidez simulado al vender: 5%',
             entryFeePct: 0,
-            exitPenaltyPct: 0.10,
+            exitPenaltyPct: 0.05,
             rescueDays: 10,
-            minAmount: 49224500,
-            minimumDisplay: 'US$ 50.000–250.000 (≈ $49.224.500–$246.122.500 CLP)',
+            minAmount: 160000,
+            totalCapital: 400000000,
+            dividendPeriodMonths: 12,
+            dividendPeriodLabel: 'Anual (cada 12 meses)',
+            minimumDisplay: '$160.000 CLP',
             lockMonths: 0,
             desc: 'Terapias, fármacos o diagnóstico genético. Patentes y ensayos clínicos implican alto gasto y baja probabilidad de éxito; el acceso suele ser mediante fondos de capital de riesgo especializados.'
           }
         ]
       }
     };
+
+    // 10 escenarios mensuales para startups (unidad: 1 = 0,1% de totalCapital)
+    const STARTUP_SCENARIO_UNIT_RATE = 0.001;
+    const startupScenariosCatalog = [
+      {
+        id: 'exito_1',
+        bankruptOnEnd: false,
+        series: [
+          -10, -8, -12, -6, -4, -8, -5, -3, -2, 0, -2, 0,
+          5, 8, 12, 15, 18, 22, 26, 30, 34, 38, 40, 42,
+          40, 44, 48, 45, 50, 52, 48, 54, 56, 52, 58, 60,
+          42, 46, 50, 44, 38, 48, 54, 58, 50, 45, 52, 60
+        ]
+      },
+      {
+        id: 'exito_2',
+        bankruptOnEnd: false,
+        series: [
+          -12, -10, -8, -15, -10, -6, -8, -5, -4, -2, 0, -3, 0, -1, 0,
+          4, 8, 14, 18, 22, 25, 28, 32, 35, 38, 40, 36,
+          34, 38, 42, 45, 40, 46, 50, 48, 52, 44, 38, 42, 46, 54, 50, 44, 36, 40, 48, 55, 46
+        ]
+      },
+      {
+        id: 'buena_1',
+        bankruptOnEnd: false,
+        series: [
+          -8, -6, -10, -5, -4, -6, -3, -2, 0, -1, 0, 0,
+          3, 5, 8, 10, 12, 14, 15, 16, 18, 16, 20, 22,
+          18, 20, 22, 24, 20, 26, 24, 22, 18, 25, 28, 24,
+          20, 18, 22, 26, 24, 28, 22, 19, 21, 25, 27, 23
+        ]
+      },
+      {
+        id: 'buena_2',
+        bankruptOnEnd: false,
+        series: [
+          -10, -8, -6, -9, -7, -5, -4, -6, -3, -2, 0, -2, 0, 0, -1,
+          2, 4, 6, 8, 10, 12, 14, 12, 15, 16, 18, 16,
+          14, 16, 18, 20, 16, 22, 18, 20, 24, 19, 15, 17, 21, 23, 18, 14, 16, 20, 22, 19, 17
+        ]
+      },
+      {
+        id: 'regular_1',
+        bankruptOnEnd: false,
+        series: [
+          -8, -6, -5, -10, -6, -4, -5, -3, -2, -1, 0, -2, 0, 0,
+          2, 4, 5, 3, 6, 8, 5, 7, 9, 6, 4, 8, 10, 7, 6, 9, 11, 8,
+          5, 7, 10, 12, 8, 6, 9, 11, 7, 5, 8, 10, 9, 6, 7, 10
+        ]
+      },
+      {
+        id: 'regular_2',
+        bankruptOnEnd: false,
+        series: [
+          -6, -8, -5, -7, -4, -6, -3, -4, -2, -3, -1, 0, -2, 0, -1, 0,
+          1, 2, 0, 3, 4, 2, 5, 6, 3, 1, 4, 7, 5, 2, 6, 8,
+          4, 0, 5, 7, 6, 3, 8, 9, 5, 2, 6, 7, 4, 3, 5, 8
+        ]
+      },
+      {
+        id: 'irregular_1',
+        bankruptOnEnd: false,
+        series: [
+          -10, -8, -6, -12, -5, -4, -8, -3, -2, 0, -4, 0,
+          18, 22, 28, 32, 35, 30, 26, 20,
+          -15, -20, -24, -28, -25, -22, -18, -16,
+          20, 26, 30, 36, 38, 34, 28, 22,
+          -18, -22, -26, -30, -28, -24, -20, -15,
+          19, 24, 30, 34, 38, 32, 26, 21
+        ]
+      },
+      {
+        id: 'irregular_2',
+        bankruptOnEnd: false,
+        series: [
+          -12, -10, -8, -6, -10, -5, -4, -6, -2, -1, 0, -2,
+          20, 28, 35, 40, 44, 38, 30, 24,
+          -20, -26, -30, -35, -32, -28, -24, -20,
+          22, 30, 36, 42, 45, 40, 32, 25,
+          -22, -28, -34, -35, -30, -26, -22, -18,
+          24, 30, 38, 42, 44, 36, 28, 22
+        ]
+      },
+      {
+        id: 'desfavorable',
+        bankruptOnEnd: false,
+        series: [
+          -8, -10, -6, -12, -8, -5, -6, -4, -3, -2, 0, -2,
+          -12, -16, -20, -24, -22, -18, -15, -12, 10, 15, 20, 14,
+          -14, -18, -22, -25, -20, -18, -14, -12, 12, 18, 22, 16,
+          -15, -20, -24, -25, -22, -18, -15, -12, 11, 16, 21, 15
+        ]
+      },
+      {
+        id: 'fracaso',
+        bankruptOnEnd: true,
+        series: [
+          -8, -6, -5, -9, -6, -4, -5, -3, -2, -1, 0, -2,
+          1, 3, 4, 2, 5, 6, 4, 6, 8, 5, 3, 7,
+          8, 6, 5, 7, 9, 6, 4, 5, 7, 4, 2, 0,
+          -8, -10, -12, -14, -12, -16, -18, -15, -20, -22, -24, -26,
+          -25, -28, -30, -32, -35, -34, -38, -40, -42, -45, -46, -48,
+          -50, -52, -55, -58, -60, -65
+        ]
+      }
+    ];
 
     const foreignCurrenciesCatalog = [
       { id: 'usd', name: 'Dólares americanos', code: 'USD', icon: '🇺🇸', buyPrice: 965, sellPrice: 945 },
@@ -1587,6 +1712,159 @@
       account.contributedCapital = (Number(account.contributedCapital) || 0) + amount;
     }
 
+    function ensureStartupPositionEquity(position) {
+      if (!position || position.categoryId !== 'startups') return;
+      const found = findOtherInvCatalogItem(position.itemTypeId);
+      const catalogCapital = Number(found?.item?.totalCapital) || 0;
+      const baseCapital = Number(position.totalCapital) || catalogCapital;
+      if (!baseCapital) return;
+      if (!Number(position.totalCapital)) position.totalCapital = baseCapital;
+      if (position.currentValuation === undefined || position.currentValuation === null) {
+        position.currentValuation = baseCapital;
+      }
+      if (position.ownershipPct === undefined || position.ownershipPct === null) {
+        const balance = Number(position.currentBalance) || Number(position.contributedCapital) || 0;
+        position.ownershipPct = Math.min(100, Math.max(0, (balance / baseCapital) * 100));
+      }
+    }
+
+    function getStartupInvestmentCap(item) {
+      const existing = (state.finances.otherInvestments || []).find(
+        pos => pos.categoryId === 'startups' && pos.itemTypeId === item.id
+      );
+      if (existing) ensureStartupPositionEquity(existing);
+      const totalCapital = Number(item.totalCapital) || 0;
+      const currentValuation = existing ? Math.max(0, Number(existing.currentValuation) || 0) : totalCapital;
+      const currentOwnershipPct = existing ? Math.min(100, Math.max(0, Number(existing.ownershipPct) || 0)) : 0;
+      const remainingPct = Math.max(0, 100 - currentOwnershipPct);
+      const maxAmount = Math.max(0, Math.round(currentValuation * (remainingPct / 100)));
+      return { existing, totalCapital, currentValuation, currentOwnershipPct, remainingPct, maxAmount };
+    }
+
+    function formatOwnershipPct(pct) {
+      return Number(pct || 0).toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    }
+
+    function ensureStartupScenariosStore() {
+      if (!state.finances.startupScenarios || typeof state.finances.startupScenarios !== 'object') {
+        state.finances.startupScenarios = {};
+      }
+      return state.finances.startupScenarios;
+    }
+
+    function getStartupScenarioById(scenarioId) {
+      return startupScenariosCatalog.find(s => s.id === scenarioId) || startupScenariosCatalog[0];
+    }
+
+    function ensureStartupScenarioAssigned(itemId) {
+      const store = ensureStartupScenariosStore();
+      if (!store[itemId]) {
+        const picked = startupScenariosCatalog[Math.floor(Math.random() * startupScenariosCatalog.length)];
+        store[itemId] = {
+          scenarioId: picked.id,
+          cursor: 0,
+          bankrupt: false
+        };
+      }
+      return store[itemId];
+    }
+
+    function isStartupBankrupt(itemId) {
+      const store = ensureStartupScenariosStore();
+      return Boolean(store[itemId]?.bankrupt);
+    }
+
+    function creditStartupDividend(position, amount) {
+      const payout = Math.round(Number(amount) || 0);
+      if (payout <= 0) return;
+      const bankAccounts = Array.isArray(state.finances.bankAccounts) ? state.finances.bankAccounts : [];
+      const targetAcc = bankAccounts[0] || null;
+      const detail = `Dividendo startup — ${position.name}`;
+      const doCredit = () => {
+        if (targetAcc && typeof creditBankAccount === 'function') {
+          creditBankAccount(targetAcc.id, payout);
+        } else if (targetAcc) {
+          targetAcc.balance = (Number(targetAcc.balance) || 0) + payout;
+        } else {
+          state.finances.cash = (Number(state.finances.cash) || 0) + payout;
+        }
+      };
+      if (typeof withFinancialMovementDetail === 'function') {
+        withFinancialMovementDetail(detail, doCredit);
+      } else {
+        doCredit();
+      }
+    }
+
+    function processStartupMonthlyStep(position) {
+      ensureStartupPositionEquity(position);
+      const record = ensureStartupScenarioAssigned(position.itemTypeId);
+      const scenario = getStartupScenarioById(record.scenarioId);
+      const found = findOtherInvCatalogItem(position.itemTypeId);
+      const catalogItem = found?.item || null;
+      const prevBalance = Number(position.currentBalance) || 0;
+
+      if (record.bankrupt) {
+        position.currentValuation = 0;
+        position.currentBalance = 0;
+        return { bankrupt: true, dividendPaid: 0, delta: -prevBalance, monthlyReturn: -1 };
+      }
+
+      const idx = Math.max(0, Math.min(scenario.series.length - 1, Number(record.cursor) || 0));
+      const unitValue = Number(scenario.series[idx]) || 0;
+      record.cursor = idx + 1;
+      position.scenarioId = record.scenarioId;
+      position.scenarioCursor = record.cursor;
+
+      if (scenario.bankruptOnEnd && record.cursor >= scenario.series.length) {
+        record.bankrupt = true;
+        position.currentValuation = 0;
+        position.currentBalance = 0;
+        position.monthsSimulated = (Number(position.monthsSimulated) || 0) + 1;
+        position.dividendAccUnits = 0;
+        position.lastDividendAmount = 0;
+        return { bankrupt: true, dividendPaid: 0, delta: -prevBalance, monthlyReturn: -1 };
+      }
+
+      if (!scenario.bankruptOnEnd && record.cursor >= scenario.series.length) {
+        const rewindMonths = 6 + Math.floor(Math.random() * 13);
+        record.cursor = Math.max(0, scenario.series.length - rewindMonths);
+        position.scenarioCursor = record.cursor;
+      }
+
+      const baseRate = unitValue * STARTUP_SCENARIO_UNIT_RATE;
+      const noise = (Math.random() * 0.008) - 0.004;
+      const monthlyReturn = Math.max(-0.5, baseRate + noise);
+      const currentVal = Number(position.currentValuation) || Number(position.totalCapital) || Number(catalogItem?.totalCapital) || 0;
+      position.currentValuation = Math.max(100000, Math.round(currentVal * (1 + monthlyReturn)));
+      position.currentBalance = Math.max(0, Math.round(position.currentValuation * ((Number(position.ownershipPct) || 0) / 100)));
+      position.monthsSimulated = (Number(position.monthsSimulated) || 0) + 1;
+
+      position.dividendAccUnits = (Number(position.dividendAccUnits) || 0) + unitValue;
+      const period = Number(position.dividendPeriodMonths) || Number(catalogItem?.dividendPeriodMonths) || 1;
+      let dividendPaid = 0;
+      if (position.monthsSimulated % period === 0) {
+        const accUnits = Number(position.dividendAccUnits) || 0;
+        position.dividendAccUnits = 0;
+        if (accUnits > 0) {
+          const baseCapital = Number(position.totalCapital) || Number(catalogItem?.totalCapital) || 0;
+          dividendPaid = Math.round(baseCapital * (accUnits * STARTUP_SCENARIO_UNIT_RATE) * ((Number(position.ownershipPct) || 0) / 100));
+          if (dividendPaid > 0) {
+            creditStartupDividend(position, dividendPaid);
+            position.totalDividendsReceived = (Number(position.totalDividendsReceived) || 0) + dividendPaid;
+          }
+        }
+        position.lastDividendAmount = dividendPaid;
+      }
+
+      return {
+        bankrupt: false,
+        dividendPaid,
+        delta: position.currentBalance - prevBalance,
+        monthlyReturn
+      };
+    }
+
     function processMonthlyInvestmentEvents() {
       const walletAccount = getDigitalWalletAccount();
       if (walletAccount) {
@@ -1605,7 +1883,21 @@
       }
 
       if (!Array.isArray(state.finances.otherInvestments)) state.finances.otherInvestments = [];
+      const bankruptPositions = [];
       state.finances.otherInvestments.forEach(position => {
+        if (position.categoryId === 'startups') {
+          const stepResult = processStartupMonthlyStep(position);
+          if (stepResult.bankrupt) {
+            bankruptPositions.push({
+              id: position.id,
+              name: position.fullName || position.name,
+              ownershipPct: position.ownershipPct,
+              contributedCapital: position.contributedCapital
+            });
+          }
+          return;
+        }
+
         const monthlyReturn = randomMonthlyReturn(
           Number(position.expectedMonthlyRate) || 0,
           Number(position.monthlyVolatility) || 0
@@ -1624,6 +1916,22 @@
           state.finances.cash = (Number(state.finances.cash) || 0) + rent;
         }
       });
+
+      if (bankruptPositions.length > 0) {
+        const bankruptIds = new Set(bankruptPositions.map(item => item.id));
+        state.finances.otherInvestments = state.finances.otherInvestments.filter(pos => !bankruptIds.has(pos.id));
+        bankruptPositions.forEach(item => {
+          if (typeof alertUpcomingBankFeature === 'function') {
+            alertUpcomingBankFeature(
+              '💥 Quiebra de Startup',
+              `${item.name} entró en quiebra y dejó de existir. Tu participación (${formatOwnershipPct(item.ownershipPct)}%, invertido $${(Number(item.contributedCapital) || 0).toLocaleString('es-CL')}) quedó en $0.`
+            );
+          }
+        });
+        if (state.interface.activeHudTab === 'inversiones' && state.interface.investmentSubView === 'startups') {
+          renderOtherInvestmentCategoryView('startups');
+        }
+      }
 
       (state.finances.mutualFunds || []).forEach(position => {
         const monthlyReturn = randomMonthlyReturn(
@@ -1821,7 +2129,7 @@
         iconBox.className = 'hub-stage-header-icon dock-icon-box icon-inversiones';
         iconBox.innerHTML = '<span>📈</span>';
       }
-      if (titleElem) titleElem.innerText = '📈 Cuentas e inversiones';
+      if (titleElem) titleElem.innerText = 'Cuentas e inversiones';
       if (subtitleElem) subtitleElem.innerText = 'Cuentas, créditos, seguros, inversiones e inmuebles';
 
       if (!Array.isArray(state.finances.otherInvestments)) state.finances.otherInvestments = [];
@@ -1881,16 +2189,22 @@
             <section style="margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px;">
               <div style="font-size:.76rem;font-weight:800;color:#0f172a;margin-bottom:7px;">Mis arriendos</div>
               <div style="display:grid;gap:7px;">
-                ${activeRentals.map(rental => `
+                ${activeRentals.map(rental => {
+                  const isPrimaryRental = state.assets.primaryResidence && state.assets.primaryResidence.type === 'rented' && state.assets.primaryResidence.id === rental.id;
+                  return `
                   <article style="display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.8fr);align-items:center;gap:8px;padding:8px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;">
-                    <div style="min-width:0;"><div style="font-size:.65rem;font-weight:800;color:#0f172a;">${rental.name}</div><div style="font-size:.57rem;color:#475569;">Arriendo mensual: $${Number(rental.monthlyRent).toLocaleString('es-CL')}</div>${Number(rental.unpaidRent) > 0 ? `<div style="font-size:.54rem;color:#b91c1c;">Arriendo pendiente: $${Number(rental.unpaidRent).toLocaleString('es-CL')}</div>` : ''}</div>
+                    <div style="min-width:0;"><div style="font-size:.65rem;font-weight:800;color:#0f172a;">${rental.name}${isPrimaryRental ? ' <span style="color:#047857;font-size:.55rem;">· 📍 Vivo aquí</span>' : ''}</div><div style="font-size:.57rem;color:#475569;">Arriendo mensual: $${Number(rental.monthlyRent).toLocaleString('es-CL')}</div>${Number(rental.unpaidRent) > 0 ? `<div style="font-size:.54rem;color:#b91c1c;">Arriendo pendiente: $${Number(rental.unpaidRent).toLocaleString('es-CL')}</div>` : ''}</div>
                     <label style="display:grid;gap:3px;font-size:.53rem;font-weight:700;color:#475569;">Descontar arriendo desde
                       <select onchange="changeCorredoraRentalSource('${rental.id}',this.value)" style="width:100%;min-width:0;padding:6px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;font-size:.58rem;">
                         ${fundingSources.map(source => `<option value="${source.id}" ${source.id === rental.paymentSourceId ? 'selected' : ''}>${source.label}</option>`).join('')}
                       </select>
                     </label>
-                    <button type="button" onclick="endCorredoraRental('${rental.id}','main')" style="grid-column:1/-1;padding:7px 9px;border:1px solid #b91c1c;border-radius:5px;background:#fff;color:#b91c1c;font-size:.56rem;font-weight:800;cursor:pointer;">Terminar arriendo</button>
-                  </article>`).join('')}
+                    <div style="grid-column:1/-1;display:flex;gap:6px;">
+                      ${isPrimaryRental ? '' : `<button type="button" onclick="openResidenceMoveModal({ targetType: 'rented', targetId: '${rental.id}', mode: 'manual' })" style="flex:1;padding:7px 9px;border:1px solid #0284c7;border-radius:5px;background:#f0f9ff;color:#0369a1;font-size:.56rem;font-weight:800;cursor:pointer;">Mudarme aquí</button>`}
+                      <button type="button" onclick="endCorredoraRental('${rental.id}','main')" style="flex:1;padding:7px 9px;border:1px solid #b91c1c;border-radius:5px;background:#fff;color:#b91c1c;font-size:.56rem;font-weight:800;cursor:pointer;">Terminar arriendo</button>
+                    </div>
+                  </article>`;
+                }).join('')}
               </div>
             </section>` : ''}
         </div>
@@ -2264,14 +2578,40 @@
      
       ];
 
-      const minimumAmount = Number(item.minAmount) || 5000;
-      const minimumLabel = item.minimumDisplay || `$${minimumAmount.toLocaleString('es-CL')} CLP`;
+      const isStartup = section.id === 'startups';
+      if (isStartup && isStartupBankrupt(item.id)) {
+        alertUpcomingBankFeature('Empresa inexistente', `${item.shortName} quebró y dejó de existir.`);
+        return;
+      }
+      const startupCap = isStartup ? getStartupInvestmentCap(item) : null;
+      if (isStartup && (startupCap.remainingPct <= 0.000001 || startupCap.maxAmount <= 0)) {
+        alertUpcomingBankFeature(
+          'Capital completo',
+          startupCap.currentValuation <= 0
+            ? `${item.shortName} tiene valorización actual de $0 y no admite nuevos aportes.`
+            : `Ya posees el 100% del capital disponible en ${item.shortName}.`
+        );
+        return;
+      }
+
+      const minimumAmount = isStartup && startupCap.existing
+        ? Math.min(Number(item.minAmount) || 5000, startupCap.maxAmount)
+        : (Number(item.minAmount) || 5000);
+      const minimumLabel = isStartup && startupCap.existing && minimumAmount < (Number(item.minAmount) || 0)
+        ? `$${minimumAmount.toLocaleString('es-CL')} CLP`
+        : (item.minimumDisplay || `$${minimumAmount.toLocaleString('es-CL')} CLP`);
+      const maxInvestableAmount = item.propertyValue
+        ? item.propertyValue
+        : (isStartup ? startupCap.maxAmount : null);
       const defaultSource = fundingOptions.find(o => o.balance >= minimumAmount) || fundingOptions[0];
       const defaultAmount = minimumAmount;
       const entryFeeAmount = calculateOtherInvTransactionFee(item, defaultAmount);
       const netInvested = defaultAmount - entryFeeAmount;
       const participationRentEstimate = section.id === 'fraccionada' && item.propertyValue
         ? Math.round(item.monthlyRent * defaultAmount / item.propertyValue)
+        : 0;
+      const startupAddedPct = isStartup && startupCap.currentValuation > 0
+        ? Math.min(startupCap.remainingPct, (netInvested / startupCap.currentValuation) * 100)
         : 0;
 
       modalRoot.innerHTML = `
@@ -2307,9 +2647,9 @@
               <!-- 2. MONTO A INVERTIR -->
               <div style="margin-bottom: 8px;">
                 <label style="display: block; font-size: 0.64rem; font-weight: 700; color: #334155; margin-bottom: 3px;">
-                  2. ${section.id === 'fraccionada' ? 'Monto de participación' : 'Monto a desembolsar en CLP'} (Mínimo ${minimumLabel}):
+                  2. ${section.id === 'fraccionada' || isStartup ? 'Monto de participación' : 'Monto a desembolsar en CLP'} (Mínimo ${minimumLabel}${maxInvestableAmount ? ` · Máximo $${maxInvestableAmount.toLocaleString('es-CL')}` : ''}):
                 </label>
-                <input id="other-inv-amount-input" type="number" min="${minimumAmount}" ${item.propertyValue ? `max="${item.propertyValue}"` : ''} step="5000" value="${defaultAmount}" oninput="updateOtherInvPreview('${item.id}')" style="width: 100%; padding: 7px 9px; border: 1.5px solid #0284c7; border-radius: 6px; margin-bottom: 8px;">
+                <input id="other-inv-amount-input" type="number" min="${minimumAmount}" ${maxInvestableAmount ? `max="${maxInvestableAmount}"` : ''} step="5000" value="${defaultAmount}" oninput="updateOtherInvPreview('${item.id}')" style="width: 100%; padding: 7px 9px; border: 1.5px solid #0284c7; border-radius: 6px; margin-bottom: 8px;">
               </div>
 
               <!-- RESUMEN DE CONDICIONES -->
@@ -2324,6 +2664,23 @@
                   <span style="color: #475569;">Capital neto inicial invertido:</span>
                   <strong id="other-inv-preview-net" style="color: #0284c7;">$${netInvested.toLocaleString('es-CL')}</strong>
                 </div>
+                ${isStartup ? `
+                <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                  <span style="color:#475569;">Capital total de la startup:</span>
+                  <strong style="color:#0f172a;">$${startupCap.currentValuation.toLocaleString('es-CL')}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                  <span style="color:#475569;">Participación por este aporte:</span>
+                  <strong id="other-inv-preview-equity" style="color:#0369a1;">${formatOwnershipPct(startupAddedPct)}%${startupCap.currentOwnershipPct > 0 ? ` (total: ${formatOwnershipPct(Math.min(100, startupCap.currentOwnershipPct + startupAddedPct))}%)` : ''}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                  <span style="color:#475569;">Capital disponible:</span>
+                  <strong style="color:#475569;">$${startupCap.maxAmount.toLocaleString('es-CL')} (${formatOwnershipPct(startupCap.remainingPct)}%)</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                  <span style="color:#475569;">Evaluación de dividendos:</span>
+                  <strong style="color:#047857;">${item.dividendPeriodLabel || 'Variable'}</strong>
+                </div>` : ''}
                 ${section.id === 'fraccionada' ? `<div style="display:flex;justify-content:space-between;padding-top:4px;border-top:1px dashed #bfdbfe;"><span style="color:#475569;">Renta mensual estimada de tu parte:</span><strong id="other-inv-preview-rent" style="color:#0369a1;">$${participationRentEstimate.toLocaleString('es-CL')}</strong></div>` : ''}
                 ${section.id === 'fraccionada' ? '' : `<div style="display: flex; justify-content: space-between; padding-top: 4px; border-top: 1px dashed #86efac;">
                   <span style="color: #475569;">Retorno esperado / Volatilidad:</span>
@@ -2340,7 +2697,7 @@
               <div style="display: flex; gap: 8px;">
                 <button type="button" onclick="closeBancoModal()" style="flex: 1; padding: 8px; font-size: 0.72rem; font-weight: 700; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer;">Cancelar</button>
                 <button type="button" onclick="executeContractOtherInv('${item.id}')" style="flex: 1.3; padding: 8px; font-size: 0.72rem; font-weight: 800; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; border-radius: 6px; cursor: pointer;">
-                  ${section.id === 'fraccionada' ? 'Confirmar participación' : 'Confirmar Operación'}
+                  ${section.id === 'fraccionada' || isStartup ? 'Confirmar participación' : 'Confirmar Operación'}
                 </button>
               </div>
             </div>
@@ -2351,7 +2708,7 @@
     function updateOtherInvPreview(itemId) {
       const found = findOtherInvCatalogItem(itemId);
       if (!found) return;
-      const { item } = found;
+      const { section, item } = found;
       const inputEl = document.getElementById('other-inv-amount-input');
       const amount = Math.max(0, Math.round(Number(inputEl ? inputEl.value : 0)));
       const fee = calculateOtherInvTransactionFee(item, amount);
@@ -2360,6 +2717,7 @@
       const feeEl = document.getElementById('other-inv-preview-fee');
       const netEl = document.getElementById('other-inv-preview-net');
       const rentEl = document.getElementById('other-inv-preview-rent');
+      const equityEl = document.getElementById('other-inv-preview-equity');
       if (feeEl) {
         feeEl.textContent = fee > 0
           ? `-$${fee.toLocaleString('es-CL')} (${item.feeModel === 'chile_equity' ? 'corretaje estimado' : `${(item.entryFeePct * 100).toFixed(2)}%`})`
@@ -2371,6 +2729,11 @@
       if (rentEl) {
         const rentEstimate = item.propertyValue ? Math.round(item.monthlyRent * amount / item.propertyValue) : 0;
         rentEl.textContent = `$${rentEstimate.toLocaleString('es-CL')}`;
+      }
+      if (equityEl && section.id === 'startups') {
+        const cap = getStartupInvestmentCap(item);
+        const addedPct = cap.currentValuation > 0 ? Math.min(cap.remainingPct, (net / cap.currentValuation) * 100) : 0;
+        equityEl.textContent = `${formatOwnershipPct(addedPct)}%${cap.currentOwnershipPct > 0 ? ` (total: ${formatOwnershipPct(Math.min(100, cap.currentOwnershipPct + addedPct))}%)` : ''}`;
       }
     }
 
@@ -2384,6 +2747,7 @@
           consolidatedPositions.push(position);
           return;
         }
+        if (categoryId === 'startups') ensureStartupPositionEquity(position);
 
         const existingPosition = positionsByItemId.get(position.itemTypeId);
         if (!existingPosition) {
@@ -2395,6 +2759,12 @@
         existingPosition.contributedCapital = (Number(existingPosition.contributedCapital) || 0) + (Number(position.contributedCapital) || 0);
         existingPosition.currentBalance = (Number(existingPosition.currentBalance) || 0) + (Number(position.currentBalance) || 0);
         existingPosition.monthsSimulated = Math.max(Number(existingPosition.monthsSimulated) || 0, Number(position.monthsSimulated) || 0);
+        if (categoryId === 'startups') {
+          existingPosition.ownershipPct = Math.min(100, (Number(existingPosition.ownershipPct) || 0) + (Number(position.ownershipPct) || 0));
+          if (Number(existingPosition.currentValuation) > 0) {
+            existingPosition.currentBalance = Math.round(Number(existingPosition.currentValuation) * (existingPosition.ownershipPct / 100));
+          }
+        }
       });
 
       state.finances.otherInvestments = consolidatedPositions;
@@ -2420,14 +2790,37 @@
         return;
       }
 
-      const minimumAmount = Number(item.minAmount) || 5000;
-      const minimumLabel = item.minimumDisplay || `$${minimumAmount.toLocaleString('es-CL')} CLP`;
-      if (!amount || amount < minimumAmount || (item.propertyValue && amount > item.propertyValue)) {
+      const isStartup = section.id === 'startups';
+      if (isStartup && isStartupBankrupt(item.id)) {
+        if (errorEl) {
+          errorEl.style.display = 'block';
+          errorEl.textContent = '⚠️ Esta startup quebró y dejó de existir.';
+        }
+        return;
+      }
+      const startupCap = isStartup ? getStartupInvestmentCap(item) : null;
+      if (isStartup && (startupCap.remainingPct <= 0.000001 || startupCap.maxAmount <= 0)) {
+        if (errorEl) {
+          errorEl.style.display = 'block';
+          errorEl.textContent = '⚠️ Ya alcanzaste el tope del 100% del capital disponible de esta startup.';
+        }
+        return;
+      }
+
+      const minimumAmount = isStartup && startupCap.existing
+        ? Math.min(Number(item.minAmount) || 5000, startupCap.maxAmount)
+        : (Number(item.minAmount) || 5000);
+      const minimumLabel = isStartup && startupCap.existing && minimumAmount < (Number(item.minAmount) || 0)
+        ? `$${minimumAmount.toLocaleString('es-CL')} CLP`
+        : (item.minimumDisplay || `$${minimumAmount.toLocaleString('es-CL')} CLP`);
+      if (!amount || amount < minimumAmount || (item.propertyValue && amount > item.propertyValue) || (isStartup && amount > startupCap.maxAmount)) {
         if (errorEl) {
           errorEl.style.display = 'block';
           errorEl.textContent = item.propertyValue && amount > item.propertyValue
             ? `⚠️ El monto no puede superar el valor de la propiedad ($${item.propertyValue.toLocaleString('es-CL')}).`
-            : `⚠️ El monto mínimo para este instrumento es ${minimumLabel}.`;
+            : isStartup && amount > startupCap.maxAmount
+              ? `⚠️ El monto supera el capital disponible de esta startup ($${startupCap.maxAmount.toLocaleString('es-CL')}, ${formatOwnershipPct(startupCap.remainingPct)}% restante).`
+              : `⚠️ El monto mínimo para este instrumento es ${minimumLabel}.`;
         }
         return;
       }
@@ -2456,6 +2849,10 @@
 
       const entryFee = calculateOtherInvTransactionFee(item, amount);
       const netInitialBalance = amount - entryFee;
+      const addedOwnershipPct = isStartup && startupCap.currentValuation > 0
+        ? Math.min(startupCap.remainingPct, (netInitialBalance / startupCap.currentValuation) * 100)
+        : 0;
+      const startupScenarioRecord = isStartup ? ensureStartupScenarioAssigned(item.id) : null;
 
       if (!Array.isArray(state.finances.otherInvestments)) state.finances.otherInvestments = [];
       const newPosition = {
@@ -2484,6 +2881,15 @@
         maturityMonthsFree: item.maturityMonthsFree || 0,
         rescueDays: item.rescueDays,
         minAmount: item.minAmount,
+        totalCapital: isStartup ? Number(item.totalCapital) || null : null,
+        currentValuation: isStartup ? startupCap.currentValuation : null,
+        ownershipPct: isStartup ? addedOwnershipPct : null,
+        scenarioId: startupScenarioRecord ? startupScenarioRecord.scenarioId : null,
+        scenarioCursor: startupScenarioRecord ? startupScenarioRecord.cursor : 0,
+        dividendPeriodMonths: isStartup ? (Number(item.dividendPeriodMonths) || 1) : null,
+        dividendAccUnits: 0,
+        totalDividendsReceived: 0,
+        lastDividendAmount: 0,
         propertyValue: item.propertyValue || null,
         propertyLocation: item.location || null,
         durationYears: item.durationYears || null,
@@ -2498,8 +2904,15 @@
         ? state.finances.otherInvestments.find(position => position.categoryId === section.id && position.itemTypeId === item.id)
         : null;
       if (existingInstrumentPosition) {
-        existingInstrumentPosition.contributedCapital = (Number(existingInstrumentPosition.contributedCapital) || 0) + (section.id === 'acciones' ? netInitialBalance : amount);
-        existingInstrumentPosition.currentBalance = (Number(existingInstrumentPosition.currentBalance) || 0) + netInitialBalance;
+        if (isStartup) {
+          ensureStartupPositionEquity(existingInstrumentPosition);
+          existingInstrumentPosition.contributedCapital = (Number(existingInstrumentPosition.contributedCapital) || 0) + amount;
+          existingInstrumentPosition.ownershipPct = Math.min(100, (Number(existingInstrumentPosition.ownershipPct) || 0) + addedOwnershipPct);
+          existingInstrumentPosition.currentBalance = Math.round((Number(existingInstrumentPosition.currentValuation) || 0) * (existingInstrumentPosition.ownershipPct / 100));
+        } else {
+          existingInstrumentPosition.contributedCapital = (Number(existingInstrumentPosition.contributedCapital) || 0) + (section.id === 'acciones' ? netInitialBalance : amount);
+          existingInstrumentPosition.currentBalance = (Number(existingInstrumentPosition.currentBalance) || 0) + netInitialBalance;
+        }
       } else {
         state.finances.otherInvestments.push(newPosition);
       }
@@ -2512,8 +2925,36 @@
 
     function simulateMonthOtherInv(posId) {
       if (!Array.isArray(state.finances.otherInvestments)) return;
-      const pos = state.finances.otherInvestments.find(p => p.id === posId);
-      if (!pos) return;
+      const posIndex = state.finances.otherInvestments.findIndex(p => p.id === posId);
+      if (posIndex < 0) return;
+      const pos = state.finances.otherInvestments[posIndex];
+
+      if (pos.categoryId === 'startups') {
+        const lostOwnership = pos.ownershipPct;
+        const lostCapital = Number(pos.contributedCapital) || 0;
+        const startupName = pos.fullName || pos.name;
+        const step = processStartupMonthlyStep(pos);
+        if (step.bankrupt) {
+          state.finances.otherInvestments.splice(posIndex, 1);
+          if (typeof syncInvestedTotal === 'function') syncInvestedTotal();
+          renderOtherInvestmentCategoryView('startups');
+          if (typeof updateHUD === 'function') updateHUD();
+          alertUpcomingBankFeature(
+            '💥 Quiebra de Startup',
+            `${startupName} entró en quiebra y dejó de existir. Tu participación (${formatOwnershipPct(lostOwnership)}%, invertido $${lostCapital.toLocaleString('es-CL')}) quedó en $0.`
+          );
+          return;
+        }
+        const pctMonth = (step.monthlyReturn * 100).toFixed(2);
+        if (typeof syncInvestedTotal === 'function') syncInvestedTotal();
+        renderOtherInvestmentCategoryView(pos.categoryId);
+        if (typeof updateHUD === 'function') updateHUD();
+        alertUpcomingBankFeature(
+          step.delta >= 0 ? '📈 Evolución Mensual Positiva' : '📉 Variación Mensual Negativa',
+          `En el mes #${pos.monthsSimulated}, ${pos.name} registró una variación de ${step.monthlyReturn >= 0 ? '+' : ''}${pctMonth}% (${step.delta >= 0 ? '+$' : '-$'}${Math.abs(step.delta).toLocaleString('es-CL')})${step.dividendPaid > 0 ? ` y pagó $${step.dividendPaid.toLocaleString('es-CL')} en dividendos` : ''}. Nuevo saldo valorizado: $${pos.currentBalance.toLocaleString('es-CL')}.`
+        );
+        return;
+      }
 
       const u1 = Math.max(1e-7, Math.random());
       const u2 = Math.random();
@@ -2700,6 +3141,10 @@
         const fraction = gross / Number(pos.currentBalance);
         pos.contributedCapital = Math.max(0, Math.round(Number(pos.contributedCapital) * (1 - fraction)));
         pos.currentBalance = Math.max(0, Math.round(Number(pos.currentBalance) - gross));
+        if (pos.categoryId === 'startups') {
+          ensureStartupPositionEquity(pos);
+          pos.ownershipPct = Math.max(0, (Number(pos.ownershipPct) || 0) * (1 - fraction));
+        }
       }
 
       if (typeof syncInvestedTotal === 'function') syncInvestedTotal();
@@ -3063,7 +3508,7 @@
 
           ${sec.id === 'apv' || sec.id === 'cuenta2' ? '' : `
           <div style="${['cripto', 'fraccionada', 'bonos_corp', 'bonos_estado', 'startups', 'etf', 'acciones'].includes(sec.id) ? 'display:grid; grid-template-columns:repeat(2,minmax(0,1fr));' : 'display:flex; flex-direction:column;'} gap:6px; margin-bottom:10px;">
-            ${sec.items.map(item => {
+            ${(sec.id === 'startups' ? sec.items.filter(item => !isStartupBankrupt(item.id)) : sec.items).map(item => {
               const ownedPositions = ['cripto', 'acciones', 'bonos_corp', 'bonos_estado', 'startups', 'etf'].includes(sec.id)
                 ? positions.filter(pos => pos.itemTypeId === item.id)
                 : [];
@@ -3115,23 +3560,29 @@
                     `}
                   </div>`;
               }
+              const startupCap = sec.id === 'startups' ? getStartupInvestmentCap(item) : null;
+              const startupFull = Boolean(startupCap && (startupCap.remainingPct <= 0.000001 || startupCap.maxAmount <= 0));
               return `
                 <div style="background:#fff; border:1.5px solid #cbd5e1; border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
                   <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.72rem; font-weight:800; color:#0f172a;">
                     ${sec.id === 'cripto' ? `<span>${item.name}</span><span>${item.icon}</span>` : `<span>${item.icon} ${item.name}</span>`}
                   </div>
                   ${sec.id === 'cripto' ? '' : `<div style="font-size:.59rem; font-weight:700; color:#047857;">${item.rateDisplay} · Volatilidad: ${item.volatilityDisplay}</div>`}
-                  <div style="font-size:.57rem; font-weight:600; color:#475569;">${item.costDisplay} · Mínimo ${item.minimumDisplay || `$${item.minAmount.toLocaleString('es-CL')}`}</div>
+                  <div style="font-size:.57rem; font-weight:600; color:#475569;">${item.costDisplay} · Mínimo ${item.minimumDisplay || `$${item.minAmount.toLocaleString('es-CL')}`}${sec.id === 'startups' ? ` · Capital total: $${startupCap.currentValuation.toLocaleString('es-CL')} · Dividendos: ${item.dividendPeriodLabel}` : ''}</div>
                   <div style="font-size:.60rem; color:#64748b; line-height:1.3;">${item.desc}</div>
-                  ${sec.id === 'acciones' || sec.id === 'bonos_corp' || sec.id === 'bonos_estado' || sec.id === 'startups' || sec.id === 'etf' ? ownedPositions.map(position => `
+                  ${sec.id === 'acciones' || sec.id === 'bonos_corp' || sec.id === 'bonos_estado' || sec.id === 'startups' || sec.id === 'etf' ? ownedPositions.map(position => {
+                    if (sec.id === 'startups') ensureStartupPositionEquity(position);
+                    const divReceived = Number(position.totalDividendsReceived) || 0;
+                    return `
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 6px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;">
-                      <div style="min-width:0;font-size:.55rem;color:#475569;">Tu posición<br/><strong style="font-size:.64rem;color:#166534;">$${Number(position.currentBalance || 0).toLocaleString('es-CL')}</strong><span style="display:block;font-size:.49rem;color:#64748b;">Invertido: $${Number(position.contributedCapital || 0).toLocaleString('es-CL')}</span></div>
+                      <div style="min-width:0;font-size:.55rem;color:#475569;">Tu posición${sec.id === 'startups' ? ` (${formatOwnershipPct(position.ownershipPct)}%)` : ''}<br/><strong style="font-size:.64rem;color:#166534;">$${Number(position.currentBalance || 0).toLocaleString('es-CL')}</strong><span style="display:block;font-size:.49rem;color:#64748b;">Invertido: $${Number(position.contributedCapital || 0).toLocaleString('es-CL')}</span>${sec.id === 'startups' && divReceived > 0 ? `<span style="display:block;font-size:.49rem;color:#047857;font-weight:700;">Dividendos recibidos: $${divReceived.toLocaleString('es-CL')}</span>` : ''}</div>
                       <button type="button" onclick="openRedeemOtherInvModal('${position.id}')" style="flex-shrink:0;padding:5px 8px;font-size:.56rem;font-weight:800;background:#fff;color:#047857;border:1px solid #047857;border-radius:5px;">Vender</button>
-                    </div>`).join('') : ''}
+                    </div>`;
+                  }).join('') : ''}
                   <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding-top:6px; border-top:1px dashed #e2e8f0;">
                     ${sec.id === 'cripto' ? `<div style="font-size:.60rem; color:#64748b;">Tienes:<br/><strong style="color:${ownedBalance > 0 ? '#0f172a' : '#94a3b8'}; font-size:.72rem;">$${ownedBalance.toLocaleString('es-CL')}</strong></div>` : ''}
                     <div style="display:flex; flex-direction:${sec.id === 'cripto' ? 'column' : 'row'}; gap:5px; ${sec.id === 'cripto' ? 'width:105px;' : ''}">
-                      <button type="button" onclick="openContractOtherInvModal('${item.id}')" style="width:100%; padding:5px 11px; font-size:.64rem; font-weight:800; background:#0284c7; color:#fff; border:none; border-radius:6px;">${sec.id === 'apv' ? 'Aportar' : sec.id === 'startups' ? 'Participar' : 'Comprar'}</button>
+                      <button type="button" onclick="openContractOtherInvModal('${item.id}')" style="width:100%; padding:5px 11px; font-size:.64rem; font-weight:800; background:${startupFull ? '#cbd5e1' : '#0284c7'}; color:#fff; border:none; border-radius:6px;" ${startupFull ? 'disabled' : ''}>${sec.id === 'apv' ? 'Aportar' : sec.id === 'startups' ? (startupFull ? '100% adquirido' : 'Participar') : 'Comprar'}</button>
                       ${sec.id === 'cripto' ? `<button type="button" onclick="${sellPosition ? `openRedeemOtherInvModal('${sellPosition.id}')` : ''}" style="width:100%; padding:5px 11px; font-size:.64rem; font-weight:800; background:${ownedBalance > 0 ? '#047857' : '#cbd5e1'}; color:#fff; border:none; border-radius:6px;" ${ownedBalance > 0 ? '' : 'disabled'}>Vender</button>` : ''}
                     </div>
                   </div>

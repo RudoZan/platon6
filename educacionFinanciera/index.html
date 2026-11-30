@@ -35,7 +35,7 @@
       </a>
 
       <div class="topbar-actions">
-        <p class="simulation-date" id="slide-top-date">01 de enero <span>Año 1 · Detenido</span></p>
+        <p class="simulation-date" id="slide-top-date">01 de enero <span>Año 1</span></p>
         <div class="menu-wrap">
           <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="top-menu">
             <span></span><span></span><span></span>
@@ -99,13 +99,13 @@
           <!-- Barra Inferior: Botón Siguiente a la izquierda y Cuadrito contador a la derecha -->
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;">
             <button id="btn-next-interests" class="btn-step-next" style="flex: 1; margin: 0; justify-content: center;"
-              onclick="confirmInterestsAndContinue()" disabled>
+              onclick="confirmInterestsAndContinue()">
               <span>Siguiente</span>
               <span style="font-size: 0.90rem;">➔</span>
             </button>
             <div class="simple-counter-badge" title="Estrellas asignadas del total de 25"
               style="padding: 5px 12px; font-size: 0.80rem; border-radius: 8px;">
-              <span id="assigned-bolitas">14</span> / <span id="max-bolitas">25</span> ⭐
+              <span id="assigned-bolitas">15</span> / <span id="max-bolitas">25</span> ⭐
             </div>
           </div>
           <div id="interests-warning-msg" class="step-warning-msg hidden"></div>
@@ -137,32 +137,32 @@
               <span>🏠</span> <span>1. Vivienda</span>
             </div>
             <div class="anchor-card-selector" id="anchor-home">
-              <div class="anchor-option" onclick="selectAnchor('home', 0, this, 'Casa o Depto')">
+              <div class="anchor-option" onclick="selectAnchor('home', 0, this, 'Condominio elegante')">
+                <div class="anchor-icon">🏠</div>
+                <div class="anchor-text-block">
+                  <div class="anchor-name">Condominio elegante</div>
+                  <div class="anchor-cost">Casa o departamento. Seguridad y espacios comunes.</div>
+                </div>
+              </div>
+              <div class="anchor-option" onclick="selectAnchor('home', 1, this, 'Departamento Céntrico')">
+                <div class="anchor-icon">🏙️</div>
+                <div class="anchor-text-block">
+                  <div class="anchor-name">Departamento Céntrico</div>
+                  <div class="anchor-cost">Cerca de servicios y transporte.</div>
+                </div>
+              </div>
+              <div class="anchor-option" onclick="selectAnchor('home', 2, this, 'Casa o departamento en vida de barrio')">
                 <div class="anchor-icon">🏡</div>
                 <div class="anchor-text-block">
-                  <div class="anchor-name">Casa o Depto</div>
-                  <div class="anchor-cost">En condominio elegante</div>
-                </div>
-              </div>
-              <div class="anchor-option" onclick="selectAnchor('home', 1, this, 'Departamento centro')">
-                <div class="anchor-icon">🏢</div>
-                <div class="anchor-text-block">
-                  <div class="anchor-name">Departamento centro</div>
-                  <div class="anchor-cost">Conectividad central</div>
-                </div>
-              </div>
-              <div class="anchor-option" onclick="selectAnchor('home', 2, this, 'Casa o departamento')">
-                <div class="anchor-icon">🏘️</div>
-                <div class="anchor-text-block">
-                  <div class="anchor-name">Casa o departamento</div>
-                  <div class="anchor-cost">Vida de barrio</div>
+                  <div class="anchor-name">Casa o departamento en vida de barrio</div>
+                  <div class="anchor-cost">Comercio local y vida de barrio.</div>
                 </div>
               </div>
               <div class="anchor-option" onclick="selectAnchor('home', 3, this, 'Parcela de agrado')">
-                <div class="anchor-icon">🌲</div>
+                <div class="anchor-icon">🌳</div>
                 <div class="anchor-text-block">
                   <div class="anchor-name">Parcela de agrado</div>
-                  <div class="anchor-cost">Espacio y naturaleza</div>
+                  <div class="anchor-cost">Espacio y naturaleza.</div>
                 </div>
               </div>
             </div>
@@ -174,32 +174,32 @@
               <span>💼</span> <span>2. Trabajo</span>
             </div>
             <div class="anchor-card-selector" id="anchor-job">
-              <div class="anchor-option" onclick="selectAnchor('job', 0, this, 'Freelance')">
-                <div class="anchor-icon">⚡</div>
+              <div class="anchor-option" onclick="selectAnchor('job', 0, this, 'Tener personal o gente a cargo')">
+                <div class="anchor-icon">👥</div>
                 <div class="anchor-text-block">
-                  <div class="anchor-name">Freelance</div>
-                  <div class="anchor-cost">Sueldo medio variable</div>
+                  <div class="anchor-name">Tener personal o gente a cargo</div>
+                  <div class="anchor-cost">Liderar y coordinar un equipo.</div>
                 </div>
               </div>
-              <div class="anchor-option" onclick="selectAnchor('job', 1, this, 'Trabajo dependiente')">
-                <div class="anchor-icon">💼</div>
+              <div class="anchor-option" onclick="selectAnchor('job', 1, this, 'Relacionarse con público o clientes')">
+                <div class="anchor-icon">🤝</div>
                 <div class="anchor-text-block">
-                  <div class="anchor-name">Trabajo dependiente</div>
-                  <div class="anchor-cost">Sueldo medio</div>
+                  <div class="anchor-name">Relacionarse con público o clientes</div>
+                  <div class="anchor-cost">Atención y trato directo.</div>
                 </div>
               </div>
-              <div class="anchor-option" onclick="selectAnchor('job', 2, this, 'Trabajo dependiente')">
-                <div class="anchor-icon">🏪</div>
+              <div class="anchor-option" onclick="selectAnchor('job', 2, this, 'Ingresos estables mensuales')">
+                <div class="anchor-icon">💰</div>
                 <div class="anchor-text-block">
-                  <div class="anchor-name">Trabajo dependiente</div>
-                  <div class="anchor-cost">Sueldo mínimo</div>
+                  <div class="anchor-name">Ingresos estables mensuales</div>
+                  <div class="anchor-cost">Ingresos fijos y previsibles.</div>
                 </div>
               </div>
-              <div class="anchor-option" onclick="selectAnchor('job', 3, this, 'Trabajo administrativo')">
-                <div class="anchor-icon">🏛️</div>
+              <div class="anchor-option" onclick="selectAnchor('job', 3, this, 'Labores de oficio o dinámicas')">
+                <div class="anchor-icon">🛠️</div>
                 <div class="anchor-text-block">
-                  <div class="anchor-name">Trabajo administrativo</div>
-                  <div class="anchor-cost">Sueldo alto</div>
+                  <div class="anchor-name">Labores de oficio o dinámicas</div>
+                  <div class="anchor-cost">Trabajo más práctico o de terreno y menos administrativo.</div>
                 </div>
               </div>
             </div>
@@ -211,32 +211,32 @@
               <span>🚌</span> <span>3. Transporte</span>
             </div>
             <div class="anchor-card-selector" id="anchor-transport">
-              <div class="anchor-option" onclick="selectAnchor('transport', 0, this, 'SUV o Camioneta')">
+              <div class="anchor-option" onclick="selectAnchor('transport', 0, this, 'SUV o camioneta')">
                 <div class="anchor-icon">🚙</div>
                 <div class="anchor-text-block">
-                  <div class="anchor-name">SUV o Camioneta</div>
-                  <div class="anchor-cost">Espaciosa y familiar</div>
+                  <div class="anchor-name">SUV o camioneta</div>
+                  <div class="anchor-cost">Espacio para pasajeros y carga.</div>
                 </div>
               </div>
-              <div class="anchor-option" onclick="selectAnchor('transport', 1, this, 'City Car')">
-                <div class="anchor-icon">🚗</div>
+              <div class="anchor-option" onclick="selectAnchor('transport', 1, this, 'City Car o Moto')">
+                <div class="anchor-icon anchor-icon-dual"><span>🚗</span><span>🛵</span></div>
                 <div class="anchor-text-block">
-                  <div class="anchor-name">City Car</div>
-                  <div class="anchor-cost">Económico y rendidor</div>
+                  <div class="anchor-name">City Car o Moto</div>
+                  <div class="anchor-cost">Traslado ágil y económico.</div>
                 </div>
               </div>
               <div class="anchor-option" onclick="selectAnchor('transport', 2, this, 'Locomoción colectiva')">
                 <div class="anchor-icon">🚌</div>
                 <div class="anchor-text-block">
                   <div class="anchor-name">Locomoción colectiva</div>
-                  <div class="anchor-cost">Micro, Metro, Taxi, Uber</div>
+                  <div class="anchor-cost">Bus, metro y transporte compartido.</div>
                 </div>
               </div>
               <div class="anchor-option" onclick="selectAnchor('transport', 3, this, 'Deportivo o de lujo')">
                 <div class="anchor-icon">🏎️</div>
                 <div class="anchor-text-block">
                   <div class="anchor-name">Deportivo o de lujo</div>
-                  <div class="anchor-cost">Alta gama y exclusivo</div>
+                  <div class="anchor-cost">Diseño, comodidad y alto rendimiento.</div>
                 </div>
               </div>
             </div>
@@ -248,7 +248,7 @@
               <span>◀</span>
               <span>Anterior</span>
             </button>
-            <button id="btn-confirm-anchors" class="btn-step-next" onclick="confirmAnchorsAndContinue()" disabled>
+            <button id="btn-confirm-anchors" class="btn-step-next" onclick="confirmAnchorsAndContinue()">
               <span>Siguiente</span>
               <span>➔</span>
             </button>
@@ -286,7 +286,7 @@
               <span>◀</span>
               <span>Anterior</span>
             </button>
-            <button id="btn-summary-next" class="btn-step-next" onclick="startSimulationFromSummary()" disabled>
+            <button id="btn-summary-next" class="btn-step-next" onclick="startSimulationFromSummary()">
               <span>Siguiente</span>
               <span>➔</span>
             </button>

@@ -303,10 +303,10 @@
 
     // OPCIONES GLOBALES DE ESTILO DE VIDA (CON ÍCONOS Y REFERENCIAS)
     const homeOptions = [
-      { name: 'Casa o Depto', sub: 'En condominio elegante', icon: '🏡' },
-      { name: 'Departamento centro', sub: 'Conectividad central', icon: '🏢' },
-      { name: 'Casa o departamento', sub: 'Vida de barrio', icon: '🏘️' },
-      { name: 'Parcela de agrado', sub: 'Espacio y naturaleza', icon: '🌲' }
+      { name: 'Condominio elegante', sub: 'Casa o departamento. Seguridad y espacios comunes.', icon: '🏠' },
+      { name: 'Departamento Céntrico', sub: 'Cerca de servicios y transporte.', icon: '🏙️' },
+      { name: 'Casa o departamento en vida de barrio', sub: 'Comercio local y vida de barrio.', icon: '🏡' },
+      { name: 'Parcela de agrado', sub: 'Espacio y naturaleza.', icon: '🌳' }
     ];
 
     const corredoraHousingCatalog = [
@@ -327,7 +327,7 @@
       },
       {
         id: 'central_departamento_ambiente', preferenceIndex: 1, preferenceName: 'Tipo Conectividad Central',
-        name: 'Departamento céntrico de un ambiente', icon: '🏢', priceUF: 2000, monthlyRent: 410000, value: 2000 * 41000, bedrooms: '1 ambiente', bathrooms: 1,
+        name: 'Departamento céntrico de un ambiente', icon: '🏢', priceUF: 1400, monthlyRent: 285000, value: 1400 * 41000, bedrooms: '1 ambiente', bathrooms: 1,
         desc: 'Departamento compacto en una ubicación céntrica, con acceso rápido a transporte, comercio y servicios esenciales. Ideal para una o dos personas.'
       },
       {
@@ -353,24 +353,24 @@
     ];
 
     const jobOptions = [
-      { name: 'Freelance', sub: 'Sueldo medio variable', icon: '⚡', salary: 1100000 },
-      { name: 'Trabajo dependiente', sub: 'Sueldo medio', icon: '💼', salary: 1200000 },
-      { name: 'Trabajo dependiente', sub: 'Sueldo mínimo', icon: '🏪', salary: 500000 },
-      { name: 'Trabajo administrativo', sub: 'Sueldo alto', icon: '🏛️', salary: 2400000 }
+      { name: 'Tener personal o gente a cargo', sub: 'Liderar y coordinar un equipo.', icon: '👥', salary: 1100000 },
+      { name: 'Relacionarse con público o clientes', sub: 'Atención y trato directo.', icon: '🤝', salary: 1200000 },
+      { name: 'Ingresos estables mensuales', sub: 'Ingresos fijos y previsibles.', icon: '💰', salary: 500000 },
+      { name: 'Labores de oficio o dinámicas', sub: 'Trabajo más práctico o de terreno y menos administrativo.', icon: '🛠️', salary: 2400000 }
     ];
 
     const transportOptions = [
-      { name: 'SUV o Camioneta', sub: 'Espaciosa y familiar', icon: '🚙' },
-      { name: 'City Car', sub: 'Económico y rendidor', icon: '🚗' },
-      { name: 'Locomoción colectiva', sub: 'Micro, Metro, Taxi, Uber', icon: '🚌' },
-      { name: 'Deportivo o de lujo', sub: 'Alta gama y exclusivo', icon: '🏎️' }
+      { name: 'SUV o camioneta', sub: 'Espacio para pasajeros y carga.', icon: '🚙' },
+      { name: 'City Car o Moto', sub: 'Traslado ágil y económico.', icon: '🚗🛵' },
+      { name: 'Locomoción colectiva', sub: 'Bus, metro y transporte compartido.', icon: '🚌' },
+      { name: 'Deportivo o de lujo', sub: 'Diseño, comodidad y alto rendimiento.', icon: '🏎️' }
     ];
 
 
     // CATÁLOGO DE SECCIONES POR LUGAR (100% ALINEADO A Opciones iconos.txt CON ÍCONOS CONTEXTUALES)
     const hubsData = {
       banco: {
-        title: "🏦 Banco",
+        title: "Banco",
         subtitle: "Servicios financieros y cuentas bancarias",
         sections: [
           {
@@ -446,7 +446,7 @@
         ]
       },
       inversiones: {
-        title: "📈 Cuentas e inversiones",
+        title: "Cuentas e inversiones",
         subtitle: "Cuentas, créditos, seguros, inversiones e inmuebles",
         sections: [
           { id: "apv", name: "Ahorro Previsional Voluntario (APV)", icon: "🧓", desc: "Ahorro para pensión con beneficio estatal (15% Régimen A o tributario B)." },
@@ -463,7 +463,7 @@
         ]
       },
       corredora: {
-        title: "🏠 Corredora",
+        title: "Corredora",
         subtitle: "Gestión inmobiliaria y corretaje de propiedades",
         sections: [
           { name: "Propiedades en venta y arriendo", icon: "🏘️", desc: "Amplia oferta de viviendas: departamentos y casas céntricos, en condominios, barrios residenciales, y parcelas.", action: "renderCorredoraStage('ambos')" },
@@ -472,7 +472,7 @@
         ]
       },
       comercio: {
-        title: "🛍️ Comercio y Servicios",
+        title: "Comercio y Servicios",
         subtitle: "Compras, consumo y servicios cotidianos",
         sections: [
           { name: "Comida", icon: "🛒" },
@@ -490,7 +490,7 @@
         ]
       },
       actividades: {
-        title: "🎟️ Actividades",
+        title: "Actividades",
         subtitle: "Recreación, eventos y vida social",
         sections: [
           { name: "Cine", icon: "🎬" },
@@ -502,7 +502,7 @@
         ]
       },
       trabajo: {
-        title: "💼 Trabajo",
+        title: "Trabajo",
         subtitle: "Desarrollo profesional e ingresos laborales",
         sections: [
           { name: "Negociación Salarial", desc: "Ascensos y aumentos", icon: "📈", action: "renderTrabajoStage('negociacion')" },
@@ -522,7 +522,7 @@
         ]
       },
       asesor: {
-        title: "🧭 Asesor Financiero",
+        title: "Asesor Financiero",
         subtitle: "Guía práctica de conceptos y decisiones financieras",
         sections: []
       }
@@ -705,6 +705,7 @@
         id: "job_op1",
         code: "Opción 1",
         name: "Responsabilidad Directiva",
+        preferenceIndexes: [0, 2],
         badge: "Directivo",
         badgeClass: "job-badge-directiva",
         icon: "🏛️",
@@ -733,6 +734,7 @@
         id: "job_op2",
         code: "Opción 2",
         name: "Profesional Especializado",
+        preferenceIndexes: [2, 3],
         badge: "Especializado",
         badgeClass: "job-badge-especializado",
         icon: "🔬",
@@ -761,6 +763,7 @@
         id: "job_op3",
         code: "Opción 3",
         name: "Gestión Operativa / Administrativa",
+        preferenceIndexes: [0, 2],
         badge: "Operativo",
         badgeClass: "job-badge-operativo",
         icon: "📋",
@@ -783,6 +786,7 @@
         id: "job_op4",
         code: "Opción 4",
         name: "Gestión Comercial & Servicios",
+        preferenceIndexes: [1],
         badge: "Comercial",
         badgeClass: "job-badge-comercial",
         icon: "🤝",
@@ -799,6 +803,7 @@
         id: "job_op5",
         code: "Opción 5",
         name: "Independiente / Freelance",
+        preferenceIndexes: [1, 3],
         badge: "Freelance",
         badgeClass: "job-badge-freelance",
         icon: "⚡",
@@ -814,6 +819,7 @@
         id: "job_op6",
         code: "Opción 6",
         name: "Apoyo Operativo",
+        preferenceIndexes: [2, 3],
         badge: "Apoyo",
         badgeClass: "job-badge-apoyo",
         icon: "📦",
@@ -1125,6 +1131,102 @@
             {
               id: "solo_la_que_uso",
               texto: "Saldría solo con la tarjeta o las tarjetas que sé que usaré."
+            }
+          ]
+        },
+        {
+          id: "saldo_fin_de_semana",
+          nombre: "El saldo después del fin de semana",
+          icono: "🙈",
+          texto: "Tuviste un fin de semana con varias salidas y gastos extra. El lunes sabes que gastaste más de lo habitual y te da ansiedad pensar en cuánto queda en tu cuenta. ¿Qué haces?",
+          opciones: [
+            {
+              id: "evitar_revisar_saldo",
+              texto: "Evitaría revisar mi saldo por unos días para no amargarme y seguiría gastando con cuidado \"al ojo\"."
+            },
+            {
+              id: "revisar_saldo_hoy",
+              texto: "Revisaría el saldo y los movimientos hoy mismo para saber exactamente cuánto me queda y ajustar los gastos del resto del mes."
+            }
+          ]
+        },
+        {
+          id: "clases_de_ski",
+          nombre: "Clases de ski",
+          icono: "⛷️",
+          texto: "Pagaste por adelantado 6 clases de ski sin reembolso, pues te entusiasmaba la idea de aprender a esquiar. Las dos primeras clases fueron entretenidas, pero en la tercera ya no lo disfrutabas mucho, por lo que ya no te interesan tanto las clases. Además, el arriendo de equipamiento y transporte aumenta el costo. ¿Qué haces?",
+          opciones: [
+            {
+              id: "completar_clases",
+              texto: "Completaría las 6 clases para no perder el dinero ya pagado."
+            },
+            {
+              id: "asumir_perdida_y_dejar",
+              texto: "Asumiría la pérdida del dinero de las clases y dejaría de ir para no seguir gastando más en transporte y equipamiento."
+            }
+          ]
+        },
+        {
+          id: "semana_de_examenes",
+          nombre: "La semana agotadora",
+          icono: "😵‍💫",
+          texto: "Llega la noche del viernes de una semana agotadora donde viviste varias frustraciones. Tienes en casa comida lista para calentar, pero sientes que mereces darte un gusto de algo más rico. ¿Qué haces?",
+          opciones: [
+            {
+              id: "comprar_comida_preparada",
+              texto: "Compraría comida preparada para darme un gusto y aliviar el estrés aunque no esté presupuestado."
+            },
+            {
+              id: "comer_en_casa",
+              texto: "Comería lo que tengo en casa y buscaría otra forma de desconectarme, que no implique hacer un gasto que me saque del presupuesto."
+            }
+          ]
+        },
+        {
+          id: "panorama_con_el_grupo",
+          nombre: "El panorama con el grupo",
+          icono: "🧑‍🤝‍🧑",
+          texto: "Tu grupo de amistades organiza una salida a un restaurante caro y luego a un evento, lo que significa gastar unos $45.000 en una noche. Tú estás juntando dinero para un viaje o meta importante y ya agotaste tu presupuesto de ocio del mes. ¿Qué haces?",
+          opciones: [
+            {
+              id: "ir_igual",
+              texto: "Iría igual para no quedar fuera del grupo y después veo cómo ajustaré mis cuentas."
+            },
+            {
+              id: "cuidar_presupuesto",
+              texto: "Diría abiertamente que este mes estoy cuidando mi presupuesto y me sumo solo a lo que pueda pagar."
+            }
+          ]
+        },
+        {
+          id: "primer_sueldo",
+          nombre: "El primer sueldo",
+          icono: "💵",
+          texto: "Comienzas en tu primer trabajo y recibes tu primer sueldo. El dinero parece más que suficiente para tu estilo de vida. ¿Qué haces?",
+          opciones: [
+            {
+              id: "plan_metas_inmediato",
+              texto: "Decides hacer de inmediato un plan con metas futuras y estimar un presupuesto para controlar gastos innecesarios y lograr esas metas futuras."
+            },
+            {
+              id: "esperar_evaluar_gastos",
+              texto: "Decides esperar unos meses para evaluar bien tus gastos reales, ahorrando cierta cantidad de todos modos hasta tener la claridad para formular un plan y un presupuesto realista."
+            }
+          ]
+        },
+        {
+          id: "ahorro_vivienda",
+          nombre: "Ahorro para la vivienda",
+          icono: "🏠",
+          texto: "Decides juntar dinero para el pie de tu primera vivienda. Al poco tiempo te das cuenta de que, con lo que puedes destinar hoy a ese ahorro, demorarás 18 años en reunir el dinero del pie. ¿Qué haces?",
+          opciones: [
+            {
+              id: "cambiar_objetivo_corto_plazo",
+              texto: "Sigo ahorrando lo que puedo, pero cambio el objetivo por uno más alcanzable y a menor plazo, como un vehículo o un viaje soñado, confiando en que más adelante un mejor sueldo sí me permitirá hacer un ahorro significativo para la vivienda."
+            },
+            {
+              id: "mantener_objetivo_vivienda",
+              texto: "Sigo ahorrando lo que puedo para la vivienda tal como hoy, confiando en que más adelante un mejor sueldo sí me permitirá hacer un ahorro significativo para la vivienda."
             }
           ]
         }

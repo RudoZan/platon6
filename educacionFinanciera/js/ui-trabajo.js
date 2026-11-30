@@ -19,7 +19,7 @@
         iconBox.className = 'hub-stage-header-icon dock-icon-box icon-trabajo';
         iconBox.innerHTML = '<span>💼</span>';
       }
-      if (titleElem) titleElem.innerText = '💼 Trabajo';
+      if (titleElem) titleElem.innerText = 'Trabajo';
       if (subtitleElem) subtitleElem.innerText = 'Desarrollo profesional e ingresos laborales';
 
       const curJob = state.work.currentJob;
@@ -172,7 +172,7 @@
                       ${salaryAccounts.map(account => `<option value="${account.id}" ${salaryAccountId === account.id ? 'selected' : ''}>${account.icon || '🏦'} ${account.name}</option>`).join('')}
                     </select>
                   </label>
-                  ${curJob.performanceReview ? `<div style="font-size:.59rem;line-height:1.35;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:5px 7px;">Revisión de desempeño activa. Debes alcanzar nivel Regular (18/36) antes del ${formatCourseDate(curJob.performanceReview.deadlineDate)}.</div>` : ''}
+                  ${curJob.performanceReview ? `<div style="font-size:.59rem;line-height:1.35;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:5px 7px;">Revisión de desempeño activa. Debes alcanzar un nivel de desempeño Regular antes del ${formatCourseDate(curJob.performanceReview.deadlineDate)}.</div>` : ''}
                   <div style="display:flex;justify-content:flex-end;">
                     <button type="button" onclick="confirmResignationModal()" style="background:none;border:none;font-size:.68rem;color:#b91c1c;font-weight:700;cursor:pointer;text-decoration:underline;padding:1px 0;">${curJob.isFreelance ? 'Dejar actividad independiente' : 'Renunciar al empleo'}</button>
                   </div>
@@ -783,15 +783,16 @@
         setTimeout(() => {
           const performance = getWorkPerformance(state.work.currentJob);
           if (performance.score < 18) {
-            negChatMessages.push({ sender: 'boss', text: `Tu nivel actual es <strong>${performance.level}</strong> (${performance.score}/36). Para optar a un aumento necesitas alcanzar al menos el nivel Regular (18/36).` });
+            negChatMessages.push({ sender: 'boss', text: `Tu nivel actual de desempeño es <strong>${performance.level}</strong>. Para optar a un aumento necesitas alcanzar al menos un nivel de desempeño Regular.` });
             negChatStep = 'ended';
             renderNegChatMessages();
             renderNegChatOptions();
             return;
           }
 
-          // 1. Validar salud mental o emocional
-          if ((state.wellbeing.healthMental || 40) < 20 || (state.wellbeing.healthEmotional || 40) < 20) {
+          // 1. Validar nivel de bienestar
+          const currentWellbeing = typeof getWellbeingBreakdown === 'function' ? getWellbeingBreakdown().total : (Number(state.wellbeing.mentalPeace) || 0);
+          if (currentWellbeing < 50) {
             const healthLowReplies = [
               'Te veo con cara de cansancio nivel zombi... Primero recupera el sueño y la salud, después hablamos de números.',
               'Antes de asumir más carga o exigencias, necesitas descansar un poco. ¡Recupera energías primero y luego lo vemos!',
@@ -866,15 +867,16 @@
         setTimeout(() => {
           const performance = getWorkPerformance(state.work.currentJob);
           if (performance.score < 26) {
-            negChatMessages.push({ sender: 'boss', text: `Tu nivel actual es <strong>${performance.level}</strong> (${performance.score}/36). Para postular a un ascenso necesitas alcanzar al menos el nivel Bueno (26/36).` });
+            negChatMessages.push({ sender: 'boss', text: `Tu nivel actual de desempeño es <strong>${performance.level}</strong>. Para postular a un ascenso necesitas alcanzar al menos un nivel de desempeño Bueno.` });
             negChatStep = 'ended';
             renderNegChatMessages();
             renderNegChatOptions();
             return;
           }
 
-          // 1. Validar salud mental y emocional
-          if ((state.wellbeing.healthMental || 40) < 20 || (state.wellbeing.healthEmotional || 40) < 20) {
+          // 1. Validar nivel de bienestar
+          const currentWellbeing = typeof getWellbeingBreakdown === 'function' ? getWellbeingBreakdown().total : (Number(state.wellbeing.mentalPeace) || 0);
+          if (currentWellbeing < 50) {
             const healthLowReplies = [
               'Te veo con cara de cansancio nivel zombi... Primero recupera el sueño y la salud, después hablamos de números.',
               'Antes de asumir más carga o exigencias, necesitas descansar un poco. ¡Recupera energías primero y luego lo vemos!',
@@ -1039,6 +1041,7 @@
     function closeJobModal() {
       const modalRoot = document.getElementById('job-modal-root');
       if (modalRoot) modalRoot.innerHTML = '';
+      if (typeof flushNextModalNotification === 'function') flushNextModalNotification();
     }
 
     // APLICAR / POSTULAR A UN EMPLEO (VALIDACIÓN DE REQUISITOS)

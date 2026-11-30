@@ -5,15 +5,15 @@
 
 ## Code Files (`platon6/sitio-web/educacionFinanciera/` — Read only target file)
 - `index.html` (`407L`): HTML shell (sticky topbar with menu, central stage with welcome/settings/about/onboarding/hub views, 6-tab HUD Dock).
-- `css/styles.css` (`2987L`): Styles, tokens, 3D perspective background, topbar/menu, welcome/settings/about, dilemmas, filter bar & Asesor Financiero views.
-- `data/catalogs.js` (`1295L`): Static catalogs including housing/rents, `financialDilemmasConfig` (6 dilemmas), and `asesorTopicsCatalog` (6 educational topics).
-- `js/state.js` (`808L`): In-memory domain state, financial movements, credit helpers, simulation clock/speed controls (`1s/2s/3s/5s`) and daily/monthly events.
-- `js/ui-carousel-onboarding.js` (`638L`): Topbar menu (`Configuración`, `Acerca de`), welcome screen, 3-step Onboarding (`#view-step-4`, `#view-anchors`, `#view-character-summary`) and `"Asesor Financiero"` hub.
-- `js/ui-trabajo.js` (`1338L`): `"Trabajo"` hub, employment/performance, courses, salary destination and payment history.
-- `js/ui-banco-seguros.js` (`4315L`): Bank & insurance detail flows (accounts, credits, FFMM, DAP, insurance) returning to `"Cuentas e inversiones"`.
-- `js/ui-inversiones.js` (`3143L`): Unified `"Cuentas e inversiones"` hub (24 options across Banco + Inversiones + Corredora with 10 category filters), wallet, purchase/redemption flows and returns.
-- `js/ui-corredora.js` (`835L`): Property sale/rental listings, matching, settlement and contracts integrated under `"Cuentas e inversiones"`.
-- `js/ui-personal.js` (`1505L`): `"Mi perfil"`; wellbeing, `"Dilemas financieros"` (6-dilemma modal flow), budget, assets/liabilities and financial movement history.
+- `css/styles.css` (`2990L`): Styles, tokens, 3D perspective background, topbar/menu, welcome/settings/about, 2-col preferences, dilemmas, filter bar & Asesor Financiero views.
+- `data/catalogs.js` (`1397L`): Static catalogs including housing/rents, `financialDilemmasConfig` (12 dilemmas), and `asesorTopicsCatalog` (6 educational topics).
+- `js/state.js` (`1751L`): Domain state + `sessionStorage` persistence (`educacionFinanciera.session.v2`), unified wellbeing (`Preferencias 35 + Intereses 45 + Liquidez 20`), primary residence, `cashDebt`, modal notification queue, financial movements, monthly expenses and clock (`1s/2s/3s/5s`, default `5s` running).
+- `js/ui-carousel-onboarding.js` (`568L`): Topbar menu (`Configuración`, `Acerca de`), welcome screen, 3-step Onboarding (`#view-step-4`, `#view-anchors`, `#view-character-summary`) and `"Asesor Financiero"` hub.
+- `js/ui-trabajo.js` (`1341L`): `"Trabajo"` hub, employment/performance, courses, salary destination and payment history.
+- `js/ui-banco-seguros.js` (`4391L`): Bank & insurance detail flows (accounts, credit card with optional Fraude/Desgravamen offer, credits, FFMM, DAP, insurance) returning to `"Cuentas e inversiones"`.
+- `js/ui-inversiones.js` (`3594L`): Unified `"Cuentas e inversiones"` hub (24 options across Banco + Inversiones + Corredora with 10 category filters), wallet, purchase/redemption flows, and startup equity/10-scenario dividends/bankruptcy engine.
+- `js/ui-corredora.js` (`1081L`): Property sale/rental listings, primary residence moving/displacement modals, matching, settlement and contracts integrated under `"Cuentas e inversiones"`.
+- `js/ui-personal.js` (`1566L`): `"Mi perfil"`; unified wellbeing, `"Dilemas financieros"` (12-dilemma modal flow), budget, `cashDebt`, assets/liabilities and financial movement history.
 
 ## Doc Index (Read only required file/line range)
 - **Living State (`platon6/sitio-web/educacionFinanciera/.agents/`):**
@@ -29,6 +29,6 @@
 
 ## Critical Rules
 1. **HUD Dock sync:** Dock icon is `.active` ONLY when its showcase (`view-hub-stage`) is open in the middle zone; clear (`state.activeHudTab = null`) on slide change.
-2. **Wellbeing naming:** Always use unified `"Bienestar"` (split into `"Salud Física"` 20, `"Salud Emocional"` 40, `"Salud Mental"` 40); never use *"Paz Mental"*.
+2. **Wellbeing naming:** Always use unified `"Bienestar"` (0–100: `"Preferencias"` 35, `"Intereses"` 45, `"Liquidez"` 20); never use *"Paz Mental"*.
 3. **Lenguaje neutro:** Usar lenguaje español neutro, inclusivo y sin género en textos visibles, datos de interfaz, mensajes y contenido escrito. Evitar formas masculinas o femeninas genéricas cuando puedan expresarse con formulaciones neutras sin perjudicar la claridad ni la accesibilidad.
 4. **Token-conscious changes:** For meaningful behavior changes, add one concise pending record in the external docs `changes/` folder; skip cosmetic edits and micro-fixes. Do not load aggregate docs for routine code tasks. At milestone/documentation closeout, follow `changes/README.md` and consolidate only pending records.

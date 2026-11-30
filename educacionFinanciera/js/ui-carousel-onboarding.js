@@ -5,75 +5,49 @@
       const container = document.getElementById('character-summary-content');
       if (!container) return;
 
-      const status = checkProfileCompletion();
       const btnNext = document.getElementById('btn-summary-next');
       if (btnNext) {
-        btnNext.disabled = !status.isComplete;
+        btnNext.disabled = false;
       }
 
-      // Si el perfil NO está completo, mostrar mensaje informativo y no dar el resumen
-      if (!status.isComplete) {
-        const missingAnchors = [];
-        if (!status.hasHome) missingAnchors.push('Vivienda (2 opciones)');
-        if (!status.hasJob) missingAnchors.push('Trabajo (2 opciones)');
-        if (!status.hasTransport) missingAnchors.push('Transporte (2 opciones)');
+      const formatList = (items) => {
+        if (!items.length) return '';
+        if (items.length === 1) return items[0];
+        return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+      };
 
-        container.innerHTML = `
-          <div class="summary-incomplete-card">
-            <div class="summary-incomplete-header">
-              <span style="font-size: 1.15rem; line-height: 1;">⚠️</span>
-              <span class="summary-incomplete-title">Perfil incompleto</span>
-            </div>
-            <p class="summary-incomplete-text">
-              Para generar el resumen de tu personaje y avanzar al taller, debes completar las siguientes selecciones:
-            </p>
-            <div class="summary-missing-items">
-              ${!status.hasPrioritizedInterests ? `
-                <div class="summary-missing-row">
-                  <div style="flex: 1;">
-                    <strong>Intereses personales:</strong>
-                    <span>Debes priorizar al menos un interés con más de 1 estrella.</span>
-                  </div>
-                  <button type="button" class="summary-missing-btn" onclick="goToInterestsScreen()">Ir a Intereses ➔</button>
-                </div>
-              ` : ''}
-              ${missingAnchors.length > 0 ? `
-                <div class="summary-missing-row">
-                  <div style="flex: 1;">
-                    <strong>Valores de estilo de vida:</strong>
-                    <span>Falta seleccionar las 2 opciones que más valoras en ${missingAnchors.join(', ')}.</span>
-                  </div>
-                  <button type="button" class="summary-missing-btn" onclick="goToAnchorsScreen()">Ir a Valores ➔</button>
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        `;
-        return;
+      const prioritizedCats = [...(state.persona.categories || [])]
+        .filter(c => (Number(c.dots) || 0) > 1)
+        .sort((a, b) => b.dots - a.dots);
+      const cleanName = (name) => String(name || '').replace(/^[^\p{L}\p{N}]+\s*/u, '').trim();
+
+      let interestsParagraph = 'Aún no has priorizado intereses personales (todas las categorías parten con 1 estrella).';
+      if (prioritizedCats.length > 0) {
+        const shown = prioritizedCats.slice(0, 4).map(c => `<strong>${cleanName(c.name)}</strong>`);
+        const suffix = prioritizedCats.length > 4 ? ', entre otros.' : '.';
+        interestsParagraph = `En tu vida personal, priorizas dedicar tiempo y recursos a ${formatList(shown)}${suffix}`;
       }
 
-      const homes = (state.persona.selectedHomes || [0, 1]).map(i => homeOptions[i] || homeOptions[0]);
-      const jobs = (state.persona.selectedJobs || [0, 1]).map(i => jobOptions[i] || jobOptions[0]);
-      const transports = (state.persona.selectedTransports || [1, 2]).map(i => transportOptions[i] || transportOptions[0]);
+      const homes = (state.persona.selectedHomes || []).map(i => homeOptions[i]).filter(Boolean);
+      const jobs = (state.persona.selectedJobs || []).map(i => jobOptions[i]).filter(Boolean);
+      const transports = (state.persona.selectedTransports || []).map(i => transportOptions[i]).filter(Boolean);
 
-      // Lista de intereses prioritarios para el texto narrativo (los 4 más altos, sin íconos en el texto)
-      const sortedCats = [...state.persona.categories].sort((a, b) => b.dots - a.dots);
-      const mainInterests = sortedCats.slice(0, 4);
-      const interestNames = mainInterests.map(c => {
-        const cleanName = c.name.replace(/^[^\p{L}\p{N}]+\s*/u, '').trim();
-        return `<strong>${cleanName}</strong>`;
-      });
-      const interestsText = interestNames.join(', ') + ', entre otros';
+      const prefClauses = [];
+      if (homes.length) prefClauses.push(`para vivir prefieres ${formatList(homes.map(h => `<strong>${h.name}</strong>`))}`);
+      if (jobs.length) prefClauses.push(`en lo laboral prefieres ${formatList(jobs.map(j => `<strong>${j.name}</strong>`))}`);
+      if (transports.length) prefClauses.push(`para movilizarte prefieres ${formatList(transports.map(t => `<strong>${t.name}</strong>`))}`);
+
+      let preferencesParagraph = 'Aún no has marcado preferencias de vivienda, trabajo ni transporte.';
+      if (prefClauses.length > 0) {
+        const first = prefClauses[0].charAt(0).toUpperCase() + prefClauses[0].slice(1);
+        const rest = prefClauses.slice(1);
+        preferencesParagraph = `${rest.length ? `${first}; ${rest.join('; ')}` : first}.`;
+      }
 
       container.innerHTML = `
         <div class="summary-narrative-box">
-         <p class="summary-narrative-text" style="margin-top: 8px;">
-            En tu vida personal, priorizas dedicar tiempo y recursos a <strong>Hogar & Decoración</strong>, <strong>Tecnología & Herramientas</strong>, <strong>Viajes & Vacaciones</strong>, <strong>Gastronomía & Salidas</strong>, entre otros.
-            Para vivir prefieres <strong>Casa o Depto (en condominio elegante)</strong> y <strong>Departamento centro (conectividad central)</strong>; en lo laboral prefieres <strong>Freelance (sueldo medio variable)</strong> o <strong>Trabajo dependiente (sueldo medio)</strong>; y para movilizarte, <strong>City Car (económico y rendidor)</strong> y <strong>Locomoción colectiva (micro, metro, taxi o Uber)</strong>.
-          </p>
-          <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed #cbd5e1; font-size: 0.65rem; color: #475569; line-height: 1.35;">
-
-          </div>
+          <p class="summary-narrative-text" style="margin-top: 8px;">${interestsParagraph}</p>
+          <p class="summary-narrative-text" style="margin-top: 8px;">${preferencesParagraph}</p>
         </div>
       `;
     }
@@ -141,7 +115,7 @@
       const speedGroup = createSettingsGroup('Velocidad del simulador');
       const speedList = document.createElement('div');
       speedList.className = 'settings-speed-list';
-      const currentSpeedMs = Number(state.config.simulationSpeedMsPerDay) || 2000;
+      const currentSpeedMs = Number(state.config.simulationSpeedMsPerDay) || 5000;
 
       for (const speed of simulationSpeedOptions) {
         const isSelected = currentSpeedMs === speed.ms;
@@ -157,7 +131,7 @@
         speedList.append(speedButton);
       }
 
-      const selectedSpeed = simulationSpeedOptions.find(s => s.ms === currentSpeedMs) || simulationSpeedOptions[1];
+      const selectedSpeed = simulationSpeedOptions.find(s => s.ms === currentSpeedMs) || simulationSpeedOptions[3];
       const speedSummary = document.createElement('p');
       speedSummary.className = 'settings-speed-summary';
       speedSummary.textContent = `${selectedSpeed.label}: ${selectedSpeed.detail}`;
@@ -303,7 +277,7 @@
         iconBox.className = 'hub-stage-header-icon dock-icon-box icon-asesor';
         iconBox.innerHTML = '<span>🧭</span>';
       }
-      if (titleElem) titleElem.innerText = '🧭 Asesor Financiero';
+      if (titleElem) titleElem.innerText = 'Asesor Financiero';
       if (subtitleElem) subtitleElem.innerText = 'Guía práctica de conceptos y decisiones financieras';
 
       const topics = Array.isArray(asesorTopicsCatalog) ? asesorTopicsCatalog : [];
@@ -479,29 +453,15 @@
       updateInterestsValidation();
     }
 
-    // VALIDACIÓN DE INTERESES (DEBE PRIORIZAR AL MENOS UN INTERÉS CON > 1 ESTRELLA)
+    // VALIDACIÓN DE INTERESES (SIN BLOQUEO DE NAVEGACIÓN)
     function updateInterestsValidation() {
-      const hasPrioritized = state.persona.categories && state.persona.categories.some(c => c.dots > 1);
       const btn = document.getElementById('btn-next-interests');
-      if (btn) {
-        btn.disabled = !hasPrioritized;
-      }
+      if (btn) btn.disabled = false;
       const warningEl = document.getElementById('interests-warning-msg');
-      if (warningEl && hasPrioritized) {
-        warningEl.classList.add('hidden');
-      }
+      if (warningEl) warningEl.classList.add('hidden');
     }
 
     function confirmInterestsAndContinue() {
-      const hasPrioritized = state.persona.categories && state.persona.categories.some(c => c.dots > 1);
-      if (!hasPrioritized) {
-        const warningEl = document.getElementById('interests-warning-msg');
-        if (warningEl) {
-          warningEl.innerText = "⚠️ Por favor prioriza al menos un interés asignándole más de 1 estrella.";
-          warningEl.classList.remove('hidden');
-        }
-        return;
-      }
       goToAnchorsScreen();
     }
 
@@ -559,51 +519,21 @@
         state.persona.lifestyleChoices.transport = list.map(i => transportOptions[i] ? transportOptions[i].name : '').filter(Boolean).join(' / ');
       }
 
-      // Habilitar botón Siguiente solo cuando las 3 categorías tengan exactamente 2 opciones
-      const isComplete = Boolean(
-        state.persona.selectedHomes.length === 2 &&
-        state.persona.selectedJobs.length === 2 &&
-        state.persona.selectedTransports.length === 2
-      );
       const btn = document.getElementById('btn-confirm-anchors');
-      if (btn) btn.disabled = !isComplete;
+      if (btn) btn.disabled = false;
 
-      // Ocultar mensaje de advertencia si ya completó todas
       const warningEl = document.getElementById('anchors-warning-msg');
-      if (warningEl && isComplete) {
-        warningEl.classList.add('hidden');
-      }
+      if (warningEl) warningEl.classList.add('hidden');
     }
 
-    // CONFIRMAR ESTILO DE VIDA Y CONTINUAR A LA FICHA DE RESUMEN
+    // CONTINUAR A LA FICHA DE RESUMEN (SIN BLOQUEO)
     function confirmAnchorsAndContinue() {
-      const missing = [];
-      if (!state.persona.selectedHomes || state.persona.selectedHomes.length < 2) missing.push('Vivienda (2 opciones)');
-      if (!state.persona.selectedJobs || state.persona.selectedJobs.length < 2) missing.push('Trabajo (2 opciones)');
-      if (!state.persona.selectedTransports || state.persona.selectedTransports.length < 2) missing.push('Transporte (2 opciones)');
-
-      if (missing.length > 0) {
-        flashMissingAnchors(missing);
-        return;
-      }
-
       goToSummaryScreen();
     }
 
-    // COMENZAR SIMULACIÓN / TALLER DESDE LA FICHA DEL PERSONAJE
+    // VOLVER A MI PERFIL DESDE LA FICHA DEL PERSONAJE
     function startSimulationFromSummary() {
-      const status = checkProfileCompletion();
-      if (!status.isComplete) {
-        renderCharacterSummary();
-        return;
-      }
       state.persona.profileCompleted = true;
-      state.wellbeing.healthPhysical = 20;
-      state.wellbeing.healthEmotional = 40;
-      state.wellbeing.healthMental = 40;
-      state.wellbeing.mentalPeace = 100;
-
-      // Activar inmediatamente la vista central de Personal desde el dock
       selectHudTab('estado');
     }
 

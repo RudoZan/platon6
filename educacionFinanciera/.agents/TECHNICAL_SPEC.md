@@ -6,29 +6,30 @@
 - **Backend/BaaS:** Supabase JS SDK v2 (`../js/supabaseClient.js` via `getPlaton6Supabase()`).
 - **Modular File Architecture:**
   - `index.html` (`407 lines`): HTML shell (sticky `.topbar`, welcome/settings/about/onboarding/hub views, modals, 6-tab HUD Dock and module script order).
-  - `css/styles.css` (`2,987 lines`): Design tokens, 3D perspective background, topbar/menu, welcome/settings/about, dilemmas, filter bar and Asesor Financiero styles.
-  - `data/catalogs.js` (`1,295 lines`): Static catalogs including housing options/rents, `financialDilemmasConfig` (6 dilemmas), and `asesorTopicsCatalog` (6 educational topics).
-  - `js/state.js` (`808 lines`): In-memory domain state (`persona`, `config`, `simulation`, `finances`, `assets`, `work`, `wellbeing`, `interface`), financial movements, credit helpers and daily/monthly event scheduler (`1000/2000/3000/5000` ms/day).
-  - `js/ui-carousel-onboarding.js` (`638 lines`): Topbar menu (`Configuración`, `Acerca de`), welcome screen, 3-step Onboarding (`#view-step-4`, `#view-anchors`, `#view-character-summary`), and `"Asesor Financiero"` (`renderAsesorStage`).
-  - `js/ui-trabajo.js` (`1,338 lines`): `"Trabajo"` hub, employment/performance, course lifecycle, salary routing and payment history.
-  - `js/ui-banco-seguros.js` (`4,315 lines`): Bank & insurance detail views returning to `"Cuentas e inversiones"`.
-  - `js/ui-personal.js` (`1,505 lines`): `"Mi perfil"`; wellbeing, `"Dilemas financieros"` modal flow, budget, assets/liabilities and financial movement history.
-  - `js/ui-inversiones.js` (`3,143 lines`): Unified `"Cuentas e inversiones"` hub (24 options, 10 category filters), wallet, purchase/redemption flows and investment returns.
-  - `js/ui-corredora.js` (`835 lines`): Property sale/rental listings, matching, settlement and contracts routed under `"Cuentas e inversiones"`.
+  - `css/styles.css` (`2,990 lines`): Design tokens, 3D perspective background, topbar/menu, welcome/settings/about, 2-col preferences, dilemmas, filter bar and Asesor Financiero styles.
+  - `data/catalogs.js` (`1,397 lines`): Static catalogs including housing options/rents, `financialDilemmasConfig` (12 dilemmas), and `asesorTopicsCatalog` (6 educational topics).
+  - `js/state.js` (`1,751 lines`): Domain state (`persona`, `config`, `simulation`, `finances`, `assets`, `work`, `wellbeing`, `interface`) persisted in `sessionStorage` (`educacionFinanciera.session.v2`), unified wellbeing (`Preferencias 35 + Intereses 45 + Liquidez 20`), primary residence, obligatory `cashDebt`, FIFO modal notification queue, estimated/real monthly expenses, financial movements, credit helpers and daily/monthly event scheduler (`1000/2000/3000/5000` ms/day; default `5000` running).
+  - `js/ui-carousel-onboarding.js` (`568 lines`): Topbar menu (`Configuración`, `Acerca de`), welcome screen, 3-step Onboarding (`#view-step-4`, `#view-anchors`, `#view-character-summary`), and `"Asesor Financiero"` (`renderAsesorStage`).
+  - `js/ui-trabajo.js` (`1,341 lines`): `"Trabajo"` hub, employment/performance, course lifecycle, salary routing and payment history.
+  - `js/ui-banco-seguros.js` (`4,391 lines`): Bank & insurance detail views returning to `"Cuentas e inversiones"`, including Credit Card optional Fraude/Desgravamen offer and 240-month default mortgage term.
+  - `js/ui-personal.js` (`1,566 lines`): `"Mi perfil"`; unified wellbeing, `"Dilemas financieros"` (12-dilemma modal flow), budget, `cashDebt`, assets/liabilities and financial movement history.
+  - `js/ui-inversiones.js` (`3,594 lines`): Unified `"Cuentas e inversiones"` hub (24 options, 10 category filters), wallet, purchase/redemption flows, investment returns, and startup equity (`totalCapital`, `ownershipPct`, 100% cap) + 10-scenario dividends/bankruptcy engine.
+  - `js/ui-corredora.js` (`1,081 lines`): Property sale/rental listings, primary residence moving/displacement modals, matching, settlement and contracts routed under `"Cuentas e inversiones"`.
 
 ## 2. State Model (`state`) & Character Variables
 ### 2.1. Unified `"Bienestar"` Breakdown (100 Points)
-- **`"Salud Física"` (`20 pts`):** Physiological base (Engel, 1977).
-- **`"Salud Emocional"` (`40 pts`):** Immediate affective balance & financial stress reactivity (Diener, 1984; Kahneman, 2010).
-- **`"Salud Mental"` (`40 pts`):** Cognitive clarity, purpose & autonomy (Ryff, 1989; Keyes, 2002).
+- **`"Preferencias"` (`0–35 pts`):** Trabajo (`0 / 10 / 15`), Vivienda evaluada sobre `primaryResidence` (`0 / 10 / 15`), Transporte (`5` si Locomoción colectiva está en preferencias; si no, `0 / 3 / 5` según vehículo).
+- **`"Intereses"` (`0–45 pts`):** 15 categorías (escala 1–3, parten en `1` estrella = 15 asignadas). Reglas activas para `vivienda`, `movilidad`, `mascotas`, `educacion` y `naturaleza` (10 categorías restantes pendientes de regla).
+- **`"Liquidez"` (`0–20 pts`):** `min(cash + cuentas bancarias no crédito, 2_000_000) / 100_000`.
 - **Visuals:** 20 SVG hearts (1 heart = 5 pts, filled vertically 2 per column) + 11 emojis: `['🤩', '😁', '😊', '😐', '🤨', '😟', '🥺', '😰', '😩', '😱', '😵']`.
+- **Performance mapping:** `getWorkPerformance()` computes `Math.round(total * 0.36)`; salary negotiation checks `total < 50`.
 
 ### 2.2. Onboarding: Interests & Initial Decisions
-- **14 Personal Interests (Scale 1–3):** 1. `🏠 Hogar & Decoración` · 2. `🚗 Comodidad al movilizarse` · 3. `🐾 Mascotas & Animales` · 4. `💻 Tecnología & Herramientas` · 5. `✈️ Viajes & Vacaciones` · 6. `🍽️ Gastronomía & Salidas` · 7. `🎸 Conciertos & Festivales` · 8. `📚 Educación & Aprendizaje` · 9. `🎨 Hobbies & Pasatiempos` · 10. `🏋️ Deporte & Salud Física` · 11. `🏕️ Naturaleza & Vida al Aire Libre` · 12. `👗 Moda, Imagen & Estilo` · 13. `🎮 Gaming & Ocio Digital` · 14. `🤝 Familia & Amigos`.
-- **Initial Decisions (3 domains × 4 options):**
+- **15 Personal Interests (Scale 1–3, all start at 1):** `vivienda`, `movilidad`, `mascotas`, `tecnologia`, `viajes`, `gastronomia`, `conciertos`, `educacion`, `hobbies`, `deporte`, `naturaleza`, `moda`, `gaming`, `familia`, `salud_belleza`.
+- **Preferences (`selectedHomes`, `selectedJobs`, `selectedTransports` — start empty `[]`, 2-col grid):**
   - *`"Vivienda"`*: `"Casa o Depto en condominio"` · `"Departamento centro"` · `"Casa Barrio tradicional"` · `"Parcela de agrado"`.
-  - *`"Trabajo"`*: `"Freelance sueldo medio"` (~$1.4M) · `"Trabajo dependiente sueldo medio"` (~$1.4M) · `"Trabajo sueldo mínimo"` (~$500k) · `"Trabajo administrativo sueldo alto"` (~$2.2M).
-  - *`"Transporte"`*: `"SUV"` · `"City Car"` · `"Locomoción colectiva"` · `"Auto deportivo o de lujo"`.
+  - *`"Trabajo"`*: `"Freelance sueldo medio"` · `"Trabajo dependiente sueldo medio"` · `"Trabajo sueldo mínimo"` · `"Trabajo administrativo sueldo alto"`.
+  - *`"Transporte"`*: `"SUV"` · `"City Car o Moto"` (dual icon `🚗`/`🛵`) · `"Locomoción colectiva"` · `"Auto deportivo o de lujo"`.
 
 ### 2.3. Official Investor Profile Test (UAH / Experian — 5 Questions, 1–3 pts each)
 1. **Main goal:** A) `"Proteger mi capital"` (1) · B) `"Rentabilidad moderada con algo de riesgo"` (2) · C) `"Maximizar ganancias asumiendo riesgos"` (3).

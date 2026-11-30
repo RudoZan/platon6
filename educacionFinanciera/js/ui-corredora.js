@@ -338,19 +338,31 @@ function processDailyCorredoraSales() {
         listing.payoutAccountId = 'cash';
       }
     }
+    const wasPrimarySold = state.assets.primaryResidence
+      && state.assets.primaryResidence.type === 'owned'
+      && state.assets.primaryResidence.id === property.id;
+    const soldMarketRent = wasPrimarySold ? getResidenceMarketRent({ type: 'owned', record: property }) : 0;
     state.assets.properties = state.assets.properties.filter(item => item.id !== property.id);
+    if (wasPrimarySold) state.assets.primaryResidence = null;
     listing.status = 'sold';
     listing.soldDate = { year: Number(state.simulation.year) || 1, month: Number(state.simulation.month) || 0, day: Number(state.simulation.day) || 1 };
     listing.commissionPaid = commission;
     listing.mortgagePayoff = mortgagePayoff;
     listing.netProceeds = netProceeds;
-    completedSales.push({ propertyName: property.name, price, commission, mortgagePayoff, netProceeds });
+    completedSales.push({ propertyName: property.name, price, commission, mortgagePayoff, netProceeds, wasPrimarySold, soldMarketRent });
   });
 
   if (typeof updateMonthlyDebtTotal === 'function') updateMonthlyDebtTotal();
   if (completedSales.length && state.interface.activeHudTab === 'inversiones' && state.interface.investmentSubView === 'corredora_ventas') renderCorredoraSalesManagement();
   if (typeof updateHUD === 'function') updateHUD();
-  if (completedSales.length && typeof alertUpcomingBankFeature === 'function') {
+  const displacedSale = completedSales.find(sale => sale.wasPrimarySold);
+  if (displacedSale) {
+    openResidenceDisplacementModal({
+      lostPropertyName: displacedSale.propertyName,
+      reasonLabel: `Se concretó la venta de ${displacedSale.propertyName} (neto recibido: $${displacedSale.netProceeds.toLocaleString('es-CL')}).`,
+      fromRent: displacedSale.soldMarketRent
+    });
+  } else if (completedSales.length && typeof alertUpcomingBankFeature === 'function') {
     const saleMessages = completedSales.map(sale => `${sale.propertyName}: venta $${sale.price.toLocaleString('es-CL')}, comisión $${sale.commission.toLocaleString('es-CL')}${sale.mortgagePayoff ? `, saldo hipotecario $${sale.mortgagePayoff.toLocaleString('es-CL')}` : ''}, neto recibido $${sale.netProceeds.toLocaleString('es-CL')}`).join('<br/>');
     alertUpcomingBankFeature(completedSales.length === 1 ? '¡Propiedad vendida!' : '¡Ventas concretadas!', saleMessages);
   }
@@ -540,10 +552,22 @@ function processDailyCorredoraRentals() {
     listing.monthsPaid = 0;
     listing.netIncomeTotal = 0;
     listing.commissionTotal = 0;
-    newTenants.push(listing.propertyName);
+    const wasPrimaryRentedOut = state.assets.primaryResidence
+      && state.assets.primaryResidence.type === 'owned'
+      && state.assets.primaryResidence.id === property.id;
+    const rentedOutMarketRent = wasPrimaryRentedOut ? getResidenceMarketRent({ type: 'owned', record: property }) : 0;
+    if (wasPrimaryRentedOut) state.assets.primaryResidence = null;
+    newTenants.push({ name: listing.propertyName, wasPrimaryRentedOut, rentedOutMarketRent });
   });
-  if (newTenants.length && typeof alertUpcomingBankFeature === 'function') {
-    alertUpcomingBankFeature(newTenants.length === 1 ? '¡Propiedad arrendada!' : '¡Propiedades arrendadas!', newTenants.map(name => `${name} encontró arrendatario.`).join('<br/>'));
+  const displacedRental = newTenants.find(item => item.wasPrimaryRentedOut);
+  if (displacedRental) {
+    openResidenceDisplacementModal({
+      lostPropertyName: displacedRental.name,
+      reasonLabel: `${displacedRental.name} encontró arrendatario y dejó de estar disponible para habitar.`,
+      fromRent: displacedRental.rentedOutMarketRent
+    });
+  } else if (newTenants.length && typeof alertUpcomingBankFeature === 'function') {
+    alertUpcomingBankFeature(newTenants.length === 1 ? '¡Propiedad arrendada!' : '¡Propiedades arrendadas!', newTenants.map(item => `${item.name} encontró arrendatario.`).join('<br/>'));
   }
   if (newTenants.length && state.interface.activeHudTab === 'inversiones' && state.interface.investmentSubView === 'corredora_arriendos') renderCorredoraRentalManagement();
 }
@@ -685,10 +709,12 @@ function confirmCorredoraTransaction(propertyId, transactionType, returnMode = '
     else debitBankAccountWithCreditLine(account.id, amount);
   });
 
+  let newResidenceTarget = null;
   if (transactionType === 'compra') {
     if (!Array.isArray(state.assets.properties)) state.assets.properties = [];
+    const newPropertyId = `corredora_${property.id}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
     state.assets.properties.push({
-      id: `corredora_${property.id}_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+      id: newPropertyId,
       catalogId: property.id,
       name: property.name,
       sub: property.preferenceName,
@@ -700,10 +726,12 @@ function confirmCorredoraTransaction(propertyId, transactionType, returnMode = '
       landArea: property.landArea || null,
       purchaseDate: date
     });
+    newResidenceTarget = { type: 'owned', id: newPropertyId };
   } else {
     if (!Array.isArray(state.assets.rentedProperties)) state.assets.rentedProperties = [];
+    const newRentalId = `arriendo_${property.id}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
     state.assets.rentedProperties.push({
-      id: `arriendo_${property.id}_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+      id: newRentalId,
       catalogId: property.id,
       name: property.name,
       monthlyRent: property.monthlyRent,
@@ -716,11 +744,22 @@ function confirmCorredoraTransaction(propertyId, transactionType, returnMode = '
       unpaidRent: 0,
       active: true
     });
+    newResidenceTarget = { type: 'rented', id: newRentalId };
   }
 
   closeBancoModal();
   renderCorredoraStage(returnMode);
   if (typeof updateHUD === 'function') updateHUD();
+  if (newResidenceTarget && !getPrimaryResidenceRecord()) {
+    openResidenceMoveModal({
+      targetType: newResidenceTarget.type,
+      targetId: newResidenceTarget.id,
+      mode: 'first_home',
+      introText: transactionType === 'compra'
+        ? `Compraste ${property.name} y te irás a vivir ahí.`
+        : `Arrendaste ${property.name} y te irás a vivir ahí.`
+    });
+  }
 }
 
 function openCorredoraMortgage(propertyId) {
@@ -810,11 +849,16 @@ function endCorredoraRental(rentalId, returnMode = 'main') {
   const pendingRent = Number(rental.unpaidRent) || 0;
   const finalRentPaid = chargeCorredoraSource(rental.paymentSourceId, finalRent + pendingRent, `Arriendo proporcional de salida: ${rental.name}`);
   const remainingRentDue = Math.max(0, finalRent + pendingRent - finalRentPaid);
-  const wellbeing = Math.max(0, Math.min(100, Number(state.wellbeing.mentalPeace) || 0));
+  const wellbeing = Math.max(0, Math.min(100, typeof getWellbeingBreakdown === 'function' ? getWellbeingBreakdown().total : (Number(state.wellbeing.mentalPeace) || 0)));
   const refundPercent = getCorredoraDepositRefundPercent(wellbeing);
   const depositRefund = Math.round((Number(rental.securityDeposit) || 0) * refundPercent / 100);
   creditCorredoraSource(rental.paymentSourceId, depositRefund, `Devolución de mes de garantía: ${rental.name}`);
   creditCorredoraSource(rental.paymentSourceId, prepaidAdjustment, `Devolución de arriendo prepagado: ${rental.name}`);
+
+  const wasPrimaryRental = state.assets.primaryResidence
+    && state.assets.primaryResidence.type === 'rented'
+    && state.assets.primaryResidence.id === rental.id;
+  const endedRentalMarketRent = wasPrimaryRental ? getResidenceMarketRent({ type: 'rented', record: rental }) : 0;
 
   rental.active = false;
   rental.endDate = endDate;
@@ -822,15 +866,217 @@ function endCorredoraRental(rentalId, returnMode = 'main') {
   rental.depositRefundPercent = refundPercent;
   rental.finalRentDue = remainingRentDue;
   rental.unpaidRent = remainingRentDue;
+  if (wasPrimaryRental) state.assets.primaryResidence = null;
   if (returnMode === 'main') renderCorredoraMain();
   else renderCorredoraStage(returnMode);
   if (typeof updateHUD === 'function') updateHUD();
-  if (typeof alertUpcomingBankFeature === 'function') {
-    const depositDeduction = Math.max(0, (Number(rental.securityDeposit) || 0) - depositRefund);
-    const refundMessage = `Garantía devuelta: $${depositRefund.toLocaleString('es-CL')}.`;
-    const damageMessage = depositDeduction > 0
-      ? ` Descontado por daños en la propiedad: $${depositDeduction.toLocaleString('es-CL')}.`
-      : '';
+
+  const depositDeduction = Math.max(0, (Number(rental.securityDeposit) || 0) - depositRefund);
+  const refundMessage = `Garantía devuelta: $${depositRefund.toLocaleString('es-CL')}.`;
+  const damageMessage = depositDeduction > 0
+    ? ` Descontado por daños en la propiedad: $${depositDeduction.toLocaleString('es-CL')}.`
+    : '';
+
+  if (wasPrimaryRental) {
+    openResidenceDisplacementModal({
+      lostPropertyName: rental.name,
+      reasonLabel: `Terminaste el arriendo de ${rental.name}. ${refundMessage}${damageMessage}`,
+      fromRent: endedRentalMarketRent
+    });
+  } else if (typeof alertUpcomingBankFeature === 'function') {
     alertUpcomingBankFeature('Arriendo terminado', `${refundMessage}${damageMessage}`);
+  }
+}
+
+function openResidenceMoveModal(options) {
+  if (typeof enqueueModalNotification === 'function') {
+    enqueueModalNotification(() => renderResidenceMoveModal(options));
+    return;
+  }
+  renderResidenceMoveModal(options);
+}
+
+function renderResidenceMoveModal({ targetType, targetId, mode = 'manual', introText = '' }) {
+  const modalRoot = document.getElementById('banco-modal-root');
+  const eligible = getEligibleResidences();
+  const target = eligible.find(item => item.type === targetType && item.id === targetId);
+  if (!modalRoot || !target) return;
+
+  const current = getPrimaryResidenceRecord();
+  if (current && current.type === target.type && current.id === target.id) return;
+
+  const movingCost = calculateMovingExpense(current, target);
+  const fundingSources = getCorredoraFundingSources();
+  const isMandatory = mode === 'first_home';
+  const originLabel = current ? `${current.icon} ${current.name}` : 'Sin vivienda (calle)';
+  const title = isMandatory ? 'Te mudarás a tu nueva vivienda' : 'Cambiar vivienda habitual';
+  const summaryText = introText || `Te mudarás desde <strong>${originLabel}</strong> a <strong>${target.name}</strong>.`;
+
+  modalRoot.innerHTML = `
+    <div class="job-modal-backdrop" ${isMandatory ? '' : 'onclick="if(event.target === this) closeBancoModal()"'}>
+      <div class="job-modal-card" style="max-width:420px;border-color:#0369a1;">
+        <div class="job-modal-header" style="background:#0369a1;color:#fff;padding:12px 14px;">
+          <div class="job-modal-icon-badge" style="background:rgba(255,255,255,.18);">📦</div>
+          <div>
+            <div class="job-modal-title" style="color:#fff;">${title}</div>
+            <div class="job-modal-subtitle" style="color:#e0f2fe;">${target.name}</div>
+          </div>
+        </div>
+        <div class="job-modal-body" style="padding:13px 15px;">
+          <p style="margin:0 0 8px;font-size:.72rem;color:#334155;line-height:1.45;">${summaryText}</p>
+          <div style="margin-bottom:10px;padding:9px 10px;border:1px solid #bae6fd;border-radius:7px;background:#f0f9ff;font-size:.68rem;color:#0c4a6e;line-height:1.45;">
+            Hay gastos de mudanza y ciertos arreglos que debes hacer.<br/>
+            <strong>Monto a pagar: $${movingCost.toLocaleString('es-CL')}</strong>
+          </div>
+          <label for="move-funding-source" style="display:block;font-size:.64rem;font-weight:700;color:#334155;margin-bottom:4px;">¿Desde dónde deseas pagar?</label>
+          <select id="move-funding-source" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:.70rem;">
+            ${fundingSources.map(source => `<option value="${source.id}">${source.label}</option>`).join('')}
+          </select>
+          <div style="margin-top:6px;font-size:.58rem;color:#64748b;">Si el saldo no alcanza, el faltante se descontará del efectivo y quedará registrado como deuda.</div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            ${isMandatory ? '' : '<button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-weight:700;cursor:pointer;">Cancelar</button>'}
+            <button type="button" onclick="confirmResidenceMove('${target.type}','${target.id}')" style="flex:1.4;padding:8px;border:0;border-radius:6px;background:#0369a1;color:#fff;font-weight:800;cursor:pointer;">Confirmar mudanza</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function confirmResidenceMove(targetType, targetId) {
+  const eligible = getEligibleResidences();
+  const target = eligible.find(item => item.type === targetType && item.id === targetId);
+  if (!target) {
+    closeBancoModal();
+    return;
+  }
+  const current = getPrimaryResidenceRecord();
+  const cost = calculateMovingExpense(current, target);
+  const sourceId = document.getElementById('move-funding-source')?.value || 'cash';
+  if (cost > 0) {
+    payObligatoryExpense({
+      amount: cost,
+      sourceId,
+      detail: `Gastos de mudanza y arreglos hacia ${target.name}`
+    });
+  }
+  state.assets.primaryResidence = { type: target.type, id: target.id };
+  closeBancoModal();
+  if (typeof updateHUD === 'function') updateHUD();
+  if (state.interface.activeHudTab === 'estado' && typeof renderPersonalStage === 'function') {
+    renderPersonalStage('main');
+  } else if (state.interface.activeHudTab === 'inversiones' && state.interface.investmentSubView === 'main' && typeof renderInversionesStage === 'function') {
+    renderInversionesStage('main');
+  }
+}
+
+let pendingDisplacementFromRent = 0;
+let pendingDisplacementLostName = '';
+
+function updateDisplacementCostPreview() {
+  const targetVal = document.getElementById('displacement-target-select')?.value || 'street';
+  const costEl = document.getElementById('displacement-cost-amount');
+  if (!costEl) return;
+  let toRent = 0;
+  if (targetVal !== 'street') {
+    const [type, ...idParts] = targetVal.split(':');
+    const id = idParts.join(':');
+    const target = getEligibleResidences().find(item => item.type === type && item.id === id);
+    toRent = target ? getResidenceMarketRent(target) : 0;
+  }
+  const cost = calculateMovingExpense(pendingDisplacementFromRent, toRent);
+  costEl.textContent = `$${cost.toLocaleString('es-CL')}`;
+}
+
+function openResidenceDisplacementModal(options) {
+  if (typeof enqueueModalNotification === 'function') {
+    enqueueModalNotification(() => renderResidenceDisplacementModal(options));
+    return;
+  }
+  renderResidenceDisplacementModal(options);
+}
+
+function renderResidenceDisplacementModal({ lostPropertyName, reasonLabel, fromRent = 0 }) {
+  const modalRoot = document.getElementById('banco-modal-root');
+  if (!modalRoot) return;
+
+  pendingDisplacementFromRent = Math.max(0, Number(fromRent) || 0);
+  pendingDisplacementLostName = lostPropertyName || 'tu vivienda anterior';
+
+  const options = getEligibleResidences();
+  const fundingSources = getCorredoraFundingSources();
+  const hasOptions = options.length > 0;
+  const defaultTarget = hasOptions ? options[0] : null;
+  const initialCost = calculateMovingExpense(pendingDisplacementFromRent, defaultTarget ? getResidenceMarketRent(defaultTarget) : 0);
+
+  modalRoot.innerHTML = `
+    <div class="job-modal-backdrop">
+      <div class="job-modal-card" style="max-width:420px;border-color:${hasOptions ? '#d97706' : '#dc2626'};">
+        <div class="job-modal-header" style="background:${hasOptions ? '#d97706' : '#dc2626'};color:#fff;padding:12px 14px;">
+          <div class="job-modal-icon-badge" style="background:rgba(255,255,255,.18);">${hasOptions ? '📦' : '⚠️'}</div>
+          <div>
+            <div class="job-modal-title" style="color:#fff;">${hasOptions ? 'Dejaste tu vivienda habitual' : 'Quedaste sin vivienda'}</div>
+            <div class="job-modal-subtitle" style="color:#fef3c7;">${pendingDisplacementLostName}</div>
+          </div>
+        </div>
+        <div class="job-modal-body" style="padding:13px 15px;">
+          <p style="margin:0 0 8px;font-size:.70rem;color:#334155;line-height:1.45;">${reasonLabel}</p>
+          ${hasOptions ? `
+            <label for="displacement-target-select" style="display:block;font-size:.64rem;font-weight:700;color:#334155;margin-bottom:4px;">Elige dónde te mudarás</label>
+            <select id="displacement-target-select" onchange="updateDisplacementCostPreview()" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:.70rem;margin-bottom:9px;">
+              ${options.map(opt => `<option value="${opt.type}:${opt.id}">${opt.icon} ${opt.name} (${opt.type === 'owned' ? 'Propia' : 'Arrendada'})</option>`).join('')}
+              <option value="street">🚶 Quedar sin vivienda (en la calle)</option>
+            </select>
+          ` : `
+            <div style="margin-bottom:9px;padding:8px 10px;border:1px solid #fecaca;border-radius:7px;background:#fef2f2;color:#991b1b;font-size:.68rem;font-weight:700;line-height:1.4;">
+              No tienes otra vivienda disponible para mudarte, por lo que quedarás sin vivienda (en la calle).
+            </div>
+          `}
+          <div style="margin-bottom:10px;padding:9px 10px;border:1px solid #fde68a;border-radius:7px;background:#fffbeb;font-size:.68rem;color:#78350f;line-height:1.45;">
+            Hay gastos de mudanza y ciertos arreglos que debes hacer.<br/>
+            <strong>Monto a pagar: <span id="displacement-cost-amount">$${initialCost.toLocaleString('es-CL')}</span></strong>
+          </div>
+          <label for="displacement-funding-source" style="display:block;font-size:.64rem;font-weight:700;color:#334155;margin-bottom:4px;">¿Desde dónde deseas pagar?</label>
+          <select id="displacement-funding-source" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:.70rem;">
+            ${fundingSources.map(source => `<option value="${source.id}">${source.label}</option>`).join('')}
+          </select>
+          <div style="margin-top:6px;font-size:.58rem;color:#64748b;">Si el saldo no alcanza, el faltante se descontará del efectivo y quedará registrado como deuda.</div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button type="button" onclick="confirmResidenceDisplacement()" style="width:100%;padding:8px;border:0;border-radius:6px;background:${hasOptions ? '#d97706' : '#dc2626'};color:#fff;font-weight:800;cursor:pointer;">${hasOptions ? 'Confirmar mudanza' : 'Aceptar y pagar mudanza'}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function confirmResidenceDisplacement() {
+  const selectEl = document.getElementById('displacement-target-select');
+  const targetVal = selectEl ? selectEl.value : 'street';
+  const sourceId = document.getElementById('displacement-funding-source')?.value || 'cash';
+
+  let chosenTarget = null;
+  if (targetVal && targetVal !== 'street') {
+    const [type, ...idParts] = targetVal.split(':');
+    const id = idParts.join(':');
+    chosenTarget = getEligibleResidences().find(item => item.type === type && item.id === id) || null;
+  }
+
+  const cost = calculateMovingExpense(pendingDisplacementFromRent, chosenTarget ? getResidenceMarketRent(chosenTarget) : 0);
+  if (cost > 0) {
+    payObligatoryExpense({
+      amount: cost,
+      sourceId,
+      detail: chosenTarget
+        ? `Gastos de mudanza y arreglos hacia ${chosenTarget.name}`
+        : `Gastos de mudanza al dejar ${pendingDisplacementLostName}`
+    });
+  }
+
+  state.assets.primaryResidence = chosenTarget ? { type: chosenTarget.type, id: chosenTarget.id } : null;
+  closeBancoModal();
+  if (typeof updateHUD === 'function') updateHUD();
+  if (state.interface.activeHudTab === 'estado' && typeof renderPersonalStage === 'function') {
+    renderPersonalStage('main');
+  } else if (state.interface.activeHudTab === 'inversiones' && state.interface.investmentSubView === 'main' && typeof renderInversionesStage === 'function') {
+    renderInversionesStage('main');
   }
 }

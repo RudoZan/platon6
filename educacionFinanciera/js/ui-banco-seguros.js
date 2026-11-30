@@ -3,9 +3,10 @@
     function closeBancoModal() {
       const modalRoot = document.getElementById('banco-modal-root');
       if (modalRoot) modalRoot.innerHTML = '';
+      if (typeof flushNextModalNotification === 'function') flushNextModalNotification();
     }
 
-    function alertUpcomingBankFeature(secIdOrTitle, msg) {
+    function renderAlertUpcomingBankFeatureModal(secIdOrTitle, msg) {
       const modalRoot = document.getElementById('banco-modal-root');
       if (!modalRoot) return;
 
@@ -43,9 +44,18 @@
       `;
     }
 
+    function alertUpcomingBankFeature(secIdOrTitle, msg) {
+      if (typeof enqueueModalNotification === 'function') {
+        enqueueModalNotification(() => renderAlertUpcomingBankFeatureModal(secIdOrTitle, msg));
+        return;
+      }
+      renderAlertUpcomingBankFeatureModal(secIdOrTitle, msg);
+    }
+
     function renderBancoStage(subView = 'main', mortgagePropertyId = null) {
       const container = document.getElementById('hub-stage-sections');
       if (!container) return;
+      state.interface.investmentSubView = subView === 'main' ? 'main' : `banco_${subView}`;
 
       const titleElem = document.getElementById('hub-stage-title');
       const subtitleElem = document.getElementById('hub-stage-subtitle');
@@ -58,7 +68,7 @@
         iconBox.className = 'hub-stage-header-icon dock-icon-box icon-banco';
         iconBox.innerHTML = '<span>🏦</span>';
       }
-      if (titleElem) titleElem.innerText = '🏦 Banco';
+      if (titleElem) titleElem.innerText = 'Banco';
       if (subtitleElem) subtitleElem.innerText = 'Servicios financieros y cuentas bancarias';
 
       if (subView === 'cuenta_ahorro' || subView === 'ahorro') {
@@ -1354,7 +1364,7 @@
         return;
       }
 
-      const defaultTerm = propertyContext ? 132 : loanType === 'consumo' ? 12 : settings.terms[settings.terms.length - 1];
+      const defaultTerm = loanType === 'hipotecario' ? 240 : loanType === 'consumo' ? 12 : settings.terms[settings.terms.length - 1];
       const availableAmount = getCreditLoanOffer(loanType, defaultTerm);
       if ((!availableAmount || availableAmount < settings.minimumAmount) && !propertyContext && loanType !== 'consumo') {
         container.innerHTML = `<div class="personal-subview-box">${header}<div style="padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:.68rem;color:#475569;line-height:1.4;">No hay una oferta disponible en este momento.</div></div>`;
@@ -1636,12 +1646,14 @@
       if (!Array.isArray(state.finances.debts)) state.finances.debts = [];
       if (!Array.isArray(state.finances.insurances)) state.finances.insurances = [];
       state.finances.debts.push(debt);
+      let newMortgagePropertyId = null;
       if (loanType === 'hipotecario') {
         if (propertyContext) {
           createPropertyMortgagePolicies(debt, property);
           if (!Array.isArray(state.assets.properties)) state.assets.properties = [];
+          newMortgagePropertyId = `corredora_${property.id}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
           state.assets.properties.push({
-            id: `corredora_${property.id}_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+            id: newMortgagePropertyId,
             catalogId: property.id, name: property.name, sub: property.preferenceName,
             icon: property.icon, value: property.value, priceUF: property.priceUF,
             bedrooms: property.bedrooms, bathrooms: property.bathrooms,
@@ -1662,9 +1674,18 @@
       closeBancoModal();
       renderBancoStage(loanType === 'consumo' ? 'credito_consumo' : 'credito_hipotecario');
       if (typeof updateHUD === 'function') updateHUD();
-      alertUpcomingBankFeature('Crédito contratado', propertyContext
-        ? `Se compró ${property.name} mediante crédito hipotecario. Pie y gastos de cierre pagados: $${upfrontTotal.toLocaleString('es-CL')}. Crédito: $${amount.toLocaleString('es-CL')}. El primer dividendo de $${installment.toLocaleString('es-CL')} se descontará el día 5 del próximo mes desde la fuente seleccionada.`
-        : `Se incorporaron $${amount.toLocaleString('es-CL')} a tu efectivo simulado. La cuota estimada es de $${installment.toLocaleString('es-CL')} al mes.`);
+      if (newMortgagePropertyId && typeof getPrimaryResidenceRecord === 'function' && !getPrimaryResidenceRecord() && typeof openResidenceMoveModal === 'function') {
+        openResidenceMoveModal({
+          targetType: 'owned',
+          targetId: newMortgagePropertyId,
+          mode: 'first_home',
+          introText: `Compraste ${property.name} mediante crédito hipotecario (pie y cierre: $${upfrontTotal.toLocaleString('es-CL')}, dividendo estimado: $${installment.toLocaleString('es-CL')}/mes) y te irás a vivir ahí.`
+        });
+      } else {
+        alertUpcomingBankFeature('Crédito contratado', propertyContext
+          ? `Se compró ${property.name} mediante crédito hipotecario. Pie y gastos de cierre pagados: $${upfrontTotal.toLocaleString('es-CL')}. Crédito: $${amount.toLocaleString('es-CL')}. El primer dividendo de $${installment.toLocaleString('es-CL')} se descontará el día 5 del próximo mes desde la fuente seleccionada.`
+          : `Se incorporaron $${amount.toLocaleString('es-CL')} a tu efectivo simulado. La cuota estimada es de $${installment.toLocaleString('es-CL')} al mes.`);
+      }
     }
 
     function renderLineaCreditoView() {
@@ -1944,9 +1965,8 @@
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px;">
-              <button type="button" onclick="openCreditCardPurchaseModal()" style="padding:8px 6px;border:0;border-radius:6px;background:#0369a1;color:#fff;font-size:.62rem;font-weight:800;cursor:pointer;">Registrar compra</button>
-              <button type="button" onclick="openCreditCardPaymentModal()" style="padding:8px 6px;border:1px solid #047857;border-radius:6px;background:#fff;color:#047857;font-size:.62rem;font-weight:800;cursor:pointer;" ${(Number(card.used) || 0) + (Number(card.accruedInterest) || 0) + (Number(card.currentDayInterest) || 0) > 0 ? '' : 'disabled'}>Pagar deuda</button>
+            <div style="margin-bottom:8px;">
+              <button type="button" onclick="openCreditCardPaymentModal()" style="width:100%;padding:8px 6px;border:1px solid #047857;border-radius:6px;background:#fff;color:#047857;font-size:.66rem;font-weight:800;cursor:pointer;" ${(Number(card.used) || 0) + (Number(card.accruedInterest) || 0) + (Number(card.currentDayInterest) || 0) > 0 ? '' : 'disabled'}>Pagar deuda</button>
             </div>
 
             <button type="button" onclick="promptCancelCreditCard()" style="width: 100%; padding: 8px; font-size: 0.72rem; font-weight: 700; background: #fff5f5; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer;">
@@ -1974,73 +1994,6 @@
           `}
         </div>
       `;
-    }
-
-    function openCreditCardPurchaseModal() {
-      const card = state.finances.creditCard;
-      const modalRoot = document.getElementById('banco-modal-root');
-      if (!card || !modalRoot) return;
-      const available = Math.max(0, (Number(card.limit) || 950000) - (Number(card.used) || 0) - (Number(card.accruedInterest) || 0) - (Number(card.currentDayInterest) || 0));
-      modalRoot.innerHTML = `
-        <div class="job-modal-backdrop" onclick="if(event.target === this) closeBancoModal()">
-          <div class="job-modal-card" style="max-width:410px;border-color:#0284c7;">
-            <div class="job-modal-header" style="background:#0369a1;color:#fff;padding:12px 14px;">
-              <div class="job-modal-title" style="color:#fff;">Registrar compra con tarjeta</div>
-              <div class="job-modal-subtitle" style="color:#e0f2fe;">Cupo disponible: $${available.toLocaleString('es-CL')}</div>
-            </div>
-            <div class="job-modal-body" style="padding:13px 15px;">
-              <label for="credit-card-purchase-detail" style="display:block;font-size:.64rem;font-weight:700;margin-bottom:4px;">Detalle de la compra</label>
-              <input id="credit-card-purchase-detail" type="text" maxlength="80" placeholder="Ej.: compra en comercio" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:9px;">
-              <label for="credit-card-purchase-amount" style="display:block;font-size:.64rem;font-weight:700;margin-bottom:4px;">Monto ($)</label>
-              <input id="credit-card-purchase-amount" type="number" min="1" max="${available}" step="1000" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-              <div id="credit-card-purchase-error" style="display:none;margin-top:8px;padding:7px;border:1px solid #fecaca;border-radius:5px;background:#fef2f2;color:#b91c1c;font-size:.6rem;"></div>
-              <div style="display:flex;gap:8px;margin-top:12px;">
-                <button type="button" onclick="closeBancoModal()" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;">Cancelar</button>
-                <button type="button" onclick="executeCreditCardPurchase()" style="flex:1.3;padding:8px;border:0;border-radius:6px;background:#0369a1;color:#fff;font-weight:800;">Confirmar compra</button>
-              </div>
-            </div>
-          </div>
-        </div>`;
-    }
-
-    function executeCreditCardPurchase() {
-      const card = state.finances.creditCard;
-      if (!card) return;
-      const amount = Math.round(Number(document.getElementById('credit-card-purchase-amount')?.value) || 0);
-      const error = document.getElementById('credit-card-purchase-error');
-      const available = Math.max(0, (Number(card.limit) || 950000) - (Number(card.used) || 0) - (Number(card.accruedInterest) || 0) - (Number(card.currentDayInterest) || 0));
-      if (amount <= 0 || amount > available) {
-        if (error) {
-          error.style.display = 'block';
-          error.textContent = amount > available
-            ? `La compra supera el cupo disponible de $${available.toLocaleString('es-CL')}.`
-            : 'Ingresa un monto válido mayor que cero.';
-        }
-        return;
-      }
-
-      const detail = document.getElementById('credit-card-purchase-detail')?.value.trim() || 'Compra con tarjeta';
-      card.used = (Number(card.used) || 0) + amount;
-      if (!Array.isArray(card.purchases)) card.purchases = [];
-      card.purchases.push({
-        id: `card_purchase_${Date.now()}`,
-        detail,
-        amount,
-        year: Number(state.simulation.year) || 1,
-        month: Number(state.simulation.month) || 0,
-        day: Number(state.simulation.day) || 1
-      });
-      recordFinancialMovement({
-        detail: `Compra con Tarjeta de Crédito: ${detail}`,
-        amount,
-        direction: 'expense',
-        accountId: card.id,
-        accountName: 'Tarjeta de Crédito'
-      });
-      closeBancoModal();
-      renderBancoStage('tarjeta');
-      if (typeof updateHUD === 'function') updateHUD();
-      alertUpcomingBankFeature('Compra con tarjeta registrada', `Se cargaron $${amount.toLocaleString('es-CL')} por ${detail}. El saldo utilizado comenzará a devengar interés diario.`);
     }
 
     function openCreditCardPaymentModal() {
@@ -2106,6 +2059,89 @@
     }
 
     function activateCreditCardAction() {
+      const insurances = Array.isArray(state.finances.insurances) ? state.finances.insurances : [];
+      const hasFraude = insurances.some(i => i.id === 'fraude_corriente' || i.id === 'fraude_tarjeta' || i.id === 'fraude' || i.type === 'fraude');
+      const hasDesgravamen = insurances.some(i => i.id === 'desgravamen_linea' || i.id === 'desgravamen_tarjeta' || i.id === 'desgravamen' || i.type === 'desgravamen');
+
+      if (!hasFraude || !hasDesgravamen) {
+        openCreditCardInsurancesModal(!hasFraude, !hasDesgravamen);
+        return;
+      }
+      finalizeActivateCreditCard(false, false);
+    }
+
+    function openCreditCardInsurancesModal(offerFraude, offerDesgravamen) {
+      const modalRoot = document.getElementById('banco-modal-root');
+      if (!modalRoot) {
+        finalizeActivateCreditCard(false, false);
+        return;
+      }
+
+      modalRoot.innerHTML = `
+        <div class="job-modal-backdrop" onclick="if(event.target === this) closeBancoModal()">
+          <div class="job-modal-card" style="border-color: #f59e0b; max-width: 445px;">
+            <div class="job-modal-header" style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: #ffffff; padding: 12px 14px;">
+              <div class="job-modal-icon-badge" style="background: rgba(255, 255, 255, 0.2); color: #ffffff; border: 1.5px solid rgba(255, 255, 255, 0.4); font-size: 1.2rem; width: 36px; height: 36px;">
+                🛡️
+              </div>
+              <div>
+                <div class="job-modal-title" style="color: #ffffff; font-size: 0.94rem;">
+                  Último paso: seguros opcionales
+                </div>
+                <div class="job-modal-subtitle" style="font-size: 0.69rem; color: #fef3c7; margin-top: 2px;">
+                  Antes de activar tu Tarjeta de Crédito ($950.000)
+                </div>
+              </div>
+            </div>
+
+            <div class="job-modal-body" style="padding: 13px 15px;">
+              <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 7px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.65rem; color: #78350f; line-height: 1.38;">
+                <strong>💬 Oferta del banco:</strong> Puedes agregar seguros opcionales para complementar tu Tarjeta de Crédito. Ninguno es obligatorio para activarla.
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                ${offerFraude ? `
+                  <label style="display: flex; align-items: flex-start; gap: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 9px 10px; font-size: 0.63rem; color: #334155; line-height: 1.38; cursor: pointer;">
+                    <input type="checkbox" id="cc-offer-fraude" style="margin-top: 2px; flex-shrink: 0;">
+                    <span>
+                      <strong style="color: #0f172a;">🛡️ Seguro de Fraude · $1.150/mes</strong><br/>
+                      Cubre robo de efectivo por asalto presencial en cajeros y compras forzadas bajo intimidación.<br/>
+                      <span style="color: #64748b;"><em>Ley de Fraudes 21.234:</em> clonaciones, extravíos y transacciones no autorizadas ya están cubiertas gratis por ley.</span>
+                    </span>
+                  </label>
+                ` : ''}
+                ${offerDesgravamen ? `
+                  <label style="display: flex; align-items: flex-start; gap: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 9px 10px; font-size: 0.63rem; color: #334155; line-height: 1.38; cursor: pointer;">
+                    <input type="checkbox" id="cc-offer-desgravamen" style="margin-top: 2px; flex-shrink: 0;">
+                    <span>
+                      <strong style="color: #0f172a;">📑 Seguro de Desgravamen · $1.900/mes</strong><br/>
+                      Cubre el saldo insoluto de la tarjeta ante fallecimiento para evitar traspasar la deuda. Contratación voluntaria.
+                    </span>
+                  </label>
+                ` : ''}
+              </div>
+
+              <div style="display: flex; gap: 8px;">
+                <button type="button" onclick="finalizeActivateCreditCard(false, false)" style="flex: 1; padding: 9px; font-size: 0.71rem; font-weight: 700; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer;">
+                  Activar sin seguros
+                </button>
+                <button type="button" onclick="submitCreditCardInsurancesOffer()" style="flex: 1.3; padding: 9px; font-size: 0.71rem; font-weight: 800; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: none; border-radius: 6px; cursor: pointer;">
+                  Confirmar y activar tarjeta
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitCreditCardInsurancesOffer() {
+      const acceptFraude = Boolean(document.getElementById('cc-offer-fraude')?.checked);
+      const acceptDesgravamen = Boolean(document.getElementById('cc-offer-desgravamen')?.checked);
+      finalizeActivateCreditCard(acceptFraude, acceptDesgravamen);
+    }
+
+    function finalizeActivateCreditCard(acceptFraude, acceptDesgravamen) {
       const hasCuentaCorriente = (state.finances.bankAccounts || []).some(a => (a.id || '').includes('corriente') || (a.type || '').includes('corriente'));
       state.finances.creditCard = {
         id: 'tarjeta_credito',
@@ -2121,13 +2157,52 @@
         maintenance: 6900,
         associatedTo: hasCuentaCorriente ? 'acc_corriente' : null
       };
+
+      if (!Array.isArray(state.finances.insurances)) state.finances.insurances = [];
+      const todayStr = new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' });
+      const contractedInsurances = [];
+
+      if (acceptFraude && !state.finances.insurances.some(i => i.id === 'fraude_corriente' || i.id === 'fraude_tarjeta' || i.id === 'fraude' || i.type === 'fraude')) {
+        state.finances.insurances.push({
+          id: 'fraude_tarjeta',
+          type: 'fraude',
+          name: 'Seguro de Fraude',
+          icon: '🛡️',
+          associatedTo: 'Tarjeta de Crédito',
+          costMonthly: 1150,
+          costDisplay: '$1.150/mes',
+          contractedDate: todayStr,
+          contractedAt: new Date().toISOString()
+        });
+        contractedInsurances.push('Seguro de Fraude ($1.150/mes)');
+      }
+
+      if (acceptDesgravamen && !state.finances.insurances.some(i => i.id === 'desgravamen_linea' || i.id === 'desgravamen_tarjeta' || i.id === 'desgravamen' || i.type === 'desgravamen')) {
+        state.finances.insurances.push({
+          id: 'desgravamen_tarjeta',
+          type: 'desgravamen',
+          name: 'Seguro de Desgravamen (Tarjeta de Crédito)',
+          icon: '📑',
+          associatedTo: 'Tarjeta de Crédito',
+          costMonthly: 1900,
+          costDisplay: '$1.900/mes',
+          contractedDate: todayStr,
+          contractedAt: new Date().toISOString()
+        });
+        contractedInsurances.push('Seguro de Desgravamen ($1.900/mes)');
+      }
+
+      closeBancoModal();
       recalcCuentaCorrienteMaintenance();
       renderBancoStage('tarjeta');
       if (typeof updateHUD === 'function') updateHUD();
       const extraMsg = hasCuentaCorriente
         ? 'Se ha añadido a tu Plan de Cuenta Corriente aplicando una reducción de $7.000/mes en la mantención de tu cuenta.'
         : 'Ha sido contratada de forma individual. Si más adelante abres una Cuenta Corriente, se sumará automáticamente a tu plan.';
-      alertUpcomingBankFeature('¡Tarjeta de Crédito activada!', `Tu Tarjeta de Crédito con cupo de $950.000 está lista. ${extraMsg}`);
+      const insMsg = contractedInsurances.length > 0
+        ? ` Seguros contratados: ${contractedInsurances.join(' y ')}.`
+        : '';
+      alertUpcomingBankFeature('¡Tarjeta de Crédito activada!', `Tu Tarjeta de Crédito con cupo de $950.000 está lista. ${extraMsg}${insMsg}`);
     }
 
     function promptCancelCreditCard() {
@@ -2198,6 +2273,7 @@
         }
       }
       state.finances.creditCard = null;
+      state.finances.insurances = (state.finances.insurances || []).filter(i => i.id !== 'desgravamen_tarjeta' && i.id !== 'fraude_tarjeta');
       recalcCuentaCorrienteMaintenance();
       closeBancoModal();
       renderBancoStage('tarjeta');
@@ -3455,7 +3531,7 @@
         const reviewStartedAt = job.performanceReview.startedAt;
         job.performanceReview = null;
         if (typeof alertUpcomingBankFeature === 'function') {
-          alertUpcomingBankFeature('Revisión de desempeño superada', `Alcanzaste el nivel <strong>${performance.level}</strong> (${performance.score}/36). La revisión iniciada el ${formatCourseDate(reviewStartedAt)} queda cerrada.`);
+          alertUpcomingBankFeature('Revisión de desempeño superada', `Alcanzaste un nivel de desempeño <strong>${performance.level}</strong>. La revisión iniciada el ${formatCourseDate(reviewStartedAt)} queda cerrada.`);
         }
       } else if (job.performanceReview) {
         const deadlineIndex = getSimulationMonthIndex(job.performanceReview.deadlineDate.year, job.performanceReview.deadlineDate.month);
@@ -3468,7 +3544,7 @@
         if (typeof alertUpcomingBankFeature === 'function') {
           alertUpcomingBankFeature(
             'Inicio de revisión de desempeño',
-            `El desempeño de los últimos 3 meses ha sido perjudicial para la empresa. Tienes 6 meses, hasta el ${formatCourseDate(job.performanceReview.deadlineDate)}, para alcanzar al menos el nivel Regular (18/36). De lo contrario, se cancelará tu contrato.`
+            `El desempeño de los últimos 3 meses ha sido perjudicial para la empresa. Tienes 6 meses, hasta el ${formatCourseDate(job.performanceReview.deadlineDate)}, para alcanzar al menos un nivel de desempeño Regular. De lo contrario, se cancelará tu contrato.`
           );
         }
       }
@@ -3501,7 +3577,7 @@
       if (typeof archiveCurrentJobExperience === 'function') archiveCurrentJobExperience();
       state.work.currentJob = null;
       if (typeof alertUpcomingBankFeature === 'function') {
-        alertUpcomingBankFeature('Contrato cancelado', `No alcanzaste el nivel Regular (18/36) antes del fin del plazo de mejora. Se canceló el contrato de <strong>${job.name}</strong>.`);
+        alertUpcomingBankFeature('Contrato cancelado', `No alcanzaste un nivel de desempeño Regular antes del fin del plazo de mejora. Se canceló el contrato de <strong>${job.name}</strong>.`);
       }
       if (typeof renderTrabajoStage === 'function') renderTrabajoStage('main');
     }
