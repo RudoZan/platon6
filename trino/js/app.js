@@ -585,6 +585,7 @@ class TrinoShell {
     this.scaleGoodDelay = extraCfg.scaleGoodDelay;
     this.scaleBadDelay = extraCfg.scaleBadDelay;
     this.scaleTimeLimit = extraCfg.scaleTimeLimit;
+    this.dayLogs = this.loadDayLogs();
     const progState = this.loadProgressiveState();
     this.progressiveDayKey = progState.dayKey;
     this.progressiveSubLevelId = progState.subLevelId;
@@ -604,7 +605,6 @@ class TrinoShell {
     this.singProgress = this.loadProgress(STORAGE_KEY_SING_PROGRESS);
     this.chordProgress = this.loadProgress(STORAGE_KEY_CHORD_PROGRESS);
     this.scaleProgress = this.loadProgress(STORAGE_KEY_SCALE_PROGRESS);
-    this.dayLogs = this.loadDayLogs();
     this.activeStatsReport = null;
     try {
       localStorage.removeItem('trino_stats_v1');
@@ -923,15 +923,37 @@ class TrinoShell {
         }
       }
     } catch (_) { }
+    const startPosition = this.getProgressiveStartPosition();
     return {
       dayKey: currentDayKey,
-      subLevelId: 1,
-      tonicSubLevelId: 1,
+      subLevelId: startPosition.subLevelId,
+      tonicSubLevelId: startPosition.tonicSubLevelId,
       consecutiveGood: 0,
       exerciseNumber: 0,
       badExercises: [],
       lastUnisonMidi: null,
     };
+  }
+
+  /**
+   * Posición inicial del día: primer subnivel (N1-S1..N11-S5, N12..N14) cuyo histórico
+   * no muestre dominio, es decir, últimos 20 ejercicios con al menos 90% de aciertos.
+   */
+  getProgressiveStartPosition() {
+    const history = this.dayLogs?.intervals?.['0'] || [];
+    const isMastered = (label) => {
+      const recent = history.filter((entry) => entry?.progressiveLevel === label).slice(0, 20);
+      return recent.length >= 20 && recent.filter((entry) => entry.isCorrect).length / 20 >= 0.9;
+    };
+    for (let subLevelId = 1; subLevelId <= 11; subLevelId++) {
+      for (let tonicSubLevelId = 1; tonicSubLevelId <= 5; tonicSubLevelId++) {
+        if (!isMastered(`N${subLevelId}-S${tonicSubLevelId}`)) return { subLevelId, tonicSubLevelId };
+      }
+    }
+    for (let subLevelId = 12; subLevelId < 14; subLevelId++) {
+      if (!isMastered(`N${subLevelId}`)) return { subLevelId, tonicSubLevelId: 1 };
+    }
+    return { subLevelId: 14, tonicSubLevelId: 1 };
   }
 
   saveProgressiveState() {
@@ -954,9 +976,10 @@ class TrinoShell {
   syncProgressiveDayState() {
     const currentDayKey = this.getProgressiveDayKey();
     if (this.progressiveDayKey !== currentDayKey) {
+      const startPosition = this.getProgressiveStartPosition();
       this.progressiveDayKey = currentDayKey;
-      this.progressiveSubLevelId = 1;
-      this.progressiveTonicSubLevelId = 1;
+      this.progressiveSubLevelId = startPosition.subLevelId;
+      this.progressiveTonicSubLevelId = startPosition.tonicSubLevelId;
       this.progressiveConsecutiveGood = 0;
       this.progressiveExerciseNumber = 0;
       this.progressiveBadExercises = [];
@@ -4907,7 +4930,7 @@ class TrinoShell {
       ? `
         <div class="level-info-section">
           <span class="level-info-label">Regla de progresión (Nivel actual: N${this.progressiveSubLevelId}${this.progressiveSubLevelId <= 11 ? `-S${this.progressiveTonicSubLevelId}` : ''})</span>
-          <p class="level-info-value">En N1–N11, se necesitan dos respuestas buenas seguidas por cada opción del nivel para avanzar un subnivel de tónica, con la lista de fallos vacía. Los fallos se conservan en orden de antigüedad y el más antiguo debe aparecer dentro de su plazo de 4 ejercicios. El fallo número 11 hace retroceder un subnivel y vacía la lista. Al completar S5 pasa al siguiente nivel. N12–N14 conservan el avance con 10 buenas seguidas y también requieren la lista vacía. El progreso se reinicia a las 2:00 AM al cambiar el día.</p>
+          <p class="level-info-value">En N1–N11, se necesitan dos respuestas buenas seguidas por cada opción del nivel para avanzar un subnivel de tónica, con la lista de fallos vacía. Los fallos se conservan en orden de antigüedad y el más antiguo debe aparecer dentro de su plazo de 4 ejercicios. El fallo número 11 hace retroceder un subnivel y vacía la lista. Al completar S5 pasa al siguiente nivel. N12–N14 conservan el avance con 10 buenas seguidas y también requieren la lista vacía. El progreso se reinicia a las 2:00 AM al cambiar el día; el nuevo día no empieza en N1-S1, sino en el primer subnivel (N#-S#) donde el histórico no muestre dominio (últimos 20 ejercicios con 90% o más de aciertos).</p>
         </div>
       `
       : '';
