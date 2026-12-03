@@ -1022,6 +1022,7 @@
       opacity: 0.78;
     }
 
+    .view-piano.is-info-open .staff-sheet,
     .view-piano.is-info-open .mic-bar,
     .view-piano.is-info-open .pitch-feedback {
       display: none;
@@ -1119,15 +1120,24 @@
       opacity: 0.35;
     }
 
-    /* Barra de controles (Nota al azar + centro + micrófono) pegada a los costados */
+    /* Barra de controles: feedback/grabación a la izquierda y botones apilados arriba a la derecha */
     .mic-bar {
       width: 100%;
-      padding: 10px 6px;
+      flex: 0 0 auto;
+      padding: 6px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 10px;
       background-color: var(--black);
+    }
+
+    .mic-actions-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .random-note-btn {
@@ -1480,6 +1490,7 @@
     }
 
     @keyframes btn-gray-flash {
+
       0%,
       100% {
         background-color: var(--black);
@@ -1692,7 +1703,7 @@
 
     @media (max-width: 480px) {
       .piano-viewport {
-        height: clamp(82px, 22vw, 98px);
+        height: clamp(98px, 27vw, 118px);
       }
 
       .piano-key-white {
@@ -1958,7 +1969,8 @@
               i
             </button>
             <button type="button" class="piano-settings-btn" id="piano-settings-btn"
-              aria-label="Configuración de sonido del teclado" aria-expanded="false" aria-controls="piano-settings-modal">
+              aria-label="Configuración de sonido del teclado" aria-expanded="false"
+              aria-controls="piano-settings-modal">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="3.5" />
                 <path
@@ -2010,7 +2022,8 @@
             </svg>
           </div>
 
-          <div class="piano-info-panel" id="piano-info-panel" role="region" aria-label="Instrucciones de la sección Teclado">
+          <div class="piano-info-panel" id="piano-info-panel" role="region"
+            aria-label="Instrucciones de la sección Teclado">
             <h2 class="piano-info-title">Instrucciones</h2>
             <p>
               Toca una nota en el teclado y luego mantén presionado el botón de micrófono para cantarla. Puedes
@@ -2025,7 +2038,8 @@
                     d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.4 7.4M16.6 16.6L18.7 18.7M18.7 5.3L16.6 7.4M7.4 16.6L5.3 18.7" />
                 </svg>
               </span>
-              puedes activar o desactivar la grabación automática: dispondrás de 3 segundos para grabar apenas sueltes la tecla.
+              puedes activar o desactivar la grabación automática: dispondrás de 3 segundos para grabar apenas sueltes
+              la tecla.
             </p>
             <p>
               El botón <strong>«NOTA AL AZAR»</strong> reproduce una nota aleatoria dentro de tu rango vocal
@@ -2035,18 +2049,6 @@
           </div>
 
           <div class="mic-bar" id="mic-bar">
-            <div class="mic-btn-wrap">
-              <button type="button" class="random-note-btn" id="random-note-btn" aria-label="Nota al azar">
-                <span>NOTA</span>
-                <span>AL</span>
-                <span>AZAR</span>
-              </button>
-              <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
-                <polygon class="mic-progress-track"
-                  points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
-              </svg>
-            </div>
-
             <div class="mic-center-slot">
               <div class="rec-progress-bar" id="rec-progress-bar" aria-live="polite">
                 <div class="rec-progress-fill" id="rec-progress-fill"></div>
@@ -2055,33 +2057,47 @@
               <div class="pitch-feedback" id="pitch-feedback" aria-live="polite"></div>
             </div>
 
-            <div class="mic-btn-wrap">
-              <button type="button" class="mic-btn" id="mic-btn"
-                aria-label="Mantén presionado para grabar tu voz hasta 5 segundos">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <!-- Cabezal vintage rectangular biselado con nervio central y ranuras -->
-                  <polygon points="8.5,2 15.5,2 17.5,4 17.5,14 15.5,16 8.5,16 6.5,14 6.5,4" />
-                  <line x1="12" y1="2" x2="12" y2="16" />
-                  <line x1="6.5" y1="5" x2="10" y2="5" />
-                  <line x1="14" y1="5" x2="17.5" y2="5" />
-                  <line x1="6.5" y1="7.7" x2="10" y2="7.7" />
-                  <line x1="14" y1="7.7" x2="17.5" y2="7.7" />
-                  <line x1="6.5" y1="10.3" x2="10" y2="10.3" />
-                  <line x1="14" y1="10.3" x2="17.5" y2="10.3" />
-                  <line x1="6.5" y1="13" x2="10" y2="13" />
-                  <line x1="14" y1="13" x2="17.5" y2="13" />
-                  <!-- Horquilla lateral y pedestal -->
-                  <line x1="4.5" y1="11" x2="6.5" y2="11" />
-                  <line x1="17.5" y1="11" x2="19.5" y2="11" />
-                  <polyline points="4.5,11 4.5,16.5 8,19 16,19 19.5,16.5 19.5,11" />
-                  <line x1="12" y1="19" x2="12" y2="22" />
-                  <line x1="8" y1="22" x2="16" y2="22" />
+            <div class="mic-actions-col">
+              <div class="mic-btn-wrap">
+                <button type="button" class="mic-btn" id="mic-btn"
+                  aria-label="Mantén presionado para grabar tu voz hasta 5 segundos">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <!-- Cabezal vintage rectangular biselado con nervio central y ranuras -->
+                    <polygon points="8.5,2 15.5,2 17.5,4 17.5,14 15.5,16 8.5,16 6.5,14 6.5,4" />
+                    <line x1="12" y1="2" x2="12" y2="16" />
+                    <line x1="6.5" y1="5" x2="10" y2="5" />
+                    <line x1="14" y1="5" x2="17.5" y2="5" />
+                    <line x1="6.5" y1="7.7" x2="10" y2="7.7" />
+                    <line x1="14" y1="7.7" x2="17.5" y2="7.7" />
+                    <line x1="6.5" y1="10.3" x2="10" y2="10.3" />
+                    <line x1="14" y1="10.3" x2="17.5" y2="10.3" />
+                    <line x1="6.5" y1="13" x2="10" y2="13" />
+                    <line x1="14" y1="13" x2="17.5" y2="13" />
+                    <!-- Horquilla lateral y pedestal -->
+                    <line x1="4.5" y1="11" x2="6.5" y2="11" />
+                    <line x1="17.5" y1="11" x2="19.5" y2="11" />
+                    <polyline points="4.5,11 4.5,16.5 8,19 16,19 19.5,16.5 19.5,11" />
+                    <line x1="12" y1="19" x2="12" y2="22" />
+                    <line x1="8" y1="22" x2="16" y2="22" />
+                  </svg>
+                </button>
+                <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
+                  <polygon class="mic-progress-track"
+                    points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
                 </svg>
-              </button>
-              <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
-                <polygon class="mic-progress-track"
-                  points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
-              </svg>
+              </div>
+
+              <div class="mic-btn-wrap">
+                <button type="button" class="random-note-btn" id="random-note-btn" aria-label="Nota al azar">
+                  <span>NOTA</span>
+                  <span>AL</span>
+                  <span>AZAR</span>
+                </button>
+                <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
+                  <polygon class="mic-progress-track"
+                    points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
+                </svg>
+              </div>
             </div>
           </div>
         </div>
@@ -3702,16 +3718,23 @@
           return;
         }
 
-        // Fila 1: Nota a cantar XX · Voz: Estable / Vibrato / Irregular (+ Glisando)
+        // Fila 1: Nota a cantar XX · Voz: Estable / Vibrato / Irregular
         const row1 = document.createElement("div");
         row1.className = "pf-row";
         let voiceText = "Voz: Análisis insuficiente";
         if (analysis.voiceType === "plana") voiceText = "Voz: Estable";
         else if (analysis.voiceType === "vibrato") voiceText = `Voz: Vibrato (${analysis.vibratoHz.toFixed(1)} Hz)`;
         else if (analysis.voiceType === "inestable") voiceText = "Voz: Irregular";
-        if (analysis.glissando) voiceText += " · Glisando detectado";
         row1.innerHTML = `<span>Nota a cantar <strong>${targetNoteObj.label}</strong> · ${voiceText}</span>`;
         pitchFeedbackEl.appendChild(row1);
+
+        // Línea separada debajo si se detectó glisando
+        if (analysis.glissando) {
+          const rowGliss = document.createElement("div");
+          rowGliss.className = "pf-row pf-row--voice";
+          rowGliss.textContent = "Glisando detectado";
+          pitchFeedbackEl.appendChild(rowGliss);
+        }
 
         // Fila 2: Centro tonal (el ícono redondo de calificación va al centro abajo del pentagrama)
         const row2 = document.createElement("div");
@@ -3850,33 +3873,6 @@
           lastT = p.t;
         });
         if (currentSeg.length) segments.push(currentSeg);
-
-        // Líneas adicionales de referencia donde el trazo sale del pentagrama
-        segments.forEach((seg) => {
-          const minX = seg[0].x - 5;
-          const maxX = seg[seg.length - 1].x + 5;
-          const ys = seg.map((pt) => pt.y);
-          const minY = Math.min(...ys);
-          const maxY = Math.max(...ys);
-          const isTreble = seg[0].isTreble;
-
-          if (isTreble) {
-            if (minY <= 40) {
-              for (let ly = 38; ly >= minY - 2; ly -= 10) {
-                addSvgEl("line", { x1: minX, y1: ly, x2: maxX, y2: ly, stroke: "rgba(0,0,0,0.4)", "stroke-width": "0.9" });
-              }
-            }
-            if (maxY >= 96) {
-              for (let ly = 98; ly <= maxY + 2; ly += 10) {
-                addSvgEl("line", { x1: minX, y1: ly, x2: maxX, y2: ly, stroke: "rgba(0,0,0,0.4)", "stroke-width": "0.9" });
-              }
-            }
-          } else if (maxY >= 176) {
-            for (let ly = 178; ly <= maxY + 2; ly += 10) {
-              addSvgEl("line", { x1: minX, y1: ly, x2: maxX, y2: ly, stroke: "rgba(0,0,0,0.4)", "stroke-width": "0.9" });
-            }
-          }
-        });
 
         // Puntos aislados: radio 2.2; tramos seguidos: línea 2.5 coloreada por desviación cruda
         segments.forEach((seg) => {
