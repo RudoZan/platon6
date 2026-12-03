@@ -450,6 +450,14 @@
       color: var(--black);
     }
 
+    .carousel-slide[data-slide-index="1"] .slide-text,
+    .carousel-slide[data-slide-index="2"] .slide-text,
+    .carousel-slide[data-slide-index="3"] .slide-text {
+      text-align: justify;
+      text-justify: inter-word;
+      hyphens: none;
+    }
+
     /* Indicadores inferiores (círculos pequeños) */
     .carousel-dots {
       position: absolute;
@@ -584,7 +592,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: stretch;
-      padding: 10px 0 0 0;
+      padding: 0;
       background-color: var(--black);
     }
 
@@ -592,7 +600,7 @@
       width: 100%;
       position: relative;
       background-color: var(--white);
-      padding: 6px 3px;
+      padding: 2px 3px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -857,7 +865,7 @@
     /* Teclado desplazable pegado a la barra inferior */
     .piano-viewport {
       width: 100%;
-      height: clamp(104px, 29vw, 138px);
+      height: 138px;
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
@@ -941,9 +949,24 @@
       white-space: nowrap;
     }
 
+    @media (max-width: 480px) {
+      .piano-viewport {
+        height: clamp(82px, 22vw, 98px);
+      }
+
+      .piano-key-white {
+        padding-bottom: 6px;
+      }
+
+      .piano-key-black {
+        padding-bottom: 5px;
+      }
+    }
+
     /* ==================== BARRA INFERIOR FIJA ==================== */
     .bottombar {
       flex: 0 0 auto;
+      position: relative;
       min-height: calc(var(--bottombar-height) + env(safe-area-inset-bottom, 0px));
       padding-bottom: env(safe-area-inset-bottom, 0px);
       background-color: var(--black);
@@ -951,6 +974,19 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       z-index: 20;
+    }
+
+    /* Zona superior inactiva (30%) para evitar toques accidentales desde el teclado */
+    .bottombar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--bottombar-height) * 0.3);
+      z-index: 5;
+      pointer-events: auto;
+      cursor: default;
     }
 
     .nav-item {
@@ -1188,7 +1224,7 @@
         <div class="staff-stage">
           <div class="staff-sheet">
             <span class="piano-active-note" id="piano-active-note" aria-live="polite">—</span>
-            <svg class="staff-svg" id="grand-staff" viewBox="0 0 360 216" role="img"
+            <svg class="staff-svg" id="grand-staff" viewBox="0 18 360 180" role="img"
               aria-label="Partitura en llave de sol y llave de fa">
               <!-- Barras extremas de borde a borde -->
               <line x1="0.8" y1="48" x2="0.8" y2="168" stroke="#000000" stroke-width="1.6" />
@@ -1404,7 +1440,14 @@
       }
 
       navButtons.forEach((btn) => {
-        btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+        btn.addEventListener("click", (e) => {
+          if (e.detail !== 0) {
+            const rect = btn.getBoundingClientRect();
+            const relY = (e.clientY - rect.top) / rect.height;
+            if (relY < 0.3) return;
+          }
+          setActiveTab(btn.dataset.tab);
+        });
       });
 
       brandHome.addEventListener("click", (e) => {
