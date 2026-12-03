@@ -1024,6 +1024,7 @@
 
     .view-piano.is-info-open .staff-sheet,
     .view-piano.is-info-open .mic-bar,
+    .view-piano.is-info-open .random-note-bar,
     .view-piano.is-info-open .pitch-feedback {
       display: none;
     }
@@ -1103,8 +1104,19 @@
     }
 
     .pf-zone-icon {
-      letter-spacing: -0.08em;
-      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .pf-zone-icon svg {
+      height: 11px;
+      width: auto;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
     }
 
     .pf-empty-msg {
@@ -1121,6 +1133,7 @@
     }
 
     /* Barra de controles: feedback/grabación a la izquierda y botones apilados arriba a la derecha */
+    /* Barra de controles: feedback/grabación a la izquierda y micrófono arriba a la derecha */
     .mic-bar {
       width: 100%;
       flex: 0 0 auto;
@@ -1132,37 +1145,42 @@
       background-color: var(--black);
     }
 
-    .mic-actions-col {
+    /* Botón alargado Nota al azar centrado justo arriba de la barra del teclado */
+    .random-note-bar {
+      width: 100%;
+      margin-top: auto;
+      padding: 6px 14px 8px 14px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .random-note-frame {
+      background-color: rgba(255, 255, 255, 0.38);
+      padding: 1px;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
     }
 
     .random-note-btn {
       appearance: none;
       border: none;
-      position: relative;
-      z-index: 2;
-      width: 62px;
-      height: 62px;
-      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 184px;
+      padding: 9px 24px;
       background-color: #161616;
       color: var(--white);
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
-      line-height: 1.12;
-      letter-spacing: 0.08em;
+      line-height: 1;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+      white-space: nowrap;
+      clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
       transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
     }
 
@@ -1170,109 +1188,94 @@
     .random-note-btn.is-running {
       background-color: var(--white);
       color: var(--black);
-      transform: scale(0.95);
+      transform: scale(0.97);
     }
 
-    .mic-btn-wrap {
-      position: relative;
-      width: 62px;
-      height: 62px;
-      flex-shrink: 0;
-    }
+      .mic-btn-wrap {
+        position: relative;
+        width: 62px;
+        height: 62px;
+        flex-shrink: 0;
+      }
 
-    .mic-progress-svg {
-      position: absolute;
-      inset: 0;
-      width: 62px;
-      height: 62px;
-      pointer-events: none;
-      z-index: 3;
-    }
+      .mic-progress-svg {
+        position: absolute;
+        inset: 0;
+        width: 62px;
+        height: 62px;
+        pointer-events: none;
+        z-index: 3;
+      }
 
-    .mic-progress-track {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.35);
-      stroke-width: 1.4;
-    }
+      .mic-progress-track {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.35);
+        stroke-width: 1.4;
+      }
 
-    .mic-btn {
-      appearance: none;
-      border: none;
-      position: relative;
-      z-index: 2;
-      width: 62px;
-      height: 62px;
-      padding: 0;
-      background-color: #161616;
-      color: var(--white);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      --mic-level: 0;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
-      transition: transform 0.12s ease;
-    }
+      .mic-btn {
+        appearance: none;
+        border: none;
+        position: relative;
+        z-index: 2;
+        width: 62px;
+        height: 62px;
+        padding: 0;
+        background-color: #161616;
+        color: var(--white);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        --mic-level: 0;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+        transition: transform 0.12s ease;
+      }
 
-    .mic-btn::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-color: #c62828;
-      transform-origin: bottom center;
-      transform: scaleY(var(--mic-level));
-      z-index: 0;
-      pointer-events: none;
-      transition: transform 0.05s linear;
-    }
+      .mic-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: #c62828;
+        transform-origin: bottom center;
+        transform: scaleY(var(--mic-level));
+        z-index: 0;
+        pointer-events: none;
+        transition: transform 0.05s linear;
+      }
 
-    .mic-bar.is-recording .mic-btn {
-      background-color: #161616;
-      color: var(--white);
-      transform: scale(0.95);
-    }
+      .mic-bar.is-recording .mic-btn {
+        background-color: #161616;
+        color: var(--white);
+        transform: scale(0.95);
+      }
 
-    .mic-btn svg {
-      position: relative;
-      z-index: 1;
-      width: 32px;
-      height: 32px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.35;
-      stroke-linecap: square;
-      stroke-linejoin: miter;
-    }
+      .mic-btn svg {
+        position: relative;
+        z-index: 1;
+        width: 32px;
+        height: 32px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.35;
+        stroke-linecap: square;
+        stroke-linejoin: miter;
+      }
 
-    .staff-sheet {
-      width: 100%;
-      position: relative;
-      background-color: var(--white);
-      padding: 2px 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .piano-active-note {
-      position: absolute;
-      top: 6px;
-      left: 8px;
-      z-index: 2;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--black);
-      line-height: 1;
-      pointer-events: none;
-    }
+      .staff-sheet {
+        width: 100%;
+        position: relative;
+        background-color: var(--white);
+        padding: 2px 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
     .staff-grade-badge {
       position: absolute;
@@ -1283,504 +1286,531 @@
       display: none;
       align-items: center;
       justify-content: center;
-      min-width: 24px;
-      height: 24px;
+      min-width: 26px;
+      height: 26px;
       padding: 0 6px;
       border-radius: 50%;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: -0.05em;
-      line-height: 1;
       pointer-events: none;
     }
 
-    .staff-grade-badge.is-visible {
-      display: inline-flex;
-    }
-
-    .staff-grade-badge--dark-text {
-      color: #000000;
-    }
-
-    .staff-grade-badge--light-text {
-      color: #ffffff;
-    }
-
-    .staff-svg {
-      width: 100%;
-      height: auto;
+    .staff-grade-badge svg {
+      height: 13px;
+      width: auto;
       display: block;
-    }
-
-    /* Popup de configuración de sonido (solo sección Piano) */
-    .piano-modal-backdrop {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.72);
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .piano-modal-backdrop.is-open {
-      display: flex;
-    }
-
-    .piano-modal-frame {
-      width: 100%;
-      max-width: 320px;
-      background-color: var(--white);
-      padding: 1px;
-      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
-    }
-
-    .piano-modal {
-      background-color: var(--black);
-      color: var(--white);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
-    }
-
-    .piano-modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--muted-line-inv);
-      padding-bottom: 10px;
-    }
-
-    .piano-modal-title {
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin: 0;
-    }
-
-    .piano-modal-close {
-      appearance: none;
-      border: 1px solid var(--white);
-      background-color: var(--black);
-      color: var(--white);
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      cursor: pointer;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 14px;
-      line-height: 1;
-    }
-
-    .piano-setting-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .piano-setting-label {
-      display: flex;
-      justify-content: space-between;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .piano-timbre-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .piano-timbre-btn {
-      appearance: none;
-      border: 1px solid var(--muted-line-inv);
-      background-color: var(--black);
-      color: var(--white);
-      padding: 8px 6px;
-      cursor: pointer;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .piano-timbre-btn.is-active {
-      background-color: var(--white);
-      color: var(--black);
-      border-color: var(--white);
-    }
-
-    .piano-slider {
-      width: 100%;
-      accent-color: var(--white);
-      cursor: pointer;
-      margin: 0;
-    }
-
-    .piano-check-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding-top: 4px;
-      cursor: pointer;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.3;
-      color: var(--white);
-      user-select: none;
-    }
-
-    .piano-checkbox {
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      accent-color: var(--white);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .piano-test-row {
-      display: flex;
-      justify-content: center;
-    }
-
-    .piano-test-row .piano-modal-btn {
-      min-width: 132px;
-    }
-
-    .piano-modal-actions {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      padding-top: 4px;
-    }
-
-    .piano-modal-btn {
-      appearance: none;
-      border: 1px solid var(--white);
-      background-color: var(--black);
-      color: var(--white);
-      padding: 9px 8px;
-      cursor: pointer;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .piano-modal-btn--primary {
-      background-color: var(--white);
-      color: var(--black);
-    }
-
-    .piano-modal-btn.is-flashing {
-      animation: btn-gray-flash 0.24s ease;
-    }
-
-    @keyframes btn-gray-flash {
-
-      0%,
-      100% {
-        background-color: var(--black);
-      }
-
-      45% {
-        background-color: #5a5a5a;
-      }
-    }
-
-    .piano-dock {
-      flex: 0 0 auto;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      background-color: var(--black);
-    }
-
-    /* Barra superior del piano con rango y flechas */
-    .piano-range-bar {
-      display: flex;
-      align-items: stretch;
-      justify-content: space-between;
-      height: 36px;
-      border-top: 1px solid var(--muted-line-inv);
-      background-color: var(--black);
-      color: var(--white);
-    }
-
-    .piano-arrow-btn {
-      appearance: none;
-      border: none;
-      width: 44px;
-      background-color: var(--black);
-      color: var(--white);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      padding: 0;
-    }
-
-    .piano-arrow-btn:active {
-      opacity: 0.65;
-    }
-
-    .piano-arrow-btn:disabled {
-      opacity: 0.25;
-      cursor: default;
-    }
-
-    .piano-arrow-btn svg {
-      width: 12px;
-      height: 12px;
-      fill: currentColor;
-    }
-
-    .piano-range-center {
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 0 12px;
-      min-width: 0;
-    }
-
-    .piano-range-text {
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      line-height: 1;
-      color: var(--white);
-    }
-
-    .piano-range-track {
-      width: 100%;
-      max-width: 160px;
-      height: 3px;
-      background-color: var(--muted-line-inv);
-      position: relative;
-    }
-
-    .piano-range-thumb {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 100%;
-      background-color: var(--white);
-    }
-
-    /* Línea roja simulando felpa de piano */
-    .piano-felt {
-      width: 100%;
-      height: 4px;
-      background-color: #9e1118;
-      border-top: 1px solid #5a060a;
-      border-bottom: 1px solid var(--black);
-      flex-shrink: 0;
-    }
-
-    /* Teclado desplazable pegado a la barra inferior */
-    .piano-viewport {
-      width: 100%;
-      height: 138px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
-      background-color: var(--black);
-      position: relative;
-      user-select: none;
-      -webkit-user-select: none;
-      scrollbar-width: none;
-    }
-
-    .piano-viewport::-webkit-scrollbar {
-      display: none;
-    }
-
-    .piano-keys {
-      position: relative;
-      height: 100%;
-      display: flex;
-    }
-
-    .piano-key-white {
-      flex: 0 0 auto;
-      height: 100%;
-      background-color: var(--white);
-      color: var(--black);
-      border-right: 1px solid var(--black);
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 8px;
-      cursor: pointer;
-    }
-
-    .piano-key-white:last-child {
-      border-right: none;
-    }
-
-    .piano-key-white.is-out-of-range {
-      background-color: #e6e6e6;
-      color: #666666;
-    }
-
-    .piano-key-white.is-pressed {
-      background-color: #dcdcdc;
-    }
-
-    .piano-key-white.is-out-of-range.is-pressed {
-      background-color: #cfcfcf;
-    }
-
-    .piano-key-white .key-label {
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0;
-      pointer-events: none;
-      line-height: 1;
-    }
-
-    .piano-key-black {
-      position: absolute;
-      top: 0;
-      height: 60%;
-      background-color: var(--black);
-      color: var(--white);
-      border-left: 1px solid #2b2b2b;
-      border-right: 1px solid #2b2b2b;
-      border-bottom: 2px solid #2b2b2b;
-      z-index: 4;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 6px;
-      cursor: pointer;
-    }
-
-    .piano-key-black.is-out-of-range {
-      background-color: #2f2f2f;
-      color: rgba(255, 255, 255, 0.58);
-    }
-
-    .piano-key-black.is-pressed {
-      background-color: #3a3a3a;
-    }
-
-    .piano-key-black.is-out-of-range.is-pressed {
-      background-color: #4a4a4a;
-    }
-
-    .piano-key-black .key-label {
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0;
-      pointer-events: none;
-      line-height: 1;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 480px) {
-      .piano-viewport {
-        height: clamp(98px, 27vw, 118px);
-      }
-
-      .piano-key-white {
-        padding-bottom: 6px;
-      }
-
-      .piano-key-black {
-        padding-bottom: 5px;
-      }
-    }
-
-    /* ==================== BARRA INFERIOR FIJA ==================== */
-    .bottombar {
-      flex: 0 0 auto;
-      position: relative;
-      min-height: calc(var(--bottombar-height) + env(safe-area-inset-bottom, 0px));
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      background-color: var(--black);
-      border-top: 1px solid var(--black);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 20;
-    }
-
-    /* Zona superior inactiva (30%) para evitar toques accidentales desde el teclado */
-    .bottombar::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: calc(var(--bottombar-height) * 0.3);
-      z-index: 5;
-      pointer-events: auto;
-      cursor: default;
-    }
-
-    .nav-item {
-      appearance: none;
-      border: none;
-      border-right: 1px solid var(--muted-line-inv);
-      background-color: var(--black);
-      color: var(--white);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 10px 2px;
-      font-family: "Bodoni Moda", "Times New Roman", Times, Georgia, serif;
-      font-optical-sizing: auto;
-      font-weight: 700;
-      font-size: 10px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .nav-item:last-child {
-      border-right: none;
-    }
-
-    .nav-item svg {
-      width: 18px;
-      height: 18px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 1.6;
+      stroke-width: 2.1;
       stroke-linecap: square;
       stroke-linejoin: miter;
     }
 
-    .nav-item.is-active {
-      background-color: var(--white);
-      color: var(--black);
-    }
+      .staff-grade-badge {
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        height: 24px;
+        padding: 0 6px;
+        border-radius: 50%;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        pointer-events: none;
+      }
+
+      .staff-grade-badge.is-visible {
+        display: inline-flex;
+      }
+
+      .staff-grade-badge--dark-text {
+        color: #000000;
+      }
+
+      .staff-grade-badge--light-text {
+        color: #ffffff;
+      }
+
+      .staff-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      /* Popup de configuración de sonido (solo sección Piano) */
+      .piano-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.72);
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+
+      .piano-modal-backdrop.is-open {
+        display: flex;
+      }
+
+      .piano-modal-frame {
+        width: 100%;
+        max-width: 320px;
+        background-color: var(--white);
+        padding: 1px;
+        clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      }
+
+      .piano-modal {
+        background-color: var(--black);
+        color: var(--white);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+      }
+
+      .piano-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--muted-line-inv);
+        padding-bottom: 10px;
+      }
+
+      .piano-modal-title {
+        font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .piano-modal-close {
+        appearance: none;
+        border: 1px solid var(--white);
+        background-color: var(--black);
+        color: var(--white);
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        cursor: pointer;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .piano-setting-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .piano-setting-label {
+        display: flex;
+        justify-content: space-between;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .piano-timbre-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .piano-timbre-btn {
+        appearance: none;
+        border: 1px solid var(--muted-line-inv);
+        background-color: var(--black);
+        color: var(--white);
+        padding: 8px 6px;
+        cursor: pointer;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .piano-timbre-btn.is-active {
+        background-color: var(--white);
+        color: var(--black);
+        border-color: var(--white);
+      }
+
+      .piano-slider {
+        width: 100%;
+        accent-color: var(--white);
+        cursor: pointer;
+        margin: 0;
+      }
+
+      .piano-check-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 4px;
+        cursor: pointer;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--white);
+        user-select: none;
+      }
+
+      .piano-checkbox {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--white);
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+
+      .piano-test-row {
+        display: flex;
+        justify-content: center;
+      }
+
+      .piano-test-row .piano-modal-btn {
+        min-width: 132px;
+      }
+
+      .piano-modal-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .piano-modal-btn {
+        appearance: none;
+        border: 1px solid var(--white);
+        background-color: var(--black);
+        color: var(--white);
+        padding: 9px 8px;
+        cursor: pointer;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .piano-modal-btn--primary {
+        background-color: var(--white);
+        color: var(--black);
+      }
+
+      .piano-modal-btn.is-flashing {
+        animation: btn-gray-flash 0.24s ease;
+      }
+
+      @keyframes btn-gray-flash {
+
+        0%,
+        100% {
+          background-color: var(--black);
+        }
+
+        45% {
+          background-color: #5a5a5a;
+        }
+      }
+
+      .piano-dock {
+        flex: 0 0 auto;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--black);
+      }
+
+      /* Barra superior del piano con rango y flechas */
+      .piano-range-bar {
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        height: 36px;
+        border-top: 1px solid var(--muted-line-inv);
+        background-color: var(--black);
+        color: var(--white);
+      }
+
+      .piano-arrow-btn {
+        appearance: none;
+        border: none;
+        width: 44px;
+        background-color: var(--black);
+        color: var(--white);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 0;
+      }
+
+      .piano-arrow-btn:active {
+        opacity: 0.65;
+      }
+
+      .piano-arrow-btn:disabled {
+        opacity: 0.25;
+        cursor: default;
+      }
+
+      .piano-arrow-btn svg {
+        width: 12px;
+        height: 12px;
+        fill: currentColor;
+      }
+
+      .piano-range-center {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 0 12px;
+        min-width: 0;
+      }
+
+      .piano-range-text {
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1;
+        color: var(--white);
+      }
+
+      .piano-range-track {
+        width: 100%;
+        max-width: 160px;
+        height: 3px;
+        background-color: var(--muted-line-inv);
+        position: relative;
+      }
+
+      .piano-range-thumb {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        background-color: var(--white);
+      }
+
+      /* Línea roja simulando felpa de piano */
+      .piano-felt {
+        width: 100%;
+        height: 4px;
+        background-color: #9e1118;
+        border-top: 1px solid #5a060a;
+        border-bottom: 1px solid var(--black);
+        flex-shrink: 0;
+      }
+
+      /* Teclado desplazable pegado a la barra inferior */
+      .piano-viewport {
+        width: 100%;
+        height: 138px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
+        background-color: var(--black);
+        position: relative;
+        user-select: none;
+        -webkit-user-select: none;
+        scrollbar-width: none;
+      }
+
+      .piano-viewport::-webkit-scrollbar {
+        display: none;
+      }
+
+      .piano-keys {
+        position: relative;
+        height: 100%;
+        display: flex;
+      }
+
+      .piano-key-white {
+        flex: 0 0 auto;
+        height: 100%;
+        background-color: var(--white);
+        color: var(--black);
+        border-right: 1px solid var(--black);
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 8px;
+        cursor: pointer;
+      }
+
+      .piano-key-white:last-child {
+        border-right: none;
+      }
+
+      .piano-key-white.is-out-of-range {
+        background-color: #e6e6e6;
+        color: #666666;
+      }
+
+      .piano-key-white.is-pressed {
+        background-color: #dcdcdc;
+      }
+
+      .piano-key-white.is-out-of-range.is-pressed {
+        background-color: #cfcfcf;
+      }
+
+      .piano-key-white .key-label {
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0;
+        pointer-events: none;
+        line-height: 1;
+      }
+
+      .piano-key-black {
+        position: absolute;
+        top: 0;
+        height: 60%;
+        background-color: var(--black);
+        color: var(--white);
+        border-left: 1px solid #2b2b2b;
+        border-right: 1px solid #2b2b2b;
+        border-bottom: 2px solid #2b2b2b;
+        z-index: 4;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 6px;
+        cursor: pointer;
+      }
+
+      .piano-key-black.is-out-of-range {
+        background-color: #2f2f2f;
+        color: rgba(255, 255, 255, 0.58);
+      }
+
+      .piano-key-black.is-pressed {
+        background-color: #3a3a3a;
+      }
+
+      .piano-key-black.is-out-of-range.is-pressed {
+        background-color: #4a4a4a;
+      }
+
+      .piano-key-black .key-label {
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0;
+        pointer-events: none;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 480px) {
+        .piano-viewport {
+          height: clamp(98px, 27vw, 118px);
+        }
+
+        .piano-key-white {
+          padding-bottom: 6px;
+        }
+
+        .piano-key-black {
+          padding-bottom: 5px;
+        }
+      }
+
+      /* ==================== BARRA INFERIOR FIJA ==================== */
+      .bottombar {
+        flex: 0 0 auto;
+        position: relative;
+        min-height: calc(var(--bottombar-height) + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background-color: var(--black);
+        border-top: 1px solid var(--black);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        z-index: 20;
+      }
+
+      /* Zona superior inactiva (30%) para evitar toques accidentales desde el teclado */
+      .bottombar::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: calc(var(--bottombar-height) * 0.3);
+        z-index: 5;
+        pointer-events: auto;
+        cursor: default;
+      }
+
+      .nav-item {
+        appearance: none;
+        border: none;
+        border-right: 1px solid var(--muted-line-inv);
+        background-color: var(--black);
+        color: var(--white);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 10px 2px;
+        font-family: "Bodoni Moda", "Times New Roman", Times, Georgia, serif;
+        font-optical-sizing: auto;
+        font-weight: 700;
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .nav-item:last-child {
+        border-right: none;
+      }
+
+      .nav-item svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.6;
+        stroke-linecap: square;
+        stroke-linejoin: miter;
+      }
+
+      .nav-item.is-active {
+        background-color: var(--white);
+        color: var(--black);
+      }
   </style>
 </head>
 
@@ -2057,122 +2087,116 @@
               <div class="pitch-feedback" id="pitch-feedback" aria-live="polite"></div>
             </div>
 
-            <div class="mic-actions-col">
-              <div class="mic-btn-wrap">
-                <button type="button" class="mic-btn" id="mic-btn"
-                  aria-label="Mantén presionado para grabar tu voz hasta 5 segundos">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <!-- Cabezal vintage rectangular biselado con nervio central y ranuras -->
-                    <polygon points="8.5,2 15.5,2 17.5,4 17.5,14 15.5,16 8.5,16 6.5,14 6.5,4" />
-                    <line x1="12" y1="2" x2="12" y2="16" />
-                    <line x1="6.5" y1="5" x2="10" y2="5" />
-                    <line x1="14" y1="5" x2="17.5" y2="5" />
-                    <line x1="6.5" y1="7.7" x2="10" y2="7.7" />
-                    <line x1="14" y1="7.7" x2="17.5" y2="7.7" />
-                    <line x1="6.5" y1="10.3" x2="10" y2="10.3" />
-                    <line x1="14" y1="10.3" x2="17.5" y2="10.3" />
-                    <line x1="6.5" y1="13" x2="10" y2="13" />
-                    <line x1="14" y1="13" x2="17.5" y2="13" />
-                    <!-- Horquilla lateral y pedestal -->
-                    <line x1="4.5" y1="11" x2="6.5" y2="11" />
-                    <line x1="17.5" y1="11" x2="19.5" y2="11" />
-                    <polyline points="4.5,11 4.5,16.5 8,19 16,19 19.5,16.5 19.5,11" />
-                    <line x1="12" y1="19" x2="12" y2="22" />
-                    <line x1="8" y1="22" x2="16" y2="22" />
-                  </svg>
-                </button>
-                <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
-                  <polygon class="mic-progress-track"
-                    points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
+            <div class="mic-btn-wrap">
+              <button type="button" class="mic-btn" id="mic-btn"
+                aria-label="Mantén presionado para grabar tu voz hasta 5 segundos">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <!-- Cabezal vintage rectangular biselado con nervio central y ranuras -->
+                  <polygon points="8.5,2 15.5,2 17.5,4 17.5,14 15.5,16 8.5,16 6.5,14 6.5,4" />
+                  <line x1="12" y1="2" x2="12" y2="16" />
+                  <line x1="6.5" y1="5" x2="10" y2="5" />
+                  <line x1="14" y1="5" x2="17.5" y2="5" />
+                  <line x1="6.5" y1="7.7" x2="10" y2="7.7" />
+                  <line x1="14" y1="7.7" x2="17.5" y2="7.7" />
+                  <line x1="6.5" y1="10.3" x2="10" y2="10.3" />
+                  <line x1="14" y1="10.3" x2="17.5" y2="10.3" />
+                  <line x1="6.5" y1="13" x2="10" y2="13" />
+                  <line x1="14" y1="13" x2="17.5" y2="13" />
+                  <!-- Horquilla lateral y pedestal -->
+                  <line x1="4.5" y1="11" x2="6.5" y2="11" />
+                  <line x1="17.5" y1="11" x2="19.5" y2="11" />
+                  <polyline points="4.5,11 4.5,16.5 8,19 16,19 19.5,16.5 19.5,11" />
+                  <line x1="12" y1="19" x2="12" y2="22" />
+                  <line x1="8" y1="22" x2="16" y2="22" />
                 </svg>
-              </div>
+              </button>
+              <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
+                <polygon class="mic-progress-track"
+                  points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
+              </svg>
+            </div>
+          </div>
 
-              <div class="mic-btn-wrap">
-                <button type="button" class="random-note-btn" id="random-note-btn" aria-label="Nota al azar">
-                  <span>NOTA</span>
-                  <span>AL</span>
-                  <span>AZAR</span>
-                </button>
-                <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
-                  <polygon class="mic-progress-track"
-                    points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
-                </svg>
-              </div>
+          <div class="random-note-bar">
+            <div class="random-note-frame">
+              <button type="button" class="random-note-btn" id="random-note-btn">Nota al azar</button>
             </div>
           </div>
         </div>
 
-        <div class="piano-dock">
-          <div class="piano-range-bar" aria-label="Rango visible del teclado">
-            <button type="button" class="piano-arrow-btn" id="piano-prev" aria-label="Desplazar teclado a la izquierda">
-              <svg viewBox="0 0 12 12" aria-hidden="true">
-                <polygon points="9,1 2,6 9,11" />
-              </svg>
-            </button>
-            <div class="piano-range-center">
-              <span class="piano-range-text" id="piano-range-label">C4 — C5</span>
-              <div class="piano-range-track" aria-hidden="true">
-                <div class="piano-range-thumb" id="piano-range-thumb"></div>
-              </div>
-            </div>
-            <button type="button" class="piano-arrow-btn" id="piano-next" aria-label="Desplazar teclado a la derecha">
-              <svg viewBox="0 0 12 12" aria-hidden="true">
-                <polygon points="3,1 10,6 3,11" />
-              </svg>
-            </button>
-          </div>
-
-          <div class="piano-felt" aria-hidden="true"></div>
-
-          <div class="piano-viewport" id="piano-viewport" aria-label="Teclado de C2 a C6">
-            <div class="piano-keys" id="piano-keys"></div>
-          </div>
-        </div>
-
-        <!-- Popup configuración de la sección Teclado -->
-        <div class="piano-modal-backdrop" id="piano-settings-modal" role="dialog" aria-modal="true"
-          aria-labelledby="piano-modal-title">
-          <div class="piano-modal-frame">
-            <div class="piano-modal">
-              <div class="piano-modal-head">
-                <h2 class="piano-modal-title" id="piano-modal-title">Configuración</h2>
-                <button type="button" class="piano-modal-close" id="piano-modal-close" aria-label="Cerrar">×</button>
-              </div>
-
-              <div class="piano-setting-group">
-                <span class="piano-setting-label"><span>Timbre</span></span>
-                <div class="piano-timbre-grid" id="piano-timbre-grid">
-                  <button type="button" class="piano-timbre-btn is-active" data-timbre="piano">Piano Synth</button>
-                  <button type="button" class="piano-timbre-btn" data-timbre="electric">EP Synth</button>
-                  <button type="button" class="piano-timbre-btn" data-timbre="organ">Órgano</button>
-                  <button type="button" class="piano-timbre-btn" data-timbre="pure">Tono Puro</button>
+          <div class="piano-dock">
+            <div class="piano-range-bar" aria-label="Rango visible del teclado">
+              <button type="button" class="piano-arrow-btn" id="piano-prev"
+                aria-label="Desplazar teclado a la izquierda">
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <polygon points="9,1 2,6 9,11" />
+                </svg>
+              </button>
+              <div class="piano-range-center">
+                <span class="piano-range-text" id="piano-range-label">C4 — C5</span>
+                <div class="piano-range-track" aria-hidden="true">
+                  <div class="piano-range-thumb" id="piano-range-thumb"></div>
                 </div>
               </div>
+              <button type="button" class="piano-arrow-btn" id="piano-next" aria-label="Desplazar teclado a la derecha">
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <polygon points="3,1 10,6 3,11" />
+                </svg>
+              </button>
+            </div>
 
-              <div class="piano-test-row">
-                <button type="button" class="piano-modal-btn" id="piano-test-sound">Probar</button>
-              </div>
+            <div class="piano-felt" aria-hidden="true"></div>
 
-              <div class="piano-setting-group">
-                <label class="piano-setting-label" for="piano-vol-slider">
-                  <span>Volumen</span>
-                  <span id="piano-vol-value">80%</span>
+            <div class="piano-viewport" id="piano-viewport" aria-label="Teclado de C2 a C6">
+              <div class="piano-keys" id="piano-keys"></div>
+            </div>
+          </div>
+
+          <!-- Popup configuración de la sección Teclado -->
+          <div class="piano-modal-backdrop" id="piano-settings-modal" role="dialog" aria-modal="true"
+            aria-labelledby="piano-modal-title">
+            <div class="piano-modal-frame">
+              <div class="piano-modal">
+                <div class="piano-modal-head">
+                  <h2 class="piano-modal-title" id="piano-modal-title">Configuración</h2>
+                  <button type="button" class="piano-modal-close" id="piano-modal-close" aria-label="Cerrar">×</button>
+                </div>
+
+                <div class="piano-setting-group">
+                  <span class="piano-setting-label"><span>Timbre</span></span>
+                  <div class="piano-timbre-grid" id="piano-timbre-grid">
+                    <button type="button" class="piano-timbre-btn is-active" data-timbre="piano">Piano Synth</button>
+                    <button type="button" class="piano-timbre-btn" data-timbre="electric">EP Synth</button>
+                    <button type="button" class="piano-timbre-btn" data-timbre="organ">Órgano</button>
+                    <button type="button" class="piano-timbre-btn" data-timbre="pure">Tono Puro</button>
+                  </div>
+                </div>
+
+                <div class="piano-test-row">
+                  <button type="button" class="piano-modal-btn" id="piano-test-sound">Probar</button>
+                </div>
+
+                <div class="piano-setting-group">
+                  <label class="piano-setting-label" for="piano-vol-slider">
+                    <span>Volumen</span>
+                    <span id="piano-vol-value">80%</span>
+                  </label>
+                  <input type="range" class="piano-slider" id="piano-vol-slider" min="10" max="100" step="5"
+                    value="80" />
+                </div>
+
+                <label class="piano-check-row" for="piano-autorec-check">
+                  <input type="checkbox" class="piano-checkbox" id="piano-autorec-check" />
+                  <span>Comenzar a grabar al soltar la tecla</span>
                 </label>
-                <input type="range" class="piano-slider" id="piano-vol-slider" min="10" max="100" step="5" value="80" />
-              </div>
 
-              <label class="piano-check-row" for="piano-autorec-check">
-                <input type="checkbox" class="piano-checkbox" id="piano-autorec-check" />
-                <span>Comenzar a grabar al soltar la tecla</span>
-              </label>
-
-              <div class="piano-modal-actions">
-                <button type="button" class="piano-modal-btn piano-modal-btn--primary"
-                  id="piano-modal-done">Listo</button>
+                <div class="piano-modal-actions">
+                  <button type="button" class="piano-modal-btn piano-modal-btn--primary"
+                    id="piano-modal-done">Listo</button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
       </section>
 
       <!-- VISTA: ESTADÍSTICA -->
@@ -3341,11 +3365,31 @@
 
       /* ==================== MOTOR DE ANÁLISIS DE AFINACIÓN (PASOS 2–9) ==================== */
       const GRADE_STYLE = {
-        admirable: { icon: "✓✓✓", color: "#9ef58e", lightText: false },
-        bueno: { icon: "✓✓", color: "#56db6c", lightText: false },
-        aceptable: { icon: "✓", color: "#38b856", lightText: false },
-        casi: { icon: "≈", color: "#d97706", lightText: false },
-        malo: { icon: "✕", color: "#dc2626", lightText: true },
+        admirable: {
+          svg: '<svg viewBox="0 0 22 12" aria-hidden="true"><polyline points="1.5,6.5 4.8,10 11,2.5"/><polyline points="5.8,6.5 9.1,10 15.3,2.5"/><polyline points="10.1,6.5 13.4,10 19.6,2.5"/></svg>',
+          color: "#9ef58e",
+          lightText: false,
+        },
+        bueno: {
+          svg: '<svg viewBox="0 0 18 12" aria-hidden="true"><polyline points="1.5,6.5 5,10 11.2,2.5"/><polyline points="6.2,6.5 9.7,10 15.9,2.5"/></svg>',
+          color: "#56db6c",
+          lightText: false,
+        },
+        aceptable: {
+          svg: '<svg viewBox="0 0 14 12" aria-hidden="true"><polyline points="2,6.5 5.5,10 12,2.5"/></svg>',
+          color: "#38b856",
+          lightText: false,
+        },
+        casi: {
+          svg: '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1.5 4.2 Q4.5 1.8 8 4.2 T14.5 4.2 M1.5 8.5 Q4.5 6.1 8 8.5 T14.5 8.5"/></svg>',
+          color: "#d97706",
+          lightText: false,
+        },
+        malo: {
+          svg: '<svg viewBox="0 0 12 12" aria-hidden="true"><line x1="2.2" y1="2.2" x2="9.8" y2="9.8"/><line x1="9.8" y1="2.2" x2="2.2" y2="9.8"/></svg>',
+          color: "#dc2626",
+          lightText: true,
+        },
       };
 
       function calcMedian(arr) {
@@ -3749,7 +3793,7 @@
         row2.appendChild(centerSpan);
         pitchFeedbackEl.appendChild(row2);
 
-        staffGradeBadgeEl.textContent = gStyle.icon;
+        staffGradeBadgeEl.innerHTML = gStyle.svg;
         staffGradeBadgeEl.style.backgroundColor = gStyle.color;
         staffGradeBadgeEl.className = `staff-grade-badge is-visible ${gStyle.lightText ? "staff-grade-badge--light-text" : "staff-grade-badge--dark-text"}`;
 
@@ -3768,7 +3812,7 @@
           const item = document.createElement("span");
           item.className = "pf-zone-item";
           item.style.color = z.style.color;
-          item.innerHTML = `<span class="pf-zone-icon">${z.style.icon}</span><span>${z.pct}%</span>`;
+          item.innerHTML = `<span class="pf-zone-icon">${z.style.svg}</span><span>${z.pct}%</span>`;
           row3.appendChild(item);
         });
         pitchFeedbackEl.appendChild(row3);
