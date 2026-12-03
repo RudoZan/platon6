@@ -506,12 +506,289 @@
       background-color: var(--white);
     }
 
-    /* Vista Módulos y Estadísticas (vacías por ahora) */
+    /* Vista Módulos y Estadística (vacías por ahora) */
     .view-modulos,
     .view-estadisticas {
       padding: 24px 16px;
       align-items: center;
       justify-content: center;
+    }
+
+    /* ==================== VISTA CONFIGURACIÓN (RANGO VOCAL) ==================== */
+    .view-config {
+      background-color: var(--black);
+      color: var(--white);
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .config-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 10px 16px;
+      background-color: #161616;
+      border-top: 1px solid var(--white);
+      border-bottom: 1px solid var(--muted-line-inv);
+    }
+
+    .config-title {
+      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin: 0;
+      color: var(--white);
+    }
+
+    .config-save-badge {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .config-body {
+      padding: 16px 16px 28px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .config-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--white);
+      padding-bottom: 6px;
+    }
+
+    .config-section-title {
+      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .config-range-summary {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--white);
+    }
+
+    .config-desc {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .config-sublabel {
+      margin: 0 0 8px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background-color: #141414;
+      color: var(--white);
+      padding: 10px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .preset-btn--full {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preset-btn strong {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .preset-btn span {
+      font-size: 11px;
+      opacity: 0.76;
+    }
+
+    .preset-btn.is-active {
+      background-color: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .preset-btn.is-active span {
+      opacity: 0.85;
+    }
+
+    .range-limit-card {
+      background-color: #141414;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    }
+
+    .range-limit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .range-limit-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .range-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--black);
+      color: var(--white);
+      border: 1px solid var(--white);
+      padding: 7px 26px 7px 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, #ffffff 50%),
+        linear-gradient(135deg, #ffffff 50%, transparent 50%);
+      background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .range-limit-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .range-action-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background-color: var(--black);
+      color: var(--white);
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .range-action-btn:active {
+      background-color: var(--white);
+      color: var(--black);
+    }
+
+    .range-action-btn.is-detecting {
+      background-color: #c62828;
+      border-color: #c62828;
+      color: var(--white);
+    }
+
+    .range-action-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+      flex-shrink: 0;
+    }
+
+    .range-detect-status {
+      display: none;
+      position: relative;
+      height: 22px;
+      background-color: #222222;
+      overflow: hidden;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .range-detect-status.is-visible {
+      display: flex;
+    }
+
+    .range-detect-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      background-color: #8b1118;
+      z-index: 1;
+    }
+
+    .range-detect-text {
+      position: relative;
+      z-index: 2;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .config-footnote {
+      margin: 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--muted-line-inv);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.68);
     }
 
     .empty-state-label {
@@ -554,6 +831,13 @@
       color: var(--white);
     }
 
+    .piano-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .piano-settings-btn {
       appearance: none;
       border: 1px solid var(--white);
@@ -568,6 +852,14 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+
+    .piano-info-btn {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 14px;
+      font-weight: 700;
+      font-style: italic;
+      line-height: 1;
     }
 
     .piano-settings-btn:active,
@@ -590,10 +882,361 @@
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
-      align-items: flex-start;
-      justify-content: stretch;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
       padding: 0;
       background-color: var(--black);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Barra de progreso y mensajes entre Nota al azar y Micrófono */
+    .mic-center-slot {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .rec-progress-bar {
+      width: 100%;
+      min-height: 36px;
+      padding: 4px 8px;
+      position: relative;
+      background-color: #222222;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .rec-progress-bar.is-visible {
+      display: flex;
+    }
+
+    .rec-progress-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      background-color: #8b1118;
+      z-index: 1;
+    }
+
+    .rec-progress-bar.is-warning .rec-progress-fill {
+      background-color: #4a4a4a;
+    }
+
+    .rec-progress-label {
+      position: relative;
+      z-index: 2;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--white);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    /* Panel de información de la sección Teclado */
+    .piano-info-panel {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 16px 14px 16px;
+      background-color: var(--black);
+      color: var(--white);
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .piano-info-title {
+      margin: 0;
+      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--white);
+      border-bottom: 1px solid var(--muted-line-inv);
+      padding-bottom: 5px;
+    }
+
+    .piano-info-panel p {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .inline-gear-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--white);
+      border-radius: 50%;
+      vertical-align: -3px;
+      margin: 0 2px;
+      background-color: #161616;
+    }
+
+    .inline-gear-icon svg {
+      width: 10px;
+      height: 10px;
+      stroke: var(--white);
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .piano-info-start-btn {
+      appearance: none;
+      border: none;
+      align-self: stretch;
+      margin-top: 4px;
+      padding: 11px 14px;
+      background-color: var(--white);
+      color: var(--black);
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    .piano-info-start-btn:active {
+      opacity: 0.78;
+    }
+
+    .view-piano.is-info-open .mic-bar,
+    .view-piano.is-info-open .pitch-feedback {
+      display: none;
+    }
+
+    /* Panel de resultado / feedback de afinación (solo texto centrado, 3 filas entre botones) */
+    .pitch-feedback {
+      display: none;
+      width: 100%;
+      margin: 0;
+      padding: 2px 4px;
+      background-color: transparent;
+      border: none;
+      color: var(--white);
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      line-height: 1.35;
+      -webkit-font-smoothing: auto;
+    }
+
+    .pitch-feedback.is-visible {
+      display: flex;
+    }
+
+    .pf-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pf-row--zones {
+      gap: 8px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pf-row--voice {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .pf-grade-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 5px;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: #000000;
+      flex-shrink: 0;
+    }
+
+    .pf-grade-badge--dark-text {
+      color: #000000;
+    }
+
+    .pf-grade-badge--light-text {
+      color: #ffffff;
+    }
+
+    .pf-zone-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .pf-zone-icon {
+      letter-spacing: -0.08em;
+      font-weight: 800;
+    }
+
+    .pf-empty-msg {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .view-piano.is-info-open .piano-info-panel {
+      display: flex;
+    }
+
+    .view-piano.is-info-open .piano-dock {
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    /* Barra de controles (Nota al azar + centro + micrófono) pegada a los costados */
+    .mic-bar {
+      width: 100%;
+      padding: 10px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background-color: var(--black);
+    }
+
+    .random-note-btn {
+      appearance: none;
+      border: none;
+      position: relative;
+      z-index: 2;
+      width: 62px;
+      height: 62px;
+      padding: 4px;
+      background-color: #161616;
+      color: var(--white);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+    }
+
+    .random-note-btn:active,
+    .random-note-btn.is-running {
+      background-color: var(--white);
+      color: var(--black);
+      transform: scale(0.95);
+    }
+
+    .mic-btn-wrap {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+    }
+
+    .mic-progress-svg {
+      position: absolute;
+      inset: 0;
+      width: 62px;
+      height: 62px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .mic-progress-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.35);
+      stroke-width: 1.4;
+    }
+
+    .mic-btn {
+      appearance: none;
+      border: none;
+      position: relative;
+      z-index: 2;
+      width: 62px;
+      height: 62px;
+      padding: 0;
+      background-color: #161616;
+      color: var(--white);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      --mic-level: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+      transition: transform 0.12s ease;
+    }
+
+    .mic-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: #c62828;
+      transform-origin: bottom center;
+      transform: scaleY(var(--mic-level));
+      z-index: 0;
+      pointer-events: none;
+      transition: transform 0.05s linear;
+    }
+
+    .mic-bar.is-recording .mic-btn {
+      background-color: #161616;
+      color: var(--white);
+      transform: scale(0.95);
+    }
+
+    .mic-btn svg {
+      position: relative;
+      z-index: 1;
+      width: 32px;
+      height: 32px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.35;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
     }
 
     .staff-sheet {
@@ -619,6 +1262,39 @@
       color: var(--black);
       line-height: 1;
       pointer-events: none;
+    }
+
+    .staff-grade-badge {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 50%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .staff-grade-badge.is-visible {
+      display: inline-flex;
+    }
+
+    .staff-grade-badge--dark-text {
+      color: #000000;
+    }
+
+    .staff-grade-badge--light-text {
+      color: #ffffff;
     }
 
     .staff-svg {
@@ -741,9 +1417,41 @@
       margin: 0;
     }
 
+    .piano-check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--white);
+      user-select: none;
+    }
+
+    .piano-checkbox {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--white);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .piano-test-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .piano-test-row .piano-modal-btn {
+      min-width: 132px;
+    }
+
     .piano-modal-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 8px;
       padding-top: 4px;
     }
@@ -765,6 +1473,21 @@
     .piano-modal-btn--primary {
       background-color: var(--white);
       color: var(--black);
+    }
+
+    .piano-modal-btn.is-flashing {
+      animation: btn-gray-flash 0.24s ease;
+    }
+
+    @keyframes btn-gray-flash {
+      0%,
+      100% {
+        background-color: var(--black);
+      }
+
+      45% {
+        background-color: #5a5a5a;
+      }
     }
 
     .piano-dock {
@@ -905,8 +1628,17 @@
       border-right: none;
     }
 
+    .piano-key-white.is-out-of-range {
+      background-color: #e6e6e6;
+      color: #666666;
+    }
+
     .piano-key-white.is-pressed {
       background-color: #dcdcdc;
+    }
+
+    .piano-key-white.is-out-of-range.is-pressed {
+      background-color: #cfcfcf;
     }
 
     .piano-key-white .key-label {
@@ -935,8 +1667,17 @@
       cursor: pointer;
     }
 
+    .piano-key-black.is-out-of-range {
+      background-color: #2f2f2f;
+      color: rgba(255, 255, 255, 0.58);
+    }
+
     .piano-key-black.is-pressed {
       background-color: #3a3a3a;
+    }
+
+    .piano-key-black.is-out-of-range.is-pressed {
+      background-color: #4a4a4a;
     }
 
     .piano-key-black .key-label {
@@ -1064,7 +1805,7 @@
 
       <div class="topbar-menu-wrap" id="topbar-menu" role="menu" aria-label="Menú principal">
         <div class="topbar-menu">
-          <button type="button" class="topbar-menu-item" role="menuitem">Configuración</button>
+          <button type="button" class="topbar-menu-item" id="menu-open-config" role="menuitem">Configuración</button>
           <button type="button" class="topbar-menu-item" role="menuitem">Acerca</button>
         </div>
       </div>
@@ -1208,22 +1949,29 @@
       </section>
 
       <!-- VISTA: TECLADO -->
-      <section class="view view-piano" data-view="piano" aria-label="Teclado">
+      <section class="view view-piano" id="view-piano" data-view="piano" aria-label="Teclado">
         <div class="piano-header">
           <h1 class="piano-title">Teclado</h1>
-          <button type="button" class="piano-settings-btn" id="piano-settings-btn"
-            aria-label="Configuración de sonido del teclado" aria-expanded="false" aria-controls="piano-settings-modal">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="3.5" />
-              <path
-                d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.4 7.4M16.6 16.6L18.7 18.7M18.7 5.3L16.6 7.4M7.4 16.6L5.3 18.7" />
-            </svg>
-          </button>
+          <div class="piano-header-actions">
+            <button type="button" class="piano-settings-btn piano-info-btn" id="piano-info-btn"
+              aria-label="Información de la sección Teclado" aria-expanded="false" aria-controls="piano-info-panel">
+              i
+            </button>
+            <button type="button" class="piano-settings-btn" id="piano-settings-btn"
+              aria-label="Configuración de sonido del teclado" aria-expanded="false" aria-controls="piano-settings-modal">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.5" />
+                <path
+                  d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.4 7.4M16.6 16.6L18.7 18.7M18.7 5.3L16.6 7.4M7.4 16.6L5.3 18.7" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="staff-stage">
           <div class="staff-sheet">
             <span class="piano-active-note" id="piano-active-note" aria-live="polite">—</span>
+            <span class="staff-grade-badge" id="staff-grade-badge" aria-live="polite"></span>
             <svg class="staff-svg" id="grand-staff" viewBox="0 18 360 180" role="img"
               aria-label="Partitura en llave de sol y llave de fa">
               <!-- Barras extremas de borde a borde -->
@@ -1256,9 +2004,85 @@
               <path fill="#000000"
                 d="M21.7 127.2 Q24.2 127.2 26.3 128.2 Q28.3 129.1 29.8 130.7 Q31.3 132.3 32.0 134.5 Q32.8 136.8 32.8 139.4 Q32.8 141.3 32.5 143.0 Q32.2 144.8 31.5 146.4 Q30.9 148.0 30.0 149.5 Q29.1 151.0 28.1 152.4 Q27.1 153.6 25.8 154.7 Q24.6 155.8 23.2 156.8 Q21.9 157.7 20.5 158.5 Q19.1 159.3 17.8 159.8 Q16.5 160.4 15.5 160.7 Q14.4 161.0 13.7 161.0 Q13.1 161.0 13.1 160.5 Q13.1 160.3 13.3 160.1 Q13.6 160.0 13.9 159.8 Q17.5 158.3 20.3 156.0 Q23.2 153.6 25.1 150.5 Q26.4 148.2 27.2 145.6 Q27.9 143.0 27.9 140.0 Q27.9 137.9 27.4 136.0 Q26.9 134.1 26.0 132.6 Q25.0 131.2 23.6 130.3 Q22.2 129.5 20.4 129.5 Q19.5 129.5 18.6 129.8 Q17.7 130.0 17.0 130.6 Q16.2 131.1 15.7 131.9 Q15.2 132.7 15.2 133.7 Q15.6 133.5 16.2 133.4 Q16.7 133.3 17.5 133.3 Q18.4 133.3 19.1 133.6 Q19.9 133.9 20.5 134.5 Q21.1 135.0 21.4 135.9 Q21.7 136.7 21.7 137.8 Q21.7 140.0 20.4 141.2 Q19.1 142.4 16.9 142.4 Q15.8 142.4 14.9 142.1 Q13.9 141.7 13.2 141.0 Q12.5 140.3 12.1 139.2 Q11.6 138.0 11.6 136.6 Q11.6 134.7 12.4 133.0 Q13.1 131.3 14.5 130.0 Q15.8 128.7 17.7 128.0 Q19.5 127.2 21.7 127.2 Z M35.1 133.0 Q35.1 133.9 35.7 134.5 Q36.3 135.1 37.2 135.1 Q38.1 135.1 38.8 134.5 Q39.4 133.9 39.4 133.0 Q39.4 132.1 38.8 131.5 Q38.1 130.9 37.2 130.9 Q36.3 130.9 35.7 131.5 Q35.1 132.1 35.1 133.0 Z M35.1 143.0 Q35.1 143.9 35.7 144.5 Q36.3 145.1 37.2 145.1 Q38.1 145.1 38.8 144.5 Q39.4 143.9 39.4 143.0 Q39.4 142.1 38.8 141.5 Q38.1 140.9 37.2 140.9 Q36.3 140.9 35.7 141.5 Q35.1 142.1 35.1 143.0 Z" />
 
-              <!-- Capa dinámica para nota tocada -->
-              <g id="staff-note-layer"></g>
+              <!-- Capa dinámica: nota objetivo y trazo de voz separados -->
+              <g id="staff-target-layer"></g>
+              <g id="staff-pitch-layer"></g>
             </svg>
+          </div>
+
+          <div class="piano-info-panel" id="piano-info-panel" role="region" aria-label="Instrucciones de la sección Teclado">
+            <h2 class="piano-info-title">Instrucciones</h2>
+            <p>
+              Toca una nota en el teclado y luego mantén presionado el botón de micrófono para cantarla. Puedes
+              presionarlo cuantas veces quieras para repetir la misma nota.
+            </p>
+            <p>
+              En Configuración
+              <span class="inline-gear-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="3.5" />
+                  <path
+                    d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.4 7.4M16.6 16.6L18.7 18.7M18.7 5.3L16.6 7.4M7.4 16.6L5.3 18.7" />
+                </svg>
+              </span>
+              puedes activar o desactivar la grabación automática: dispondrás de 3 segundos para grabar apenas sueltes la tecla.
+            </p>
+            <p>
+              El botón <strong>«NOTA AL AZAR»</strong> reproduce una nota aleatoria dentro de tu rango vocal
+              configurado y te da 3 segundos para grabar.
+            </p>
+            <button type="button" class="piano-info-start-btn" id="piano-info-start-btn">Comenzar</button>
+          </div>
+
+          <div class="mic-bar" id="mic-bar">
+            <div class="mic-btn-wrap">
+              <button type="button" class="random-note-btn" id="random-note-btn" aria-label="Nota al azar">
+                <span>NOTA</span>
+                <span>AL</span>
+                <span>AZAR</span>
+              </button>
+              <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
+                <polygon class="mic-progress-track"
+                  points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
+              </svg>
+            </div>
+
+            <div class="mic-center-slot">
+              <div class="rec-progress-bar" id="rec-progress-bar" aria-live="polite">
+                <div class="rec-progress-fill" id="rec-progress-fill"></div>
+                <span class="rec-progress-label" id="rec-progress-label">Grabando 0.0</span>
+              </div>
+              <div class="pitch-feedback" id="pitch-feedback" aria-live="polite"></div>
+            </div>
+
+            <div class="mic-btn-wrap">
+              <button type="button" class="mic-btn" id="mic-btn"
+                aria-label="Mantén presionado para grabar tu voz hasta 5 segundos">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <!-- Cabezal vintage rectangular biselado con nervio central y ranuras -->
+                  <polygon points="8.5,2 15.5,2 17.5,4 17.5,14 15.5,16 8.5,16 6.5,14 6.5,4" />
+                  <line x1="12" y1="2" x2="12" y2="16" />
+                  <line x1="6.5" y1="5" x2="10" y2="5" />
+                  <line x1="14" y1="5" x2="17.5" y2="5" />
+                  <line x1="6.5" y1="7.7" x2="10" y2="7.7" />
+                  <line x1="14" y1="7.7" x2="17.5" y2="7.7" />
+                  <line x1="6.5" y1="10.3" x2="10" y2="10.3" />
+                  <line x1="14" y1="10.3" x2="17.5" y2="10.3" />
+                  <line x1="6.5" y1="13" x2="10" y2="13" />
+                  <line x1="14" y1="13" x2="17.5" y2="13" />
+                  <!-- Horquilla lateral y pedestal -->
+                  <line x1="4.5" y1="11" x2="6.5" y2="11" />
+                  <line x1="17.5" y1="11" x2="19.5" y2="11" />
+                  <polyline points="4.5,11 4.5,16.5 8,19 16,19 19.5,16.5 19.5,11" />
+                  <line x1="12" y1="19" x2="12" y2="22" />
+                  <line x1="8" y1="22" x2="16" y2="22" />
+                </svg>
+              </button>
+              <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
+                <polygon class="mic-progress-track"
+                  points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -1289,13 +2113,13 @@
           </div>
         </div>
 
-        <!-- Popup configuración de sonido del teclado -->
+        <!-- Popup configuración de la sección Teclado -->
         <div class="piano-modal-backdrop" id="piano-settings-modal" role="dialog" aria-modal="true"
           aria-labelledby="piano-modal-title">
           <div class="piano-modal-frame">
             <div class="piano-modal">
               <div class="piano-modal-head">
-                <h2 class="piano-modal-title" id="piano-modal-title">Sonido del Teclado</h2>
+                <h2 class="piano-modal-title" id="piano-modal-title">Configuración</h2>
                 <button type="button" class="piano-modal-close" id="piano-modal-close" aria-label="Cerrar">×</button>
               </div>
 
@@ -1309,6 +2133,10 @@
                 </div>
               </div>
 
+              <div class="piano-test-row">
+                <button type="button" class="piano-modal-btn" id="piano-test-sound">Probar</button>
+              </div>
+
               <div class="piano-setting-group">
                 <label class="piano-setting-label" for="piano-vol-slider">
                   <span>Volumen</span>
@@ -1317,8 +2145,12 @@
                 <input type="range" class="piano-slider" id="piano-vol-slider" min="10" max="100" step="5" value="80" />
               </div>
 
+              <label class="piano-check-row" for="piano-autorec-check">
+                <input type="checkbox" class="piano-checkbox" id="piano-autorec-check" />
+                <span>Comenzar a grabar al soltar la tecla</span>
+              </label>
+
               <div class="piano-modal-actions">
-                <button type="button" class="piano-modal-btn" id="piano-test-sound">Probar</button>
                 <button type="button" class="piano-modal-btn piano-modal-btn--primary"
                   id="piano-modal-done">Listo</button>
               </div>
@@ -1330,6 +2162,120 @@
       <!-- VISTA: ESTADÍSTICA -->
       <section class="view view-estadisticas" data-view="estadisticas" aria-label="Estadística">
         <p class="empty-state-label">Estadística</p>
+      </section>
+
+      <!-- VISTA: CONFIGURACIÓN (DESDE MENÚ SUPERIOR) -->
+      <section class="view view-config" data-view="config" aria-label="Configuración">
+        <div class="config-header">
+          <h1 class="config-title">Configuración</h1>
+          <span class="config-save-badge" id="config-save-badge" aria-live="polite">Guardado</span>
+        </div>
+
+        <div class="config-body">
+          <div class="config-section-head">
+            <h2 class="config-section-title">Rango Vocal</h2>
+            <span class="config-range-summary" id="vocal-range-summary">Do3 — Do5</span>
+          </div>
+
+          <p class="config-desc">
+            Define las notas entre las que la aplicación adaptará los ejercicios, escalas cantadas y las notas al azar.
+          </p>
+
+          <div>
+            <p class="config-sublabel">Preset de voz</p>
+            <div class="preset-grid" id="vocal-preset-grid">
+              <button type="button" class="preset-btn" data-preset="bajo">
+                <strong>Bajo</strong>
+                <span>Mi2 – Mi4</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="baritono">
+                <strong>Barítono</strong>
+                <span>Sol2 – Sol4</span>
+              </button>
+              <button type="button" class="preset-btn is-active" data-preset="tenor">
+                <strong>Tenor / Estándar</strong>
+                <span>Do3 – Do5</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="contralto">
+                <strong>Contralto</strong>
+                <span>Fa3 – Fa5</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="mezzosoprano">
+                <strong>Mezzosoprano</strong>
+                <span>La3 – La5</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="soprano">
+                <strong>Soprano</strong>
+                <span>Do4 – Do6</span>
+              </button>
+              <button type="button" class="preset-btn preset-btn--full" data-preset="custom">
+                <strong>Personalizado</strong>
+                <span>Ajustar límites manualmente</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="range-limit-card">
+            <div class="range-limit-top">
+              <label class="range-limit-label" for="range-low-select">Nota más grave</label>
+              <select class="range-select" id="range-low-select" aria-label="Nota más grave"></select>
+            </div>
+            <div class="range-limit-actions">
+              <button type="button" class="range-action-btn" id="range-detect-low">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" />
+                  <path d="M5 11v2a7 7 0 0 0 14 0v-2" />
+                  <line x1="12" y1="20" x2="12" y2="22" />
+                </svg>
+                <span>Detectar</span>
+              </button>
+              <button type="button" class="range-action-btn" id="range-listen-low">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" />
+                  <path d="M17.5 8.5a5 5 0 0 1 0 7" />
+                </svg>
+                <span>Escuchar</span>
+              </button>
+            </div>
+            <div class="range-detect-status" id="range-detect-low-status" aria-live="polite">
+              <div class="range-detect-fill" id="range-detect-low-fill"></div>
+              <span class="range-detect-text" id="range-detect-low-text"></span>
+            </div>
+          </div>
+
+          <div class="range-limit-card">
+            <div class="range-limit-top">
+              <label class="range-limit-label" for="range-high-select">Nota más aguda</label>
+              <select class="range-select" id="range-high-select" aria-label="Nota más aguda"></select>
+            </div>
+            <div class="range-limit-actions">
+              <button type="button" class="range-action-btn" id="range-detect-high">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" />
+                  <path d="M5 11v2a7 7 0 0 0 14 0v-2" />
+                  <line x1="12" y1="20" x2="12" y2="22" />
+                </svg>
+                <span>Detectar</span>
+              </button>
+              <button type="button" class="range-action-btn" id="range-listen-high">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" />
+                  <path d="M17.5 8.5a5 5 0 0 1 0 7" />
+                </svg>
+                <span>Escuchar</span>
+              </button>
+            </div>
+            <div class="range-detect-status" id="range-detect-high-status" aria-live="polite">
+              <div class="range-detect-fill" id="range-detect-high-fill"></div>
+              <span class="range-detect-text" id="range-detect-high-text"></span>
+            </div>
+          </div>
+
+          <p class="config-footnote">
+            Se mantiene al menos una octava entre la nota más grave y la más aguda. «Detectar» mide la nota predominante
+            durante 2,5 s como referencia (requiere micrófono). Los cambios se guardan automáticamente.
+          </p>
+        </div>
       </section>
     </main>
 
@@ -1381,6 +2327,7 @@
       /* ==================== MENÚ SUPERIOR ==================== */
       const menuBtn = document.getElementById("menu-toggle");
       const menuWrap = document.getElementById("topbar-menu");
+      const menuOpenConfigBtn = document.getElementById("menu-open-config");
 
       function closeMenu() {
         menuWrap.classList.remove("is-open");
@@ -1394,7 +2341,12 @@
       });
 
       menuWrap.querySelectorAll(".topbar-menu-item").forEach((item) => {
-        item.addEventListener("click", closeMenu);
+        item.addEventListener("click", () => {
+          closeMenu();
+          if (item === menuOpenConfigBtn) {
+            setActiveTab("config");
+          }
+        });
       });
 
       document.addEventListener("click", (e) => {
@@ -1415,6 +2367,7 @@
       function setActiveTab(tabName) {
         closeMenu();
         const wasInicio = document.querySelector('.view[data-view="inicio"]').classList.contains("is-active");
+        const wasPiano = document.querySelector('.view[data-view="piano"]').classList.contains("is-active");
         navButtons.forEach((btn) => {
           const active = btn.dataset.tab === tabName;
           btn.classList.toggle("is-active", active);
@@ -1429,12 +2382,22 @@
           view.classList.toggle("is-active", view.dataset.view === tabName);
         });
 
+        if (tabName !== "config") {
+          stopRangeDetection();
+        }
         if (tabName === "inicio") {
+          cancelRandomFlow();
+          finishMicRecording(true);
           stopActiveVoice();
           openCoverWithShine(wasInicio);
         } else if (tabName === "piano") {
           layoutPiano(true);
+          if (!wasPiano) {
+            setPianoInfoOpen(true);
+          }
         } else {
+          cancelRandomFlow();
+          finishMicRecording(true);
           stopActiveVoice();
         }
       }
@@ -1654,7 +2617,15 @@
       const pianoRangeLabel = document.getElementById("piano-range-label");
       const pianoRangeThumb = document.getElementById("piano-range-thumb");
       const pianoActiveNoteEl = document.getElementById("piano-active-note");
-      const staffNoteLayer = document.getElementById("staff-note-layer");
+      const staffGradeBadgeEl = document.getElementById("staff-grade-badge");
+      const staffTargetLayer = document.getElementById("staff-target-layer");
+      const staffPitchLayer = document.getElementById("staff-pitch-layer");
+      const pitchFeedbackEl = document.getElementById("pitch-feedback");
+      const randomNoteBtn = document.getElementById("random-note-btn");
+      const pianoViewEl = document.getElementById("view-piano");
+      const pianoInfoBtn = document.getElementById("piano-info-btn");
+      const pianoInfoStartBtn = document.getElementById("piano-info-start-btn");
+      let currentTargetNote = null;
       const pianoSettingsBtn = document.getElementById("piano-settings-btn");
       const pianoSettingsModal = document.getElementById("piano-settings-modal");
       const pianoModalClose = document.getElementById("piano-modal-close");
@@ -1663,13 +2634,32 @@
       const pianoTimbreBtns = document.querySelectorAll(".piano-timbre-btn[data-timbre]");
       const pianoVolSlider = document.getElementById("piano-vol-slider");
       const pianoVolValue = document.getElementById("piano-vol-value");
+      const pianoAutoRecCheck = document.getElementById("piano-autorec-check");
 
       const pianoSoundConfig = {
         timbre: "piano",
         volume: 0.8,
+        autoRecordOnRelease: false,
       };
 
+      function setPianoInfoOpen(open) {
+        if (open) {
+          cancelRandomFlow();
+          finishMicRecording(true);
+          stopActiveVoice();
+          setPianoModalOpen(false);
+        }
+        pianoViewEl.classList.toggle("is-info-open", open);
+        pianoInfoBtn.setAttribute("aria-expanded", String(open));
+      }
+
+      pianoInfoBtn.addEventListener("click", () => {
+        setPianoInfoOpen(!pianoViewEl.classList.contains("is-info-open"));
+      });
+      pianoInfoStartBtn.addEventListener("click", () => setPianoInfoOpen(false));
+
       function setPianoModalOpen(open) {
+        if (open) setPianoInfoOpen(false);
         if (!open) clearTestSequence();
         pianoSettingsModal.classList.toggle("is-open", open);
         pianoSettingsBtn.setAttribute("aria-expanded", String(open));
@@ -1701,6 +2691,10 @@
         pianoVolValue.textContent = `${pianoVolSlider.value}%`;
       });
 
+      pianoAutoRecCheck.addEventListener("change", () => {
+        pianoSoundConfig.autoRecordOnRelease = pianoAutoRecCheck.checked;
+      });
+
       let testTimers = [];
       const TEST_NOTES = [55, 59, 62, 67]; // G3, B3, D4, G4
 
@@ -1711,6 +2705,9 @@
       }
 
       pianoTestSoundBtn.addEventListener("click", () => {
+        pianoTestSoundBtn.classList.remove("is-flashing");
+        void pianoTestSoundBtn.offsetWidth;
+        pianoTestSoundBtn.classList.add("is-flashing");
         clearTestSequence();
         const stepMs = 520;
 
@@ -1898,9 +2895,20 @@
         return createPianoVoice(midi, 1);
       }
 
+      function clearPitchFeedback() {
+        pitchFeedbackEl.innerHTML = "";
+        pitchFeedbackEl.classList.remove("is-visible");
+        staffGradeBadgeEl.textContent = "";
+        staffGradeBadgeEl.className = "staff-grade-badge";
+        staffGradeBadgeEl.style.backgroundColor = "";
+      }
+
       function renderNoteOnStaff(noteObj) {
         const SVG_NS = "http://www.w3.org/2000/svg";
-        staffNoteLayer.innerHTML = "";
+        staffTargetLayer.innerHTML = "";
+        staffPitchLayer.innerHTML = "";
+        clearPitchFeedback();
+        currentTargetNote = noteObj;
 
         const stepPx = 5;
         const noteX = 72;
@@ -1915,8 +2923,19 @@
         function addSvgEl(tag, attrs) {
           const el = document.createElementNS(SVG_NS, tag);
           Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
-          staffNoteLayer.appendChild(el);
+          staffTargetLayer.appendChild(el);
         }
+
+        // Línea guía punteada hacia la derecha a la altura exacta de la nota objetivo
+        addSvgEl("line", {
+          x1: noteX + 12,
+          y1: noteY,
+          x2: 354,
+          y2: noteY,
+          stroke: "rgba(0, 0, 0, 0.34)",
+          "stroke-width": "1",
+          "stroke-dasharray": "3 3",
+        });
 
         // Líneas adicionales cuando la nota sale del pentagrama
         if (isTreble) {
@@ -2092,6 +3111,7 @@
       let pianoStartX = 0;
       let pianoStartScroll = 0;
       let pianoDragged = false;
+      let pianoKeyTriggered = false;
       let pianoPressedEl = null;
 
       function clearPressedKey() {
@@ -2105,21 +3125,37 @@
         const midi = Number(el.dataset.midi);
         const noteObj = noteByMidi.get(midi);
         if (!noteObj) return;
+        cancelRandomFlow();
+        finishMicRecording(true);
         startPianoVoice(midi);
         renderNoteOnStaff(noteObj);
       }
 
+      async function triggerAutoRecordOnRelease() {
+        try {
+          await ensureMicInput();
+        } catch (_) {
+          showRecBarMessage("Permiso de micrófono requerido", 2200);
+          return;
+        }
+        if (pianoViewEl.classList.contains("is-info-open")) return;
+        launchRecordingCapture(RANDOM_REC_MS, false);
+      }
+
       pianoViewport.addEventListener("pointerdown", (e) => {
+        if (pianoViewEl.classList.contains("is-info-open")) return;
         if (e.button !== 0 && e.pointerType === "mouse") return;
         const keyEl = e.target.closest("[data-midi]");
         pianoPointerId = e.pointerId;
         pianoStartX = e.clientX;
         pianoStartScroll = pianoViewport.scrollLeft;
         pianoDragged = false;
+        pianoKeyTriggered = false;
         clearPressedKey();
         if (keyEl) {
           pianoPressedEl = keyEl;
           pianoPressedEl.classList.add("is-pressed");
+          pianoKeyTriggered = true;
           triggerPianoKey(keyEl);
         }
         if (e.pointerType === "mouse") {
@@ -2132,6 +3168,7 @@
         const dx = e.clientX - pianoStartX;
         if (Math.abs(dx) > 7) {
           pianoDragged = true;
+          pianoKeyTriggered = false;
           clearPressedKey();
           stopActiveVoice();
         }
@@ -2142,19 +3179,1251 @@
 
       function endPianoPointer(e) {
         if (e.pointerId !== pianoPointerId) return;
+        const shouldAutoRecord = pianoKeyTriggered && !pianoDragged && pianoSoundConfig.autoRecordOnRelease;
         pianoPointerId = null;
         pianoDragged = false;
+        pianoKeyTriggered = false;
         clearPressedKey();
         stopActiveVoice();
+        if (shouldAutoRecord) {
+          triggerAutoRecordOnRelease();
+        }
       }
 
       pianoViewport.addEventListener("pointerup", endPianoPointer);
       pianoViewport.addEventListener("pointercancel", () => {
         pianoPointerId = null;
         pianoDragged = false;
+        pianoKeyTriggered = false;
         clearPressedKey();
         stopActiveVoice();
       });
+
+      /* ==================== GRABACIÓN DE VOZ + PITCH TRACK (MÁX 5S) ==================== */
+      const micBar = document.getElementById("mic-bar");
+      const micBtn = document.getElementById("mic-btn");
+      const recProgressBar = document.getElementById("rec-progress-bar");
+      const recProgressFill = document.getElementById("rec-progress-fill");
+      const recProgressLabel = document.getElementById("rec-progress-label");
+      const MIC_START_DELAY_MS = 150;
+      const MIC_MAX_MS = 5000;
+      const RANDOM_REC_MS = 3000;
+      const MIC_HOP_MS = 20;
+
+      const SEMI_TO_DIATONIC = [0, 0.5, 1, 1.5, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6];
+
+      let micStream = null;
+      let micSource = null;
+      let micAnalyser = null;
+      let micBuffer = null;
+      let micHolding = false;
+      let micRecording = false;
+      let micActiveMaxMs = MIC_MAX_MS;
+      let micHasTargetAtStart = false;
+      let micStartTime = 0;
+      let micDelayTimer = null;
+      let micSampleTimer = null;
+      let micRafId = null;
+      let micHideTimer = null;
+      let randomFlowTimers = [];
+      let randomFlowActive = false;
+      let micLevelSmooth = 0;
+      let recordedFrames = [];
+
+      function cancelRandomFlow() {
+        randomFlowTimers.forEach((id) => window.clearTimeout(id));
+        randomFlowTimers = [];
+        randomFlowActive = false;
+        randomNoteBtn.classList.remove("is-running");
+      }
+
+      function showRecBarMessage(text, durationMs = 1800) {
+        if (micHideTimer) window.clearTimeout(micHideTimer);
+        clearPitchFeedback();
+        recProgressBar.classList.remove("is-warning");
+        recProgressBar.classList.add("is-visible");
+        recProgressFill.style.width = "0%";
+        recProgressLabel.textContent = text;
+        if (durationMs > 0) {
+          micHideTimer = window.setTimeout(() => {
+            recProgressBar.classList.remove("is-visible");
+            micHideTimer = null;
+          }, durationMs);
+        }
+      }
+
+      async function ensureMicInput() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("NO_MEDIA_DEVICES");
+        }
+        const ctx = ensureAudioContext();
+        if (!ctx) throw new Error("NO_AUDIO_CTX");
+
+        if (!micStream || micStream.getAudioTracks().every((t) => t.readyState === "ended")) {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              channelCount: 1,
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+            },
+          });
+          micSource = ctx.createMediaStreamSource(micStream);
+          micAnalyser = ctx.createAnalyser();
+          micAnalyser.fftSize = 2048;
+          micAnalyser.smoothingTimeConstant = 0;
+          micSource.connect(micAnalyser);
+          micBuffer = new Float32Array(micAnalyser.fftSize);
+        }
+        return ctx;
+      }
+
+      // Detector de frecuencia fundamental (YIN simplificado, ventana 2048, 65–1000 Hz, umbral 0.18)
+      function detectPitchYIN(buf, sampleRate) {
+        const size = buf.length;
+        const half = 1024;
+
+        let rms = 0;
+        for (let i = 0; i < size; i++) rms += buf[i] * buf[i];
+        rms = Math.sqrt(rms / size);
+        if (rms < 0.01) return null;
+
+        const minTau = Math.max(2, Math.floor(sampleRate / 1000));
+        const maxTau = Math.min(1023, Math.floor(sampleRate / 65));
+        const diff = new Float32Array(maxTau + 1);
+        const cmnd = new Float32Array(maxTau + 1);
+
+        for (let tau = 1; tau <= maxTau; tau++) {
+          let sum = 0;
+          for (let j = 0; j < half; j++) {
+            const d = buf[j] - buf[j + tau];
+            sum += d * d;
+          }
+          diff[tau] = sum;
+        }
+
+        cmnd[0] = 1;
+        let runningSum = 0;
+        for (let tau = 1; tau <= maxTau; tau++) {
+          runningSum += diff[tau];
+          cmnd[tau] = runningSum > 0 ? (diff[tau] * tau) / runningSum : 1;
+        }
+
+        let bestTau = -1;
+        for (let tau = minTau; tau <= maxTau; tau++) {
+          if (cmnd[tau] < 0.18) {
+            while (tau + 1 <= maxTau && cmnd[tau + 1] < cmnd[tau]) tau++;
+            bestTau = tau;
+            break;
+          }
+        }
+
+        if (bestTau === -1) return null;
+        const freq = sampleRate / bestTau;
+        return freq >= 65 && freq <= 1000 ? freq : null;
+      }
+
+      /* ==================== MOTOR DE ANÁLISIS DE AFINACIÓN (PASOS 2–9) ==================== */
+      const GRADE_STYLE = {
+        admirable: { icon: "✓✓✓", color: "#9ef58e", lightText: false },
+        bueno: { icon: "✓✓", color: "#56db6c", lightText: false },
+        aceptable: { icon: "✓", color: "#38b856", lightText: false },
+        casi: { icon: "≈", color: "#d97706", lightText: false },
+        malo: { icon: "✕", color: "#dc2626", lightText: true },
+      };
+
+      function calcMedian(arr) {
+        if (!arr.length) return 0;
+        const s = arr.slice().sort((a, b) => a - b);
+        const mid = s.length >> 1;
+        return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+      }
+
+      function calcStdDev(arr) {
+        if (arr.length < 2) return 0;
+        const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+        const variance = arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length;
+        return Math.sqrt(variance);
+      }
+
+      function midiToNoteLabel(midiRounded) {
+        const pitchName = NOTE_NAMES[((midiRounded % 12) + 12) % 12];
+        const octave = Math.floor(midiRounded / 12) - 1;
+        return `${pitchName}${octave}`;
+      }
+
+      function analyzeNotePitch(framesMidi, targetMidi) {
+        const voicedMidis = framesMidi.filter((m) => m !== null);
+        const totalVoiced = voicedMidis.length;
+        const rawCents = framesMidi.map((m) => (m === null ? null : Math.round((m - targetMidi) * 100)));
+
+        if (totalVoiced < 2) {
+          return {
+            totalVoiced,
+            voiceType: "sin-analisis",
+            vibratoHz: null,
+            glissando: false,
+            tonalCenterLabel: "",
+            sungNote: null,
+            zonePcts: { admirable: 0, bueno: 0, aceptable: 0, regular: 0, fallido: 0 },
+            grade: "malo",
+            rawCents,
+            rectifiedCents: rawCents.slice(),
+            peaks: [],
+            vibratoPeriods: [],
+          };
+        }
+
+        const medianMidi = calcMedian(voicedMidis);
+        const centered = framesMidi.map((m) => (m === null ? null : Math.round((m - medianMidi) * 100)));
+        const centeredVoiced = centered.filter((v) => v !== null);
+
+        // Paso 4: Forma de la voz (vibrato, inestabilidad y glissando)
+        let voiceType = "sin-analisis";
+        let vibratoHz = null;
+        let glissando = false;
+        let allPeaks = [];
+        let vibratoRun = null;
+        let vibratoPeriods = [];
+
+        if (totalVoiced >= 18) {
+          const sd = calcStdDev(centeredVoiced);
+
+          // Suavizado ventana 3 (solo para glissando)
+          const smoothed = centered.map((val, i) => {
+            if (val === null) return null;
+            const win = [];
+            for (let k = Math.max(0, i - 1); k <= Math.min(centered.length - 1, i + 1); k++) {
+              if (centered[k] !== null) win.push(centered[k]);
+            }
+            return calcMedian(win);
+          });
+
+          // Segmentos continuos en centered
+          const segs = [];
+          let sStart = -1;
+          for (let i = 0; i <= centered.length; i++) {
+            if (i < centered.length && centered[i] !== null) {
+              if (sStart === -1) sStart = i;
+            } else if (sStart !== -1) {
+              segs.push([sStart, i - 1]);
+              sStart = -1;
+            }
+          }
+
+          let bestCand = null;
+          segs.forEach(([start, end]) => {
+            // Detectar picos locales dentro del segmento
+            const segPeaks = [];
+            for (let i = start + 1; i < end; i++) {
+              const v = centered[i];
+              const prev = centered[i - 1];
+              const next = centered[i + 1];
+              const isMax = v >= prev && v >= next && (v > prev || v > next);
+              const isMin = v <= prev && v <= next && (v < prev || v < next);
+              if (!isMax && !isMin) continue;
+
+              const wStart = Math.max(start, i - 2);
+              const wEnd = Math.min(end, i + 2);
+              let wMin = Infinity;
+              let wMax = -Infinity;
+              for (let k = wStart; k <= wEnd; k++) {
+                if (centered[k] < wMin) wMin = centered[k];
+                if (centered[k] > wMax) wMax = centered[k];
+              }
+              const prom = isMax ? v - wMin : wMax - v;
+              if (prom >= 20 || Math.abs(v) >= 20) {
+                const pk = { idx: i, val: v, type: isMax ? "max" : "min" };
+                const last = segPeaks[segPeaks.length - 1];
+                if (last && last.type === pk.type) {
+                  if ((pk.type === "max" && pk.val > last.val) || (pk.type === "min" && pk.val < last.val)) {
+                    segPeaks[segPeaks.length - 1] = pk;
+                  }
+                } else {
+                  segPeaks.push(pk);
+                }
+              }
+            }
+
+            allPeaks = allPeaks.concat(segPeaks);
+
+            // Corridas alternadas con separación >= 50 cents
+            const runs = [];
+            let curRun = [];
+            segPeaks.forEach((pk) => {
+              if (!curRun.length) {
+                curRun = [pk];
+              } else {
+                const prevPk = curRun[curRun.length - 1];
+                if (Math.abs(pk.val - prevPk.val) >= 50) {
+                  curRun.push(pk);
+                } else {
+                  runs.push(curRun);
+                  curRun = [pk];
+                }
+              }
+            });
+            if (curRun.length) runs.push(curRun);
+
+            // Evaluar candidatas a vibrato (>= 7 picos)
+            runs.forEach((run) => {
+              if (run.length < 7) return;
+              const periods = [];
+              for (let j = 0; j + 2 < run.length; j++) {
+                periods.push(run[j + 2].idx - run[j].idx);
+              }
+              const meanP = periods.reduce((a, b) => a + b, 0) / periods.length;
+              if (meanP <= 0) return;
+              const cv = calcStdDev(periods) / meanP;
+              const hz = 1 / (meanP * 0.02);
+              if (hz >= 4 && hz <= 8 && cv <= 0.35) {
+                if (
+                  !bestCand ||
+                  periods.length > bestCand.periods.length ||
+                  (periods.length === bestCand.periods.length && cv < bestCand.cv)
+                ) {
+                  bestCand = { run, periods, hz, cv };
+                }
+              }
+            });
+          });
+
+          if (bestCand) {
+            voiceType = "vibrato";
+            vibratoHz = bestCand.hz;
+            vibratoRun = bestCand.run;
+            vibratoPeriods = bestCand.periods;
+          } else if (allPeaks.length >= 2 && sd >= 20) {
+            voiceType = "inestable";
+          } else {
+            voiceType = "plana";
+          }
+
+          // Glissando (independiente, usando smoothed)
+          if (totalVoiced >= 20) {
+            let firstV = -1;
+            let lastV = -1;
+            for (let i = 0; i < smoothed.length; i++) {
+              if (smoothed[i] !== null) {
+                if (firstV === -1) firstV = i;
+                lastV = i;
+              }
+            }
+            if (firstV !== -1 && lastV !== -1) {
+              let stableStart = lastV + 1;
+              for (let i = lastV; i >= firstV; i--) {
+                if (smoothed[i] !== null && Math.abs(smoothed[i]) <= 30) {
+                  stableStart = i;
+                } else {
+                  break;
+                }
+              }
+              const stableLen = lastV - stableStart + 1;
+              if (stableLen >= 9 && stableStart > firstV && Math.abs(smoothed[firstV]) >= 60) {
+                let hasSilence = false;
+                for (let i = firstV; i <= stableStart; i++) {
+                  if (smoothed[i] === null) {
+                    hasSilence = true;
+                    break;
+                  }
+                }
+                if (!hasSilence) {
+                  const totalSteps = stableStart - firstV;
+                  let okSteps = 0;
+                  for (let k = firstV; k < stableStart; k++) {
+                    if (Math.abs(smoothed[k + 1]) <= Math.abs(smoothed[k]) + 15) {
+                      okSteps++;
+                    }
+                  }
+                  const netProgress = Math.abs(smoothed[firstV]) - Math.abs(smoothed[stableStart]);
+                  if (okSteps / totalSteps >= 0.65 && netProgress >= 30) {
+                    glissando = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Paso 5: Rectificación del vibrato (siempre activa cuando voiceType === "vibrato")
+        const rectifiedCents = rawCents.slice();
+        if (voiceType === "vibrato" && vibratoRun) {
+          const accSum = new Float64Array(rawCents.length);
+          const accCnt = new Uint16Array(rawCents.length);
+
+          function interpCents(aIdx, bIdx, phase) {
+            const pos = aIdx + (bIdx - aIdx) * phase;
+            const i0 = Math.floor(pos);
+            const i1 = Math.min(bIdx, Math.ceil(pos));
+            const frac = pos - i0;
+            return rawCents[i0] + (rawCents[i1] - rawCents[i0]) * frac;
+          }
+
+          for (let k = 0; k + 2 < vibratoRun.length; k += 2) {
+            const p0 = vibratoRun[k].idx;
+            const p1 = vibratoRun[k + 1].idx;
+            const p2 = vibratoRun[k + 2].idx;
+
+            let valid = true;
+            for (let i = p0; i <= p2; i++) {
+              if (rawCents[i] === null) {
+                valid = false;
+                break;
+              }
+            }
+            if (!valid) continue;
+
+            const len1 = p1 - p0;
+            const len2 = p2 - p1;
+            const steps = Math.max(len1, len2);
+            if (steps <= 0) continue;
+
+            const avgCycle = new Float64Array(steps + 1);
+            for (let s = 0; s <= steps; s++) {
+              const phase = s / steps;
+              avgCycle[s] = 0.5 * (interpCents(p0, p1, phase) + interpCents(p1, p2, phase));
+            }
+
+            function sampleAvg(phase) {
+              const pos = phase * steps;
+              const s0 = Math.floor(pos);
+              const s1 = Math.min(steps, Math.ceil(pos));
+              return avgCycle[s0] + (avgCycle[s1] - avgCycle[s0]) * (pos - s0);
+            }
+
+            for (let f = p0; f <= p1; f++) {
+              accSum[f] += sampleAvg((f - p0) / len1);
+              accCnt[f]++;
+            }
+            for (let f = p1 + 1; f <= p2; f++) {
+              accSum[f] += sampleAvg((f - p1) / len2);
+              accCnt[f]++;
+            }
+          }
+
+          for (let f = 0; f < rectifiedCents.length; f++) {
+            if (accCnt[f] > 0) {
+              rectifiedCents[f] = Math.round(accSum[f] / accCnt[f]);
+            }
+          }
+        }
+
+        // Paso 6: Clasificación de cada frame sobre la curva final (rectificada si hubo vibrato)
+        const finalVoiced = rectifiedCents.filter((c) => c !== null);
+        const absFinal = finalVoiced.map((c) => Math.abs(c));
+        let cntAdm = 0;
+        let cntBue = 0;
+        let cntAce = 0;
+        let cntReg = 0;
+        let cntFal = 0;
+        absFinal.forEach((a) => {
+          if (a <= 15) cntAdm++;
+          else if (a <= 20) cntBue++;
+          else if (a <= 40) cntAce++;
+          else if (a <= 80) cntReg++;
+          else cntFal++;
+        });
+
+        const zonePcts = {
+          admirable: Math.round((cntAdm / totalVoiced) * 100),
+          bueno: Math.round((cntBue / totalVoiced) * 100),
+          aceptable: Math.round((cntAce / totalVoiced) * 100),
+          regular: Math.round((cntReg / totalVoiced) * 100),
+          fallido: Math.round((cntFal / totalVoiced) * 100),
+        };
+
+        // Paso 7: Calificación de la nota
+        const medAbs = calcMedian(absFinal);
+        const pctFail = cntFal / totalVoiced;
+        const pctAdm = cntAdm / totalVoiced;
+        const pctAcc = (cntAdm + cntBue + cntAce) / totalVoiced;
+
+        let grade = "casi";
+        if (pctFail >= 0.2) grade = "malo";
+        else if (pctAdm >= 0.85 && medAbs <= 10) grade = "admirable";
+        else if (pctAcc >= 0.85 && medAbs <= 20) grade = "bueno";
+        else if (pctAcc >= 0.85) grade = "aceptable";
+
+        // Paso 8: Centro tonal (sobre cents crudos) y excepción "Muy irregular"
+        const rawVoicedCents = rawCents.filter((c) => c !== null);
+        const medianSigned = Math.round(calcMedian(rawVoicedCents));
+
+        let isVeryIrregular = false;
+        if (voiceType !== "vibrato" && voiceType !== "sin-analisis") {
+          const pctHigh = centeredVoiced.filter((c) => c > 50).length / centeredVoiced.length;
+          const pctLow = centeredVoiced.filter((c) => c < -50).length / centeredVoiced.length;
+          if (pctHigh >= 0.3 && pctLow >= 0.3) isVeryIrregular = true;
+        }
+
+        let tonalCenterLabel;
+        let sungNote;
+        if (isVeryIrregular) {
+          tonalCenterLabel = "Muy irregular";
+          sungNote = null;
+        } else {
+          const absM = Math.abs(medianSigned);
+          const signStr = medianSigned > 0 ? `+${medianSigned}c` : `${medianSigned}c`;
+          const dir = medianSigned >= 0 ? "alto" : "bajo";
+          let desc = "Centrado";
+          if (absM <= 5) desc = "Centrado";
+          else if (absM <= 15) desc = "Casi centrado";
+          else if (absM <= 30) desc = `Leve ${dir}`;
+          else if (absM <= 50) desc = medianSigned >= 0 ? "Alto" : "Bajo";
+          else desc = `Muy ${dir}`;
+          tonalCenterLabel = `(${signStr}) ${desc}`;
+          sungNote = midiToNoteLabel(Math.round(medianMidi));
+        }
+
+        return {
+          totalVoiced,
+          voiceType,
+          vibratoHz,
+          glissando,
+          tonalCenterLabel,
+          sungNote,
+          zonePcts,
+          grade,
+          rawCents,
+          rectifiedCents,
+          peaks: allPeaks,
+          vibratoPeriods,
+        };
+      }
+
+      function renderPitchFeedbackUI(analysis, targetNoteObj) {
+        pitchFeedbackEl.innerHTML = "";
+        pitchFeedbackEl.classList.add("is-visible");
+
+        if (analysis.totalVoiced < 2) {
+          const p = document.createElement("div");
+          p.className = "pf-empty-msg";
+          p.textContent = "No se detectó voz. Inténtalo de nuevo.";
+          pitchFeedbackEl.appendChild(p);
+          return;
+        }
+
+        // Fila 1: Nota a cantar XX · Voz: Estable / Vibrato / Irregular (+ Glisando)
+        const row1 = document.createElement("div");
+        row1.className = "pf-row";
+        let voiceText = "Voz: Análisis insuficiente";
+        if (analysis.voiceType === "plana") voiceText = "Voz: Estable";
+        else if (analysis.voiceType === "vibrato") voiceText = `Voz: Vibrato (${analysis.vibratoHz.toFixed(1)} Hz)`;
+        else if (analysis.voiceType === "inestable") voiceText = "Voz: Irregular";
+        if (analysis.glissando) voiceText += " · Glisando detectado";
+        row1.innerHTML = `<span>Nota a cantar <strong>${targetNoteObj.label}</strong> · ${voiceText}</span>`;
+        pitchFeedbackEl.appendChild(row1);
+
+        // Fila 2: Centro tonal (el ícono redondo de calificación va al centro abajo del pentagrama)
+        const row2 = document.createElement("div");
+        row2.className = "pf-row";
+        const gStyle = GRADE_STYLE[analysis.grade];
+        const centerPart = analysis.sungNote
+          ? `Centro tonal ${analysis.sungNote} ${analysis.tonalCenterLabel}`
+          : `Centro tonal ${analysis.tonalCenterLabel}`;
+
+        const centerSpan = document.createElement("span");
+        centerSpan.textContent = centerPart;
+        row2.appendChild(centerSpan);
+        pitchFeedbackEl.appendChild(row2);
+
+        staffGradeBadgeEl.textContent = gStyle.icon;
+        staffGradeBadgeEl.style.backgroundColor = gStyle.color;
+        staffGradeBadgeEl.className = `staff-grade-badge is-visible ${gStyle.lightText ? "staff-grade-badge--light-text" : "staff-grade-badge--dark-text"}`;
+
+        // Fila 3: porcentajes por zona (admirable, bueno, aceptable, regular, fallido)
+        const row3 = document.createElement("div");
+        row3.className = "pf-row pf-row--zones";
+        const zonesOrder = [
+          { key: "admirable", pct: analysis.zonePcts.admirable, style: GRADE_STYLE.admirable, hideZero: true },
+          { key: "bueno", pct: analysis.zonePcts.bueno, style: GRADE_STYLE.bueno, hideZero: true },
+          { key: "aceptable", pct: analysis.zonePcts.aceptable, style: GRADE_STYLE.aceptable, hideZero: false },
+          { key: "regular", pct: analysis.zonePcts.regular, style: GRADE_STYLE.casi, hideZero: false },
+          { key: "fallido", pct: analysis.zonePcts.fallido, style: GRADE_STYLE.malo, hideZero: false },
+        ];
+        zonesOrder.forEach((z) => {
+          if (z.hideZero && z.pct === 0) return;
+          const item = document.createElement("span");
+          item.className = "pf-zone-item";
+          item.style.color = z.style.color;
+          item.innerHTML = `<span class="pf-zone-icon">${z.style.icon}</span><span>${z.pct}%</span>`;
+          row3.appendChild(item);
+        });
+        pitchFeedbackEl.appendChild(row3);
+      }
+
+      function midiToContinuousStaffY(midiFloat) {
+        const clamped = Math.max(35, Math.min(85, midiFloat));
+        const baseMidi = Math.floor(clamped);
+        const frac = clamped - baseMidi;
+
+        function diatonicAt(m) {
+          const oct = Math.floor(m / 12) - 1;
+          const semi = ((m % 12) + 12) % 12;
+          return oct * 7 + SEMI_TO_DIATONIC[semi];
+        }
+
+        const d0 = diatonicAt(baseMidi);
+        const d1 = diatonicAt(baseMidi + 1);
+        const diatonicAbs = d0 + (d1 - d0) * frac;
+        const isTreble = clamped >= 59.5;
+
+        const y = isTreble
+          ? 88 - (diatonicAbs - 30) * 5
+          : 168 - (diatonicAbs - 18) * 5;
+        return { y, isTreble };
+      }
+
+      function frameColorByDeviation(midi, targetMidi) {
+        if (targetMidi === null) return "#7a7a7a";
+        const absDiff = Math.abs(midi - targetMidi);
+        if (absDiff <= 0.4) return "#2eb84d"; // verde (<= 40 cents)
+        if (absDiff <= 0.8) return "#e09f00"; // amarillo (<= 80 cents)
+        return "#dc2626"; // rojo (> 80 cents)
+      }
+
+      function renderPitchTrackOnStaff(frames, sampleRate, targetNoteObj) {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        staffPitchLayer.innerHTML = "";
+        clearPitchFeedback();
+
+        const hadTarget = Boolean(targetNoteObj);
+        const targetMidi = hadTarget ? targetNoteObj.midi : null;
+
+        const framesMidi = frames.map((f) => {
+          const freq = detectPitchYIN(f.samples, sampleRate);
+          return freq ? 69 + 12 * Math.log2(freq / 440) : null;
+        });
+
+        const points = frames.map((f, i) => ({ t: f.t, midi: framesMidi[i] }));
+        const voiced = points.filter((p) => p.midi !== null);
+
+        if (hadTarget) {
+          const analysis = analyzeNotePitch(framesMidi, targetMidi);
+          renderPitchFeedbackUI(analysis, targetNoteObj);
+        }
+
+        if (voiced.length === 0) {
+          if (!hadTarget) {
+            pianoActiveNoteEl.textContent = "Sin voz";
+          }
+          return;
+        }
+
+        const xStart = hadTarget ? 92 : 54;
+        const xEnd = 350;
+        const spanMs = MIC_MAX_MS;
+
+        function addSvgEl(tag, attrs) {
+          const el = document.createElementNS(SVG_NS, tag);
+          Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+          staffPitchLayer.appendChild(el);
+        }
+
+        // Agrupar segmentos continuos (cortando silencios o cambios de llave)
+        const segments = [];
+        let currentSeg = [];
+        let lastClef = null;
+        let lastT = -1;
+
+        points.forEach((p) => {
+          if (p.midi === null) {
+            if (currentSeg.length) {
+              segments.push(currentSeg);
+              currentSeg = [];
+            }
+            lastClef = null;
+            return;
+          }
+          const x = xStart + (Math.min(p.t, spanMs) / spanMs) * (xEnd - xStart);
+          const { y, isTreble } = midiToContinuousStaffY(p.midi);
+          const color = frameColorByDeviation(p.midi, targetMidi);
+
+          if (
+            currentSeg.length &&
+            (lastClef !== isTreble || p.t - lastT > 60 || Math.abs(y - currentSeg[currentSeg.length - 1].y) > 28)
+          ) {
+            segments.push(currentSeg);
+            currentSeg = [];
+          }
+          currentSeg.push({ x, y, isTreble, color });
+          lastClef = isTreble;
+          lastT = p.t;
+        });
+        if (currentSeg.length) segments.push(currentSeg);
+
+        // Líneas adicionales de referencia donde el trazo sale del pentagrama
+        segments.forEach((seg) => {
+          const minX = seg[0].x - 5;
+          const maxX = seg[seg.length - 1].x + 5;
+          const ys = seg.map((pt) => pt.y);
+          const minY = Math.min(...ys);
+          const maxY = Math.max(...ys);
+          const isTreble = seg[0].isTreble;
+
+          if (isTreble) {
+            if (minY <= 40) {
+              for (let ly = 38; ly >= minY - 2; ly -= 10) {
+                addSvgEl("line", { x1: minX, y1: ly, x2: maxX, y2: ly, stroke: "rgba(0,0,0,0.4)", "stroke-width": "0.9" });
+              }
+            }
+            if (maxY >= 96) {
+              for (let ly = 98; ly <= maxY + 2; ly += 10) {
+                addSvgEl("line", { x1: minX, y1: ly, x2: maxX, y2: ly, stroke: "rgba(0,0,0,0.4)", "stroke-width": "0.9" });
+              }
+            }
+          } else if (maxY >= 176) {
+            for (let ly = 178; ly <= maxY + 2; ly += 10) {
+              addSvgEl("line", { x1: minX, y1: ly, x2: maxX, y2: ly, stroke: "rgba(0,0,0,0.4)", "stroke-width": "0.9" });
+            }
+          }
+        });
+
+        // Puntos aislados: radio 2.2; tramos seguidos: línea 2.5 coloreada por desviación cruda
+        segments.forEach((seg) => {
+          if (seg.length === 1) {
+            addSvgEl("circle", {
+              cx: seg[0].x.toFixed(1),
+              cy: seg[0].y.toFixed(1),
+              r: "2.2",
+              fill: seg[0].color,
+            });
+            return;
+          }
+          for (let i = 0; i < seg.length - 1; i++) {
+            const p0 = seg[i];
+            const p1 = seg[i + 1];
+            addSvgEl("line", {
+              x1: p0.x.toFixed(1),
+              y1: p0.y.toFixed(1),
+              x2: p1.x.toFixed(1),
+              y2: p1.y.toFixed(1),
+              stroke: p1.color,
+              "stroke-width": "2.5",
+              "stroke-linecap": "round",
+            });
+          }
+        });
+
+        // Si no había nota objetivo, mostrar la nota mediana cantada
+        if (!hadTarget) {
+          const medMidi = Math.round(calcMedian(voiced.map((p) => p.midi)));
+          pianoActiveNoteEl.textContent = midiToNoteLabel(medMidi);
+        }
+      }
+
+      function captureMicWindow() {
+        if (!micRecording || !micAnalyser || !micBuffer) return;
+        const elapsed = performance.now() - micStartTime;
+        if (elapsed > micActiveMaxMs) return;
+        micAnalyser.getFloatTimeDomainData(micBuffer);
+        recordedFrames.push({
+          t: elapsed,
+          samples: new Float32Array(micBuffer),
+        });
+      }
+
+      function updateRecBarLabel(elapsedMs) {
+        const secs = (Math.min(elapsedMs, micActiveMaxMs) / 1000).toFixed(1);
+        if (micHasTargetAtStart && currentTargetNote) {
+          recProgressLabel.textContent = `Canta ${currentTargetNote.label} · ${secs}`;
+        } else {
+          recProgressLabel.textContent = `Debes indicar qué nota cantarás · ${secs}`;
+        }
+      }
+
+      function finishMicRecording(discard = false) {
+        if (micDelayTimer) {
+          window.clearTimeout(micDelayTimer);
+          micDelayTimer = null;
+        }
+        if (micSampleTimer) {
+          window.clearInterval(micSampleTimer);
+          micSampleTimer = null;
+        }
+        if (micRafId) {
+          cancelAnimationFrame(micRafId);
+          micRafId = null;
+        }
+
+        const wasRecording = micRecording;
+        const targetAtStart = micHasTargetAtStart ? currentTargetNote : null;
+        micRecording = false;
+        micLevelSmooth = 0;
+        micBtn.style.setProperty("--mic-level", "0");
+        micBar.classList.remove("is-recording");
+        recProgressBar.classList.remove("is-visible", "is-warning");
+        recProgressFill.style.width = "0%";
+
+        if (wasRecording && !discard && recordedFrames.length > 0 && audioCtx) {
+          renderPitchTrackOnStaff(recordedFrames, audioCtx.sampleRate, targetAtStart);
+        }
+        recordedFrames = [];
+      }
+
+      function tickMicRecording(now) {
+        if (!micRecording) return;
+        const elapsed = now - micStartTime;
+        const ratio = Math.min(1, elapsed / micActiveMaxMs);
+
+        recProgressFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+        updateRecBarLabel(elapsed);
+
+        if (micAnalyser && micBuffer) {
+          micAnalyser.getFloatTimeDomainData(micBuffer);
+          let sum = 0;
+          for (let i = 0; i < micBuffer.length; i++) sum += micBuffer[i] * micBuffer[i];
+          const rms = Math.sqrt(sum / micBuffer.length);
+          const noiseFloor = 0.02;
+          const norm = Math.max(0, Math.min(1, (rms - noiseFloor) / 0.22));
+          const targetLevel = 0.05 + Math.pow(norm, 0.9) * 0.95;
+          micLevelSmooth = micLevelSmooth * 0.55 + targetLevel * 0.45;
+          micBtn.style.setProperty("--mic-level", micLevelSmooth.toFixed(3));
+        }
+
+        if (ratio >= 1) {
+          finishMicRecording(false);
+          if (randomFlowActive) cancelRandomFlow();
+          return;
+        }
+        micRafId = requestAnimationFrame(tickMicRecording);
+      }
+
+      function launchRecordingCapture(maxMs, requireHold) {
+        staffPitchLayer.innerHTML = "";
+        clearPitchFeedback();
+        micActiveMaxMs = maxMs;
+        micHasTargetAtStart = Boolean(currentTargetNote);
+        micLevelSmooth = 0.05;
+        micBtn.style.setProperty("--mic-level", "0.05");
+        micBar.classList.add("is-recording");
+        recProgressBar.classList.toggle("is-warning", !micHasTargetAtStart);
+        recProgressBar.classList.add("is-visible");
+        recProgressFill.style.width = "0%";
+        updateRecBarLabel(0);
+
+        micDelayTimer = window.setTimeout(() => {
+          micDelayTimer = null;
+          if (requireHold && !micHolding) return;
+          recordedFrames = [];
+          micRecording = true;
+          micStartTime = performance.now();
+          captureMicWindow();
+          micSampleTimer = window.setInterval(captureMicWindow, MIC_HOP_MS);
+          micRafId = requestAnimationFrame(tickMicRecording);
+        }, MIC_START_DELAY_MS);
+      }
+
+      async function beginMicHold(e) {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
+        cancelRandomFlow();
+        stopActiveVoice();
+        micHolding = true;
+        if (micHideTimer) {
+          window.clearTimeout(micHideTimer);
+          micHideTimer = null;
+        }
+        if (micDelayTimer) {
+          window.clearTimeout(micDelayTimer);
+          micDelayTimer = null;
+        }
+        if (micBtn.setPointerCapture) {
+          try { micBtn.setPointerCapture(e.pointerId); } catch (_) { }
+        }
+
+        try {
+          await ensureMicInput();
+        } catch (_) {
+          micHolding = false;
+          showRecBarMessage("Permiso de micrófono requerido", 2200);
+          return;
+        }
+
+        if (!micHolding) {
+          showRecBarMessage("Micrófono listo · Mantén presionado", 1600);
+          return;
+        }
+
+        launchRecordingCapture(MIC_MAX_MS, true);
+      }
+
+      function endMicHold() {
+        micHolding = false;
+        if (!randomFlowActive) {
+          finishMicRecording(false);
+        }
+      }
+
+      micBtn.addEventListener("pointerdown", beginMicHold);
+      micBtn.addEventListener("pointerup", endMicHold);
+      micBtn.addEventListener("pointercancel", endMicHold);
+      micBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      // Botón "Nota al azar": elige nota del rango vocal, la reproduce de inmediato y graba 3 segundos
+      randomNoteBtn.addEventListener("click", async () => {
+        cancelRandomFlow();
+        finishMicRecording(true);
+        stopActiveVoice();
+
+        randomFlowActive = true;
+        randomNoteBtn.classList.add("is-running");
+
+        try {
+          await ensureMicInput();
+        } catch (_) {
+          cancelRandomFlow();
+          showRecBarMessage("Permiso de micrófono requerido", 2200);
+          return;
+        }
+
+        if (!randomFlowActive) return;
+
+        // Elegir nota al azar dentro del rango vocal configurado del usuario
+        const pool = [];
+        for (let m = vocalRange.lowMidi; m <= vocalRange.highMidi; m++) {
+          const n = noteByMidi.get(m);
+          if (n) pool.push(n);
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+        if (whiteKeyWidth && chosen.el) {
+          const keyLeft = chosen.el.offsetLeft;
+          const keyRight = keyLeft + chosen.el.offsetWidth;
+          if (keyLeft < pianoViewport.scrollLeft || keyRight > pianoViewport.scrollLeft + pianoViewport.clientWidth) {
+            const targetScroll = Math.max(
+              0,
+              Math.min(
+                pianoViewport.scrollWidth - pianoViewport.clientWidth,
+                keyLeft - pianoViewport.clientWidth * 0.45
+              )
+            );
+            pianoViewport.scrollTo({ left: targetScroll, behavior: "smooth" });
+          }
+        }
+
+        renderNoteOnStaff(chosen);
+        showRecBarMessage(`Escucha ${chosen.label}`, 0);
+        const v = startPianoVoice(chosen.midi);
+        chosen.el.classList.add("is-pressed");
+
+        // Soltar nota tras 900ms e iniciar grabación automática de 3 segundos
+        randomFlowTimers.push(
+          window.setTimeout(() => {
+            chosen.el.classList.remove("is-pressed");
+            if (v) v.stop();
+            if (!randomFlowActive) return;
+            launchRecordingCapture(RANDOM_REC_MS, false);
+          }, 900)
+        );
+      });
+
+      /* ==================== CONFIGURACIÓN: RANGO VOCAL ==================== */
+      const SOLFEO_NAMES = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+      const VOCAL_RANGE_STORAGE_KEY = "trinoav_vocal_range_v1";
+      const VOCAL_PRESETS = {
+        bajo: { lowMidi: 40, highMidi: 64 },         // Mi2 – Mi4
+        baritono: { lowMidi: 43, highMidi: 67 },     // Sol2 – Sol4
+        tenor: { lowMidi: 48, highMidi: 72 },        // Do3 – Do5 (predeterminado)
+        contralto: { lowMidi: 53, highMidi: 77 },    // Fa3 – Fa5
+        mezzosoprano: { lowMidi: 57, highMidi: 81 }, // La3 – La5
+        soprano: { lowMidi: 60, highMidi: 84 },      // Do4 – Do6
+      };
+
+      const vocalRangeSummary = document.getElementById("vocal-range-summary");
+      const configSaveBadge = document.getElementById("config-save-badge");
+      const vocalPresetBtns = document.querySelectorAll("#vocal-preset-grid .preset-btn");
+      const rangeLowSelect = document.getElementById("range-low-select");
+      const rangeHighSelect = document.getElementById("range-high-select");
+      const rangeDetectLowBtn = document.getElementById("range-detect-low");
+      const rangeDetectHighBtn = document.getElementById("range-detect-high");
+      const rangeListenLowBtn = document.getElementById("range-listen-low");
+      const rangeListenHighBtn = document.getElementById("range-listen-high");
+
+      const rangeDetectUI = {
+        low: {
+          btn: rangeDetectLowBtn,
+          status: document.getElementById("range-detect-low-status"),
+          fill: document.getElementById("range-detect-low-fill"),
+          text: document.getElementById("range-detect-low-text"),
+        },
+        high: {
+          btn: rangeDetectHighBtn,
+          status: document.getElementById("range-detect-high-status"),
+          fill: document.getElementById("range-detect-high-fill"),
+          text: document.getElementById("range-detect-high-text"),
+        },
+      };
+
+      function formatSolfeo(midi) {
+        const oct = Math.floor(midi / 12) - 1;
+        const semi = ((midi % 12) + 12) % 12;
+        return `${SOLFEO_NAMES[semi]}${oct}`;
+      }
+
+      function formatNoteOption(midi) {
+        const oct = Math.floor(midi / 12) - 1;
+        const semi = ((midi % 12) + 12) % 12;
+        return `${SOLFEO_NAMES[semi]}${oct} (${NOTE_NAMES[semi]}${oct})`;
+      }
+
+      // Poblar menús de Do2 (36) hasta Do6 (84) respetando margen mínimo de 1 octava
+      for (let m = MIDI_MIN; m <= MIDI_MAX - 12; m++) {
+        const opt = document.createElement("option");
+        opt.value = String(m);
+        opt.textContent = formatNoteOption(m);
+        rangeLowSelect.appendChild(opt);
+      }
+      for (let m = MIDI_MIN + 12; m <= MIDI_MAX; m++) {
+        const opt = document.createElement("option");
+        opt.value = String(m);
+        opt.textContent = formatNoteOption(m);
+        rangeHighSelect.appendChild(opt);
+      }
+
+      function loadSavedVocalRange() {
+        try {
+          const raw = window.localStorage.getItem(VOCAL_RANGE_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (
+              typeof parsed.lowMidi === "number" &&
+              typeof parsed.highMidi === "number" &&
+              parsed.lowMidi >= MIDI_MIN &&
+              parsed.highMidi <= MIDI_MAX &&
+              parsed.highMidi - parsed.lowMidi >= 12
+            ) {
+              return { lowMidi: parsed.lowMidi, highMidi: parsed.highMidi };
+            }
+          }
+        } catch (_) {
+          // Sin acceso a localStorage
+        }
+        return { ...VOCAL_PRESETS.tenor };
+      }
+
+      const vocalRange = loadSavedVocalRange();
+      let saveBadgeTimer = null;
+
+      function persistVocalRange(showFlash = true) {
+        try {
+          window.localStorage.setItem(VOCAL_RANGE_STORAGE_KEY, JSON.stringify(vocalRange));
+        } catch (_) {
+          // Ignorar error de almacenamiento
+        }
+        if (showFlash) {
+          configSaveBadge.textContent = "Guardado ✓";
+          if (saveBadgeTimer) window.clearTimeout(saveBadgeTimer);
+          saveBadgeTimer = window.setTimeout(() => {
+            configSaveBadge.textContent = "Guardado";
+          }, 1400);
+        }
+      }
+
+      function getMatchingPresetKey(lowMidi, highMidi) {
+        for (const [key, range] of Object.entries(VOCAL_PRESETS)) {
+          if (range.lowMidi === lowMidi && range.highMidi === highMidi) return key;
+        }
+        return "custom";
+      }
+
+      function updateKeyboardRangeHighlight() {
+        noteByMidi.forEach((noteObj, midi) => {
+          const out = midi < vocalRange.lowMidi || midi > vocalRange.highMidi;
+          noteObj.el.classList.toggle("is-out-of-range", out);
+        });
+      }
+
+      function syncVocalRangeUI(persist = false) {
+        rangeLowSelect.value = String(vocalRange.lowMidi);
+        rangeHighSelect.value = String(vocalRange.highMidi);
+        vocalRangeSummary.textContent = `${formatSolfeo(vocalRange.lowMidi)} — ${formatSolfeo(vocalRange.highMidi)}`;
+
+        const activeKey = getMatchingPresetKey(vocalRange.lowMidi, vocalRange.highMidi);
+        vocalPresetBtns.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.preset === activeKey);
+        });
+
+        updateKeyboardRangeHighlight();
+
+        if (persist) persistVocalRange(true);
+      }
+
+      function setVocalRangeLimits(newLow, newHigh, anchor) {
+        let low = Math.max(MIDI_MIN, Math.min(MIDI_MAX - 12, Math.round(newLow)));
+        let high = Math.max(MIDI_MIN + 12, Math.min(MIDI_MAX, Math.round(newHigh)));
+
+        // Procurar mantener al menos 1 octava (12 semitonos) entre grave y aguda
+        if (high - low < 12) {
+          if (anchor === "low") {
+            high = Math.min(MIDI_MAX, low + 12);
+            low = high - 12;
+          } else {
+            low = Math.max(MIDI_MIN, high - 12);
+            high = low + 12;
+          }
+        }
+
+        vocalRange.lowMidi = low;
+        vocalRange.highMidi = high;
+        syncVocalRangeUI(true);
+      }
+
+      vocalPresetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.preset;
+          if (key === "custom") {
+            vocalPresetBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+            rangeLowSelect.focus();
+            return;
+          }
+          const preset = VOCAL_PRESETS[key];
+          if (preset) {
+            setVocalRangeLimits(preset.lowMidi, preset.highMidi, "low");
+          }
+        });
+      });
+
+      rangeLowSelect.addEventListener("change", () => {
+        setVocalRangeLimits(Number(rangeLowSelect.value), vocalRange.highMidi, "low");
+      });
+
+      rangeHighSelect.addEventListener("change", () => {
+        setVocalRangeLimits(vocalRange.lowMidi, Number(rangeHighSelect.value), "high");
+      });
+
+      let listenRangeTimer = null;
+      function listenRangeNote(midi) {
+        stopRangeDetection();
+        if (listenRangeTimer) window.clearTimeout(listenRangeTimer);
+        startPianoVoice(midi);
+        listenRangeTimer = window.setTimeout(() => {
+          stopActiveVoice();
+          listenRangeTimer = null;
+        }, 900);
+      }
+
+      rangeListenLowBtn.addEventListener("click", () => listenRangeNote(vocalRange.lowMidi));
+      rangeListenHighBtn.addEventListener("click", () => listenRangeNote(vocalRange.highMidi));
+
+      // Detección de nota predominante durante 2,5 segundos
+      const RANGE_DETECT_MS = 2500;
+      let rangeDetectState = null;
+
+      function stopRangeDetection(keepMessageFor = 0) {
+        if (!rangeDetectState) return;
+        const { which, sampleTimer, rafId, ui } = rangeDetectState;
+        if (sampleTimer) window.clearInterval(sampleTimer);
+        if (rafId) cancelAnimationFrame(rafId);
+        ui.btn.classList.remove("is-detecting");
+        ui.btn.querySelector("span").textContent = "Detectar";
+        rangeDetectState = null;
+
+        if (!keepMessageFor) {
+          ui.status.classList.remove("is-visible");
+          ui.fill.style.width = "0%";
+        } else {
+          window.setTimeout(() => {
+            if (!rangeDetectState || rangeDetectState.which !== which) {
+              ui.status.classList.remove("is-visible");
+              ui.fill.style.width = "0%";
+            }
+          }, keepMessageFor);
+        }
+      }
+
+      async function startRangeDetection(which) {
+        if (rangeDetectState && rangeDetectState.which === which) {
+          stopRangeDetection(0);
+          return;
+        }
+        stopRangeDetection(0);
+        stopActiveVoice();
+
+        const ui = rangeDetectUI[which];
+        ui.status.classList.add("is-visible");
+        ui.fill.style.width = "0%";
+        ui.text.textContent = "Iniciando micrófono…";
+
+        let ctx;
+        try {
+          ctx = await ensureMicInput();
+        } catch (_) {
+          ui.text.textContent = "Permiso de micrófono requerido";
+          window.setTimeout(() => ui.status.classList.remove("is-visible"), 2200);
+          return;
+        }
+
+        const startTime = performance.now();
+        const frames = [];
+        ui.btn.classList.add("is-detecting");
+        ui.btn.querySelector("span").textContent = "Midiendo…";
+
+        const sampleTimer = window.setInterval(() => {
+          if (!micAnalyser || !micBuffer) return;
+          micAnalyser.getFloatTimeDomainData(micBuffer);
+          frames.push(new Float32Array(micBuffer));
+        }, 30);
+
+        const state = { which, sampleTimer, rafId: null, ui };
+        rangeDetectState = state;
+
+        function tick(now) {
+          if (rangeDetectState !== state) return;
+          const elapsed = now - startTime;
+          const ratio = Math.min(1, elapsed / RANGE_DETECT_MS);
+          ui.fill.style.width = `${(ratio * 100).toFixed(1)}%`;
+          ui.text.textContent = `Sostén la nota · ${(Math.min(elapsed, RANGE_DETECT_MS) / 1000).toFixed(1)}s / 2.5s`;
+
+          if (ratio >= 1) {
+            const detectedMidis = [];
+            frames.forEach((buf) => {
+              const f = detectPitchYIN(buf, ctx.sampleRate);
+              if (f) {
+                const m = Math.round(69 + 12 * Math.log2(f / 440));
+                if (m >= MIDI_MIN && m <= MIDI_MAX) detectedMidis.push(m);
+              }
+            });
+
+            if (detectedMidis.length >= 3) {
+              // Estimar nota predominante (moda ponderada / mediana)
+              const counts = new Map();
+              detectedMidis.forEach((m) => counts.set(m, (counts.get(m) || 0) + 1));
+              let predominant = detectedMidis[0];
+              let bestCount = -1;
+              counts.forEach((cnt, m) => {
+                if (cnt > bestCount) {
+                  bestCount = cnt;
+                  predominant = m;
+                }
+              });
+
+              if (which === "low") {
+                setVocalRangeLimits(predominant, vocalRange.highMidi, "low");
+                ui.text.textContent = `Detectada: ${formatSolfeo(vocalRange.lowMidi)}`;
+              } else {
+                setVocalRangeLimits(vocalRange.lowMidi, predominant, "high");
+                ui.text.textContent = `Detectada: ${formatSolfeo(vocalRange.highMidi)}`;
+              }
+            } else {
+              ui.text.textContent = "Sin voz clara detectada";
+            }
+
+            ui.fill.style.width = "0%";
+            stopRangeDetection(2200);
+            return;
+          }
+
+          state.rafId = requestAnimationFrame(tick);
+        }
+
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      rangeDetectLowBtn.addEventListener("click", () => startRangeDetection("low"));
+      rangeDetectHighBtn.addEventListener("click", () => startRangeDetection("high"));
+
+      // Sincronizar UI inicial con rango vocal guardado
+      syncVocalRangeUI(false);
     })();
   </script>
 </body>
