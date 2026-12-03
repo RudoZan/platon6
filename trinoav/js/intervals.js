@@ -934,22 +934,8 @@
     `;
     dom.levelsList.appendChild(progCard);
 
-    const blockTitles = {
-      1: "Mayores y justos",
-      5: "Contraste menor / mayor",
-      8: "Intervalos confusos y amplios",
-      12: "Integración total",
-    };
-
     // Niveles directos 1 a 14
     for (let id = 1; id <= 14; id++) {
-      if (blockTitles[id]) {
-        const heading = document.createElement("p");
-        heading.className = "iv-block-heading";
-        heading.textContent = blockTitles[id];
-        dom.levelsList.appendChild(heading);
-      }
-
       const lvl = LEVELS[id];
       const stars = progress.stars[id] || 0;
       const row = document.createElement("div");
@@ -1141,8 +1127,6 @@
     dom.mainBtn.textContent = "Siguiente";
     dom.mainBtn.classList.add("is-next");
     dom.repeatBtn.disabled = false;
-    dom.feedbackLine.textContent = "";
-    dom.feedbackLine.className = "iv-feedback-line";
     dom.timerWrap.classList.toggle("is-visible", Boolean(settings.timeLimit));
     dom.timerFill.style.width = "0%";
 
@@ -1183,14 +1167,6 @@
       dom.noteBox2.textContent = midiToSolfeoNoOct(currentQuestion.midi2);
       dom.noteBox1.classList.add("is-revealed");
       dom.noteBox2.classList.add("is-revealed");
-      dom.feedbackLine.textContent = `Correcto · ${INTERVALS[currentQuestion.interval].label}`;
-      dom.feedbackLine.className = "iv-feedback-line is-ok";
-    } else if (isTimeout) {
-      dom.feedbackLine.textContent = "Tiempo agotado";
-      dom.feedbackLine.className = "iv-feedback-line is-bad";
-    } else {
-      dom.feedbackLine.textContent = "";
-      dom.feedbackLine.className = "iv-feedback-line";
     }
 
     // Guardar registro diario
@@ -1249,8 +1225,6 @@
     dom.mainBtn.textContent = "Iniciar";
     dom.mainBtn.classList.remove("is-next");
     dom.repeatBtn.disabled = true;
-    dom.feedbackLine.textContent = "";
-    dom.feedbackLine.className = "iv-feedback-line";
     dom.timerWrap.classList.remove("is-visible");
 
     renderHeaderStatus();
@@ -1327,7 +1301,6 @@
       noteBox2: document.getElementById("iv-note-2"),
       timerWrap: document.getElementById("iv-timer-wrap"),
       timerFill: document.getElementById("iv-timer-fill"),
-      feedbackLine: document.getElementById("iv-feedback-line"),
       optionsGrid: document.getElementById("iv-options-grid"),
       mainBtn: document.getElementById("iv-main-btn"),
       repeatBtn: document.getElementById("iv-repeat-btn"),
@@ -1415,6 +1388,313 @@
     showLevelsScreen();
     renderLogsTable();
     updateModuleLauncherSummary();
+
+    const statsSelect = document.getElementById("stats-report-select");
+    if (statsSelect) {
+      statsSelect.addEventListener("change", renderIntervalStats);
+    }
+    renderIntervalStats();
+  }
+
+  /* ==================== ESTADÍSTICA DE INTERVALOS (MÓDULO 1) ==================== */
+  const INTERVAL_CATALOG_SORTED = Object.values(INTERVALS).sort((a, b) => a.semitones - b.semitones);
+  const DIFFICULTY_LABELS = {
+    1: "Muy fácil",
+    2: "Fácil",
+    3: "Regular",
+    4: "Difícil",
+    5: "Muy difícil",
+  };
+  const NOTE_PC_MAP = {
+    do: 0,
+    c: 0,
+    re: 2,
+    d: 2,
+    mi: 4,
+    e: 4,
+    fa: 5,
+    f: 5,
+    sol: 7,
+    g: 7,
+    la: 9,
+    a: 9,
+    si: 11,
+    b: 11,
+  };
+
+  function parseNoteTokenToMidi(token) {
+    if (typeof token !== "string") return null;
+    const m = token.trim().match(/^(Do|Re|Mi|Fa|Sol|La|Si|[CDEFGAB])([#♯b♭])?(\d)?$/i);
+    if (!m) return null;
+    const pc = NOTE_PC_MAP[m[1].toLowerCase()];
+    if (pc === undefined) return null;
+    const acc = m[2] === "#" || m[2] === "♯" ? 1 : m[2] === "b" || m[2] === "♭" ? -1 : 0;
+    const oct = m[3] !== undefined ? parseInt(m[3], 10) : 4;
+    return (oct + 1) * 12 + pc + acc;
+  }
+
+  function resolveIntervalKey(raw) {
+    if (typeof raw !== "string" || !raw.trim()) return null;
+    const trimmed = raw.trim();
+    if (INTERVALS[trimmed]) return trimmed;
+    const low = trimmed.toLowerCase();
+    for (const it of INTERVAL_CATALOG_SORTED) {
+      if (it.label.toLowerCase() === low) return it.key;
+    }
+    return null;
+  }
+
+  function extractLogDayKey(r) {
+    if (typeof r.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.dayKey)) {
+      return r.dayKey;
+    }
+    const rawDate = r.timestamp || r.date || r.createdAt;
+    if (rawDate) {
+      const d = new Date(rawDate);
+      if (!Number.isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+    }
+    return null;
+  }
+
+  function formatDayKeyDMY(dayKey) {
+    if (!dayKey || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return "";
+    const [y, m, d] = dayKey.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  function normalizeIntervalLog(r) {
+    if (!r || typeof r !== "object") return null;
+    if (r.module && r.module !== "intervals") return null;
+
+    let midi1 =
+      r.midi1 !== null && r.midi1 !== undefined && r.midi1 !== "" && Number.isFinite(Number(r.midi1))
+        ? Number(r.midi1)
+        : null;
+    let midi2 =
+      r.midi2 !== null && r.midi2 !== undefined && r.midi2 !== "" && Number.isFinite(Number(r.midi2))
+        ? Number(r.midi2)
+        : null;
+
+    if ((midi1 === null || midi2 === null) && typeof r.notes === "string") {
+      const parts = r.notes.split(/\s*(?:→|->|–|—|-)\s*/);
+      if (parts.length >= 2) {
+        const hadOct2 = /\d\s*$/.test(parts[1]);
+        if (midi1 === null) midi1 = parseNoteTokenToMidi(parts[0]);
+        if (midi2 === null) {
+          midi2 = parseNoteTokenToMidi(parts[1]);
+          if (midi1 !== null && midi2 !== null && !hadOct2 && midi2 < midi1) {
+            midi2 += 12;
+          }
+        }
+      }
+    }
+
+    let intervalKey = resolveIntervalKey(r.interval);
+    if (!intervalKey && r.correct && r.answer) {
+      intervalKey = resolveIntervalKey(r.answer);
+    }
+    if (!intervalKey && midi1 !== null && midi2 !== null) {
+      const diff = midi2 - midi1;
+      const match = INTERVAL_CATALOG_SORTED.find((it) => it.semitones === diff);
+      if (match) intervalKey = match.key;
+    }
+
+    if (midi2 === null && midi1 !== null && intervalKey && INTERVALS[intervalKey]) {
+      midi2 = midi1 + INTERVALS[intervalKey].semitones;
+    } else if (midi1 === null && midi2 !== null && intervalKey && INTERVALS[intervalKey]) {
+      midi1 = midi2 - INTERVALS[intervalKey].semitones;
+    }
+
+    const rawDiff =
+      r.difficulty !== null && r.difficulty !== undefined && r.difficulty !== ""
+        ? Number(r.difficulty)
+        : NaN;
+    const difficulty = Number.isFinite(rawDiff) && rawDiff >= 1 && rawDiff <= 5 ? rawDiff : null;
+
+    return {
+      midi1,
+      midi2,
+      intervalKey,
+      correct: Boolean(r.correct),
+      difficulty,
+      dayKey: extractLogDayKey(r),
+    };
+  }
+
+  function getStatsRowClass(good, bad) {
+    const total = good + bad;
+    if (total < 20) return "";
+    if (bad / total > 0.2) return "is-row-bad";
+    if (good / total >= 0.9) return "is-row-good";
+    return "";
+  }
+
+  function formatGoodCell(n) {
+    return n > 0 ? `<span class="stats-val-good">${n}</span>` : `<span class="stats-val-zero">-</span>`;
+  }
+
+  function formatBadCell(n) {
+    return n > 0 ? `<span class="stats-val-bad">${n}</span>` : `<span class="stats-val-zero">-</span>`;
+  }
+
+  function formatDifficultyCell(sum, count) {
+    if (count < 10) return `<span class="stats-val-zero">-</span>`;
+    const rounded = Math.max(1, Math.min(5, Math.round(sum / count)));
+    return DIFFICULTY_LABELS[rounded] || `<span class="stats-val-zero">-</span>`;
+  }
+
+  function renderIntervalStats() {
+    const selectEl = document.getElementById("stats-report-select");
+    const containerEl = document.getElementById("stats-table-container");
+    const footerEl = document.getElementById("stats-footer");
+    if (!containerEl || !footerEl) return;
+
+    const report = selectEl ? selectEl.value : "intervals_abs";
+    const records = [];
+    let minDay = null;
+    let maxDay = null;
+
+    for (const raw of dayLogs) {
+      const rec = normalizeIntervalLog(raw);
+      if (!rec) continue;
+      records.push(rec);
+      if (rec.dayKey) {
+        if (!minDay || rec.dayKey < minDay) minDay = rec.dayKey;
+        if (!maxDay || rec.dayKey > maxDay) maxDay = rec.dayKey;
+      }
+    }
+
+    if (report === "intervals_notes") {
+      const map = new Map();
+      for (const rec of records) {
+        if (rec.midi1 === null || rec.midi2 === null || !rec.intervalKey || !INTERVALS[rec.intervalKey]) {
+          continue;
+        }
+        const key = `${rec.midi1}|${rec.midi2}|${rec.intervalKey}`;
+        let row = map.get(key);
+        if (!row) {
+          row = {
+            midi1: rec.midi1,
+            midi2: rec.midi2,
+            intervalKey: rec.intervalKey,
+            good: 0,
+            bad: 0,
+            diffSum: 0,
+            diffCount: 0,
+          };
+          map.set(key, row);
+        }
+        if (rec.correct) row.good += 1;
+        else row.bad += 1;
+        if (rec.difficulty !== null) {
+          row.diffSum += rec.difficulty;
+          row.diffCount += 1;
+        }
+      }
+
+      const rows = Array.from(map.values()).sort((a, b) => {
+        const sDiff = INTERVALS[a.intervalKey].semitones - INTERVALS[b.intervalKey].semitones;
+        if (sDiff !== 0) return sDiff;
+        if (a.midi1 !== b.midi1) return a.midi1 - b.midi1;
+        return a.midi2 - b.midi2;
+      });
+
+      if (rows.length === 0) {
+        containerEl.innerHTML = `<div class="stats-empty-msg">Sin registros aún.</div>`;
+      } else {
+        const bodyHtml = rows
+          .map((row) => {
+            const cls = getStatsRowClass(row.good, row.bad);
+            const notesLabel = `${midiToSolfeoWithOct(row.midi1)}-${midiToSolfeoWithOct(row.midi2)}`;
+            const intLabel = INTERVALS[row.intervalKey].label;
+            return `<tr${cls ? ` class="${cls}"` : ""}>
+              <td><strong>${notesLabel}</strong></td>
+              <td>${intLabel}</td>
+              <td>${formatGoodCell(row.good)}</td>
+              <td>${formatBadCell(row.bad)}</td>
+              <td>${formatDifficultyCell(row.diffSum, row.diffCount)}</td>
+            </tr>`;
+          })
+          .join("");
+
+        containerEl.innerHTML = `<table class="stats-table">
+          <thead>
+            <tr>
+              <th>Notas</th>
+              <th>Intervalo</th>
+              <th>Buenas</th>
+              <th>Fallidas</th>
+              <th>Dificultad<br>observada</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>`;
+      }
+    } else {
+      const map = new Map();
+      for (const it of INTERVAL_CATALOG_SORTED) {
+        map.set(it.key, {
+          intervalKey: it.key,
+          label: it.label,
+          good: 0,
+          bad: 0,
+          diffSum: 0,
+          diffCount: 0,
+        });
+      }
+
+      for (const rec of records) {
+        if (!rec.intervalKey || !map.has(rec.intervalKey)) continue;
+        const row = map.get(rec.intervalKey);
+        if (rec.correct) row.good += 1;
+        else row.bad += 1;
+        if (rec.difficulty !== null) {
+          row.diffSum += rec.difficulty;
+          row.diffCount += 1;
+        }
+      }
+
+      const bodyHtml = INTERVAL_CATALOG_SORTED.map((it) => {
+        const row = map.get(it.key);
+        const cls = getStatsRowClass(row.good, row.bad);
+        return `<tr${cls ? ` class="${cls}"` : ""}>
+          <td><strong>${row.label}</strong></td>
+          <td>${formatGoodCell(row.good)}</td>
+          <td>${formatBadCell(row.bad)}</td>
+          <td>${formatDifficultyCell(row.diffSum, row.diffCount)}</td>
+        </tr>`;
+      }).join("");
+
+      containerEl.innerHTML = `<table class="stats-table">
+        <thead>
+          <tr>
+            <th>Intervalo</th>
+            <th>Buenas</th>
+            <th>Fallidas</th>
+            <th>Dificultad<br>observada</th>
+          </tr>
+        </thead>
+        <tbody>${bodyHtml}</tbody>
+      </table>`;
+    }
+
+    const total = records.length;
+    if (total === 0) {
+      footerEl.textContent = "Sin ejercicios registrados aún.";
+    } else {
+      const noun = total === 1 ? "ejercicio" : "ejercicios";
+      const line1 = `Estadística respecto de ${total} ${noun}.`;
+      const line2 =
+        minDay && maxDay
+          ? `<br>Durante el periodo del ${formatDayKeyDMY(minDay)} al ${formatDayKeyDMY(maxDay)}`
+          : "";
+      footerEl.innerHTML = `${line1}${line2}`;
+    }
   }
 
   window.TrinoIntervals = {
@@ -1435,6 +1715,7 @@
       }
       return false;
     },
+    renderStats: renderIntervalStats,
     generateNextQuestion,
     recordProgressiveIntervalAnswer,
     getProgressiveStartPosition,
