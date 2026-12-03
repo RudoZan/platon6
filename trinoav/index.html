@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,10 +9,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&display=swap"
+    rel="stylesheet" />
 
   <style>
     :root {
@@ -130,21 +129,21 @@
       border: 1px solid var(--white);
       background-color: var(--black);
       color: var(--white);
-      width: 32px;
-      height: 32px;
+      width: 26px;
+      height: 26px;
       padding: 0;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       flex-shrink: 0;
     }
 
     .menu-btn span {
       display: block;
-      width: 16px;
+      width: 12px;
       height: 2px;
       background-color: currentColor;
       flex: 0 0 2px;
@@ -162,13 +161,11 @@
       right: 12px;
       padding: 1px;
       background-color: var(--black);
-      clip-path: polygon(
-        0 0,
-        100% 0,
-        100% 100%,
-        var(--cut-sm) 100%,
-        0 calc(100% - var(--cut-sm))
-      );
+      clip-path: polygon(0 0,
+          100% 0,
+          100% 100%,
+          var(--cut-sm) 100%,
+          0 calc(100% - var(--cut-sm)));
       z-index: 40;
       display: none;
     }
@@ -183,13 +180,11 @@
       color: var(--black);
       display: flex;
       flex-direction: column;
-      clip-path: polygon(
-        0 0,
-        100% 0,
-        100% 100%,
-        calc(var(--cut-sm) - 1px) 100%,
-        0 calc(100% - (var(--cut-sm) - 1px))
-      );
+      clip-path: polygon(0 0,
+          100% 0,
+          100% 100%,
+          calc(var(--cut-sm) - 1px) 100%,
+          0 calc(100% - (var(--cut-sm) - 1px)));
     }
 
     .topbar-menu-item {
@@ -287,6 +282,55 @@
       overflow: hidden;
     }
 
+    .carousel-slide--cover::after {
+      content: "";
+      position: absolute;
+      inset: -100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      background: linear-gradient(125deg,
+          transparent 42%,
+          rgba(128, 128, 128, 0.015) 45%,
+          rgba(128, 128, 128, 0.045) 47.5%,
+          rgba(128, 128, 128, 0.08) 50%,
+          rgba(128, 128, 128, 0.045) 52.5%,
+          rgba(128, 128, 128, 0.015) 55%,
+          transparent 58%);
+      filter: blur(8px);
+      transform: translate3d(-29%, -29%, 0);
+    }
+
+    .carousel-slide--cover.is-shining::after {
+      animation: cover-sheen 2.6s cubic-bezier(0.22, 0.1, 0.25, 1) 3s forwards;
+    }
+
+    @keyframes cover-sheen {
+      0% {
+        opacity: 0;
+        transform: translate3d(-29%, -29%, 0);
+      }
+
+      12% {
+        opacity: 1;
+      }
+
+      88% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate3d(29%, 29%, 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .carousel-slide--cover.is-shining::after {
+        animation: none;
+      }
+    }
+
     .cover-image {
       width: 100%;
       height: 100%;
@@ -297,22 +341,113 @@
       -webkit-user-drag: none;
     }
 
-    .slide-placeholder {
+    .slide-body {
       min-height: 100%;
+      padding: 24px 18px 64px 18px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 20px 56px 20px;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .slide-index-label {
-      font-family: var(--font-brand);
-      font-size: 13px;
-      letter-spacing: 0.18em;
+    .slide-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--black);
+      padding-bottom: 8px;
+      font-family: "Bodoni Moda", "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
+    }
+
+    .slide-title {
+      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-size: 24px;
+      line-height: 1.12;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin: 4px 0 0 0;
+    }
+
+    .slide-media {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: var(--black);
+      overflow: hidden;
+      margin: 2px 0 4px 0;
+      clip-path: polygon(0 0,
+          calc(100% - 14px) 0,
+          100% 14px,
+          100% 100%,
+          14px 100%,
+          0 calc(100% - 14px));
+    }
+
+    .slide-media img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(100%) contrast(1.06);
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .slide-quote {
+      margin: 2px 0 4px 0;
+      padding: 14px 16px;
+      background-color: var(--black);
+      color: var(--white);
+      font-family: var(--font-text);
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.45;
+      clip-path: polygon(0 0,
+          calc(100% - 12px) 0,
+          100% 12px,
+          100% 100%,
+          12px 100%,
+          0 calc(100% - 12px));
+    }
+
+    .slide-lead {
+      margin: 0;
+      font-family: var(--font-text);
+      font-size: 15px;
+      line-height: 1.5;
+      font-weight: 700;
+      border-left: 2px solid var(--black);
+      padding-left: 12px;
+    }
+
+    .slide-list {
+      list-style: none;
+      margin: 2px 0 4px 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slide-list li {
+      border-left: 2px solid var(--black);
+      padding: 6px 0 6px 12px;
+      font-family: var(--font-text);
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .slide-text {
+      margin: 0;
+      font-family: var(--font-text);
+      font-size: 16px;
+      line-height: 1.55;
       color: var(--black);
-      border: 1px solid var(--black);
-      padding: 10px 18px;
     }
 
     /* Indicadores inferiores (círculos pequeños) */
@@ -320,13 +455,20 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 16px;
+      bottom: 0;
+      padding: 12px 0;
+      background-color: rgba(255, 255, 255, 0.94);
+      border-top: 1px solid var(--muted-line);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       z-index: 15;
-      pointer-events: none;
+    }
+
+    .carousel-dots.is-on-dark {
+      background-color: transparent;
+      border-top-color: transparent;
     }
 
     .carousel-dot {
@@ -373,6 +515,431 @@
       margin: 0;
     }
 
+    /* ==================== VISTA PIANO ==================== */
+    .view-piano {
+      overflow: hidden;
+      background-color: var(--black);
+      color: var(--white);
+    }
+
+    .piano-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 10px 16px;
+      background-color: #161616;
+      color: var(--white);
+      border-top: 1px solid var(--white);
+      border-bottom: 1px solid var(--muted-line-inv);
+    }
+
+    .piano-title {
+      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin: 0;
+      color: var(--white);
+    }
+
+    .piano-settings-btn {
+      appearance: none;
+      border: 1px solid var(--white);
+      border-radius: 50%;
+      background-color: #161616;
+      color: var(--white);
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .piano-settings-btn:active,
+    .piano-settings-btn[aria-expanded="true"] {
+      background-color: var(--white);
+      color: var(--black);
+    }
+
+    .piano-settings-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .staff-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: stretch;
+      padding: 10px 0 0 0;
+      background-color: var(--black);
+    }
+
+    .staff-sheet {
+      width: 100%;
+      position: relative;
+      background-color: var(--white);
+      padding: 6px 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .piano-active-note {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      z-index: 2;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--black);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .staff-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Popup de configuración de sonido (solo sección Piano) */
+    .piano-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .piano-modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .piano-modal-frame {
+      width: 100%;
+      max-width: 320px;
+      background-color: var(--white);
+      padding: 1px;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+
+    .piano-modal {
+      background-color: var(--black);
+      color: var(--white);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+    }
+
+    .piano-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--muted-line-inv);
+      padding-bottom: 10px;
+    }
+
+    .piano-modal-title {
+      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .piano-modal-close {
+      appearance: none;
+      border: 1px solid var(--white);
+      background-color: var(--black);
+      color: var(--white);
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .piano-setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .piano-setting-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .piano-timbre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .piano-timbre-btn {
+      appearance: none;
+      border: 1px solid var(--muted-line-inv);
+      background-color: var(--black);
+      color: var(--white);
+      padding: 8px 6px;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .piano-timbre-btn.is-active {
+      background-color: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .piano-slider {
+      width: 100%;
+      accent-color: var(--white);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .piano-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .piano-modal-btn {
+      appearance: none;
+      border: 1px solid var(--white);
+      background-color: var(--black);
+      color: var(--white);
+      padding: 9px 8px;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .piano-modal-btn--primary {
+      background-color: var(--white);
+      color: var(--black);
+    }
+
+    .piano-dock {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--black);
+    }
+
+    /* Barra superior del piano con rango y flechas */
+    .piano-range-bar {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      height: 36px;
+      border-top: 1px solid var(--muted-line-inv);
+      background-color: var(--black);
+      color: var(--white);
+    }
+
+    .piano-arrow-btn {
+      appearance: none;
+      border: none;
+      width: 44px;
+      background-color: var(--black);
+      color: var(--white);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .piano-arrow-btn:active {
+      opacity: 0.65;
+    }
+
+    .piano-arrow-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    .piano-arrow-btn svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+    }
+
+    .piano-range-center {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 12px;
+      min-width: 0;
+    }
+
+    .piano-range-text {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+      color: var(--white);
+    }
+
+    .piano-range-track {
+      width: 100%;
+      max-width: 160px;
+      height: 3px;
+      background-color: var(--muted-line-inv);
+      position: relative;
+    }
+
+    .piano-range-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background-color: var(--white);
+    }
+
+    /* Línea roja simulando felpa de piano */
+    .piano-felt {
+      width: 100%;
+      height: 4px;
+      background-color: #9e1118;
+      border-top: 1px solid #5a060a;
+      border-bottom: 1px solid var(--black);
+      flex-shrink: 0;
+    }
+
+    /* Teclado desplazable pegado a la barra inferior */
+    .piano-viewport {
+      width: 100%;
+      height: 138px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      background-color: var(--black);
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      scrollbar-width: none;
+    }
+
+    .piano-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .piano-keys {
+      position: relative;
+      height: 100%;
+      display: flex;
+    }
+
+    .piano-key-white {
+      flex: 0 0 auto;
+      height: 100%;
+      background-color: var(--white);
+      color: var(--black);
+      border-right: 1px solid var(--black);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .piano-key-white:last-child {
+      border-right: none;
+    }
+
+    .piano-key-white.is-pressed {
+      background-color: #dcdcdc;
+    }
+
+    .piano-key-white .key-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .piano-key-black {
+      position: absolute;
+      top: 0;
+      height: 60%;
+      background-color: var(--black);
+      color: var(--white);
+      border-left: 1px solid #2b2b2b;
+      border-right: 1px solid #2b2b2b;
+      border-bottom: 2px solid #2b2b2b;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .piano-key-black.is-pressed {
+      background-color: #3a3a3a;
+    }
+
+    .piano-key-black .key-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0;
+      pointer-events: none;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
     /* ==================== BARRA INFERIOR FIJA ==================== */
     .bottombar {
       flex: 0 0 auto;
@@ -381,7 +948,7 @@
       background-color: var(--black);
       border-top: 1px solid var(--black);
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       z-index: 20;
     }
 
@@ -426,6 +993,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="app-shell">
     <!-- BARRA SUPERIOR FIJA -->
@@ -449,14 +1017,8 @@
         </span>
       </a>
 
-      <button
-        type="button"
-        class="menu-btn"
-        id="menu-toggle"
-        aria-label="Abrir menú"
-        aria-expanded="false"
-        aria-controls="topbar-menu"
-      >
+      <button type="button" class="menu-btn" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false"
+        aria-controls="topbar-menu">
         <span aria-hidden="true"></span>
         <span aria-hidden="true"></span>
         <span aria-hidden="true"></span>
@@ -472,39 +1034,128 @@
 
     <!-- CONTENIDO CENTRAL -->
     <main class="content" id="main-content" role="main">
-      <!-- VISTA: INICIO (CARRUSEL CIRCULAR DE 5 PÁGINAS) -->
+      <!-- VISTA: INICIO (CARRUSEL CIRCULAR DE 6 PÁGINAS) -->
       <section class="view view-inicio is-active" data-view="inicio" aria-label="Inicio">
         <div class="carousel" id="inicio-carousel" aria-roledescription="carrusel">
           <div class="carousel-track" id="carousel-track">
-            <article class="carousel-slide carousel-slide--cover" data-slide-index="0" data-dark="true" aria-label="Página 1">
-              <img
-                class="cover-image"
-                src="assets/portada.jpg"
-                alt="Academia Vocal de Chile"
-              />
+            <article class="carousel-slide carousel-slide--cover" data-slide-index="0" data-dark="true"
+              aria-label="Página 1: Portada">
+              <img class="cover-image" src="assets/portada.webp" alt="Academia Vocal de Chile" />
             </article>
 
-            <article class="carousel-slide" data-slide-index="1" aria-label="Página 2">
-              <div class="slide-placeholder">
-                <span class="slide-index-label">Página 2</span>
+            <article class="carousel-slide" data-slide-index="1" aria-label="Página 2: Misión">
+              <div class="slide-body">
+                <div class="slide-meta">
+                  <span>Academia Vocal de Chile</span>
+                  <span>02 / 06</span>
+                </div>
+                <h1 class="slide-title">Misión</h1>
+                <p class="slide-text">
+                  La misión de la academia vocal es formar intérpretes de nivel mundial, maestros de la voz que tengan
+                  un dominio absoluto de su instrumento sin dejar de lado la interpretación, que es lo que hace especial
+                  y único a cada cantante.
+                </p>
+                <p class="slide-text">
+                  La Academia Vocal de Chile es una institución que nace con el fin de nivelar y optimizar conocimientos
+                  relacionados al canto y al estudio/aplicación de la voz ya sea en el ámbito artístico y en todo el
+                  espectro de uso profesional.
+                </p>
+                <p class="slide-text">
+                  Contamos con una metodología de enseñanza única en el país, totalmente personalizada y perfeccionada
+                  en distintos lugares del mundo (Europa, Estados Unidos) teniendo como objetivo principal el desarrollo
+                  del estudiante, sus habilidades artísticas y profesionales.
+                </p>
+                <p class="slide-text">
+                  Potenciar el lenguaje de nuestros alumnos es nuestra misión, sacar lo mejor de ell@s en función de sus
+                  capacidades, aprender haciendo y relacionando nuevos conocimientos con experiencias vividas, para de
+                  esa forma, optimizar el tiempo de aprendizaje.
+                </p>
               </div>
             </article>
 
-            <article class="carousel-slide" data-slide-index="2" aria-label="Página 3">
-              <div class="slide-placeholder">
-                <span class="slide-index-label">Página 3</span>
+            <article class="carousel-slide" data-slide-index="2" aria-label="Página 3: Coaching">
+              <div class="slide-body">
+                <div class="slide-meta">
+                  <span>Programa</span>
+                  <span>03 / 06</span>
+                </div>
+                <figure class="slide-media">
+                  <img src="assets/portada3.webp" alt="Sesión de Coaching vocal" />
+                </figure>
+                <h2 class="slide-title">Coaching</h2>
+                <p class="slide-text">
+                  Una metodología orientada 100% a las necesidades particulares del alumno (proyectos musicales
+                  personales, discurso empresarial, composición de líneas melódicas y arreglos, etc.). Se apoya en
+                  pilares pedagógicos elementales y técnicas básicas del canto, que están orientadas al proyecto del
+                  alumno. Detectamos problemas en el habla o en el canto y entregamos soluciones idóneas.
+                </p>
               </div>
             </article>
 
-            <article class="carousel-slide" data-slide-index="3" aria-label="Página 4">
-              <div class="slide-placeholder">
-                <span class="slide-index-label">Página 4</span>
+            <article class="carousel-slide" data-slide-index="3" aria-label="Página 4: Curso Songwriting & Toplining">
+              <div class="slide-body">
+                <div class="slide-meta">
+                  <span>Curso</span>
+                  <span>04 / 06</span>
+                </div>
+                <figure class="slide-media">
+                  <img src="assets/portada4.webp" alt="Curso Songwriting y Toplining" />
+                </figure>
+                <h2 class="slide-title">Curso Songwriting &amp; Toplining</h2>
+                <blockquote class="slide-quote">
+                  «No basta con cantar bien si no puedes llevar esa voz a tu música»
+                </blockquote>
+                <p class="slide-text">
+                  El curso de Songwriting &amp; Toplining toma en cuenta la creación y composición de líneas melódicas
+                  («la voz en las canciones») desde la escritura de letras hasta la creación de melodías que van en son
+                  de su campo armónico, métrico y dinámico. Nuestro cuerpo docente trabaja en función de las
+                  composiciones propias del alumn@ (pese a no ser requisito tenerlas para tomar la cátedra ya que el
+                  proceso creativo es justamente el motor de la misma).
+                </p>
               </div>
             </article>
 
-            <article class="carousel-slide" data-slide-index="4" aria-label="Página 5">
-              <div class="slide-placeholder">
-                <span class="slide-index-label">Página 5</span>
+            <article class="carousel-slide" data-slide-index="4" aria-label="Página 5: Curso Comunicación Efectiva">
+              <div class="slide-body">
+                <div class="slide-meta">
+                  <span>Curso</span>
+                  <span>05 / 06</span>
+                </div>
+                <h2 class="slide-title">Curso Comunicación Efectiva</h2>
+                <ul class="slide-list">
+                  <li>«Lenguaje Discursivo y No Verbal»</li>
+                  <li>«Liderazgo Efectivo: La Importancia de Cómo Comunicar»</li>
+                </ul>
+                <p class="slide-text">
+                  Hablar en reuniones laborales, emitir discursos, o simplemente ejercer una profesión que conlleva
+                  desgaste vocal trae consigo en muchas oportunidades, un desgaste no menor. Sequedad, picor, falta de
+                  modulación y muchas veces dolor son sólo algunos síntomas que se manifiestan en circunstancias de
+                  presión. Todo esto, en muchas ocasiones deja en evidencia nervios y no permite que el profesional en
+                  cuestión pueda realizar su trabajo de forma plena, afectando lo fisiológico a lo conductual.
+                </p>
+              </div>
+            </article>
+
+            <article class="carousel-slide" data-slide-index="5" aria-label="Página 6: Curso Pedagogía Vocal">
+              <div class="slide-body">
+                <div class="slide-meta">
+                  <span>Curso</span>
+                  <span>06 / 06</span>
+                </div>
+                <h2 class="slide-title">Curso Pedagogía Vocal</h2>
+                <blockquote class="slide-quote">
+                  «La importancia de saber educar al momento de transmitir el conocimiento»
+                </blockquote>
+                <p class="slide-lead">
+                  Plan optimizado para profesores de canto, fonoaudiólogos y vocólogos en general.
+                </p>
+                <p class="slide-text">
+                  Este plan de estudios contiene elementos de gran importancia para la enseñanza del canto. Desde
+                  contenidos referidos a la psicología del aprendizaje (perfiles de alumnos y la forma más adecuada para
+                  llegar a ellos, desde la pedagogía hasta la música propiamente tal) hasta la enseñanza de dinámicas de
+                  trabajo que permiten al profesor acelerar el proceso de internalización del contenido entregado al
+                  alumno.
+                </p>
               </div>
             </article>
           </div>
@@ -516,6 +1167,126 @@
       <!-- VISTA: MÓDULOS -->
       <section class="view view-modulos" data-view="modulos" aria-label="Módulos">
         <p class="empty-state-label">Módulos</p>
+      </section>
+
+      <!-- VISTA: TECLADO -->
+      <section class="view view-piano" data-view="piano" aria-label="Teclado">
+        <div class="piano-header">
+          <h1 class="piano-title">Teclado</h1>
+          <button type="button" class="piano-settings-btn" id="piano-settings-btn"
+            aria-label="Configuración de sonido del teclado" aria-expanded="false" aria-controls="piano-settings-modal">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5" />
+              <path
+                d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.4 7.4M16.6 16.6L18.7 18.7M18.7 5.3L16.6 7.4M7.4 16.6L5.3 18.7" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="staff-stage">
+          <div class="staff-sheet">
+            <span class="piano-active-note" id="piano-active-note" aria-live="polite">—</span>
+            <svg class="staff-svg" id="grand-staff" viewBox="0 0 360 216" role="img"
+              aria-label="Partitura en llave de sol y llave de fa">
+              <!-- Barras extremas de borde a borde -->
+              <line x1="0.8" y1="48" x2="0.8" y2="168" stroke="#000000" stroke-width="1.6" />
+              <line x1="359.2" y1="48" x2="359.2" y2="168" stroke="#000000" stroke-width="1.6" />
+
+              <!-- Pentagrama superior: Llave de Sol (F5=48, D5=58, B4=68, G4=78, E4=88) -->
+              <g stroke="#000000" stroke-width="1.05">
+                <line x1="0" y1="48" x2="360" y2="48" />
+                <line x1="0" y1="58" x2="360" y2="58" />
+                <line x1="0" y1="68" x2="360" y2="68" />
+                <line x1="0" y1="78" x2="360" y2="78" />
+                <line x1="0" y1="88" x2="360" y2="88" />
+              </g>
+
+              <!-- Pentagrama inferior: Llave de Fa (A3=128, F3=138, D3=148, B2=158, G2=168) -->
+              <g stroke="#000000" stroke-width="1.05">
+                <line x1="0" y1="128" x2="360" y2="128" />
+                <line x1="0" y1="138" x2="360" y2="138" />
+                <line x1="0" y1="148" x2="360" y2="148" />
+                <line x1="0" y1="158" x2="360" y2="158" />
+                <line x1="0" y1="168" x2="360" y2="168" />
+              </g>
+
+              <!-- Llave de Sol grabada (espiral centrada en G4 y=78) -->
+              <path fill="#000000"
+                d="M11.8 73.2 Q11.8 69.7 12.9 66.8 Q13.9 63.9 15.7 61.4 Q17.5 58.9 19.9 56.7 Q22.3 54.5 25.1 52.3 Q24.5 49.0 24.4 45.2 Q24.4 38.8 26.4 34.8 Q28.4 30.7 31.7 30.7 Q34.1 30.7 35.5 33.3 Q37.0 35.9 37.0 40.9 Q37.0 47.3 33.7 51.8 Q32.6 53.3 31.2 54.8 Q29.8 56.3 28.0 57.8 Q28.7 61.6 29.4 65.8 Q34.0 65.8 36.8 68.6 Q39.7 71.5 39.7 76.2 Q39.7 80.0 37.9 82.7 Q36.0 85.4 33.0 86.7 Q33.3 89.0 33.5 91.0 Q33.6 93.0 33.6 94.9 Q33.6 99.8 31.4 102.0 Q29.1 104.2 25.4 104.2 Q21.7 104.2 19.6 102.1 Q17.4 99.9 17.4 97.4 Q17.4 95.2 18.6 93.8 Q19.9 92.4 21.9 92.4 Q24.0 92.4 25.1 93.7 Q26.2 94.9 26.2 96.8 Q26.2 97.8 25.9 98.6 Q25.5 99.4 24.8 100.0 Q24.1 100.5 23.2 100.6 Q22.3 100.8 21.3 100.6 Q22.6 102.4 25.5 102.4 Q28.7 102.4 30.3 100.5 Q32.0 98.6 32.0 94.9 Q32.0 93.2 31.8 91.3 Q31.6 89.4 31.3 87.2 Q29.6 87.6 27.7 87.6 Q24.3 87.6 21.4 86.7 Q18.5 85.8 16.4 83.9 Q14.2 82.1 13.0 79.4 Q11.8 76.7 11.8 73.2 Z M30.0 78.6 Q29.4 75.0 28.8 71.5 Q26.5 71.5 25.0 72.8 Q23.6 74.2 23.6 76.6 Q23.6 78.1 24.3 79.3 Q25.1 80.4 26.4 81.1 Q26.2 81.7 26.1 82.0 Q23.9 81.5 22.3 79.6 Q20.7 77.7 20.7 74.5 Q20.7 70.9 23.2 68.3 Q25.2 66.5 27.8 65.9 Q26.9 61.1 26.4 59.1 Q24.4 60.7 22.5 62.4 Q20.7 64.2 19.2 66.1 Q17.7 68.0 16.8 70.1 Q16.0 72.3 16.0 74.8 Q16.0 77.6 16.9 79.6 Q17.8 81.7 19.5 83.0 Q21.1 84.3 23.3 84.9 Q25.5 85.6 28.1 85.6 Q29.7 85.6 31.0 85.2 Q30.5 81.9 30.0 78.6 Z M26.9 51.1 Q30.7 48.3 32.4 45.6 Q34.2 42.9 34.2 40.1 Q34.2 38.7 33.5 37.7 Q32.9 36.7 31.7 36.7 Q29.4 36.7 28.0 40.0 Q26.6 43.1 26.6 47.8 Q26.6 49.3 26.9 51.1 Z M36.4 77.8 Q36.4 76.4 35.9 75.2 Q35.4 74.1 34.5 73.2 Q33.7 72.4 32.6 71.9 Q31.5 71.5 30.4 71.5 Q30.9 73.8 31.4 77.2 Q31.9 80.3 32.5 84.5 Q34.6 83.4 35.5 81.5 Q36.4 79.6 36.4 77.8 Z" />
+
+              <!-- Llave de Fa grabada (puntos centrados en F3 y=138) -->
+              <path fill="#000000"
+                d="M21.7 127.2 Q24.2 127.2 26.3 128.2 Q28.3 129.1 29.8 130.7 Q31.3 132.3 32.0 134.5 Q32.8 136.8 32.8 139.4 Q32.8 141.3 32.5 143.0 Q32.2 144.8 31.5 146.4 Q30.9 148.0 30.0 149.5 Q29.1 151.0 28.1 152.4 Q27.1 153.6 25.8 154.7 Q24.6 155.8 23.2 156.8 Q21.9 157.7 20.5 158.5 Q19.1 159.3 17.8 159.8 Q16.5 160.4 15.5 160.7 Q14.4 161.0 13.7 161.0 Q13.1 161.0 13.1 160.5 Q13.1 160.3 13.3 160.1 Q13.6 160.0 13.9 159.8 Q17.5 158.3 20.3 156.0 Q23.2 153.6 25.1 150.5 Q26.4 148.2 27.2 145.6 Q27.9 143.0 27.9 140.0 Q27.9 137.9 27.4 136.0 Q26.9 134.1 26.0 132.6 Q25.0 131.2 23.6 130.3 Q22.2 129.5 20.4 129.5 Q19.5 129.5 18.6 129.8 Q17.7 130.0 17.0 130.6 Q16.2 131.1 15.7 131.9 Q15.2 132.7 15.2 133.7 Q15.6 133.5 16.2 133.4 Q16.7 133.3 17.5 133.3 Q18.4 133.3 19.1 133.6 Q19.9 133.9 20.5 134.5 Q21.1 135.0 21.4 135.9 Q21.7 136.7 21.7 137.8 Q21.7 140.0 20.4 141.2 Q19.1 142.4 16.9 142.4 Q15.8 142.4 14.9 142.1 Q13.9 141.7 13.2 141.0 Q12.5 140.3 12.1 139.2 Q11.6 138.0 11.6 136.6 Q11.6 134.7 12.4 133.0 Q13.1 131.3 14.5 130.0 Q15.8 128.7 17.7 128.0 Q19.5 127.2 21.7 127.2 Z M35.1 133.0 Q35.1 133.9 35.7 134.5 Q36.3 135.1 37.2 135.1 Q38.1 135.1 38.8 134.5 Q39.4 133.9 39.4 133.0 Q39.4 132.1 38.8 131.5 Q38.1 130.9 37.2 130.9 Q36.3 130.9 35.7 131.5 Q35.1 132.1 35.1 133.0 Z M35.1 143.0 Q35.1 143.9 35.7 144.5 Q36.3 145.1 37.2 145.1 Q38.1 145.1 38.8 144.5 Q39.4 143.9 39.4 143.0 Q39.4 142.1 38.8 141.5 Q38.1 140.9 37.2 140.9 Q36.3 140.9 35.7 141.5 Q35.1 142.1 35.1 143.0 Z" />
+
+              <!-- Capa dinámica para nota tocada -->
+              <g id="staff-note-layer"></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="piano-dock">
+          <div class="piano-range-bar" aria-label="Rango visible del teclado">
+            <button type="button" class="piano-arrow-btn" id="piano-prev" aria-label="Desplazar teclado a la izquierda">
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <polygon points="9,1 2,6 9,11" />
+              </svg>
+            </button>
+            <div class="piano-range-center">
+              <span class="piano-range-text" id="piano-range-label">C4 — C5</span>
+              <div class="piano-range-track" aria-hidden="true">
+                <div class="piano-range-thumb" id="piano-range-thumb"></div>
+              </div>
+            </div>
+            <button type="button" class="piano-arrow-btn" id="piano-next" aria-label="Desplazar teclado a la derecha">
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <polygon points="3,1 10,6 3,11" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="piano-felt" aria-hidden="true"></div>
+
+          <div class="piano-viewport" id="piano-viewport" aria-label="Teclado de C2 a C6">
+            <div class="piano-keys" id="piano-keys"></div>
+          </div>
+        </div>
+
+        <!-- Popup configuración de sonido del teclado -->
+        <div class="piano-modal-backdrop" id="piano-settings-modal" role="dialog" aria-modal="true"
+          aria-labelledby="piano-modal-title">
+          <div class="piano-modal-frame">
+            <div class="piano-modal">
+              <div class="piano-modal-head">
+                <h2 class="piano-modal-title" id="piano-modal-title">Sonido del Teclado</h2>
+                <button type="button" class="piano-modal-close" id="piano-modal-close" aria-label="Cerrar">×</button>
+              </div>
+
+              <div class="piano-setting-group">
+                <span class="piano-setting-label"><span>Timbre</span></span>
+                <div class="piano-timbre-grid" id="piano-timbre-grid">
+                  <button type="button" class="piano-timbre-btn is-active" data-timbre="piano">Piano Synth</button>
+                  <button type="button" class="piano-timbre-btn" data-timbre="electric">EP Synth</button>
+                  <button type="button" class="piano-timbre-btn" data-timbre="organ">Órgano</button>
+                  <button type="button" class="piano-timbre-btn" data-timbre="pure">Tono Puro</button>
+                </div>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="piano-vol-slider">
+                  <span>Volumen</span>
+                  <span id="piano-vol-value">80%</span>
+                </label>
+                <input type="range" class="piano-slider" id="piano-vol-slider" min="10" max="100" step="5" value="80" />
+              </div>
+
+              <div class="piano-modal-actions">
+                <button type="button" class="piano-modal-btn" id="piano-test-sound">Probar</button>
+                <button type="button" class="piano-modal-btn piano-modal-btn--primary"
+                  id="piano-modal-done">Listo</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -537,6 +1308,17 @@
           <rect x="13" y="13" width="7" height="7" />
         </svg>
         <span>Módulos</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="piano">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" />
+          <line x1="9" y1="4" x2="9" y2="20" />
+          <line x1="15" y1="4" x2="15" y2="20" />
+          <rect x="7" y="4" width="3" height="9" fill="currentColor" stroke="none" />
+          <rect x="14" y="4" width="3" height="9" fill="currentColor" stroke="none" />
+        </svg>
+        <span>Teclado</span>
       </button>
     </nav>
   </div>
@@ -579,6 +1361,7 @@
 
       function setActiveTab(tabName) {
         closeMenu();
+        const wasInicio = document.querySelector('.view[data-view="inicio"]').classList.contains("is-active");
         navButtons.forEach((btn) => {
           const active = btn.dataset.tab === tabName;
           btn.classList.toggle("is-active", active);
@@ -592,6 +1375,15 @@
         views.forEach((view) => {
           view.classList.toggle("is-active", view.dataset.view === tabName);
         });
+
+        if (tabName === "inicio") {
+          stopActiveVoice();
+          openCoverWithShine(wasInicio);
+        } else if (tabName === "piano") {
+          layoutPiano(true);
+        } else {
+          stopActiveVoice();
+        }
       }
 
       navButtons.forEach((btn) => {
@@ -609,6 +1401,28 @@
       const dotsContainer = document.getElementById("carousel-dots");
       const realSlides = Array.from(track.children);
       const totalSlides = realSlides.length;
+      const coverSlide = realSlides[0];
+
+      function triggerCoverShine() {
+        coverSlide.classList.remove("is-shining");
+        void coverSlide.offsetWidth;
+        coverSlide.classList.add("is-shining");
+      }
+
+      coverSlide.addEventListener("animationend", () => {
+        coverSlide.classList.remove("is-shining");
+      });
+
+      function openCoverWithShine(animateIfDifferentSlide) {
+        normalizeLoopBoundary();
+        const onCover = getRealIndex(trackIndex) === 0;
+        if (!onCover) {
+          trackIndex = 1;
+          applyTransform(0, animateIfDifferentSlide);
+          updateDots();
+        }
+        triggerCoverShine();
+      }
 
       // Clonar último al inicio y primero al final para bucle circular continuo
       const firstClone = realSlides[0].cloneNode(true);
@@ -767,10 +1581,522 @@
 
       window.addEventListener("mouseup", onDragEnd);
 
-      // Posición inicial en Página 1 (portada)
+      // Posición inicial en Página 1 (portada) con brillo diagonal
       applyTransform(0, false);
       updateDots();
+      requestAnimationFrame(() => triggerCoverShine());
+
+      /* ==================== PIANO (C2 A C6) + PARTITURA ==================== */
+      const pianoViewport = document.getElementById("piano-viewport");
+      const pianoKeysEl = document.getElementById("piano-keys");
+      const pianoPrevBtn = document.getElementById("piano-prev");
+      const pianoNextBtn = document.getElementById("piano-next");
+      const pianoRangeLabel = document.getElementById("piano-range-label");
+      const pianoRangeThumb = document.getElementById("piano-range-thumb");
+      const pianoActiveNoteEl = document.getElementById("piano-active-note");
+      const staffNoteLayer = document.getElementById("staff-note-layer");
+      const pianoSettingsBtn = document.getElementById("piano-settings-btn");
+      const pianoSettingsModal = document.getElementById("piano-settings-modal");
+      const pianoModalClose = document.getElementById("piano-modal-close");
+      const pianoModalDone = document.getElementById("piano-modal-done");
+      const pianoTestSoundBtn = document.getElementById("piano-test-sound");
+      const pianoTimbreBtns = document.querySelectorAll(".piano-timbre-btn[data-timbre]");
+      const pianoVolSlider = document.getElementById("piano-vol-slider");
+      const pianoVolValue = document.getElementById("piano-vol-value");
+
+      const pianoSoundConfig = {
+        timbre: "piano",
+        volume: 0.8,
+      };
+
+      function setPianoModalOpen(open) {
+        if (!open) clearTestSequence();
+        pianoSettingsModal.classList.toggle("is-open", open);
+        pianoSettingsBtn.setAttribute("aria-expanded", String(open));
+      }
+
+      pianoSettingsBtn.addEventListener("click", () => {
+        setPianoModalOpen(!pianoSettingsModal.classList.contains("is-open"));
+      });
+      pianoModalClose.addEventListener("click", () => setPianoModalOpen(false));
+      pianoModalDone.addEventListener("click", () => setPianoModalOpen(false));
+      pianoSettingsModal.addEventListener("click", (e) => {
+        if (e.target === pianoSettingsModal) setPianoModalOpen(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && pianoSettingsModal.classList.contains("is-open")) {
+          setPianoModalOpen(false);
+        }
+      });
+
+      pianoTimbreBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pianoSoundConfig.timbre = btn.dataset.timbre;
+          pianoTimbreBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+        });
+      });
+
+      pianoVolSlider.addEventListener("input", () => {
+        pianoSoundConfig.volume = Number(pianoVolSlider.value) / 100;
+        pianoVolValue.textContent = `${pianoVolSlider.value}%`;
+      });
+
+      let testTimers = [];
+      const TEST_NOTES = [55, 59, 62, 67]; // G3, B3, D4, G4
+
+      function clearTestSequence() {
+        testTimers.forEach((id) => window.clearTimeout(id));
+        testTimers = [];
+        stopActiveVoice();
+      }
+
+      pianoTestSoundBtn.addEventListener("click", () => {
+        clearTestSequence();
+        const stepMs = 520;
+
+        // Una a una: G3, B3, D4, G4
+        TEST_NOTES.forEach((midi, idx) => {
+          testTimers.push(
+            window.setTimeout(() => {
+              const v = createPianoVoice(midi, 1);
+              if (v) {
+                testTimers.push(window.setTimeout(() => v.stop(), stepMs - 40));
+              }
+            }, idx * stepMs)
+          );
+        });
+
+        // Luego las 4 juntas durante 2 segundos
+        const chordStart = TEST_NOTES.length * stepMs + 140;
+        testTimers.push(
+          window.setTimeout(() => {
+            const chordVoices = TEST_NOTES.map((midi) => createPianoVoice(midi, 0.45)).filter(Boolean);
+            testTimers.push(
+              window.setTimeout(() => {
+                chordVoices.forEach((v) => v.stop());
+              }, 2000)
+            );
+          }, chordStart)
+        );
+      });
+
+      const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      const DIATONIC_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+      const MIDI_MIN = 36; // C2
+      const MIDI_MAX = 84; // C6
+      const VISIBLE_WHITE_KEYS = 8; // 8 teclas blancas + 5 negras = 13 notas (1 octava completa)
+
+      const whiteKeys = [];
+      const blackKeys = [];
+      let whiteKeyWidth = 0;
+      let pianoInitialized = false;
+      let audioCtx = null;
+      const activeVoices = new Set();
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function stopActiveVoice() {
+        activeVoices.forEach((v) => v.stop());
+        activeVoices.clear();
+      }
+
+      function createPianoVoice(midi, gainScale = 1) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+
+        const now = ctx.currentTime;
+        const isPianoTimbre = pianoSoundConfig.timbre === "piano";
+        const maxHold = isPianoTimbre ? 4.0 : 10.0;
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+        const peakGain = 0.36 * pianoSoundConfig.volume * gainScale;
+
+        const master = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const osc3 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        const gain3 = ctx.createGain();
+
+        if (pianoSoundConfig.timbre === "electric") {
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          osc3.type = "sine";
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+          osc3.frequency.setValueAtTime(freq * 4, now);
+          gain2.gain.setValueAtTime(0.24, now);
+          gain2.gain.exponentialRampToValueAtTime(0.04, now + 0.8);
+          gain3.gain.setValueAtTime(0.12, now);
+          gain3.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          filter.frequency.setValueAtTime(Math.min(freq * 7, 5600), now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 2.2, 420), now + 1.1);
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(peakGain, now + 0.005);
+          master.gain.exponentialRampToValueAtTime(peakGain * 0.45, now + 0.45);
+          master.gain.exponentialRampToValueAtTime(peakGain * 0.16, now + maxHold);
+        } else if (pianoSoundConfig.timbre === "organ") {
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc3.type = "sine";
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+          osc3.frequency.setValueAtTime(freq * 3, now);
+          gain2.gain.setValueAtTime(0.32, now);
+          gain3.gain.setValueAtTime(0.16, now);
+          filter.frequency.setValueAtTime(Math.min(freq * 5, 4200), now);
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(peakGain * 0.85, now + 0.02);
+          master.gain.setValueAtTime(peakGain * 0.8, now + maxHold);
+        } else if (pianoSoundConfig.timbre === "pure") {
+          osc1.type = "sine";
+          osc2.type = "sine";
+          osc3.type = "sine";
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+          osc3.frequency.setValueAtTime(freq * 3, now);
+          gain2.gain.setValueAtTime(0.0001, now);
+          gain3.gain.setValueAtTime(0.0001, now);
+          filter.frequency.setValueAtTime(8000, now);
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(peakGain * 0.9, now + 0.012);
+          master.gain.setValueAtTime(peakGain * 0.85, now + maxHold);
+        } else {
+          // Piano: desvanecimiento progresivo en 4 segundos mientras se mantiene pulsada
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc3.type = "sine";
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+          osc3.frequency.setValueAtTime(freq * 3, now);
+          gain2.gain.setValueAtTime(0.22, now);
+          gain2.gain.exponentialRampToValueAtTime(0.005, now + 2.4);
+          gain3.gain.setValueAtTime(0.08, now);
+          gain3.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          filter.frequency.setValueAtTime(Math.min(freq * 6, 4800), now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 280), now + maxHold);
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(peakGain, now + 0.008);
+          master.gain.exponentialRampToValueAtTime(peakGain * 0.45, now + 0.55);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + maxHold);
+        }
+
+        osc1.connect(filter);
+        osc2.connect(gain2);
+        gain2.connect(filter);
+        osc3.connect(gain3);
+        gain3.connect(filter);
+
+        filter.connect(master);
+        master.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc3.start(now);
+        osc1.stop(now + maxHold + 0.06);
+        osc2.stop(now + maxHold + 0.06);
+        osc3.stop(now + maxHold + 0.06);
+
+        let stopped = false;
+        const voice = {
+          stop() {
+            if (stopped) return;
+            stopped = true;
+            activeVoices.delete(voice);
+            const t = ctx.currentTime;
+            const current = Math.max(master.gain.value, 0.0001);
+            master.gain.cancelScheduledValues(t);
+            master.gain.setValueAtTime(current, t);
+            master.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+            try {
+              osc1.stop(t + 0.08);
+              osc2.stop(t + 0.08);
+              osc3.stop(t + 0.08);
+            } catch (_) {
+              // Osciladores ya detenidos
+            }
+          },
+        };
+        activeVoices.add(voice);
+        osc1.onended = () => activeVoices.delete(voice);
+        return voice;
+      }
+
+      function startPianoVoice(midi) {
+        clearTestSequence();
+        return createPianoVoice(midi, 1);
+      }
+
+      function renderNoteOnStaff(noteObj) {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        staffNoteLayer.innerHTML = "";
+
+        const stepPx = 5;
+        const noteX = 72;
+        const diatonicAbs = noteObj.octave * 7 + DIATONIC_INDEX[noteObj.letter];
+        const isTreble = noteObj.midi >= 60; // C4 y superiores en llave de sol; B3 e inferiores en llave de fa
+
+        // Referencias: E4 (abs 30) en y=88 (sol) | G2 (abs 18) en y=168 (fa)
+        const noteY = isTreble
+          ? 88 - (diatonicAbs - 30) * stepPx
+          : 168 - (diatonicAbs - 18) * stepPx;
+
+        function addSvgEl(tag, attrs) {
+          const el = document.createElementNS(SVG_NS, tag);
+          Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+          staffNoteLayer.appendChild(el);
+        }
+
+        // Líneas adicionales cuando la nota sale del pentagrama
+        if (isTreble) {
+          if (noteY <= 38) {
+            for (let ly = 38; ly >= noteY; ly -= 10) {
+              addSvgEl("line", { x1: noteX - 11, y1: ly, x2: noteX + 11, y2: ly, stroke: "#000000", "stroke-width": "1.2" });
+            }
+          } else if (noteY >= 98) {
+            for (let ly = 98; ly <= noteY; ly += 10) {
+              addSvgEl("line", { x1: noteX - 11, y1: ly, x2: noteX + 11, y2: ly, stroke: "#000000", "stroke-width": "1.2" });
+            }
+          }
+        } else {
+          if (noteY >= 178) {
+            for (let ly = 178; ly <= noteY; ly += 10) {
+              addSvgEl("line", { x1: noteX - 11, y1: ly, x2: noteX + 11, y2: ly, stroke: "#000000", "stroke-width": "1.2" });
+            }
+          } else if (noteY <= 118) {
+            for (let ly = 118; ly >= noteY; ly -= 10) {
+              addSvgEl("line", { x1: noteX - 11, y1: ly, x2: noteX + 11, y2: ly, stroke: "#000000", "stroke-width": "1.2" });
+            }
+          }
+        }
+
+        // Alteración sostenido (#) para teclas negras
+        if (noteObj.isSharp) {
+          const sx = noteX - 16;
+          addSvgEl("line", { x1: sx - 2.2, y1: noteY - 8, x2: sx - 2.2, y2: noteY + 8, stroke: "#000000", "stroke-width": "1.3" });
+          addSvgEl("line", { x1: sx + 2.2, y1: noteY - 9, x2: sx + 2.2, y2: noteY + 7, stroke: "#000000", "stroke-width": "1.3" });
+          addSvgEl("line", { x1: sx - 5.2, y1: noteY - 2, x2: sx + 5.2, y2: noteY - 4.2, stroke: "#000000", "stroke-width": "1.9" });
+          addSvgEl("line", { x1: sx - 5.2, y1: noteY + 3.8, x2: sx + 5.2, y2: noteY + 1.6, stroke: "#000000", "stroke-width": "1.9" });
+        }
+
+        // Cabeza de nota negra (óvalo negro inclinado)
+        addSvgEl("ellipse", {
+          cx: noteX,
+          cy: noteY,
+          rx: 6.2,
+          ry: 4.5,
+          fill: "#000000",
+          transform: `rotate(-18 ${noteX} ${noteY})`,
+        });
+
+        // Plica de la nota negra (arriba o abajo según línea central de cada llave)
+        const midLineY = isTreble ? 68 : 148;
+        const stemDown = noteY <= midLineY;
+        const stemX = stemDown ? noteX - 5.4 : noteX + 5.4;
+        const stemY2 = stemDown ? noteY + 33 : noteY - 33;
+        addSvgEl("line", {
+          x1: stemX,
+          y1: noteY,
+          x2: stemX,
+          y2: stemY2,
+          stroke: "#000000",
+          "stroke-width": "1.6",
+        });
+
+        pianoActiveNoteEl.textContent = noteObj.label;
+      }
+
+      // Construir teclado completo de C2 (36) a C6 (84)
+      let whiteIndexCounter = 0;
+      for (let midi = MIDI_MIN; midi <= MIDI_MAX; midi++) {
+        const pitch = midi % 12;
+        const octave = Math.floor(midi / 12) - 1;
+        const name = NOTE_NAMES[pitch];
+        const isSharp = name.includes("#");
+        const noteObj = {
+          midi,
+          letter: name[0],
+          octave,
+          isSharp,
+          label: `${name}${octave}`,
+        };
+
+        const keyEl = document.createElement("div");
+        keyEl.setAttribute("role", "button");
+        keyEl.setAttribute("aria-label", noteObj.label);
+        keyEl.dataset.midi = String(midi);
+
+        const labelEl = document.createElement("span");
+        labelEl.className = "key-label";
+        labelEl.textContent = noteObj.label;
+        keyEl.appendChild(labelEl);
+
+        if (!isSharp) {
+          keyEl.className = "piano-key-white";
+          noteObj.whiteIndex = whiteIndexCounter;
+          noteObj.el = keyEl;
+          whiteKeys.push(noteObj);
+          pianoKeysEl.appendChild(keyEl);
+          whiteIndexCounter++;
+        } else {
+          keyEl.className = "piano-key-black";
+          noteObj.afterWhiteIndex = whiteIndexCounter;
+          noteObj.el = keyEl;
+          blackKeys.push(noteObj);
+          pianoKeysEl.appendChild(keyEl);
+        }
+      }
+
+      const noteByMidi = new Map([...whiteKeys, ...blackKeys].map((n) => [n.midi, n]));
+
+      function updatePianoRangeUI() {
+        if (!whiteKeyWidth) return;
+        const maxScroll = Math.max(0, pianoViewport.scrollWidth - pianoViewport.clientWidth);
+        const sl = pianoViewport.scrollLeft;
+
+        const firstIdx = Math.max(0, Math.min(whiteKeys.length - VISIBLE_WHITE_KEYS, Math.round(sl / whiteKeyWidth)));
+        const lastIdx = Math.min(whiteKeys.length - 1, firstIdx + VISIBLE_WHITE_KEYS - 1);
+        pianoRangeLabel.textContent = `${whiteKeys[firstIdx].label} — ${whiteKeys[lastIdx].label}`;
+
+        const thumbWidthPct = (pianoViewport.clientWidth / pianoViewport.scrollWidth) * 100;
+        const thumbLeftPct = maxScroll > 0 ? (sl / pianoViewport.scrollWidth) * 100 : 0;
+        pianoRangeThumb.style.width = `${thumbWidthPct}%`;
+        pianoRangeThumb.style.left = `${thumbLeftPct}%`;
+
+        pianoPrevBtn.disabled = sl <= 2;
+        pianoNextBtn.disabled = sl >= maxScroll - 2;
+      }
+
+      function layoutPiano(preserveScroll = false) {
+        const vw = pianoViewport.clientWidth;
+        if (!vw) return;
+
+        const prevRatio =
+          preserveScroll && pianoViewport.scrollWidth > vw
+            ? pianoViewport.scrollLeft / (pianoViewport.scrollWidth - vw)
+            : null;
+
+        whiteKeyWidth = vw / VISIBLE_WHITE_KEYS;
+        const blackKeyWidth = whiteKeyWidth * 0.62;
+        const totalWidth = whiteKeys.length * whiteKeyWidth;
+        pianoKeysEl.style.width = `${totalWidth}px`;
+
+        whiteKeys.forEach((k) => {
+          k.el.style.width = `${whiteKeyWidth}px`;
+        });
+
+        blackKeys.forEach((k) => {
+          k.el.style.width = `${blackKeyWidth}px`;
+          k.el.style.left = `${k.afterWhiteIndex * whiteKeyWidth - blackKeyWidth / 2}px`;
+        });
+
+        if (!pianoInitialized) {
+          // Posición inicial en la octava central C4 — C5 (índice blanco 14)
+          pianoViewport.scrollLeft = 14 * whiteKeyWidth;
+          pianoInitialized = true;
+        } else if (prevRatio !== null) {
+          pianoViewport.scrollLeft = prevRatio * Math.max(0, totalWidth - vw);
+        }
+
+        updatePianoRangeUI();
+      }
+
+      function scrollPianoByOctave(direction) {
+        if (!whiteKeyWidth) return;
+        const step = 7 * whiteKeyWidth; // 1 octava (ej. C4-C5 -> C3-C4 o C5-C6)
+        const target = Math.max(
+          0,
+          Math.min(pianoViewport.scrollWidth - pianoViewport.clientWidth, pianoViewport.scrollLeft + direction * step)
+        );
+        pianoViewport.scrollTo({ left: target, behavior: "smooth" });
+      }
+
+      pianoPrevBtn.addEventListener("click", () => scrollPianoByOctave(-1));
+      pianoNextBtn.addEventListener("click", () => scrollPianoByOctave(1));
+      pianoViewport.addEventListener("scroll", updatePianoRangeUI, { passive: true });
+      window.addEventListener("resize", () => layoutPiano(true));
+
+      // Tocar tecla + arrastrar teclado horizontalmente (táctil y mouse)
+      let pianoPointerId = null;
+      let pianoStartX = 0;
+      let pianoStartScroll = 0;
+      let pianoDragged = false;
+      let pianoPressedEl = null;
+
+      function clearPressedKey() {
+        if (pianoPressedEl) {
+          pianoPressedEl.classList.remove("is-pressed");
+          pianoPressedEl = null;
+        }
+      }
+
+      function triggerPianoKey(el) {
+        const midi = Number(el.dataset.midi);
+        const noteObj = noteByMidi.get(midi);
+        if (!noteObj) return;
+        startPianoVoice(midi);
+        renderNoteOnStaff(noteObj);
+      }
+
+      pianoViewport.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        const keyEl = e.target.closest("[data-midi]");
+        pianoPointerId = e.pointerId;
+        pianoStartX = e.clientX;
+        pianoStartScroll = pianoViewport.scrollLeft;
+        pianoDragged = false;
+        clearPressedKey();
+        if (keyEl) {
+          pianoPressedEl = keyEl;
+          pianoPressedEl.classList.add("is-pressed");
+          triggerPianoKey(keyEl);
+        }
+        if (e.pointerType === "mouse") {
+          pianoViewport.setPointerCapture(e.pointerId);
+        }
+      });
+
+      pianoViewport.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== pianoPointerId) return;
+        const dx = e.clientX - pianoStartX;
+        if (Math.abs(dx) > 7) {
+          pianoDragged = true;
+          clearPressedKey();
+          stopActiveVoice();
+        }
+        if (e.pointerType === "mouse" && pianoDragged) {
+          pianoViewport.scrollLeft = pianoStartScroll - dx;
+        }
+      });
+
+      function endPianoPointer(e) {
+        if (e.pointerId !== pianoPointerId) return;
+        pianoPointerId = null;
+        pianoDragged = false;
+        clearPressedKey();
+        stopActiveVoice();
+      }
+
+      pianoViewport.addEventListener("pointerup", endPianoPointer);
+      pianoViewport.addEventListener("pointercancel", () => {
+        pianoPointerId = null;
+        pianoDragged = false;
+        clearPressedKey();
+        stopActiveVoice();
+      });
     })();
   </script>
 </body>
+
 </html>
