@@ -1,0 +1,1449 @@
+(() => {
+  "use strict";
+
+  /* ==================== CATÁLOGO Y CONSTANTES ==================== */
+  const SOLFEO = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+  const NATURAL_PCS = new Set([0, 2, 4, 5, 7, 9, 11]);
+  const RESTRICTED_TONICS = [36, 38, 40, 41, 43, 45, 48, 50, 52, 53, 55, 57, 60, 62, 64, 65, 67, 69];
+
+  const INTERVALS = {
+    "1J": { key: "1J", semitones: 0, label: "Unísono" },
+    "2m": { key: "2m", semitones: 1, label: "2ª Menor" },
+    "2M": { key: "2M", semitones: 2, label: "2ª Mayor" },
+    "3m": { key: "3m", semitones: 3, label: "3ª Menor" },
+    "3M": { key: "3M", semitones: 4, label: "3ª Mayor" },
+    "4J": { key: "4J", semitones: 5, label: "4ª Justa" },
+    "4A": { key: "4A", semitones: 6, label: "Tritono" },
+    "5J": { key: "5J", semitones: 7, label: "5ª Justa" },
+    "6m": { key: "6m", semitones: 8, label: "6ª Menor" },
+    "6M": { key: "6M", semitones: 9, label: "6ª Mayor" },
+    "7m": { key: "7m", semitones: 10, label: "7ª Menor" },
+    "7M": { key: "7M", semitones: 11, label: "7ª Mayor" },
+    "8J": { key: "8J", semitones: 12, label: "8ª Justa" },
+    "9m": { key: "9m", semitones: 13, label: "9ª Menor" },
+    "9M": { key: "9M", semitones: 14, label: "9ª Mayor" },
+    "10m": { key: "10m", semitones: 15, label: "10ª Menor" },
+    "10M": { key: "10M", semitones: 16, label: "10ª Mayor" },
+    "11J": { key: "11J", semitones: 17, label: "11ª Justa" },
+    "11A": { key: "11A", semitones: 18, label: "11ª Aumentada" },
+    "13m": { key: "13m", semitones: 20, label: "13ª Menor" },
+    "13M": { key: "13M", semitones: 21, label: "13ª Mayor" },
+  };
+
+  const LEVELS = {
+    1: {
+      id: 1,
+      mode: "restricted",
+      title: "Unísono y 2ª Mayor",
+      rangeText: "Do2 a Si4 (Octavas 3 y 4 · Clave de Fa y Sol).",
+      notesText: "Tónicas: Do, Re, Mi, Fa, Sol, La · Notas usadas: solo naturales (Do, Re, Mi, Fa, Sol, La, Si).",
+      options: ["1J", "2M"],
+    },
+    2: {
+      id: 2,
+      mode: "restricted",
+      title: "Unísono, 2ª y 3ª Mayor",
+      rangeText: "Do2 a Si4 (Octavas 3 y 4 · Clave de Fa y Sol).",
+      notesText: "Tónicas: Do, Re, Mi, Fa, Sol, La · Notas usadas: solo naturales (Do, Re, Mi, Fa, Sol, La, Si).",
+      options: ["1J", "2M", "3M"],
+    },
+    3: {
+      id: 3,
+      mode: "restricted",
+      title: "Unísono, 2ª M, 3ª M y 5ª Justa",
+      rangeText: "Do2 a Mi5 (Octavas 3 y 4 · Clave de Fa y Sol).",
+      notesText: "Tónicas: Do, Re, Mi, Fa, Sol, La · Notas usadas: solo naturales (Do, Re, Mi, Fa, Sol, La, Si).",
+      options: ["1J", "2M", "3M", "5J"],
+    },
+    4: {
+      id: 4,
+      mode: "restricted",
+      title: "Mayores y Justos",
+      rangeText: "Do2 a La5 (Octavas 3 y 4 · Clave de Fa y Sol).",
+      notesText: "Tónicas: Do, Re, Mi, Fa, Sol, La · Notas usadas: solo naturales (Do, Re, Mi, Fa, Sol, La, Si).",
+      options: ["1J", "2M", "3M", "4J", "5J", "8J"],
+    },
+    5: {
+      id: 5,
+      mode: "natural",
+      title: "Unísono, 2ª Menor y 2ª Mayor",
+      rangeText: "Tónica entre Do2 y Do5 · 2ª nota hasta Do5.",
+      notesText: "Tónica (1ª nota): solo escala de Do natural (Do, Re, Mi, Fa, Sol, La, Si) · 2ª nota: libre según el intervalo (incluye ♯).",
+      options: ["1J", "2m", "2M"],
+    },
+    6: {
+      id: 6,
+      mode: "natural",
+      title: "Segundas y Terceras Completas",
+      rangeText: "Tónica entre Do2 y Do5 · 2ª nota hasta Do5.",
+      notesText: "Tónica (1ª nota): solo escala de Do natural (Do, Re, Mi, Fa, Sol, La, Si) · 2ª nota: libre según el intervalo (incluye ♯).",
+      options: ["1J", "2m", "2M", "3m", "3M"],
+    },
+    7: {
+      id: 7,
+      mode: "natural",
+      title: "Primera Mitad de la Octava",
+      rangeText: "Tónica entre Do2 y Do5 · 2ª nota hasta Do5.",
+      notesText: "Tónica (1ª nota): solo escala de Do natural (Do, Re, Mi, Fa, Sol, La, Si) · 2ª nota: libre según el intervalo (incluye ♯).",
+      options: ["1J", "2m", "2M", "3m", "3M", "4J", "5J"],
+    },
+    8: {
+      id: 8,
+      mode: "natural",
+      title: "4ª Justa, Tritono y 5ª Justa",
+      rangeText: "Tónica entre Do2 y Sol4 · 2ª nota hasta Do5.",
+      notesText: "Tónica (1ª nota): solo escala de Do natural (Do, Re, Mi, Fa, Sol, La, Si) · 2ª nota: libre según el intervalo (incluye ♯).",
+      options: ["4J", "4A", "5J"],
+    },
+    9: {
+      id: 9,
+      mode: "natural",
+      title: "Quinta y Sextas (6ª m y 6ª M)",
+      rangeText: "Tónica entre Do2 y Fa4 · 2ª nota hasta Do5.",
+      notesText: "Tónica (1ª nota): solo escala de Do natural (Do, Re, Mi, Fa, Sol, La, Si) · 2ª nota: libre según el intervalo (incluye ♯).",
+      options: ["5J", "6m", "6M"],
+    },
+    10: {
+      id: 10,
+      mode: "natural",
+      title: "Séptimas y Octava (7ª m, 7ª M y 8ª J)",
+      rangeText: "Tónica entre Do2 y Re4 · 2ª nota hasta Do5.",
+      notesText: "Tónica (1ª nota): solo escala de Do natural (Do, Re, Mi, Fa, Sol, La, Si) · 2ª nota: libre según el intervalo (incluye ♯).",
+      options: ["7m", "7M", "8J"],
+    },
+    11: {
+      id: 11,
+      mode: "natural",
+      title: "Intervalos Amplios (5ª a 8ª)",
+      rangeText: "Tónica entre Do2 y Fa4 · 2ª nota hasta Do5.",
+      notesText: "Tónica (1ª nota): solo escala de Do natural (Do, Re, Mi, Fa, Sol, La, Si) · 2ª nota: libre según el intervalo (incluye ♯).",
+      options: ["5J", "6m", "6M", "7m", "7M", "8J"],
+    },
+    12: {
+      id: 12,
+      mode: "chromatic",
+      title: "Escala Mayor / Justos (1 Octava)",
+      rangeText: "De Do2 a Do5 · Desde Do2 hasta Do5.",
+      notesText: "Tónica y 2ª nota: las 12 notas cromáticas (Do, Do#, Re, Re#, Mi, Fa, Fa#, Sol, Sol#, La, La#, Si).",
+      options: ["1J", "2M", "3M", "4J", "5J", "6M", "7M", "8J"],
+    },
+    13: {
+      id: 13,
+      mode: "chromatic",
+      title: "Todos los Intervalos (1 Octava)",
+      rangeText: "De Do2 a Do5 · Desde Do2 hasta Do5.",
+      notesText: "Tónica y 2ª nota: las 12 notas cromáticas (Do, Do#, Re, Re#, Mi, Fa, Fa#, Sol, Sol#, La, La#, Si).",
+      options: ["1J", "2m", "2M", "3m", "3M", "4J", "4A", "5J", "6m", "6M", "7m", "7M", "8J"],
+    },
+    14: {
+      id: 14,
+      mode: "chromatic",
+      title: "De 5ª a 13ª (Intervalos Compuestos)",
+      rangeText: "De Do2 a Do5 · Desde Do2 hasta Do5.",
+      notesText: "Tónica y 2ª nota: las 12 notas cromáticas (Do, Do#, Re, Re#, Mi, Fa, Fa#, Sol, Sol#, La, La#, Si).",
+      options: ["5J", "6m", "6M", "7m", "7M", "8J", "9m", "9M", "10m", "10M", "11J", "11A", "13m", "13M"],
+    },
+  };
+
+  const TONIC_SUBLEVELS = {
+    1: [48],
+    2: [60],
+    3: [36, 48, 60],
+    4: [43, 55, 67],
+    5: null, // Cualquier tónica válida del nivel
+  };
+
+  const STORAGE_KEYS = {
+    settings: "trino_settings_v2",
+    progress: "trino_interval_progress_v1",
+    progressive: "trino_progressive_state_v1",
+    logs: "trino_day_logs_v1",
+  };
+
+  const MAX_LOGS = 2000;
+
+  const VALID_TIMBRES = new Set(["piano", "electric", "organ", "pure"]);
+
+  const DEFAULT_SETTINGS = {
+    timbre: "piano",
+    volume: 80,
+    delayCorrect: 2, // 0, 1, 2, 3 o null
+    delayWrong: null, // 0, 1, 2, 3 o null
+    timeLimit: null, // null, 1, 2, 3, 5, 10
+    dailyGoal: 100, // 10–200 paso 10
+  };
+
+  /* ==================== UTILIDADES DE FECHA Y NOTAS ==================== */
+  function getBusinessDayKey(dateObj = new Date()) {
+    const shifted = new Date(dateObj.getTime() - 2 * 3600 * 1000);
+    const y = shifted.getFullYear();
+    const m = String(shifted.getMonth() + 1).padStart(2, "0");
+    const d = String(shifted.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function diffBusinessDays(dayKeyA, dayKeyB) {
+    if (!dayKeyA || !dayKeyB) return 0;
+    const [ya, ma, da] = dayKeyA.split("-").map(Number);
+    const [yb, mb, db] = dayKeyB.split("-").map(Number);
+    const utcA = Date.UTC(ya, ma - 1, da);
+    const utcB = Date.UTC(yb, mb - 1, db);
+    return Math.max(0, Math.round((utcA - utcB) / 86400000));
+  }
+
+  function midiToSolfeoNoOct(midi) {
+    return SOLFEO[((midi % 12) + 12) % 12];
+  }
+
+  function midiToSolfeoWithOct(midi) {
+    const oct = Math.floor(midi / 12) - 1;
+    return `${midiToSolfeoNoOct(midi)}${oct}`;
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function isNaturalMidi(midi) {
+    return NATURAL_PCS.has(((midi % 12) + 12) % 12);
+  }
+
+  function progressiveLabel(subLevelId, tonicSubLevelId) {
+    return subLevelId <= 11 ? `N${subLevelId}-S${tonicSubLevelId}` : `N${subLevelId}`;
+  }
+
+  function safeLoad(key, fallback) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function safeSave(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {
+      // Ignorar cuota o modo privado
+    }
+  }
+
+  /* ==================== PARES VÁLIDOS POR NIVEL ==================== */
+  function getValidTonicsFor(levelId, intervalKey, tonicSubLevelId = null) {
+    const lvl = LEVELS[levelId];
+    const semi = INTERVALS[intervalKey].semitones;
+    let tonics = [];
+
+    if (lvl.mode === "restricted") {
+      tonics = RESTRICTED_TONICS.filter((t) => isNaturalMidi(t + semi));
+    } else if (lvl.mode === "natural") {
+      const maxT = 72 - semi;
+      for (let t = 36; t <= maxT; t++) {
+        if (isNaturalMidi(t)) tonics.push(t);
+      }
+    } else {
+      const maxT = 72 - semi;
+      for (let t = 36; t <= maxT; t++) {
+        tonics.push(t);
+      }
+    }
+
+    if (tonicSubLevelId && levelId <= 11) {
+      const allowed = TONIC_SUBLEVELS[tonicSubLevelId];
+      if (allowed) {
+        const filtered = tonics.filter((t) => allowed.includes(t));
+        if (filtered.length > 0) return filtered;
+      }
+    }
+    return tonics;
+  }
+
+  function getAllValidTonicsOfLevel(levelId) {
+    const lvl = LEVELS[levelId];
+    const set = new Set();
+    lvl.options.forEach((opt) => {
+      getValidTonicsFor(levelId, opt, null).forEach((t) => set.add(t));
+    });
+    return Array.from(set).sort((a, b) => a - b);
+  }
+
+  /* ==================== ESTADO PERSISTIDO ==================== */
+  let settings = { ...DEFAULT_SETTINGS, ...safeLoad(STORAGE_KEYS.settings, {}) };
+  if (!VALID_TIMBRES.has(settings.timbre)) {
+    settings.timbre = "piano";
+  }
+  if (settings.delayCorrect === 1 && !settings.customDelayOk) {
+    settings.delayCorrect = 2;
+  }
+  let progress = safeLoad(STORAGE_KEYS.progress, { stars: {} });
+  if (!progress.stars) progress.stars = {};
+
+  let dayLogs = safeLoad(STORAGE_KEYS.logs, []);
+  if (!Array.isArray(dayLogs)) dayLogs = [];
+
+  let progState = {
+    subLevelId: 1,
+    tonicSubLevelId: 1,
+    consecutiveGood: 0,
+    exerciseNumber: 0,
+    badExercises: [],
+    lastUnisonMidi: null,
+    lastDayKey: null,
+    ...safeLoad(STORAGE_KEYS.progressive, {}),
+  };
+
+  let activeLevelId = 0; // 0 = Progresivo, 1..14 = directos
+  let activeScreen = "levels"; // "levels" | "play"
+  let sessionStarted = false;
+  let currentQuestion = null; // { midi1, midi2, interval, levelId, label, isRetry }
+  let questionAnswered = false;
+  let answerStartMs = null;
+  let repeatCount = 0;
+  let frozenWeights = null;
+  let directCycle = { groupIdx: 0, countInGroup: 0, fixedTonic: null, usedTonics: [] };
+  let playbackEndTimer = null;
+  let noteHighlightTimers = [];
+  let autoAdvanceTimer = null;
+  let limitRafId = null;
+  let limitStartMs = 0;
+  let audioCtx = null;
+  let activeNodes = [];
+
+  function saveAllState() {
+    safeSave(STORAGE_KEYS.settings, settings);
+    safeSave(STORAGE_KEYS.progress, progress);
+    safeSave(STORAGE_KEYS.progressive, progState);
+    if (dayLogs.length > MAX_LOGS) {
+      dayLogs = dayLogs.slice(dayLogs.length - MAX_LOGS);
+    }
+    safeSave(STORAGE_KEYS.logs, dayLogs);
+  }
+
+  /* ==================== REGLA COMBINADA DE INICIO DE DÍA ==================== */
+  function isLabelMastered(label) {
+    const matching = dayLogs.filter((r) => r.progressiveLabel === label);
+    if (matching.length < 20) return false;
+    const last20 = matching.slice(matching.length - 20);
+    const hits = last20.filter((r) => r.correct).length;
+    return hits / 20 >= 0.9;
+  }
+
+  function getProgressiveStartPosition() {
+    const today = getBusinessDayKey();
+
+    if (!progState.lastDayKey) {
+      // Primer uso absoluto: buscar primer subnivel no dominado si hay historial, o N1-S1
+      for (let lvl = 1; lvl <= 11; lvl++) {
+        for (let s = 1; s <= 5; s++) {
+          if (!isLabelMastered(progressiveLabel(lvl, s))) {
+            return { subLevelId: lvl, tonicSubLevelId: s };
+          }
+        }
+      }
+      for (let lvl = 12; lvl <= 13; lvl++) {
+        if (!isLabelMastered(progressiveLabel(lvl, 1))) {
+          return { subLevelId: lvl, tonicSubLevelId: 1 };
+        }
+      }
+      return { subLevelId: 14, tonicSubLevelId: 1 };
+    }
+
+    const daysElapsed = diffBusinessDays(today, progState.lastDayKey);
+    if (daysElapsed === 0) {
+      return {
+        subLevelId: progState.subLevelId,
+        tonicSubLevelId: progState.tonicSubLevelId,
+      };
+    }
+
+    // Combinación de ambas reglas:
+    // 1) Retrocede 1 nivel por cada día transcurrido (mínimo N1)
+    const decayedLevel = Math.max(1, progState.subLevelId - daysElapsed);
+
+    // 2) En N1–N11, arranca en el subnivel más alto que corresponda según dominio (≥90% en últimos 20)
+    if (decayedLevel <= 11) {
+      let chosenSub = 1;
+      for (let s = 1; s <= 4; s++) {
+        if (isLabelMastered(progressiveLabel(decayedLevel, s))) {
+          chosenSub = s + 1;
+        } else {
+          break;
+        }
+      }
+      return { subLevelId: decayedLevel, tonicSubLevelId: chosenSub };
+    }
+
+    return { subLevelId: decayedLevel, tonicSubLevelId: 1 };
+  }
+
+  function syncProgressiveDay() {
+    const today = getBusinessDayKey();
+    if (progState.lastDayKey !== today) {
+      const startPos = getProgressiveStartPosition();
+      progState.subLevelId = startPos.subLevelId;
+      progState.tonicSubLevelId = startPos.tonicSubLevelId;
+      progState.consecutiveGood = 0;
+      progState.exerciseNumber = 0;
+      progState.badExercises = [];
+      progState.lastDayKey = today;
+      saveAllState();
+    }
+  }
+
+  /* ==================== PONDERACIÓN DE OPCIONES ==================== */
+  function computeFrozenWeights(effectiveLevelId) {
+    const lvl = LEVELS[effectiveLevelId];
+    const today = getBusinessDayKey();
+    const todayLogs = dayLogs.filter((r) => r.dayKey === today && r.effectiveLevelId === effectiveLevelId);
+
+    const stats = {};
+    lvl.options.forEach((opt) => {
+      stats[opt] = { count: 0, diffSum: 0 };
+    });
+    todayLogs.forEach((r) => {
+      if (stats[r.interval]) {
+        stats[r.interval].count++;
+        stats[r.interval].diffSum += r.difficulty;
+      }
+    });
+
+    const allHaveFive = lvl.options.every((opt) => stats[opt].count >= 5);
+    const weights = {};
+    lvl.options.forEach((opt) => {
+      if (!allHaveFive) {
+        weights[opt] = 1;
+      } else {
+        const D = (15 + stats[opt].diffSum) / (5 + stats[opt].count);
+        weights[opt] = 1 + (D - 1) / 4;
+      }
+    });
+    frozenWeights = { levelId: effectiveLevelId, weights };
+  }
+
+  function pickWeightedInterval(options, weightsMap) {
+    let total = 0;
+    options.forEach((opt) => {
+      total += weightsMap[opt] || 1;
+    });
+    let r = Math.random() * total;
+    for (let i = 0; i < options.length; i++) {
+      r -= weightsMap[options[i]] || 1;
+      if (r <= 0) return options[i];
+    }
+    return options[options.length - 1];
+  }
+
+  /* ==================== GENERACIÓN DE PREGUNTAS ==================== */
+  function getRecentTwoExercises(isProgressive, levelId) {
+    const today = getBusinessDayKey();
+    const filtered = isProgressive
+      ? dayLogs.filter((r) => r.dayKey === today && r.levelId === 0)
+      : dayLogs.filter((r) => r.levelId === levelId);
+    return filtered.slice(-2);
+  }
+
+  function isThirdConsecutiveIdentical(candidate, recentTwo) {
+    if (recentTwo.length < 2) return false;
+    return recentTwo.every(
+      (r) => r.interval === candidate.interval && r.midi1 === candidate.midi1 && r.midi2 === candidate.midi2
+    );
+  }
+
+  function nextDirectTonic(levelId) {
+    // 4 grupos de 5 preguntas con tónica fija; 5º grupo de 20 con tónica libre
+    if (directCycle.groupIdx < 4) {
+      if (directCycle.countInGroup === 0 || directCycle.fixedTonic === null) {
+        const allT = getAllValidTonicsOfLevel(levelId);
+        const unused = allT.filter((t) => !directCycle.usedTonics.includes(t));
+        const pool = unused.length ? unused : allT;
+        directCycle.fixedTonic = pool[Math.floor(Math.random() * pool.length)];
+        directCycle.usedTonics.push(directCycle.fixedTonic);
+      }
+      const chosen = directCycle.fixedTonic;
+      directCycle.countInGroup++;
+      if (directCycle.countInGroup >= 5) {
+        directCycle.groupIdx++;
+        directCycle.countInGroup = 0;
+        directCycle.fixedTonic = null;
+      }
+      return chosen;
+    }
+
+    // 5º grupo: 20 preguntas con tónica libre
+    directCycle.countInGroup++;
+    if (directCycle.countInGroup >= 20) {
+      directCycle = { groupIdx: 0, countInGroup: 0, fixedTonic: null, usedTonics: [] };
+    }
+    return null;
+  }
+
+  function generateNextQuestion() {
+    const isProgressive = activeLevelId === 0;
+    if (isProgressive) syncProgressiveDay();
+
+    const effectiveLevelId = isProgressive ? progState.subLevelId : activeLevelId;
+    const tonicSub = isProgressive && effectiveLevelId <= 11 ? progState.tonicSubLevelId : null;
+    const lvl = LEVELS[effectiveLevelId];
+
+    if (!frozenWeights || frozenWeights.levelId !== effectiveLevelId) {
+      computeFrozenWeights(effectiveLevelId);
+    }
+
+    const recentTwo = getRecentTwoExercises(isProgressive, activeLevelId);
+    const progLbl = isProgressive ? progressiveLabel(effectiveLevelId, progState.tonicSubLevelId) : null;
+
+    // 1. Reintento obligatorio (solo progresivo)
+    if (isProgressive && progState.badExercises.length > 0) {
+      const nextExNum = progState.exerciseNumber + 1;
+      const eligibleIdxs = [];
+      progState.badExercises.forEach((b, idx) => {
+        if (nextExNum >= b.retryByExercise) eligibleIdxs.push(idx);
+      });
+
+      if (eligibleIdxs.length > 0) {
+        let chosenRetryIdx = -1;
+        for (const idx of eligibleIdxs) {
+          const item = progState.badExercises[idx];
+          if (!isThirdConsecutiveIdentical(item, recentTwo)) {
+            chosenRetryIdx = idx;
+            break;
+          }
+        }
+        if (chosenRetryIdx !== -1) {
+          const [retry] = progState.badExercises.splice(chosenRetryIdx, 1);
+          saveAllState();
+          return {
+            midi1: retry.midi1,
+            midi2: retry.midi2,
+            interval: retry.interval,
+            levelId: activeLevelId,
+            effectiveLevelId,
+            progressiveLabel: progLbl,
+            isRetry: true,
+          };
+        }
+      }
+    }
+
+    // 2. Generación ponderada normal
+    const forcedDirectTonic = !isProgressive ? nextDirectTonic(effectiveLevelId) : null;
+
+    for (let attempt = 0; attempt < 40; attempt++) {
+      let intervalKey = pickWeightedInterval(lvl.options, frozenWeights.weights);
+      let tonics = getValidTonicsFor(effectiveLevelId, intervalKey, tonicSub);
+
+      if (forcedDirectTonic !== null && tonics.includes(forcedDirectTonic)) {
+        tonics = [forcedDirectTonic];
+      }
+      if (!tonics.length) continue;
+
+      const midi1 = tonics[Math.floor(Math.random() * tonics.length)];
+
+      // Evitar unísonos repetidos en la misma tónica
+      if (intervalKey === "1J" && isProgressive && progState.lastUnisonMidi === midi1) {
+        const altOpts = lvl.options.filter(
+          (k) => k !== "1J" && getValidTonicsFor(effectiveLevelId, k, tonicSub).includes(midi1)
+        );
+        if (altOpts.length > 0) {
+          intervalKey = pickWeightedInterval(altOpts, frozenWeights.weights);
+        }
+      }
+
+      const midi2 = midi1 + INTERVALS[intervalKey].semitones;
+      const candidate = {
+        midi1,
+        midi2,
+        interval: intervalKey,
+        levelId: activeLevelId,
+        effectiveLevelId,
+        progressiveLabel: progLbl,
+        isRetry: false,
+      };
+
+      if (!isThirdConsecutiveIdentical(candidate, recentTwo) || attempt === 39) {
+        if (candidate.interval === "1J" && isProgressive) {
+          progState.lastUnisonMidi = candidate.midi1;
+        }
+        return candidate;
+      }
+    }
+
+    const fallbackOpt = lvl.options[0];
+    const fallbackTonic = getValidTonicsFor(effectiveLevelId, fallbackOpt, tonicSub)[0] || 48;
+    return {
+      midi1: fallbackTonic,
+      midi2: fallbackTonic + INTERVALS[fallbackOpt].semitones,
+      interval: fallbackOpt,
+      levelId: activeLevelId,
+      effectiveLevelId,
+      progressiveLabel: progLbl,
+      isRetry: false,
+    };
+  }
+
+  /* ==================== AVANCE Y RETROCESO EN PROGRESIVO ==================== */
+  function recordProgressiveIntervalAnswer(question, isCorrect) {
+    progState.exerciseNumber++;
+    progState.lastDayKey = getBusinessDayKey();
+
+    let levelChange = null; // "up" | "down" | null
+    const lvl = LEVELS[progState.subLevelId];
+    const goal = progState.subLevelId <= 11 ? lvl.options.length * 2 : 10;
+
+    if (isCorrect) {
+      progState.consecutiveGood++;
+      if (progState.consecutiveGood >= goal && progState.badExercises.length === 0) {
+        progState.consecutiveGood = 0;
+        if (progState.subLevelId <= 11) {
+          if (progState.tonicSubLevelId < 5) {
+            progState.tonicSubLevelId++;
+            levelChange = "up";
+          } else {
+            progState.subLevelId++;
+            progState.tonicSubLevelId = 1;
+            levelChange = "up";
+          }
+        } else if (progState.subLevelId < 14) {
+          progState.subLevelId++;
+          levelChange = "up";
+        }
+      }
+    } else {
+      progState.consecutiveGood = 0;
+      progState.badExercises.push({
+        midi1: question.midi1,
+        midi2: question.midi2,
+        interval: question.interval,
+        retryByExercise: progState.exerciseNumber + 4,
+      });
+
+      if (progState.badExercises.length > 10) {
+        progState.badExercises = [];
+        progState.consecutiveGood = 0;
+        if (progState.subLevelId <= 11) {
+          if (progState.tonicSubLevelId > 1) {
+            progState.tonicSubLevelId--;
+            levelChange = "down";
+          } else if (progState.subLevelId > 1) {
+            progState.subLevelId--;
+            progState.tonicSubLevelId = 5;
+            levelChange = "down";
+          }
+        } else if (progState.subLevelId === 12) {
+          progState.subLevelId = 11;
+          progState.tonicSubLevelId = 5;
+          levelChange = "down";
+        } else {
+          progState.subLevelId--;
+          levelChange = "down";
+        }
+      }
+    }
+
+    if (levelChange) {
+      computeFrozenWeights(progState.subLevelId);
+    }
+
+    saveAllState();
+    return levelChange;
+  }
+
+  /* ==================== AUDIO WEB AUDIO API ==================== */
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function clearNoteHighlights() {
+    noteHighlightTimers.forEach((id) => window.clearTimeout(id));
+    noteHighlightTimers = [];
+    if (dom) {
+      dom.noteBox1.classList.remove("is-playing");
+      dom.noteBox2.classList.remove("is-playing");
+    }
+  }
+
+  function stopAllAudio() {
+    if (playbackEndTimer) {
+      window.clearTimeout(playbackEndTimer);
+      playbackEndTimer = null;
+    }
+    clearNoteHighlights();
+    activeNodes.forEach((n) => {
+      try {
+        n.stop();
+      } catch (_) {
+        // Ya detenido
+      }
+    });
+    activeNodes = [];
+  }
+
+  function scheduleTone(midi, startOffsetSec, durationSec) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + startOffsetSec;
+    const freq = midiToFreq(midi);
+    const maxGain = (settings.volume / 100) * 0.4;
+    const releaseStart = Math.max(now + 0.035, now + durationSec - 0.05);
+    const endAt = now + durationSec;
+
+    const master = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const osc3 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    const gain3 = ctx.createGain();
+
+    if (settings.timbre === "electric") {
+      osc1.type = "sine";
+      osc2.type = "triangle";
+      osc3.type = "sine";
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      osc3.frequency.setValueAtTime(freq * 4, now);
+      gain2.gain.setValueAtTime(0.24, now);
+      gain2.gain.exponentialRampToValueAtTime(0.04, endAt);
+      gain3.gain.setValueAtTime(0.12, now);
+      gain3.gain.exponentialRampToValueAtTime(0.001, Math.min(endAt, now + 0.18));
+      filter.frequency.setValueAtTime(Math.min(freq * 7, 5600), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 2.2, 420), endAt);
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(maxGain, now + 0.008);
+      master.gain.exponentialRampToValueAtTime(maxGain * 0.55, releaseStart);
+      master.gain.exponentialRampToValueAtTime(0.0001, endAt);
+    } else if (settings.timbre === "organ") {
+      osc1.type = "triangle";
+      osc2.type = "sine";
+      osc3.type = "sine";
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      osc3.frequency.setValueAtTime(freq * 3, now);
+      gain2.gain.setValueAtTime(0.32, now);
+      gain3.gain.setValueAtTime(0.16, now);
+      filter.frequency.setValueAtTime(Math.min(freq * 5, 4200), now);
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(maxGain * 0.88, now + 0.025);
+      master.gain.setValueAtTime(maxGain * 0.82, releaseStart);
+      master.gain.exponentialRampToValueAtTime(0.0001, endAt);
+    } else if (settings.timbre === "pure") {
+      osc1.type = "sine";
+      osc2.type = "sine";
+      osc3.type = "sine";
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      osc3.frequency.setValueAtTime(freq * 3, now);
+      gain2.gain.setValueAtTime(0.0001, now);
+      gain3.gain.setValueAtTime(0.0001, now);
+      filter.frequency.setValueAtTime(8000, now);
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(maxGain * 0.92, now + 0.02);
+      master.gain.setValueAtTime(maxGain * 0.88, releaseStart);
+      master.gain.exponentialRampToValueAtTime(0.0001, endAt);
+    } else {
+      // Piano Synth (mismo timbre que sección Teclado)
+      osc1.type = "triangle";
+      osc2.type = "sine";
+      osc3.type = "sine";
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      osc3.frequency.setValueAtTime(freq * 3, now);
+      gain2.gain.setValueAtTime(0.22, now);
+      gain2.gain.exponentialRampToValueAtTime(0.03, endAt);
+      gain3.gain.setValueAtTime(0.08, now);
+      gain3.gain.exponentialRampToValueAtTime(0.001, Math.min(endAt, now + 0.25));
+      filter.frequency.setValueAtTime(Math.min(freq * 6, 4800), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.8, 360), endAt);
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(maxGain, now + 0.01);
+      master.gain.exponentialRampToValueAtTime(maxGain * 0.52, releaseStart);
+      master.gain.exponentialRampToValueAtTime(0.0001, endAt);
+    }
+
+    osc1.connect(filter);
+    osc2.connect(gain2);
+    gain2.connect(filter);
+    osc3.connect(gain3);
+    gain3.connect(filter);
+    filter.connect(master);
+    master.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc3.start(now);
+    osc1.stop(endAt + 0.02);
+    osc2.stop(endAt + 0.02);
+    osc3.stop(endAt + 0.02);
+    activeNodes.push(osc1, osc2, osc3);
+  }
+
+  function playCurrentInterval(isInitialPlay = false) {
+    if (!currentQuestion) return;
+    stopAllAudio();
+    // Nota 1: 0 a 0.55s; Nota 2: 0.65s a 1.30s (duración 0.65s)
+    scheduleTone(currentQuestion.midi1, 0, 0.55);
+    scheduleTone(currentQuestion.midi2, 0.65, 0.65);
+
+    if (dom) {
+      dom.noteBox1.classList.add("is-playing");
+      noteHighlightTimers.push(
+        window.setTimeout(() => dom.noteBox1.classList.remove("is-playing"), 550),
+        window.setTimeout(() => dom.noteBox2.classList.add("is-playing"), 650),
+        window.setTimeout(() => dom.noteBox2.classList.remove("is-playing"), 1300)
+      );
+    }
+
+    if (isInitialPlay) {
+      answerStartMs = null;
+      playbackEndTimer = window.setTimeout(() => {
+        playbackEndTimer = null;
+        answerStartMs = performance.now();
+        startLimitTimer();
+      }, 1300);
+    }
+  }
+
+  function playSingleHiddenNote(which) {
+    if (!currentQuestion || !sessionStarted) return;
+    stopAllAudio();
+    const midi = which === 1 ? currentQuestion.midi1 : currentQuestion.midi2;
+    scheduleTone(midi, 0, 0.65);
+    if (dom) {
+      const box = which === 1 ? dom.noteBox1 : dom.noteBox2;
+      box.classList.add("is-playing");
+      noteHighlightTimers.push(window.setTimeout(() => box.classList.remove("is-playing"), 650));
+    }
+    if (!questionAnswered) {
+      repeatCount++;
+    }
+  }
+
+  /* ==================== TEMPORIZADOR Y DIFICULTAD ==================== */
+  function clearTimers() {
+    if (autoAdvanceTimer) {
+      window.clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+    }
+    if (limitRafId) {
+      cancelAnimationFrame(limitRafId);
+      limitRafId = null;
+    }
+  }
+
+  function computeObservedDifficulty(correct, repeats, elapsedSec) {
+    if (!correct) return repeats > 1 ? 5 : 4;
+    if (repeats > 1) return 4;
+    if (repeats === 1) return 3;
+    if (elapsedSec < 3) return 1;
+    if (elapsedSec < 5) return 2;
+    return 3;
+  }
+
+  function updateStarsForLevel(levelId) {
+    const today = getBusinessDayKey();
+    const logsForLevel = dayLogs.filter((r) => r.dayKey === today && r.levelId === levelId);
+    if (logsForLevel.length < settings.dailyGoal) return;
+    const hits = logsForLevel.filter((r) => r.correct).length;
+    const pct = hits / logsForLevel.length;
+    let earned = 1;
+    if (pct >= 0.85) earned = 3;
+    else if (pct >= 0.65) earned = 2;
+    const prev = progress.stars[levelId] || 0;
+    if (earned > prev) {
+      progress.stars[levelId] = earned;
+      saveAllState();
+    }
+  }
+
+  /* ==================== MONTAJE DE INTERFAZ ==================== */
+  let dom = null;
+
+  function startLimitTimer() {
+    if (!dom || !settings.timeLimit || questionAnswered) return;
+    const limitMs = settings.timeLimit * 1000;
+    limitStartMs = performance.now();
+    dom.timerWrap.classList.add("is-visible");
+    dom.timerFill.style.width = "0%";
+    dom.timerFill.style.backgroundColor = "#38b856";
+
+    function tick(now) {
+      if (questionAnswered) return;
+      const elapsed = now - limitStartMs;
+      const ratio = Math.min(1, elapsed / limitMs);
+      dom.timerFill.style.width = `${(ratio * 100).toFixed(1)}%`;
+      if (ratio < 0.5) dom.timerFill.style.backgroundColor = "#38b856";
+      else if (ratio < 0.8) dom.timerFill.style.backgroundColor = "#d97706";
+      else dom.timerFill.style.backgroundColor = "#dc2626";
+
+      if (ratio >= 1) {
+        handleAnswer("Tiempo agotado", null, true);
+        return;
+      }
+      limitRafId = requestAnimationFrame(tick);
+    }
+
+    limitRafId = requestAnimationFrame(tick);
+  }
+
+  function flashTitle(dir) {
+    if (!dom || !dir) return;
+    const cls = dir === "up" ? "is-level-up" : "is-level-down";
+    dom.statusTitle.classList.remove("is-level-up", "is-level-down");
+    void dom.statusTitle.offsetWidth;
+    dom.statusTitle.classList.add(cls);
+    window.setTimeout(() => dom.statusTitle.classList.remove(cls), 900);
+  }
+
+  function getLevelBlock(id) {
+    if (id === 0) return 0;
+    if (id <= 4) return 1;
+    if (id <= 7) return 2;
+    if (id <= 11) return 3;
+    return 4;
+  }
+
+  function renderLevelsList() {
+    if (!dom || !dom.levelsList) return;
+    syncProgressiveDay();
+    dom.levelsList.innerHTML = "";
+
+    // Bloque 0: Nivel Progresivo
+    const progLbl = progressiveLabel(progState.subLevelId, progState.tonicSubLevelId);
+    const progStars = progress.stars[0] || 0;
+    const progCard = document.createElement("div");
+    progCard.className = "iv-level-card-row iv-block-0";
+    progCard.innerHTML = `
+      <button type="button" class="iv-level-card-main" data-open-level="0">
+        <span class="iv-level-card-kicker">Modo automático · Actual ${progLbl}</span>
+        <strong>Nivel Progresivo</strong>
+        <span class="iv-level-card-sub">${LEVELS[progState.subLevelId].title}${progStars ? ` · ${"★".repeat(progStars)}` : ""}</span>
+      </button>
+      <button type="button" class="iv-level-card-info" data-info-level="0" aria-label="Información Nivel Progresivo">i</button>
+    `;
+    dom.levelsList.appendChild(progCard);
+
+    const blockTitles = {
+      1: "Mayores y justos",
+      5: "Contraste menor / mayor",
+      8: "Intervalos confusos y amplios",
+      12: "Integración total",
+    };
+
+    // Niveles directos 1 a 14
+    for (let id = 1; id <= 14; id++) {
+      if (blockTitles[id]) {
+        const heading = document.createElement("p");
+        heading.className = "iv-block-heading";
+        heading.textContent = blockTitles[id];
+        dom.levelsList.appendChild(heading);
+      }
+
+      const lvl = LEVELS[id];
+      const stars = progress.stars[id] || 0;
+      const row = document.createElement("div");
+      row.className = `iv-level-card-row iv-block-${getLevelBlock(id)}`;
+      row.innerHTML = `
+        <button type="button" class="iv-level-card-main" data-open-level="${id}">
+          <span class="iv-level-card-kicker">Nivel ${id} · ${lvl.options.length} intervalos${stars ? ` · ${"★".repeat(stars)}` : ""}</span>
+          <strong>${lvl.title}</strong>
+        </button>
+        <button type="button" class="iv-level-card-info" data-info-level="${id}" aria-label="Información Nivel ${id}">i</button>
+      `;
+      dom.levelsList.appendChild(row);
+    }
+
+    dom.levelsList.querySelectorAll("[data-open-level]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.openLevel);
+        openPlayScreen(id);
+      });
+    });
+
+    dom.levelsList.querySelectorAll("[data-info-level]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openLevelInfoModal(Number(btn.dataset.infoLevel));
+      });
+    });
+  }
+
+  function showLevelsScreen() {
+    clearTimers();
+    stopAllAudio();
+    activeScreen = "levels";
+    if (!dom) return;
+    dom.levelsScreen.classList.add("is-active");
+    dom.playScreen.classList.remove("is-active");
+    dom.headerTitle.textContent = "Intervalos";
+    dom.infoBtn.style.display = "none";
+    dom.root.scrollTop = 0;
+    renderLevelsList();
+  }
+
+  function openPlayScreen(levelId) {
+    activeScreen = "play";
+    if (!dom) return;
+    dom.levelsScreen.classList.remove("is-active");
+    dom.playScreen.className = `iv-screen is-active iv-theme-${getLevelBlock(levelId)}`;
+    dom.infoBtn.style.display = "flex";
+    dom.headerTitle.textContent = levelId === 0 ? "Progresivo" : `Nivel ${levelId}`;
+    dom.root.scrollTop = 0;
+    selectLevel(levelId);
+  }
+
+  function buildLevelInfoHTML(levelId) {
+    const isProg = levelId === 0;
+    const effId = isProg ? progState.subLevelId : levelId;
+    const lvl = LEVELS[effId];
+    const parts = [];
+
+    if (isProg) {
+      const curLbl = progressiveLabel(progState.subLevelId, progState.tonicSubLevelId);
+      parts.push(`
+        <div class="iv-info-block">
+          <h3>Nivel Progresivo (${curLbl})</h3>
+          <p>
+            Recorre los 14 niveles adaptando la dificultad según tu práctica diaria, avanzando desde referencias fijas
+            hasta combinaciones libres de intervalos. A continuación se detalla el nivel en el que te encuentras ahora.
+          </p>
+        </div>
+      `);
+    }
+
+    const intLines = lvl.options
+      .map((k) => {
+        const it = INTERVALS[k];
+        const desc = it.semitones === 0 ? "misma nota" : `${it.semitones} ${it.semitones === 1 ? "semitono" : "semitonos"} · ascendente`;
+        return `<li><strong>${it.label} (${it.key}):</strong> ${desc}.</li>`;
+      })
+      .join("");
+
+    parts.push(`
+      <div class="iv-info-block">
+        <h3>Nivel ${effId} · ${lvl.title}</h3>
+        <p class="iv-info-sub">Tipos de intervalos (${lvl.options.length})</p>
+        <ul class="iv-info-list">${intLines}</ul>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Rango de alturas</p>
+        <p>${lvl.rangeText}</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Notas utilizadas</p>
+        <p>${lvl.notesText}</p>
+      </div>
+    `);
+
+    if (effId >= 1 && effId <= 4) {
+      let totalPairs = 0;
+      const pairBlocks = lvl.options
+        .map((k) => {
+          const tonics = getValidTonicsFor(effId, k, null);
+          const semi = INTERVALS[k].semitones;
+          totalPairs += tonics.length;
+          const listStr = tonics
+            .map((t) => `${midiToSolfeoWithOct(t)} → ${midiToSolfeoWithOct(t + semi)}`)
+            .join(", ");
+          return `<p class="iv-info-pairs"><strong>${INTERVALS[k].label}:</strong> ${listStr}.</p>`;
+        })
+        .join("");
+      parts.push(`
+        <div class="iv-info-block">
+          <p class="iv-info-sub">Ejercicios posibles (${totalPairs} combinaciones)</p>
+          ${pairBlocks}
+        </div>
+      `);
+    }
+
+    return parts.join("");
+  }
+
+  function openLevelInfoModal(levelId) {
+    if (!dom) return;
+    const title = levelId === 0 ? "Nivel Progresivo" : `Nivel ${levelId}`;
+    dom.infoTitle.textContent = title;
+    dom.infoBody.innerHTML = buildLevelInfoHTML(levelId);
+    dom.infoModal.className = `piano-modal-backdrop is-open iv-theme-${getLevelBlock(levelId)}`;
+  }
+
+  function renderHeaderStatus() {
+    if (!dom) return;
+    const today = getBusinessDayKey();
+    const todayCount = dayLogs.filter((r) => r.dayKey === today && r.levelId === activeLevelId).length;
+
+    if (activeLevelId === 0) {
+      if (dom.statusRow) dom.statusRow.style.display = "";
+      const lbl = progressiveLabel(progState.subLevelId, progState.tonicSubLevelId);
+      const lvl = LEVELS[progState.subLevelId];
+      const goal = progState.subLevelId <= 11 ? lvl.options.length * 2 : 10;
+      dom.statusTitle.textContent = `Progresivo · ${lbl}`;
+      dom.statusMeta.textContent = `${lvl.title} · Racha ${progState.consecutiveGood}/${goal} · Fallos ${progState.badExercises.length} · Hoy ${todayCount}/${settings.dailyGoal}`;
+    } else {
+      if (dom.statusRow) dom.statusRow.style.display = "none";
+    }
+    updateModuleLauncherSummary();
+  }
+
+  function renderAnswerOptions() {
+    if (!dom) return;
+    const effectiveId = activeLevelId === 0 ? progState.subLevelId : activeLevelId;
+    const opts = LEVELS[effectiveId].options;
+    dom.optionsGrid.innerHTML = "";
+    dom.optionsGrid.classList.toggle("is-compact", opts.length >= 10);
+
+    opts.forEach((key) => {
+      const info = INTERVALS[key];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "iv-opt-btn";
+      if (key === "1J" || key === "4A" || opts.length <= 3) {
+        btn.classList.add("iv-opt-btn--wide");
+      }
+      btn.dataset.interval = key;
+      btn.textContent = info.label;
+      btn.disabled = !sessionStarted;
+      btn.addEventListener("click", () => handleAnswer(key, btn, false));
+      dom.optionsGrid.appendChild(btn);
+    });
+  }
+
+  function resetNoteBoxes() {
+    if (!dom) return;
+    dom.noteBox1.textContent = "?";
+    dom.noteBox2.textContent = "?";
+    dom.noteBox1.classList.remove("is-revealed");
+    dom.noteBox2.classList.remove("is-revealed");
+    dom.noteBox1.disabled = !sessionStarted;
+    dom.noteBox2.disabled = !sessionStarted;
+  }
+
+  function startExercise() {
+    clearTimers();
+    stopAllAudio();
+    sessionStarted = true;
+    questionAnswered = false;
+    repeatCount = 0;
+
+    currentQuestion = generateNextQuestion();
+
+    dom.mainBtn.textContent = "Siguiente";
+    dom.mainBtn.classList.add("is-next");
+    dom.repeatBtn.disabled = false;
+    dom.feedbackLine.textContent = "";
+    dom.feedbackLine.className = "iv-feedback-line";
+    dom.timerWrap.classList.toggle("is-visible", Boolean(settings.timeLimit));
+    dom.timerFill.style.width = "0%";
+
+    renderHeaderStatus();
+    renderAnswerOptions();
+    resetNoteBoxes();
+    playCurrentInterval(true);
+  }
+
+  function handleAnswer(selectedKey, clickedBtn, isTimeout) {
+    if (!currentQuestion || !sessionStarted) return;
+
+    // Después de responder: clics extra solo pintan su botón 1s sin alterar resultado
+    if (questionAnswered) {
+      if (clickedBtn) {
+        const isRight = selectedKey === currentQuestion.interval;
+        const cls = isRight ? "is-flash-ok" : "is-flash-bad";
+        clickedBtn.classList.add(cls);
+        window.setTimeout(() => clickedBtn.classList.remove(cls), 1000);
+      }
+      return;
+    }
+
+    questionAnswered = true;
+    clearTimers();
+
+    const elapsedSec =
+      answerStartMs !== null ? Math.max(0, (performance.now() - answerStartMs) / 1000) : 0;
+    const isCorrect = !isTimeout && selectedKey === currentQuestion.interval;
+    const difficulty = computeObservedDifficulty(isCorrect, repeatCount, elapsedSec);
+
+    if (clickedBtn) {
+      clickedBtn.classList.add(isCorrect ? "is-correct" : "is-wrong");
+    }
+
+    if (isCorrect) {
+      dom.noteBox1.textContent = midiToSolfeoNoOct(currentQuestion.midi1);
+      dom.noteBox2.textContent = midiToSolfeoNoOct(currentQuestion.midi2);
+      dom.noteBox1.classList.add("is-revealed");
+      dom.noteBox2.classList.add("is-revealed");
+      dom.feedbackLine.textContent = `Correcto · ${INTERVALS[currentQuestion.interval].label}`;
+      dom.feedbackLine.className = "iv-feedback-line is-ok";
+    } else if (isTimeout) {
+      dom.feedbackLine.textContent = "Tiempo agotado";
+      dom.feedbackLine.className = "iv-feedback-line is-bad";
+    } else {
+      dom.feedbackLine.textContent = "";
+      dom.feedbackLine.className = "iv-feedback-line";
+    }
+
+    // Guardar registro diario
+    const today = getBusinessDayKey();
+    const todayCount = dayLogs.filter((r) => r.dayKey === today).length + 1;
+    dayLogs.push({
+      dayKey: today,
+      index: todayCount,
+      notes: `${midiToSolfeoWithOct(currentQuestion.midi1)}→${midiToSolfeoWithOct(currentQuestion.midi2)}`,
+      midi1: currentQuestion.midi1,
+      midi2: currentQuestion.midi2,
+      interval: currentQuestion.interval,
+      levelId: activeLevelId,
+      effectiveLevelId: currentQuestion.effectiveLevelId,
+      progressiveLabel: currentQuestion.progressiveLabel,
+      answer: selectedKey,
+      correct: isCorrect,
+      seconds: Number(elapsedSec.toFixed(2)),
+      repeats: repeatCount,
+      difficulty,
+    });
+
+    if (activeLevelId === 0) {
+      const dir = recordProgressiveIntervalAnswer(currentQuestion, isCorrect);
+      flashTitle(dir);
+    } else {
+      saveAllState();
+    }
+
+    updateStarsForLevel(activeLevelId);
+    renderHeaderStatus();
+    renderLogsTable();
+
+    const delaySec = isCorrect ? settings.delayCorrect : settings.delayWrong;
+    if (delaySec !== null && delaySec !== undefined) {
+      autoAdvanceTimer = window.setTimeout(() => {
+        autoAdvanceTimer = null;
+        startExercise();
+      }, delaySec * 1000);
+    }
+  }
+
+  function selectLevel(levelId) {
+    clearTimers();
+    stopAllAudio();
+    activeLevelId = levelId;
+    sessionStarted = false;
+    currentQuestion = null;
+    questionAnswered = false;
+    directCycle = { groupIdx: 0, countInGroup: 0, fixedTonic: null, usedTonics: [] };
+
+    if (activeLevelId === 0) syncProgressiveDay();
+    const effectiveId = activeLevelId === 0 ? progState.subLevelId : activeLevelId;
+    computeFrozenWeights(effectiveId);
+
+    dom.mainBtn.textContent = "Iniciar";
+    dom.mainBtn.classList.remove("is-next");
+    dom.repeatBtn.disabled = true;
+    dom.feedbackLine.textContent = "";
+    dom.feedbackLine.className = "iv-feedback-line";
+    dom.timerWrap.classList.remove("is-visible");
+
+    renderHeaderStatus();
+    renderAnswerOptions();
+    resetNoteBoxes();
+    renderLogsTable();
+  }
+
+  /* ==================== CONFIGURACIÓN Y REGISTRO DEL MÓDULO ==================== */
+  function syncSettingsForm() {
+    if (!dom) return;
+    dom.setTimbre.value = settings.timbre;
+    dom.setVolume.value = String(settings.volume);
+    dom.setVolumeVal.textContent = `${settings.volume}%`;
+    dom.setDelayOk.value = settings.delayCorrect === null ? "none" : String(settings.delayCorrect);
+    dom.setDelayBad.value = settings.delayWrong === null ? "none" : String(settings.delayWrong);
+    dom.setTimeLimit.value = settings.timeLimit === null ? "none" : String(settings.timeLimit);
+    dom.setDailyGoal.value = String(settings.dailyGoal);
+    dom.setDailyGoalVal.textContent = String(settings.dailyGoal);
+  }
+
+  function renderLogsTable() {
+    if (!dom || !dom.inlineLogsBody) return;
+    const today = getBusinessDayKey();
+    const todayRows = dayLogs.filter((r) => r.dayKey === today).slice().reverse();
+    const countTxt = `${todayRows.length} hoy`;
+    if (dom.inlineLogsCount) dom.inlineLogsCount.textContent = countTxt;
+
+    const rowsHtml = !todayRows.length
+      ? '<tr><td colspan="6" class="iv-log-empty">Sin ejercicios hoy</td></tr>'
+      : todayRows
+          .slice(0, 120)
+          .map((r) => {
+            const lvlTxt = r.progressiveLabel || `N${r.levelId}`;
+            const ansTxt = INTERVALS[r.answer] ? INTERVALS[r.answer].key : r.answer;
+            const okCls = r.correct ? "iv-log-ok" : "iv-log-bad";
+            return `<tr>
+              <td>${r.index}</td>
+              <td>${lvlTxt}</td>
+              <td>${r.notes}</td>
+              <td>${r.interval}</td>
+              <td>${ansTxt}</td>
+              <td class="${okCls}">${r.correct ? "✓" : "✕"}</td>
+            </tr>`;
+          })
+          .join("");
+
+    dom.inlineLogsBody.innerHTML = rowsHtml;
+  }
+
+  function updateModuleLauncherSummary() {
+    const el = document.getElementById("mod-intervals-summary");
+    if (!el) return;
+    syncProgressiveDay();
+    const lbl = progressiveLabel(progState.subLevelId, progState.tonicSubLevelId);
+    const totalStars = Object.values(progress.stars).reduce((a, b) => a + b, 0);
+    el.textContent = `Progresivo ${lbl} · ★ ${totalStars}`;
+  }
+
+  function init() {
+    const root = document.getElementById("intervals-module-root");
+    if (!root) return;
+
+    dom = {
+      root,
+      headerTitle: document.getElementById("iv-header-title"),
+      levelsScreen: document.getElementById("iv-levels-screen"),
+      levelsList: document.getElementById("iv-levels-list"),
+      playScreen: document.getElementById("iv-play-screen"),
+      statusRow: root.querySelector(".iv-status-row"),
+      statusTitle: document.getElementById("iv-status-title"),
+      statusMeta: document.getElementById("iv-status-meta"),
+      noteBox1: document.getElementById("iv-note-1"),
+      noteBox2: document.getElementById("iv-note-2"),
+      timerWrap: document.getElementById("iv-timer-wrap"),
+      timerFill: document.getElementById("iv-timer-fill"),
+      feedbackLine: document.getElementById("iv-feedback-line"),
+      optionsGrid: document.getElementById("iv-options-grid"),
+      mainBtn: document.getElementById("iv-main-btn"),
+      repeatBtn: document.getElementById("iv-repeat-btn"),
+      infoBtn: document.getElementById("iv-info-btn"),
+      infoModal: document.getElementById("iv-info-modal"),
+      infoTitle: document.getElementById("iv-info-title"),
+      infoBody: document.getElementById("iv-info-body"),
+      infoClose: document.getElementById("iv-info-close"),
+      settingsBtn: document.getElementById("iv-settings-btn"),
+      settingsModal: document.getElementById("iv-settings-modal"),
+      settingsClose: document.getElementById("iv-settings-close"),
+      settingsDone: document.getElementById("iv-settings-done"),
+      inlineLogsCount: document.getElementById("iv-inline-logs-count"),
+      inlineLogsBody: document.getElementById("iv-inline-logs-body"),
+      setTimbre: document.getElementById("iv-set-timbre"),
+      setVolume: document.getElementById("iv-set-volume"),
+      setVolumeVal: document.getElementById("iv-set-volume-val"),
+      setDelayOk: document.getElementById("iv-set-delay-ok"),
+      setDelayBad: document.getElementById("iv-set-delay-bad"),
+      setTimeLimit: document.getElementById("iv-set-time-limit"),
+      setDailyGoal: document.getElementById("iv-set-daily-goal"),
+      setDailyGoalVal: document.getElementById("iv-set-daily-goal-val"),
+    };
+
+    // Info modal
+    const closeInfo = () => dom.infoModal.classList.remove("is-open");
+    dom.infoBtn.addEventListener("click", () => openLevelInfoModal(activeLevelId));
+    dom.infoClose.addEventListener("click", closeInfo);
+    dom.infoModal.addEventListener("click", (e) => {
+      if (e.target === dom.infoModal) closeInfo();
+    });
+
+    dom.noteBox1.addEventListener("click", () => playSingleHiddenNote(1));
+    dom.noteBox2.addEventListener("click", () => playSingleHiddenNote(2));
+
+    dom.mainBtn.addEventListener("click", () => startExercise());
+    dom.repeatBtn.addEventListener("click", () => {
+      if (!currentQuestion || !sessionStarted) return;
+      if (!questionAnswered) repeatCount++;
+      playCurrentInterval(false);
+    });
+
+    // Settings popup
+    const closeSettings = () => dom.settingsModal.classList.remove("is-open");
+    dom.settingsBtn.addEventListener("click", () => {
+      syncSettingsForm();
+      dom.settingsModal.classList.add("is-open");
+    });
+    dom.settingsClose.addEventListener("click", closeSettings);
+    dom.settingsDone.addEventListener("click", closeSettings);
+    dom.settingsModal.addEventListener("click", (e) => {
+      if (e.target === dom.settingsModal) closeSettings();
+    });
+
+    dom.setTimbre.addEventListener("change", () => {
+      settings.timbre = dom.setTimbre.value;
+      saveAllState();
+    });
+    dom.setVolume.addEventListener("input", () => {
+      settings.volume = Number(dom.setVolume.value);
+      dom.setVolumeVal.textContent = `${settings.volume}%`;
+      saveAllState();
+    });
+    dom.setDelayOk.addEventListener("change", () => {
+      settings.delayCorrect = dom.setDelayOk.value === "none" ? null : Number(dom.setDelayOk.value);
+      settings.customDelayOk = true;
+      saveAllState();
+    });
+    dom.setDelayBad.addEventListener("change", () => {
+      settings.delayWrong = dom.setDelayBad.value === "none" ? null : Number(dom.setDelayBad.value);
+      saveAllState();
+    });
+    dom.setTimeLimit.addEventListener("change", () => {
+      settings.timeLimit = dom.setTimeLimit.value === "none" ? null : Number(dom.setTimeLimit.value);
+      saveAllState();
+    });
+    dom.setDailyGoal.addEventListener("input", () => {
+      settings.dailyGoal = Number(dom.setDailyGoal.value);
+      dom.setDailyGoalVal.textContent = String(settings.dailyGoal);
+      saveAllState();
+      renderHeaderStatus();
+    });
+
+    syncProgressiveDay();
+    showLevelsScreen();
+    renderLogsTable();
+    updateModuleLauncherSummary();
+  }
+
+  window.TrinoIntervals = {
+    init,
+    onEnter() {
+      syncProgressiveDay();
+      showLevelsScreen();
+      renderLogsTable();
+    },
+    onLeave() {
+      clearTimers();
+      stopAllAudio();
+    },
+    handleBack() {
+      if (activeScreen === "play") {
+        showLevelsScreen();
+        return true;
+      }
+      return false;
+    },
+    generateNextQuestion,
+    recordProgressiveIntervalAnswer,
+    getProgressiveStartPosition,
+    playCurrentInterval,
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

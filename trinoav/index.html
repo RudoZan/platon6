@@ -506,12 +506,709 @@
       background-color: var(--white);
     }
 
-    /* Vista Módulos y Estadística (vacías por ahora) */
-    .view-modulos,
+    /* Vista Estadística (vacía por ahora) */
     .view-estadisticas {
       padding: 24px 16px;
       align-items: center;
       justify-content: center;
+    }
+
+    /* ==================== VISTA MÓDULOS (HUB) ==================== */
+    .view-modulos {
+      background-color: var(--black);
+      color: var(--white);
+      overflow-y: auto;
+    }
+
+    .modulos-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modulo-card-frame {
+      background-color: rgba(255, 255, 255, 0.42);
+      padding: 1px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+
+    .modulo-card-btn {
+      appearance: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      background-color: #141414;
+      color: var(--white);
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+    }
+
+    .modulo-card-btn:active {
+      background-color: #242424;
+    }
+
+    .modulo-card-kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .modulo-card-title {
+      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .modulo-card-desc {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .modulo-card-meta {
+      margin-top: 4px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    /* ==================== VISTA RECONOCER INTERVALOS ==================== */
+    .view-intervals {
+      background-color: var(--black);
+      color: var(--white);
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+
+    .iv-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .iv-back-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background-color: #161616;
+      color: var(--white);
+      width: 28px;
+      height: 26px;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .iv-back-btn:active {
+      background-color: var(--white);
+      color: var(--black);
+    }
+
+    .iv-screen {
+      display: none;
+    }
+
+    .iv-screen.is-active {
+      display: block;
+    }
+
+    .iv-levels-list {
+      padding: 12px 14px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .iv-block-heading {
+      margin: 6px 0 0 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .iv-level-card-row {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background-color: #141414;
+    }
+
+    .iv-block-0 {
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-left: 4px solid #10b981;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(15, 23, 42, 0.78));
+    }
+
+    .iv-block-1 {
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-left: 4px solid #38bdf8;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.78));
+    }
+
+    .iv-block-2 {
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-left: 4px solid #a78bfa;
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.15), rgba(15, 23, 42, 0.78));
+    }
+
+    .iv-block-3 {
+      border: 1px solid rgba(251, 146, 60, 0.35);
+      border-left: 4px solid #f97316;
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.15), rgba(15, 23, 42, 0.78));
+    }
+
+    .iv-block-4 {
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-left: 4px solid #f43f5e;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(15, 23, 42, 0.78));
+    }
+
+    .iv-level-card-main {
+      appearance: none;
+      border: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 11px 12px;
+      background-color: transparent;
+      color: var(--white);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .iv-level-card-main:active {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .iv-level-card-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .iv-level-card-main strong {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--white);
+    }
+
+    .iv-level-card-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.76);
+    }
+
+    .iv-level-card-info {
+      appearance: none;
+      border: none;
+      border-left: 1px solid rgba(255, 255, 255, 0.2);
+      width: 40px;
+      flex-shrink: 0;
+      background-color: transparent;
+      color: var(--white);
+      cursor: pointer;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 15px;
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    .iv-level-card-info:active {
+      background-color: var(--white);
+      color: var(--black);
+    }
+
+    .iv-info-scroll {
+      max-height: 60vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .iv-info-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .iv-info-block h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .iv-info-block p {
+      margin: 0;
+    }
+
+    .iv-info-sub {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .iv-info-list {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .iv-info-pairs {
+      font-size: 11px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    #iv-info-modal .piano-modal-frame {
+      background-color: var(--iv-accent, var(--white));
+    }
+
+    #iv-info-modal .piano-modal {
+      background-color: var(--black);
+      background-image: linear-gradient(135deg, var(--iv-tint, rgba(255, 255, 255, 0.06)), rgba(15, 23, 42, 0.78));
+      border-left: 4px solid var(--iv-accent, var(--white));
+    }
+
+    #iv-info-modal .piano-modal-head {
+      border-bottom-color: var(--iv-border, var(--muted-line-inv));
+    }
+
+    #iv-info-modal .piano-modal-title {
+      color: var(--iv-accent, var(--white));
+    }
+
+    #iv-info-modal .piano-modal-close {
+      border-color: var(--iv-border, var(--white));
+      color: var(--iv-accent, var(--white));
+      background-color: rgba(0, 0, 0, 0.45);
+    }
+
+    #iv-info-modal .iv-info-block h3 {
+      color: var(--iv-accent, var(--white));
+    }
+
+    #iv-info-modal .iv-info-sub {
+      color: var(--iv-accent, rgba(255, 255, 255, 0.7));
+      opacity: 0.9;
+    }
+
+    #iv-info-modal .iv-info-list li::marker {
+      color: var(--iv-accent, var(--white));
+    }
+
+    .iv-body {
+      flex: 0 0 auto;
+      padding: 12px 14px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Presencia del color del bloque dentro de la pantalla de ejercicios */
+    .iv-theme-0 {
+      --iv-accent: #10b981;
+      --iv-tint: rgba(16, 185, 129, 0.18);
+      --iv-border: rgba(16, 185, 129, 0.45);
+    }
+
+    .iv-theme-1 {
+      --iv-accent: #38bdf8;
+      --iv-tint: rgba(56, 189, 248, 0.14);
+      --iv-border: rgba(56, 189, 248, 0.38);
+    }
+
+    .iv-theme-2 {
+      --iv-accent: #a78bfa;
+      --iv-tint: rgba(167, 139, 250, 0.15);
+      --iv-border: rgba(167, 139, 250, 0.38);
+    }
+
+    .iv-theme-3 {
+      --iv-accent: #f97316;
+      --iv-tint: rgba(251, 146, 60, 0.15);
+      --iv-border: rgba(251, 146, 60, 0.38);
+    }
+
+    .iv-theme-4 {
+      --iv-accent: #f43f5e;
+      --iv-tint: rgba(244, 63, 94, 0.15);
+      --iv-border: rgba(244, 63, 94, 0.38);
+    }
+
+    .iv-status-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 10px 12px;
+      border: 1px solid var(--iv-border, var(--muted-line-inv));
+      border-left: 4px solid var(--iv-accent, var(--white));
+      background: linear-gradient(135deg, var(--iv-tint, rgba(255, 255, 255, 0.06)), rgba(15, 23, 42, 0.55));
+    }
+
+    .iv-status-title {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--white);
+      transition: color 0.2s ease;
+    }
+
+    .iv-status-title.is-level-up {
+      animation: iv-flash-up 0.85s ease;
+    }
+
+    .iv-status-title.is-level-down {
+      animation: iv-flash-down 0.85s ease;
+    }
+
+    @keyframes iv-flash-up {
+      0%, 100% { color: #ffffff; }
+      30%, 65% { color: #56db6c; }
+    }
+
+    @keyframes iv-flash-down {
+      0%, 100% { color: #ffffff; }
+      30%, 65% { color: #dc2626; }
+    }
+
+    .iv-status-meta {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.72);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .iv-notes-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .iv-note-box {
+      appearance: none;
+      width: 84px;
+      height: 62px;
+      border: 1px solid var(--iv-border, var(--white));
+      background: linear-gradient(135deg, var(--iv-tint, rgba(255, 255, 255, 0.05)), #141414);
+      color: var(--white);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease, transform 0.1s ease;
+    }
+
+    .iv-note-box:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .iv-note-box.is-playing {
+      background: var(--iv-accent, var(--white));
+      border-color: var(--iv-accent, var(--white));
+      color: var(--black);
+      transform: scale(1.07);
+    }
+
+    .iv-note-box.is-revealed {
+      background: var(--white);
+      border-color: var(--iv-accent, var(--white));
+      color: var(--black);
+      font-size: 19px;
+    }
+
+    .iv-note-arrow {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 18px;
+      color: var(--iv-accent, rgba(255, 255, 255, 0.6));
+    }
+
+    .iv-timer-wrap {
+      display: none;
+      width: 100%;
+      height: 6px;
+      background-color: #242424;
+      overflow: hidden;
+    }
+
+    .iv-timer-wrap.is-visible {
+      display: block;
+    }
+
+    .iv-timer-fill {
+      width: 0%;
+      height: 100%;
+      background-color: #38b856;
+    }
+
+    .iv-feedback-line {
+      min-height: 16px;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .iv-feedback-line.is-ok {
+      color: #56db6c;
+    }
+
+    .iv-feedback-line.is-bad {
+      color: #ef4444;
+    }
+
+    .iv-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .iv-options-grid.is-compact {
+      gap: 5px;
+    }
+
+    .iv-opt-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: #161616;
+      color: var(--white);
+      padding: 11px 8px;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-align: center;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .iv-options-grid.is-compact .iv-opt-btn {
+      padding: 8px 6px;
+      font-size: 11px;
+    }
+
+    .iv-opt-btn--wide {
+      grid-column: span 2;
+    }
+
+    .iv-options-grid.is-compact .iv-opt-btn--wide {
+      grid-column: span 1;
+    }
+
+    .iv-opt-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .iv-opt-btn.is-correct,
+    .iv-opt-btn.is-flash-ok {
+      background-color: #2e8b44;
+      border-color: #56db6c;
+      color: #ffffff;
+    }
+
+    .iv-opt-btn.is-wrong,
+    .iv-opt-btn.is-flash-bad {
+      background-color: #b91c1c;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .iv-opt-btn.is-reveal-correct {
+      border-color: #56db6c;
+      color: #9ef58e;
+    }
+
+    .iv-actions-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .iv-inline-log {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .iv-inline-log-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--iv-border, var(--muted-line-inv));
+      padding-bottom: 4px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .iv-inline-log .iv-log-table-wrap {
+      max-height: none;
+      overflow-y: visible;
+      overflow-x: auto;
+      margin-left: -14px;
+      margin-right: -14px;
+      border: none;
+    }
+
+    .iv-inline-log .iv-log-table th:first-child,
+    .iv-inline-log .iv-log-table td:first-child {
+      padding-left: 10px;
+    }
+
+    .iv-inline-log .iv-log-table th:last-child,
+    .iv-inline-log .iv-log-table td:last-child {
+      padding-right: 10px;
+    }
+
+    .view-intervals .piano-modal-backdrop {
+      position: fixed;
+    }
+
+    .iv-main-btn {
+      appearance: none;
+      border: none;
+      padding: 12px 14px;
+      background-color: var(--white);
+      color: var(--black);
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    .iv-main-btn:active {
+      opacity: 0.78;
+    }
+
+    .iv-main-btn.is-next {
+      background-color: var(--white);
+      color: var(--black);
+    }
+
+    .iv-repeat-btn {
+      appearance: none;
+      border: 1px solid var(--white);
+      padding: 11px 10px;
+      background-color: #161616;
+      color: var(--white);
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .iv-repeat-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .iv-log-table-wrap {
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--muted-line-inv);
+    }
+
+    .iv-log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .iv-log-table th,
+    .iv-log-table td {
+      padding: 5px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .iv-log-table th {
+      background-color: #181818;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .iv-log-ok {
+      color: #56db6c;
+      font-weight: 700;
+    }
+
+    .iv-log-bad {
+      color: #ef4444;
+      font-weight: 700;
+    }
+
+    .iv-log-empty {
+      text-align: center !important;
+      padding: 16px 8px !important;
+      color: rgba(255, 255, 255, 0.65);
     }
 
     /* ==================== VISTA CONFIGURACIÓN (RANGO VOCAL) ==================== */
@@ -605,55 +1302,8 @@
       color: rgba(255, 255, 255, 0.85);
     }
 
-    .preset-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .preset-btn {
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background-color: #141414;
-      color: var(--white);
-      padding: 10px 10px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
-      text-align: left;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-    }
-
-    .preset-btn--full {
-      grid-column: 1 / -1;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .preset-btn strong {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .preset-btn span {
-      font-size: 11px;
-      opacity: 0.76;
-    }
-
-    .preset-btn.is-active {
-      background-color: var(--white);
-      color: var(--black);
-      border-color: var(--white);
-    }
-
-    .preset-btn.is-active span {
-      opacity: 0.85;
+    .range-select--full {
+      width: 100%;
     }
 
     .range-limit-card {
@@ -891,13 +1541,16 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Barra de progreso y mensajes entre Nota al azar y Micrófono */
+    /* Zona de feedback/progreso sobre la fila inferior de botones en Teclado */
     .mic-center-slot {
+      width: 100%;
       flex: 1 1 auto;
-      min-width: 0;
+      min-height: 0;
+      padding: 6px 12px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      align-items: center;
     }
 
     .rec-progress-bar {
@@ -1023,8 +1676,8 @@
     }
 
     .view-piano.is-info-open .staff-sheet,
+    .view-piano.is-info-open .mic-center-slot,
     .view-piano.is-info-open .mic-bar,
-    .view-piano.is-info-open .random-note-bar,
     .view-piano.is-info-open .pitch-feedback {
       display: none;
     }
@@ -1133,11 +1786,12 @@
     }
 
     /* Barra de controles: feedback/grabación a la izquierda y botones apilados arriba a la derecha */
-    /* Barra de controles: feedback/grabación a la izquierda y micrófono arriba a la derecha */
+    /* Fila inferior de controles en Teclado: Nota al azar centrado a la izq y micrófono pegado abajo a la der */
     .mic-bar {
       width: 100%;
+      margin-top: auto;
       flex: 0 0 auto;
-      padding: 6px 10px;
+      padding: 6px 10px 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1145,15 +1799,12 @@
       background-color: var(--black);
     }
 
-    /* Botón alargado Nota al azar centrado justo arriba de la barra del teclado */
-    .random-note-bar {
-      width: 100%;
-      margin-top: auto;
-      padding: 6px 14px 8px 14px;
+    .random-note-slot {
+      flex: 1 1 auto;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex: 0 0 auto;
     }
 
     .random-note-frame {
@@ -1277,32 +1928,20 @@
         justify-content: center;
       }
 
-    .staff-grade-badge {
-      position: absolute;
-      bottom: 5px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 3;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      min-width: 26px;
-      height: 26px;
-      padding: 0 6px;
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .staff-grade-badge svg {
-      height: 13px;
-      width: auto;
-      display: block;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2.1;
-      stroke-linecap: square;
-      stroke-linejoin: miter;
-    }
+      .piano-active-note {
+        position: absolute;
+        top: 6px;
+        left: 8px;
+        z-index: 2;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--black);
+        line-height: 1;
+        pointer-events: none;
+      }
 
       .staff-grade-badge {
         position: absolute;
@@ -1313,16 +1952,22 @@
         display: none;
         align-items: center;
         justify-content: center;
-        min-width: 24px;
-        height: 24px;
+        min-width: 26px;
+        height: 26px;
         padding: 0 6px;
         border-radius: 50%;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: -0.05em;
-        line-height: 1;
         pointer-events: none;
+      }
+
+      .staff-grade-badge svg {
+        height: 13px;
+        width: auto;
+        display: block;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2.1;
+        stroke-linecap: square;
+        stroke-linejoin: miter;
       }
 
       .staff-grade-badge.is-visible {
@@ -1986,7 +2631,198 @@
 
       <!-- VISTA: MÓDULOS -->
       <section class="view view-modulos" data-view="modulos" aria-label="Módulos">
-        <p class="empty-state-label">Módulos</p>
+        <div class="config-header">
+          <h1 class="config-title">Módulos</h1>
+        </div>
+        <div class="modulos-body">
+          <div class="modulo-card-frame">
+            <button type="button" class="modulo-card-btn" id="open-intervals-btn">
+              <span class="modulo-card-kicker">Entrenamiento Auditivo</span>
+              <h2 class="modulo-card-title">Reconocer Intervalos</h2>
+              <p class="modulo-card-desc">
+                Identifica el intervalo entre dos notas secuenciales con nivel progresivo automático o 14 niveles
+                directos.
+              </p>
+              <span class="modulo-card-meta" id="mod-intervals-summary">Progresivo N1-S1 · ★ 0</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: MÓDULO RECONOCER INTERVALOS -->
+      <section class="view view-intervals" id="intervals-module-root" data-view="intervals"
+        aria-label="Reconocer Intervalos">
+        <div class="piano-header">
+          <div class="iv-header-left">
+            <button type="button" class="iv-back-btn" id="iv-back-btn" aria-label="Volver">←</button>
+            <h1 class="piano-title" id="iv-header-title">Intervalos</h1>
+          </div>
+          <div class="piano-header-actions">
+            <button type="button" class="piano-settings-btn piano-info-btn" id="iv-info-btn"
+              aria-label="Descripción del nivel" style="display: none;">
+              i
+            </button>
+            <button type="button" class="piano-settings-btn" id="iv-settings-btn"
+              aria-label="Configuración de Intervalos">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.5" />
+                <path
+                  d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.4 7.4M16.6 16.6L18.7 18.7M18.7 5.3L16.6 7.4M7.4 16.6L5.3 18.7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pantalla 1: Selección de niveles -->
+        <div class="iv-screen is-active" id="iv-levels-screen">
+          <div class="iv-levels-list" id="iv-levels-list"></div>
+        </div>
+
+        <!-- Pantalla 2: Ejercicios del nivel elegido -->
+        <div class="iv-screen" id="iv-play-screen">
+          <div class="iv-body">
+          <div class="iv-status-row">
+            <div class="iv-status-title" id="iv-status-title">Progresivo · N1-S1</div>
+            <div class="iv-status-meta" id="iv-status-meta">Racha 0/4 · Fallos 0 · Hoy 0/100</div>
+          </div>
+
+          <div class="iv-notes-row">
+            <button type="button" class="iv-note-box" id="iv-note-1" aria-label="Reproducir primera nota"
+              disabled>?</button>
+            <span class="iv-note-arrow" aria-hidden="true">→</span>
+            <button type="button" class="iv-note-box" id="iv-note-2" aria-label="Reproducir segunda nota"
+              disabled>?</button>
+          </div>
+
+          <div class="iv-timer-wrap" id="iv-timer-wrap" aria-hidden="true">
+            <div class="iv-timer-fill" id="iv-timer-fill"></div>
+          </div>
+
+          <div class="iv-feedback-line" id="iv-feedback-line" aria-live="polite"></div>
+
+          <div class="iv-options-grid" id="iv-options-grid"></div>
+
+          <div class="iv-actions-row">
+            <button type="button" class="iv-main-btn" id="iv-main-btn">Iniciar</button>
+            <button type="button" class="iv-repeat-btn" id="iv-repeat-btn" disabled>Repetir</button>
+          </div>
+
+          <div class="iv-inline-log" aria-label="Registro del día">
+            <div class="iv-inline-log-head">
+              <span>Registro de sesión</span>
+              <span id="iv-inline-logs-count">0 hoy</span>
+            </div>
+            <div class="iv-log-table-wrap">
+              <table class="iv-log-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Niv</th>
+                    <th>Notas</th>
+                    <th>Int</th>
+                    <th>Resp</th>
+                    <th>Res</th>
+                  </tr>
+                </thead>
+                <tbody id="iv-inline-logs-body"></tbody>
+              </table>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Popup Descripción de Nivel -->
+        <div class="piano-modal-backdrop" id="iv-info-modal" role="dialog" aria-modal="true"
+          aria-labelledby="iv-info-title">
+          <div class="piano-modal-frame" style="max-width: 380px;">
+            <div class="piano-modal">
+              <div class="piano-modal-head">
+                <h2 class="piano-modal-title" id="iv-info-title">Nivel</h2>
+                <button type="button" class="piano-modal-close" id="iv-info-close" aria-label="Cerrar">×</button>
+              </div>
+              <div class="iv-info-scroll" id="iv-info-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popup Configuración de Intervalos -->
+        <div class="piano-modal-backdrop" id="iv-settings-modal" role="dialog" aria-modal="true"
+          aria-labelledby="iv-settings-title">
+          <div class="piano-modal-frame">
+            <div class="piano-modal">
+              <div class="piano-modal-head">
+                <h2 class="piano-modal-title" id="iv-settings-title">Configuración</h2>
+                <button type="button" class="piano-modal-close" id="iv-settings-close" aria-label="Cerrar">×</button>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="iv-set-timbre"><span>Timbre</span></label>
+                <select class="range-select" id="iv-set-timbre">
+                  <option value="piano">Piano Synth</option>
+                  <option value="electric">EP Synth</option>
+                  <option value="organ">Órgano</option>
+                  <option value="pure">Tono Puro</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="iv-set-volume">
+                  <span>Volumen</span>
+                  <span id="iv-set-volume-val">80%</span>
+                </label>
+                <input type="range" class="piano-slider" id="iv-set-volume" min="10" max="100" step="5" value="80" />
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="iv-set-delay-ok"><span>Retardo tras acierto</span></label>
+                <select class="range-select" id="iv-set-delay-ok">
+                  <option value="none">Ninguno</option>
+                  <option value="0">0 s</option>
+                  <option value="1">1 s</option>
+                  <option value="2">2 s</option>
+                  <option value="3">3 s</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="iv-set-delay-bad"><span>Retardo tras fallo</span></label>
+                <select class="range-select" id="iv-set-delay-bad">
+                  <option value="none">Ninguno</option>
+                  <option value="0">0 s</option>
+                  <option value="1">1 s</option>
+                  <option value="2">2 s</option>
+                  <option value="3">3 s</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="iv-set-time-limit"><span>Límite de tiempo</span></label>
+                <select class="range-select" id="iv-set-time-limit">
+                  <option value="none">Ninguno</option>
+                  <option value="1">1 s</option>
+                  <option value="2">2 s</option>
+                  <option value="3">3 s</option>
+                  <option value="5">5 s</option>
+                  <option value="10">10 s</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="iv-set-daily-goal">
+                  <span>Meta diaria</span>
+                  <span id="iv-set-daily-goal-val">100</span>
+                </label>
+                <input type="range" class="piano-slider" id="iv-set-daily-goal" min="10" max="200" step="10"
+                  value="100" />
+              </div>
+
+              <div class="piano-modal-actions">
+                <button type="button" class="piano-modal-btn piano-modal-btn--primary"
+                  id="iv-settings-done">Listo</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- VISTA: TECLADO -->
@@ -2078,13 +2914,19 @@
             <button type="button" class="piano-info-start-btn" id="piano-info-start-btn">Comenzar</button>
           </div>
 
+          <div class="mic-center-slot">
+            <div class="rec-progress-bar" id="rec-progress-bar" aria-live="polite">
+              <div class="rec-progress-fill" id="rec-progress-fill"></div>
+              <span class="rec-progress-label" id="rec-progress-label">Grabando 0.0</span>
+            </div>
+            <div class="pitch-feedback" id="pitch-feedback" aria-live="polite"></div>
+          </div>
+
           <div class="mic-bar" id="mic-bar">
-            <div class="mic-center-slot">
-              <div class="rec-progress-bar" id="rec-progress-bar" aria-live="polite">
-                <div class="rec-progress-fill" id="rec-progress-fill"></div>
-                <span class="rec-progress-label" id="rec-progress-label">Grabando 0.0</span>
+            <div class="random-note-slot">
+              <div class="random-note-frame">
+                <button type="button" class="random-note-btn" id="random-note-btn">Nota al azar</button>
               </div>
-              <div class="pitch-feedback" id="pitch-feedback" aria-live="polite"></div>
             </div>
 
             <div class="mic-btn-wrap">
@@ -2114,12 +2956,6 @@
                 <polygon class="mic-progress-track"
                   points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
               </svg>
-            </div>
-          </div>
-
-          <div class="random-note-bar">
-            <div class="random-note-frame">
-              <button type="button" class="random-note-btn" id="random-note-btn">Nota al azar</button>
             </div>
           </div>
         </div>
@@ -2222,37 +3058,16 @@
           </p>
 
           <div>
-            <p class="config-sublabel">Preset de voz</p>
-            <div class="preset-grid" id="vocal-preset-grid">
-              <button type="button" class="preset-btn" data-preset="bajo">
-                <strong>Bajo</strong>
-                <span>Mi2 – Mi4</span>
-              </button>
-              <button type="button" class="preset-btn" data-preset="baritono">
-                <strong>Barítono</strong>
-                <span>Sol2 – Sol4</span>
-              </button>
-              <button type="button" class="preset-btn is-active" data-preset="tenor">
-                <strong>Tenor / Estándar</strong>
-                <span>Do3 – Do5</span>
-              </button>
-              <button type="button" class="preset-btn" data-preset="contralto">
-                <strong>Contralto</strong>
-                <span>Fa3 – Fa5</span>
-              </button>
-              <button type="button" class="preset-btn" data-preset="mezzosoprano">
-                <strong>Mezzosoprano</strong>
-                <span>La3 – La5</span>
-              </button>
-              <button type="button" class="preset-btn" data-preset="soprano">
-                <strong>Soprano</strong>
-                <span>Do4 – Do6</span>
-              </button>
-              <button type="button" class="preset-btn preset-btn--full" data-preset="custom">
-                <strong>Personalizado</strong>
-                <span>Ajustar límites manualmente</span>
-              </button>
-            </div>
+            <label class="config-sublabel" for="vocal-preset-select" style="display: block;">Preset de voz</label>
+            <select class="range-select range-select--full" id="vocal-preset-select" aria-label="Preset de voz">
+              <option value="bajo">Bajo (Mi2 – Mi4)</option>
+              <option value="baritono">Barítono (Sol2 – Sol4)</option>
+              <option value="tenor" selected>Tenor / Estándar (Do3 – Do5)</option>
+              <option value="contralto">Contralto (Fa3 – Fa5)</option>
+              <option value="mezzosoprano">Mezzosoprano (La3 – La5)</option>
+              <option value="soprano">Soprano (Do4 – Do6)</option>
+              <option value="custom">Personalizado</option>
+            </select>
           </div>
 
           <div class="range-limit-card">
@@ -2409,7 +3224,7 @@
         const wasInicio = document.querySelector('.view[data-view="inicio"]').classList.contains("is-active");
         const wasPiano = document.querySelector('.view[data-view="piano"]').classList.contains("is-active");
         navButtons.forEach((btn) => {
-          const active = btn.dataset.tab === tabName;
+          const active = btn.dataset.tab === tabName || (tabName === "intervals" && btn.dataset.tab === "modulos");
           btn.classList.toggle("is-active", active);
           if (active) {
             btn.setAttribute("aria-current", "page");
@@ -2424,6 +3239,12 @@
 
         if (tabName !== "config") {
           stopRangeDetection();
+        }
+        if (tabName !== "intervals" && window.TrinoIntervals) {
+          window.TrinoIntervals.onLeave();
+        }
+        if (tabName === "intervals" && window.TrinoIntervals) {
+          window.TrinoIntervals.onEnter();
         }
         if (tabName === "inicio") {
           cancelRandomFlow();
@@ -2457,6 +3278,18 @@
         e.preventDefault();
         setActiveTab("inicio");
       });
+
+      const openIntervalsBtn = document.getElementById("open-intervals-btn");
+      const ivBackBtn = document.getElementById("iv-back-btn");
+      if (openIntervalsBtn) {
+        openIntervalsBtn.addEventListener("click", () => setActiveTab("intervals"));
+      }
+      if (ivBackBtn) {
+        ivBackBtn.addEventListener("click", () => {
+          if (window.TrinoIntervals && window.TrinoIntervals.handleBack()) return;
+          setActiveTab("modulos");
+        });
+      }
 
       /* ==================== CARRUSEL CIRCULAR (INICIO) ==================== */
       const carousel = document.getElementById("inicio-carousel");
@@ -4171,7 +5004,7 @@
 
       const vocalRangeSummary = document.getElementById("vocal-range-summary");
       const configSaveBadge = document.getElementById("config-save-badge");
-      const vocalPresetBtns = document.querySelectorAll("#vocal-preset-grid .preset-btn");
+      const vocalPresetSelect = document.getElementById("vocal-preset-select");
       const rangeLowSelect = document.getElementById("range-low-select");
       const rangeHighSelect = document.getElementById("range-high-select");
       const rangeDetectLowBtn = document.getElementById("range-detect-low");
@@ -4279,9 +5112,7 @@
         vocalRangeSummary.textContent = `${formatSolfeo(vocalRange.lowMidi)} — ${formatSolfeo(vocalRange.highMidi)}`;
 
         const activeKey = getMatchingPresetKey(vocalRange.lowMidi, vocalRange.highMidi);
-        vocalPresetBtns.forEach((btn) => {
-          btn.classList.toggle("is-active", btn.dataset.preset === activeKey);
-        });
+        vocalPresetSelect.value = activeKey;
 
         updateKeyboardRangeHighlight();
 
@@ -4308,19 +5139,16 @@
         syncVocalRangeUI(true);
       }
 
-      vocalPresetBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const key = btn.dataset.preset;
-          if (key === "custom") {
-            vocalPresetBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
-            rangeLowSelect.focus();
-            return;
-          }
-          const preset = VOCAL_PRESETS[key];
-          if (preset) {
-            setVocalRangeLimits(preset.lowMidi, preset.highMidi, "low");
-          }
-        });
+      vocalPresetSelect.addEventListener("change", () => {
+        const key = vocalPresetSelect.value;
+        if (key === "custom") {
+          rangeLowSelect.focus();
+          return;
+        }
+        const preset = VOCAL_PRESETS[key];
+        if (preset) {
+          setVocalRangeLimits(preset.lowMidi, preset.highMidi, "low");
+        }
       });
 
       rangeLowSelect.addEventListener("change", () => {
@@ -4466,6 +5294,7 @@
       syncVocalRangeUI(false);
     })();
   </script>
+  <script src="js/intervals.js"></script>
 </body>
 
 </html>
