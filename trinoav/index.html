@@ -1655,12 +1655,12 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Zona de feedback/progreso sobre la fila inferior de botones en Teclado */
+    /* Zona de feedback/progreso sobre el botón Nota al azar, a la izquierda del micrófono */
     .mic-center-slot {
       width: 100%;
       flex: 1 1 auto;
       min-height: 0;
-      padding: 6px 12px;
+      padding: 2px 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -1899,22 +1899,32 @@
       opacity: 0.35;
     }
 
-    /* Barra de controles: feedback/grabación a la izquierda y botones apilados arriba a la derecha */
-    /* Fila inferior de controles en Teclado: Nota al azar centrado a la izq y micrófono pegado abajo a la der */
+    /* Zona inferior de controles en Teclado: feedback/grabación sobre Nota al azar a la izq y micrófono a la der */
     .mic-bar {
       width: 100%;
-      margin-top: auto;
-      flex: 0 0 auto;
+      flex: 1 1 auto;
+      min-height: 0;
       padding: 6px 10px 8px 10px;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
       gap: 10px;
       background-color: var(--black);
     }
 
-    .random-note-slot {
+    .mic-left-col {
       flex: 1 1 auto;
+      min-width: 0;
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .random-note-slot {
+      flex: 0 0 auto;
+      width: 100%;
       min-width: 0;
       display: flex;
       align-items: center;
@@ -3409,18 +3419,20 @@
             <button type="button" class="piano-info-start-btn" id="piano-info-start-btn">Comenzar</button>
           </div>
 
-          <div class="mic-center-slot">
-            <div class="rec-progress-bar" id="rec-progress-bar" aria-live="polite">
-              <div class="rec-progress-fill" id="rec-progress-fill"></div>
-              <span class="rec-progress-label" id="rec-progress-label">Grabando 0.0</span>
-            </div>
-            <div class="pitch-feedback" id="pitch-feedback" aria-live="polite"></div>
-          </div>
-
           <div class="mic-bar" id="mic-bar">
-            <div class="random-note-slot">
-              <div class="random-note-frame">
-                <button type="button" class="random-note-btn" id="random-note-btn">Nota al azar</button>
+            <div class="mic-left-col">
+              <div class="mic-center-slot">
+                <div class="rec-progress-bar" id="rec-progress-bar" aria-live="polite">
+                  <div class="rec-progress-fill" id="rec-progress-fill"></div>
+                  <span class="rec-progress-label" id="rec-progress-label">Grabando 0.0</span>
+                </div>
+                <div class="pitch-feedback" id="pitch-feedback" aria-live="polite"></div>
+              </div>
+
+              <div class="random-note-slot">
+                <div class="random-note-frame">
+                  <button type="button" class="random-note-btn" id="random-note-btn">Nota al azar</button>
+                </div>
               </div>
             </div>
 
