@@ -6,12 +6,13 @@
   const NATURAL_PCS = [0, 2, 4, 5, 7, 9, 11];
 
   const GRADES = {
-    1: { id: 1, key: "G1", name: "Oído normal", minCents: 22, maxCents: 28, label: "G1 · ±22–28c" },
-    2: { id: 2, key: "G2", name: "Oído entrenado", minCents: 14, maxCents: 18, label: "G2 · ±14–18c" },
-    3: { id: 3, key: "G3", name: "Oído fino", minCents: 8, maxCents: 12, label: "G3 · ±8–12c" },
-    4: { id: 4, key: "G4", name: "Oído excelente", minCents: 4, maxCents: 7, label: "G4 · ±4–7c (justos)" },
+    1: { id: 1, key: "D1", name: "Muy fácil", minCents: 32, maxCents: 40, label: "Muy fácil · ±32–40c" },
+    2: { id: 2, key: "D2", name: "Fácil", minCents: 22, maxCents: 30, label: "Fácil · ±22–30c" },
+    3: { id: 3, key: "D3", name: "Regular", minCents: 14, maxCents: 20, label: "Regular · ±14–20c" },
+    4: { id: 4, key: "D4", name: "Difícil", minCents: 8, maxCents: 12, label: "Difícil · ±8–12c" },
+    5: { id: 5, key: "D5", name: "Muy difícil", minCents: 4, maxCents: 7, label: "Muy difícil · ±4–7c" },
   };
-  const MAX_GRADE = 4;
+  const MAX_GRADE = 5;
 
   const LEVELS = {
     1: {
@@ -169,11 +170,13 @@
 
   const DEFAULT_SETTINGS = {
     grade: 1,
+    bpm: 108,
     timbre: "piano",
     volume: 75,
     delayCorrect: 2,
     delayWrong: null,
     timeLimit: null,
+    showInstructions: true,
   };
 
   /* ==================== HELPERS DE NOTAS, CENTS Y FECHAS ==================== */
@@ -265,6 +268,8 @@
 
   const savedSettings = loadJSON(STORAGE_KEYS.settings, {});
   const settings = { ...DEFAULT_SETTINGS, ...savedSettings };
+  settings.bpm = Math.max(40, Math.min(160, Number(settings.bpm) || 108));
+  settings.showInstructions = settings.showInstructions !== false;
   if (!VALID_TIMBRES.has(settings.timbre)) settings.timbre = "piano";
   if (!GRADES[settings.grade]) settings.grade = 1;
 
@@ -326,7 +331,7 @@
   };
 
   function buildPitchSequence(kind, gradeId) {
-    const isG4 = gradeId === 4;
+    const isG4 = gradeId === MAX_GRADE;
     const root = pickRootMidi(12);
     let offsets = [0, 0, 0, 0, 0];
 
@@ -452,12 +457,14 @@
 
   let currentQuestion = null;
   let userClassifications = [];
+  let lastAnswerState = null;
   let questionAnswered = false;
   let playbackFinished = false;
   let questionStartMs = 0;
   let repeatCount = 0;
 
   let autoAdvanceTimer = null;
+  let introStartTimer = null;
   let playbackTimers = [];
   let limitRafId = null;
   let limitStartMs = 0;
@@ -720,17 +727,15 @@
     if (isRepeat) repeatCount += 1;
 
     const { midis, cents } = currentQuestion;
-    const step = 0.56;
-    const noteDur = 0.48;
-    const lastDur = 0.62;
+    const step = 60 / settings.bpm;
+    const noteDur = step * 0.85;
     const startAt = ctx.currentTime + 0.02;
 
     midis.forEach((midi, idx) => {
-      const dur = idx === midis.length - 1 ? lastDur : noteDur;
-      scheduleTone(ctx, midi, cents[idx], startAt + idx * step, dur);
+      scheduleTone(ctx, midi, cents[idx], startAt + idx * step, noteDur);
 
       const onMs = Math.round(idx * step * 1000);
-      const offMs = Math.round((idx * step + dur) * 1000);
+      const offMs = Math.round((idx * step + noteDur) * 1000);
 
       playbackTimers.push(
         window.setTimeout(() => {
@@ -753,7 +758,7 @@
       );
     });
 
-    const totalMs = Math.round(((midis.length - 1) * step + lastDur) * 1000);
+    const totalMs = Math.round(((midis.length - 1) * step + noteDur) * 1000);
     playbackTimers.push(
       window.setTimeout(() => {
         if (!isRepeat && !questionAnswered && !playbackFinished) {
@@ -769,6 +774,10 @@
   let dom = null;
 
   function clearTimers() {
+    if (introStartTimer) {
+      window.clearTimeout(introStartTimer);
+      introStartTimer = null;
+    }
     if (autoAdvanceTimer) {
       window.clearTimeout(autoAdvanceTimer);
       autoAdvanceTimer = null;
@@ -820,12 +829,23 @@
     if (!el) return;
     const g = GRADES[settings.grade] || GRADES[1];
     const totalStars = Object.values(progress.stars).reduce((a, b) => a + b, 0);
-    el.textContent = `${g.label} · ★ ${totalStars}`;
+    el.textContent = `${g.name} · ★ ${totalStars}`;
+  }
+
+  function renderDifficultyBarsHTML(gradeId) {
+    const g = GRADES[gradeId] || GRADES[1];
+    const gradeCls = `is-g${gradeId}`;
+    const barsHtml = [1, 2, 3, 4, 5]
+      .map((n) => `<span class="tn-diff-bar${n <= gradeId ? " is-on" : ""}"></span>`)
+      .join("");
+    return `<span>Dificultad</span><span class="tn-diff-bars ${gradeCls}" role="img" aria-label="Dificultad ${gradeId} de ${MAX_GRADE}: ${g.name}">${barsHtml}</span>`;
   }
 
   function renderLevelsList() {
     if (!dom) return;
-    if (dom.gradeQuick) dom.gradeQuick.value = String(settings.grade);
+    if (dom.levelsDiff) {
+      dom.levelsDiff.innerHTML = renderDifficultyBarsHTML(settings.grade);
+    }
     dom.levelsList.innerHTML = "";
 
     for (let id = 1; id <= MAX_LEVEL; id++) {
@@ -857,6 +877,7 @@
 
   function showLevelsScreen() {
     activeScreen = "levels";
+    if (window.TrinoNav) window.TrinoNav.setModulePlayMode(null);
     clearTimers();
     stopAllAudio();
     currentQuestion = null;
@@ -865,7 +886,7 @@
     if (!dom) return;
     dom.levelsScreen.classList.add("is-active");
     dom.playScreen.classList.remove("is-active");
-    dom.infoBtn.style.display = "none";
+    dom.infoBtn.style.display = "flex";
     dom.headerTitle.textContent = "Afinación";
     dom.root.scrollTop = 0;
     renderLevelsList();
@@ -875,11 +896,24 @@
   function applyPlayTheme() {
     if (!dom) return;
     dom.playScreen.className = `iv-screen is-active iv-theme-${curLevelId}`;
-    dom.headerTitle.textContent = `Nivel ${curLevelId}`;
+    dom.headerTitle.textContent = `Afinación N${curLevelId}`;
+  }
+
+  function getLevelIntroText(levelId) {
+    const lvl = LEVELS[levelId];
+    return `Nivel ${lvl.id} · ${lvl.title}. ${lvl.description} En ejercicios de identificación toca la nota desafinada; al clasificar, arrastra cada nota hacia arriba (↑) o abajo (↓).`;
+  }
+
+  function setIntroGateVisible(visible) {
+    if (!dom || !dom.introGate || !dom.exerciseStage) return;
+    dom.introGate.hidden = !visible;
+    dom.exerciseStage.hidden = visible;
+    if (visible && dom.introHide) dom.introHide.checked = false;
   }
 
   function openPlayScreen(levelId) {
     activeScreen = "play";
+    if (window.TrinoNav) window.TrinoNav.setModulePlayMode("tuning");
     curGrade = settings.grade;
     curLevelId = levelId;
     curSubIdx = 0;
@@ -905,18 +939,28 @@
 
     renderHeaderStatus();
     renderIdlePreview();
+    if (settings.showInstructions) {
+      if (dom.introText) dom.introText.textContent = getLevelIntroText(levelId);
+      setIntroGateVisible(true);
+    } else {
+      setIntroGateVisible(false);
+    }
   }
 
   function renderIdlePreview() {
     if (!dom) return;
     const sub = LEVELS[curLevelId].sublevels[curSubIdx];
     const count = curLevelId === 1 ? 5 : curLevelId === 2 ? 4 : curLevelId === 3 ? 5 : 6;
+    dom.seqStrip.classList.toggle("is-classify", sub.mode === "classify");
     const chips = [];
     for (let i = 0; i < count; i++) {
+      const isRef = sub.refFirst && i === 0;
       chips.push(`
-        <div class="tn-seq-chip">
-          <span class="tn-seq-num">${i + 1}</span>
-          <span class="tn-seq-sub">${sub.refFirst && i === 0 ? "Ref" : "?"}</span>
+        <div class="tn-seq-slot">
+          <div class="tn-seq-chip${isRef ? " is-ref" : ""}">
+            <span class="tn-seq-num">${i + 1}</span>
+            <span class="tn-seq-sub">${isRef ? "Ref" : ""}</span>
+          </div>
         </div>
       `);
     }
@@ -940,10 +984,34 @@
         <ul class="iv-info-list">${subLines}</ul>
       </div>
       <div class="iv-info-block">
-        <p class="iv-info-sub">Precisión actual</p>
-        <p>${g.name} (${g.label}). Al completar todos los niveles, la precisión aumenta automáticamente al grado siguiente.</p>
+        <p class="iv-info-sub">Dificultad actual</p>
+        <p>${g.name} (±${g.minCents}–${g.maxCents} cents). Al completar todos los niveles, la dificultad aumenta automáticamente al nivel siguiente.</p>
       </div>
     `;
+  }
+
+  function openModuleInfoModal() {
+    if (!dom) return;
+    const g = GRADES[settings.grade] || GRADES[1];
+    const gradesList = Object.values(GRADES)
+      .map((gr) => `<li><strong>${gr.name}:</strong> ±${gr.minCents}–${gr.maxCents} cents${gr.id === MAX_GRADE ? " (intervalos justos)" : ""}</li>`)
+      .join("");
+    dom.infoTitle.textContent = "Detectar Afinación";
+    dom.infoBody.innerHTML = `
+      <div class="iv-info-block">
+        <h3>Cómo funciona</h3>
+        <p>Entrena tu precisión auditiva detectando notas desafinadas en 4 niveles progresivos (misma nota, arpegios, escalas y frases melódicas). Al completar los niveles de una dificultad, sube automáticamente a la siguiente.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Interacción</p>
+        <p>En ejercicios de identificación toca directamente la nota desafinada. En ejercicios de clasificación arrastra cada nota medio cuadro hacia arriba (alta) o abajo (baja) y pulsa Comprobar.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Dificultad actual: ${g.name} (editable en Configuración)</p>
+        <ul class="iv-info-list">${gradesList}</ul>
+      </div>
+    `;
+    dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-1";
   }
 
   function openLevelInfoModal(levelId) {
@@ -953,93 +1021,201 @@
     dom.infoModal.className = `piano-modal-backdrop is-open iv-theme-${levelId}`;
   }
 
+  function getExerciseInstruction(sub) {
+    if (sub.mode === "classify") {
+      return "La 1ª nota es referencia. Arrastra hacia arriba (↑) o abajo (↓) las notas desafinadas.";
+    }
+    if (sub.refFirst) {
+      return "La 1ª nota es referencia. Toca la nota desafinada.";
+    }
+    return "Toca la nota desafinada.";
+  }
+
   function renderHeaderStatus() {
     if (!dom) return;
     const lvl = LEVELS[curLevelId];
     const sub = lvl.sublevels[curSubIdx];
-    const g = GRADES[curGrade];
-    const today = getBusinessDayKey();
-    const todayCount = dayLogs.filter((r) => r.dayKey === today).length;
 
-    dom.statusTitle.textContent = `${g.key} (±${g.minCents}–${g.maxCents}c) · N${curLevelId}-${sub.code}`;
-    dom.statusMeta.textContent = `${sub.title} · Racha ${streak}/2 · Hoy ${todayCount}`;
+    dom.statusTitle.textContent = getExerciseInstruction(sub);
+    dom.statusMeta.innerHTML = renderDifficultyBarsHTML(curGrade);
+    if (dom.levelsDiff) {
+      dom.levelsDiff.innerHTML = renderDifficultyBarsHTML(settings.grade);
+    }
     updateModuleLauncherSummary();
+  }
+
+  function applyChipDragDirection(chip, dir) {
+    chip.classList.toggle("is-dir-up", dir === 1);
+    chip.classList.toggle("is-dir-down", dir === -1);
+    chip.style.transform = "";
+    const subEl = chip.querySelector(".tn-seq-sub");
+    if (subEl) {
+      subEl.textContent = dir === 1 ? "↑" : dir === -1 ? "↓" : "";
+    }
+  }
+
+  function attachChipVerticalDrag(chip, idx) {
+    let pointerId = null;
+    let startY = 0;
+    let baseOffsetPx = 0;
+    let halfShiftPx = 26;
+    let currentOffsetPx = 0;
+    let moved = false;
+
+    chip.addEventListener("pointerdown", (e) => {
+      if (questionAnswered) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      pointerId = e.pointerId;
+      if (chip.setPointerCapture) {
+        try {
+          chip.setPointerCapture(pointerId);
+        } catch (_) {}
+      }
+      halfShiftPx = Math.max(18, (chip.offsetHeight || 52) * 0.5);
+      const curDir = userClassifications[idx] || 0;
+      // dir +1 (alta) = desplazamiento hacia arriba (-halfShiftPx); dir -1 (baja) = hacia abajo (+halfShiftPx)
+      baseOffsetPx = curDir === 1 ? -halfShiftPx : curDir === -1 ? halfShiftPx : 0;
+      currentOffsetPx = baseOffsetPx;
+      startY = e.clientY;
+      moved = false;
+      chip.classList.add("is-dragging");
+      chip.style.transform = `translateY(${baseOffsetPx.toFixed(1)}px)`;
+    });
+
+    chip.addEventListener("pointermove", (e) => {
+      if (pointerId === null || e.pointerId !== pointerId || questionAnswered) return;
+      const dy = e.clientY - startY;
+      if (Math.abs(dy) >= 5) moved = true;
+      currentOffsetPx = Math.max(-halfShiftPx, Math.min(halfShiftPx, baseOffsetPx + dy));
+      chip.style.transform = `translateY(${currentOffsetPx.toFixed(1)}px)`;
+
+      const threshold = halfShiftPx * 0.42;
+      const previewDir = currentOffsetPx <= -threshold ? 1 : currentOffsetPx >= threshold ? -1 : 0;
+      chip.classList.toggle("is-dir-up", previewDir === 1);
+      chip.classList.toggle("is-dir-down", previewDir === -1);
+      const subEl = chip.querySelector(".tn-seq-sub");
+      if (subEl) {
+        subEl.textContent = previewDir === 1 ? "↑" : previewDir === -1 ? "↓" : "";
+      }
+    });
+
+    const finishDrag = (e) => {
+      if (pointerId === null || e.pointerId !== pointerId) return;
+      if (chip.releasePointerCapture) {
+        try {
+          chip.releasePointerCapture(pointerId);
+        } catch (_) {}
+      }
+      pointerId = null;
+      chip.classList.remove("is-dragging");
+
+      if (!moved) {
+        applyChipDragDirection(chip, userClassifications[idx] || 0);
+        return;
+      }
+
+      const threshold = halfShiftPx * 0.42;
+      const finalDir = currentOffsetPx <= -threshold ? 1 : currentOffsetPx >= threshold ? -1 : 0;
+      userClassifications[idx] = finalDir;
+      applyChipDragDirection(chip, finalDir);
+    };
+
+    chip.addEventListener("pointerup", finishDrag);
+    chip.addEventListener("pointercancel", finishDrag);
   }
 
   function renderSequenceStrip(reveal = false) {
     if (!dom || !currentQuestion) return;
-    const { midis, cents, refFirst } = currentQuestion;
-    dom.seqStrip.innerHTML = midis
-      .map((m, i) => {
+    const { mode, midis, cents, refFirst } = currentQuestion;
+    dom.seqStrip.classList.toggle("is-classify", mode === "classify");
+    dom.seqStrip.innerHTML = "";
+
+    midis.forEach((m, i) => {
+      const slot = document.createElement("div");
+      slot.className = "tn-seq-slot";
+
+      const isRef = refFirst && i === 0;
+      const canInteract = !questionAnswered && !isRef;
+      const isIdentify = mode === "identify";
+      const isClassify = mode === "classify";
+
+      const chip = document.createElement(isIdentify && !isRef ? "button" : "div");
+      if (chip.tagName === "BUTTON") {
+        chip.type = "button";
+        chip.disabled = questionAnswered;
+      }
+      chip.className = "tn-seq-chip";
+      chip.dataset.seqIdx = String(i);
+
+      if (isRef) {
+        chip.classList.add("is-ref");
+      } else if (canInteract && isIdentify) {
+        chip.classList.add("is-tappable");
+      } else if (canInteract && isClassify) {
+        chip.classList.add("is-draggable");
+      }
+
+      // Mantener dirección arrastrada en modo classify
+      const dir = isClassify && !isRef ? userClassifications[i] || 0 : 0;
+      if (dir === 1) chip.classList.add("is-dir-up");
+      if (dir === -1) chip.classList.add("is-dir-down");
+
+      // Estado visual tras responder
+      let markSymbol = "";
+      if (lastAnswerState && lastAnswerState.mode === "identify" && lastAnswerState.chosenIdx === i) {
+        chip.classList.add(lastAnswerState.isCorrect ? "is-chosen-ok" : "is-chosen-bad");
+        markSymbol = lastAnswerState.isCorrect ? "✓" : "✕";
+      } else if (lastAnswerState && lastAnswerState.mode === "classify" && !isRef && lastAnswerState.perNoteOk) {
+        chip.classList.add(lastAnswerState.perNoteOk[i] ? "is-chosen-ok" : "is-chosen-bad");
+      }
+
+      let subTxt = isRef ? "Ref" : dir === 1 ? "↑" : dir === -1 ? "↓" : "";
+      if (reveal) {
         const c = cents[i];
-        let subTxt = refFirst && i === 0 ? "Ref" : "?";
-        let extraCls = refFirst && i === 0 ? " is-ref" : "";
-        if (reveal) {
-          const noteName = midiToSolfeoNoOct(m);
-          if (c === 0) {
-            subTxt = noteName;
-            extraCls += " is-tuned";
-          } else {
-            subTxt = `${noteName} ${c > 0 ? "+" : ""}${c}c`;
-            extraCls += " is-detuned";
-          }
+        const noteName = midiToSolfeoNoOct(m);
+        if (c === 0) {
+          subTxt = noteName;
+          chip.classList.add("is-tuned");
+        } else {
+          subTxt = `${noteName} ${c > 0 ? "+" : ""}${c}c`;
+          chip.classList.add("is-detuned");
         }
-        return `<div class="tn-seq-chip${extraCls}" data-seq-idx="${i}">
-          <span class="tn-seq-num">${i + 1}</span>
-          <span class="tn-seq-sub">${subTxt}</span>
-        </div>`;
-      })
-      .join("");
+      } else if (markSymbol) {
+        subTxt = markSymbol;
+      }
+
+      const numSpan = document.createElement("span");
+      numSpan.className = "tn-seq-num";
+      numSpan.textContent = markSymbol && reveal ? `${i + 1} ${markSymbol}` : String(i + 1);
+
+      const subSpan = document.createElement("span");
+      subSpan.className = markSymbol && !reveal ? "tn-seq-sub tn-seq-mark" : "tn-seq-sub";
+      subSpan.textContent = subTxt;
+
+      chip.appendChild(numSpan);
+      chip.appendChild(subSpan);
+
+      if (canInteract && isIdentify) {
+        chip.setAttribute("aria-label", `Marcar nota ${i + 1} como desafinada`);
+        chip.addEventListener("click", () => evaluateAnswer({ chosenIdx: i }, false));
+      } else if (canInteract && isClassify) {
+        chip.setAttribute("aria-label", `Arrastra nota ${i + 1} hacia arriba o abajo`);
+        attachChipVerticalDrag(chip, i);
+      }
+
+      slot.appendChild(chip);
+      dom.seqStrip.appendChild(slot);
+    });
   }
 
   function renderAnswerArea() {
     if (!dom || !currentQuestion) return;
-    const { mode, midis, refFirst } = currentQuestion;
+    const { mode } = currentQuestion;
     dom.answerArea.innerHTML = "";
 
     if (mode === "identify") {
-      const grid = document.createElement("div");
-      grid.className = "iv-options-grid tn-id-grid";
-      const startIdx = refFirst ? 1 : 0;
-      for (let i = startIdx; i < midis.length; i++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "iv-option-btn";
-        btn.dataset.ansIdx = String(i);
-        btn.textContent = `Nota ${i + 1}`;
-        btn.addEventListener("click", () => evaluateAnswer({ chosenIdx: i, btn }, false));
-        grid.appendChild(btn);
-      }
-      dom.answerArea.appendChild(grid);
       return;
-    }
-
-    // Modo classify: ↓ / = / ↑ por cada nota (desde índice 1; índice 0 es Ref)
-    userClassifications = midis.map(() => 0);
-    const list = document.createElement("div");
-    list.className = "tn-classify-grid";
-
-    for (let i = 1; i < midis.length; i++) {
-      const card = document.createElement("div");
-      card.className = "tn-classify-card";
-      card.dataset.ansIdx = String(i);
-      card.innerHTML = `
-        <span class="tn-classify-label">Nota ${i + 1}</span>
-        <div class="tn-classify-btns">
-          <button type="button" class="tn-dir-btn" data-dir="-1" aria-label="Nota ${i + 1} baja">↓</button>
-          <button type="button" class="tn-dir-btn is-selected" data-dir="0" aria-label="Nota ${i + 1} afinada">=</button>
-          <button type="button" class="tn-dir-btn" data-dir="1" aria-label="Nota ${i + 1} alta">↑</button>
-        </div>
-      `;
-      card.querySelectorAll(".tn-dir-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          if (questionAnswered) return;
-          const dir = Number(b.dataset.dir);
-          userClassifications[i] = dir;
-          card.querySelectorAll(".tn-dir-btn").forEach((sib) => sib.classList.toggle("is-selected", sib === b));
-        });
-      });
-      list.appendChild(card);
     }
 
     const checkBtn = document.createElement("button");
@@ -1049,7 +1225,6 @@
     checkBtn.textContent = "Comprobar";
     checkBtn.addEventListener("click", () => evaluateAnswer({ classifications: userClassifications.slice() }, false));
 
-    dom.answerArea.appendChild(list);
     dom.answerArea.appendChild(checkBtn);
   }
 
@@ -1068,6 +1243,8 @@
     playbackFinished = false;
     repeatCount = 0;
     questionStartMs = 0;
+    lastAnswerState = null;
+    userClassifications = currentQuestion.midis.map(() => 0);
 
     applyPlayTheme();
     renderHeaderStatus();
@@ -1098,34 +1275,30 @@
     let respSummary = isTimeout ? "⏱" : "";
 
     if (currentQuestion.mode === "identify") {
-      if (!isTimeout && payload) {
-        isCorrect = payload.chosenIdx === currentQuestion.targetIdx;
-        respSummary = `#${payload.chosenIdx + 1}`;
-        if (payload.btn) {
-          payload.btn.classList.add(isCorrect ? "is-correct" : "is-wrong");
-        }
+      let chosenIdx = null;
+      if (!isTimeout && payload && payload.chosenIdx !== undefined) {
+        chosenIdx = payload.chosenIdx;
+        isCorrect = chosenIdx === currentQuestion.targetIdx;
+        respSummary = `#${chosenIdx + 1}`;
       }
-      dom.answerArea.querySelectorAll(".iv-option-btn").forEach((b) => {
-        b.disabled = true;
-      });
+      lastAnswerState = { mode: "identify", chosenIdx, isCorrect };
     } else {
       const expected = currentQuestion.cents.map((c) => (c < 0 ? -1 : c > 0 ? 1 : 0));
+      const perNoteOk = expected.map(() => false);
       if (!isTimeout && payload && Array.isArray(payload.classifications)) {
         isCorrect = true;
         let wrongCount = 0;
         for (let i = 1; i < expected.length; i++) {
           const ok = payload.classifications[i] === expected[i];
+          perNoteOk[i] = ok;
           if (!ok) {
             isCorrect = false;
             wrongCount += 1;
           }
-          const card = dom.answerArea.querySelector(`.tn-classify-card[data-ans-idx="${i}"]`);
-          if (card) {
-            card.classList.add(ok ? "is-card-ok" : "is-card-bad");
-          }
         }
         respSummary = isCorrect ? "Exacto" : `${wrongCount} err`;
       }
+      lastAnswerState = { mode: "classify", perNoteOk, isCorrect };
       dom.answerArea.querySelectorAll("button").forEach((b) => {
         b.disabled = true;
       });
@@ -1168,8 +1341,9 @@
       streak = 0;
       sameExerciseFails += 1;
       if (sameExerciseFails < 3) {
-        // Repetir el mismo ejercicio sin revelar todavía
+        // Repetir el mismo ejercicio sin revelar todavía (manteniendo marca visual de respuesta)
         pendingRetryQuestion = currentQuestion;
+        renderSequenceStrip(false);
         dom.mainBtn.textContent = "Reintentar";
       } else {
         // 3.er fallo seguido en el mismo ejercicio: revelar y continuar a uno nuevo
@@ -1197,12 +1371,17 @@
   function syncSettingsControls() {
     if (!dom) return;
     dom.setGrade.value = String(settings.grade);
+    if (dom.setBpm) dom.setBpm.value = String(settings.bpm);
+    if (dom.setBpmVal) dom.setBpmVal.textContent = `${settings.bpm} BPM`;
     dom.setTimbre.value = settings.timbre;
     dom.setVolume.value = String(settings.volume);
     dom.setVolumeVal.textContent = `${settings.volume}%`;
     dom.setDelayOk.value = settings.delayCorrect === null ? "none" : String(settings.delayCorrect);
     dom.setDelayBad.value = settings.delayWrong === null ? "none" : String(settings.delayWrong);
     dom.setTimeLimit.value = settings.timeLimit === null ? "none" : String(settings.timeLimit);
+    if (dom.setShowInstructions) {
+      dom.setShowInstructions.checked = Boolean(settings.showInstructions);
+    }
   }
 
   function renderLogsTable() {
@@ -1248,8 +1427,13 @@
       headerTitle: document.getElementById("tn-header-title"),
       levelsScreen: document.getElementById("tn-levels-screen"),
       levelsList: document.getElementById("tn-levels-list"),
-      gradeQuick: document.getElementById("tn-grade-quick"),
+      levelsDiff: document.getElementById("tn-levels-diff"),
       playScreen: document.getElementById("tn-play-screen"),
+      introGate: document.getElementById("tn-intro-gate"),
+      introText: document.getElementById("tn-intro-text"),
+      introHide: document.getElementById("tn-intro-hide"),
+      introStart: document.getElementById("tn-intro-start"),
+      exerciseStage: document.getElementById("tn-exercise-stage"),
       statusTitle: document.getElementById("tn-status-title"),
       statusMeta: document.getElementById("tn-status-meta"),
       seqStrip: document.getElementById("tn-seq-strip"),
@@ -1270,27 +1454,44 @@
       inlineLogsCount: document.getElementById("tn-inline-logs-count"),
       inlineLogsBody: document.getElementById("tn-inline-logs-body"),
       setGrade: document.getElementById("tn-set-grade"),
+      setBpm: document.getElementById("tn-set-bpm"),
+      setBpmVal: document.getElementById("tn-set-bpm-val"),
       setTimbre: document.getElementById("tn-set-timbre"),
       setVolume: document.getElementById("tn-set-volume"),
       setVolumeVal: document.getElementById("tn-set-volume-val"),
       setDelayOk: document.getElementById("tn-set-delay-ok"),
       setDelayBad: document.getElementById("tn-set-delay-bad"),
       setTimeLimit: document.getElementById("tn-set-time-limit"),
+      setShowInstructions: document.getElementById("tn-set-show-instructions"),
     };
+
+    if (dom.introStart) {
+      dom.introStart.addEventListener("click", () => {
+        if (dom.introHide && dom.introHide.checked) {
+          settings.showInstructions = false;
+          saveAllState();
+          if (dom.setShowInstructions) dom.setShowInstructions.checked = false;
+        }
+        setIntroGateVisible(false);
+        ensureAudioCtx();
+        clearTimers();
+        introStartTimer = window.setTimeout(() => {
+          introStartTimer = null;
+          if (activeScreen === "play") startExercise();
+        }, 2000);
+      });
+    }
 
     dom.mainBtn.addEventListener("click", () => startExercise());
     dom.repeatBtn.addEventListener("click", () => playCurrentSequence(true));
 
-    if (dom.gradeQuick) {
-      dom.gradeQuick.addEventListener("change", () => {
-        settings.grade = Number(dom.gradeQuick.value);
-        curGrade = settings.grade;
-        saveAllState();
-        updateModuleLauncherSummary();
-      });
-    }
-
-    dom.infoBtn.addEventListener("click", () => openLevelInfoModal(curLevelId));
+    dom.infoBtn.addEventListener("click", () => {
+      if (activeScreen === "levels") {
+        openModuleInfoModal();
+      } else {
+        openLevelInfoModal(curLevelId);
+      }
+    });
     dom.infoClose.addEventListener("click", () => dom.infoModal.classList.remove("is-open"));
     dom.infoModal.addEventListener("click", (e) => {
       if (e.target === dom.infoModal) dom.infoModal.classList.remove("is-open");
@@ -1313,10 +1514,17 @@
       pendingRetryQuestion = null;
       sameExerciseFails = 0;
       saveAllState();
-      if (dom.gradeQuick) dom.gradeQuick.value = String(settings.grade);
+      if (dom.levelsDiff) dom.levelsDiff.innerHTML = renderDifficultyBarsHTML(settings.grade);
       renderHeaderStatus();
       updateModuleLauncherSummary();
     });
+    if (dom.setBpm) {
+      dom.setBpm.addEventListener("input", () => {
+        settings.bpm = Math.max(40, Math.min(160, Number(dom.setBpm.value) || 108));
+        if (dom.setBpmVal) dom.setBpmVal.textContent = `${settings.bpm} BPM`;
+        saveAllState();
+      });
+    }
     dom.setTimbre.addEventListener("change", () => {
       settings.timbre = dom.setTimbre.value;
       saveAllState();
@@ -1338,6 +1546,12 @@
       settings.timeLimit = dom.setTimeLimit.value === "none" ? null : Number(dom.setTimeLimit.value);
       saveAllState();
     });
+    if (dom.setShowInstructions) {
+      dom.setShowInstructions.addEventListener("change", () => {
+        settings.showInstructions = dom.setShowInstructions.checked;
+        saveAllState();
+      });
+    }
 
     showLevelsScreen();
     renderLogsTable();

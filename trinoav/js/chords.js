@@ -179,6 +179,7 @@
     delayCorrect: 2,
     delayWrong: null,
     timeLimit: null,
+    showInstructions: true,
   };
 
   /* ==================== HELPERS DE NOTAS Y FECHAS ==================== */
@@ -252,6 +253,7 @@
 
   const savedSettings = loadJSON(STORAGE_KEYS.settings, {});
   const settings = { ...DEFAULT_SETTINGS, ...savedSettings };
+  settings.showInstructions = settings.showInstructions !== false;
   if (!VALID_TIMBRES.has(settings.timbre)) settings.timbre = "piano";
   if (!VALID_PLAYMODES.has(settings.playMode)) settings.playMode = "simultaneous";
 
@@ -331,6 +333,7 @@
   let questionStartMs = 0;
   let repeatCount = 0;
   let autoAdvanceTimer = null;
+  let introStartTimer = null;
   let limitRafId = null;
   let limitStartMs = 0;
   let audioVisualTimers = [];
@@ -713,6 +716,10 @@
   let dom = null;
 
   function clearTimers() {
+    if (introStartTimer) {
+      window.clearTimeout(introStartTimer);
+      introStartTimer = null;
+    }
     if (autoAdvanceTimer) {
       window.clearTimeout(autoAdvanceTimer);
       autoAdvanceTimer = null;
@@ -751,12 +758,12 @@
   }
 
   function flashTitle(direction) {
-    if (!dom || !direction) return;
+    if (!dom || !direction || !dom.headerTitle) return;
     const cls = direction === "up" ? "is-level-up" : "is-level-down";
-    dom.statusTitle.classList.remove("is-level-up", "is-level-down");
-    void dom.statusTitle.offsetWidth;
-    dom.statusTitle.classList.add(cls);
-    window.setTimeout(() => dom.statusTitle.classList.remove(cls), 900);
+    dom.headerTitle.classList.remove("is-level-up", "is-level-down");
+    void dom.headerTitle.offsetWidth;
+    dom.headerTitle.classList.add(cls);
+    window.setTimeout(() => dom.headerTitle.classList.remove(cls), 900);
   }
 
   function updateModuleLauncherSummary() {
@@ -813,6 +820,7 @@
 
   function showLevelsScreen() {
     activeScreen = "levels";
+    if (window.TrinoNav) window.TrinoNav.setModulePlayMode(null);
     clearTimers();
     stopAllAudio();
     currentQuestion = null;
@@ -826,15 +834,38 @@
     updateModuleLauncherSummary();
   }
 
+  function getLevelIntroText(levelId) {
+    if (levelId === 0) {
+      const lbl = progressiveLabel(progState.subLevelId, progState.tonicSubLevelId);
+      const lvl = LEVELS[progState.subLevelId];
+      return `Modo progresivo (${lbl} · ${lvl.title}). Escucha el acorde y selecciona su tipo. Conforme aciertes avanzarás automáticamente a nuevos acordes y tónicas.`;
+    }
+    const lvl = LEVELS[levelId];
+    return `Nivel ${levelId} · ${lvl.title}. Escucha el acorde y elige el tipo correcto. Puedes tocar el cuadro central o pulsar Repetir para oírlo de nuevo.`;
+  }
+
+  function setIntroGateVisible(visible) {
+    if (!dom || !dom.introGate || !dom.exerciseStage) return;
+    dom.introGate.hidden = !visible;
+    dom.exerciseStage.hidden = visible;
+    if (visible && dom.introHide) dom.introHide.checked = false;
+  }
+
   function openPlayScreen(levelId) {
     activeScreen = "play";
+    if (window.TrinoNav) window.TrinoNav.setModulePlayMode("chords");
     if (!dom) return;
     dom.levelsScreen.classList.remove("is-active");
     dom.playScreen.className = `iv-screen is-active iv-theme-${getLevelBlock(levelId)}`;
     dom.infoBtn.style.display = "flex";
-    dom.headerTitle.textContent = levelId === 0 ? "Progresivo" : `Nivel ${levelId}`;
     dom.root.scrollTop = 0;
     selectLevel(levelId);
+    if (settings.showInstructions) {
+      if (dom.introText) dom.introText.textContent = getLevelIntroText(levelId);
+      setIntroGateVisible(true);
+    } else {
+      setIntroGateVisible(false);
+    }
   }
 
   function buildLevelInfoHTML(levelId) {
@@ -891,19 +922,13 @@
 
   function renderHeaderStatus() {
     if (!dom) return;
-    const today = getBusinessDayKey();
-    const todayCount = dayLogs.filter((r) => r.dayKey === today && r.levelId === activeLevelId).length;
-
-    if (activeLevelId === 0) {
-      if (dom.statusRow) dom.statusRow.style.display = "";
-      const lbl = progressiveLabel(progState.subLevelId, progState.tonicSubLevelId);
-      const lvl = LEVELS[progState.subLevelId];
-      const pool = lvl.questionPool || lvl.options;
-      const goal = pool.length * 2;
-      dom.statusTitle.textContent = `Progresivo · ${lbl}`;
-      dom.statusMeta.textContent = `${lvl.title} · Racha ${progState.consecutiveGood}/${goal} · Fallos ${progState.badExercises.length} · Hoy ${todayCount}`;
-    } else {
-      if (dom.statusRow) dom.statusRow.style.display = "none";
+    if (activeScreen === "play") {
+      if (activeLevelId === 0) {
+        const lbl = progressiveLabel(progState.subLevelId, progState.tonicSubLevelId);
+        dom.headerTitle.textContent = `Acordes PR. ${lbl}`;
+      } else {
+        dom.headerTitle.textContent = `Acordes N${activeLevelId}`;
+      }
     }
     updateModuleLauncherSummary();
   }
@@ -919,7 +944,10 @@
       const ch = CHORDS[key];
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "iv-option-btn";
+      btn.className = "iv-opt-btn";
+      if (opts.length <= 3) {
+        btn.classList.add("iv-opt-btn--wide");
+      }
       btn.dataset.chord = key;
       btn.disabled = !currentQuestion || questionAnswered;
       btn.textContent = ch.label;
@@ -979,7 +1007,7 @@
     }
 
     // Deshabilitar opciones
-    dom.optionsGrid.querySelectorAll(".iv-option-btn").forEach((b) => {
+    dom.optionsGrid.querySelectorAll(".iv-opt-btn").forEach((b) => {
       b.disabled = true;
     });
 
@@ -1056,6 +1084,9 @@
     dom.setDelayOk.value = settings.delayCorrect === null ? "none" : String(settings.delayCorrect);
     dom.setDelayBad.value = settings.delayWrong === null ? "none" : String(settings.delayWrong);
     dom.setTimeLimit.value = settings.timeLimit === null ? "none" : String(settings.timeLimit);
+    if (dom.setShowInstructions) {
+      dom.setShowInstructions.checked = Boolean(settings.showInstructions);
+    }
   }
 
   function renderLogsTable() {
@@ -1113,9 +1144,11 @@
       levelsScreen: document.getElementById("ch-levels-screen"),
       levelsList: document.getElementById("ch-levels-list"),
       playScreen: document.getElementById("ch-play-screen"),
-      statusRow: root.querySelector(".iv-status-row"),
-      statusTitle: document.getElementById("ch-status-title"),
-      statusMeta: document.getElementById("ch-status-meta"),
+      introGate: document.getElementById("ch-intro-gate"),
+      introText: document.getElementById("ch-intro-text"),
+      introHide: document.getElementById("ch-intro-hide"),
+      introStart: document.getElementById("ch-intro-start"),
+      exerciseStage: document.getElementById("ch-exercise-stage"),
       chordBox: document.getElementById("ch-chord-box"),
       chordBoxMain: document.getElementById("ch-chord-box-main"),
       chordBoxNotes: document.getElementById("ch-chord-box-notes"),
@@ -1142,7 +1175,25 @@
       setDelayOk: document.getElementById("ch-set-delay-ok"),
       setDelayBad: document.getElementById("ch-set-delay-bad"),
       setTimeLimit: document.getElementById("ch-set-time-limit"),
+      setShowInstructions: document.getElementById("ch-set-show-instructions"),
     };
+
+    if (dom.introStart) {
+      dom.introStart.addEventListener("click", () => {
+        if (dom.introHide && dom.introHide.checked) {
+          settings.showInstructions = false;
+          saveAllState();
+          if (dom.setShowInstructions) dom.setShowInstructions.checked = false;
+        }
+        setIntroGateVisible(false);
+        ensureAudioCtx();
+        clearTimers();
+        introStartTimer = window.setTimeout(() => {
+          introStartTimer = null;
+          if (activeScreen === "play") startExercise();
+        }, 2000);
+      });
+    }
 
     dom.mainBtn.addEventListener("click", () => startExercise());
     dom.repeatBtn.addEventListener("click", () => playCurrentChord(true));
@@ -1190,6 +1241,12 @@
       settings.timeLimit = dom.setTimeLimit.value === "none" ? null : Number(dom.setTimeLimit.value);
       saveAllState();
     });
+    if (dom.setShowInstructions) {
+      dom.setShowInstructions.addEventListener("change", () => {
+        settings.showInstructions = dom.setShowInstructions.checked;
+        saveAllState();
+      });
+    }
 
     syncProgressiveDay();
     showLevelsScreen();

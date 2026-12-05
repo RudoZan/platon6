@@ -114,8 +114,8 @@
     admirable: "Admirable",
     bueno: "Bueno",
     aceptable: "Aceptable",
-    casi: "Casi",
-    malo: "Desafinado",
+    casi: "Regular",
+    malo: "Fallido",
   };
 
   const STORAGE_KEYS = {
@@ -133,14 +133,35 @@
     timbre: "piano",
     noteVolume: 75,
     clickVolume: 90,
+    showInstructions: true,
   };
 
-  // Geometría del Gran Pentagrama (viewBox="0 18 360 180")
-  const SVG_NS = "http://www.w3.org/2000/svg";
-  const BAR1_X0 = 46;
-  const BAR_MID_X = 200;
-  const BAR2_X1 = 354;
-  const BAR_WIDTH = BAR_MID_X - BAR1_X0; // 154 px por compás (38.5 px por pulso)
+  // Geometría del Gran Pentagrama en Canvas (referencia 440 × 235 px)
+  const REF_W = 440;
+  const REF_H = 235;
+  const STEP_PX = 5; // 5 px por grado diatónico; 10 px entre líneas del pentagrama
+  const Y_C4 = 112; // Do4 centrado entre clave de Sol y clave de Fa
+  const TREBLE_TOP = Y_C4 - 10 * STEP_PX; // 62 (Fa5)
+  const TREBLE_BOT = Y_C4 - 2 * STEP_PX; // 102 (Mi4)
+  const BASS_TOP = Y_C4 + 2 * STEP_PX; // 122 (La3)
+  const BASS_BOT = Y_C4 + 10 * STEP_PX; // 162 (Sol2)
+  const MEASURES_X0 = 34;
+  const MEASURES_X1 = REF_W; // 440
+  const BAR_WIDTH = (MEASURES_X1 - MEASURES_X0) / 2; // 203 px por compás
+  const BAR1_X0 = MEASURES_X0; // 34
+  const BAR_MID_X = MEASURES_X0 + BAR_WIDTH; // 237
+  const BAR2_X0 = BAR_MID_X; // 237
+  const BAR2_X1 = MEASURES_X1; // 440
+  const COL_W = BAR_WIDTH / 4; // 50.75 px por pulso
+  const NOTE_ICON_Y = 196; // Icono por nota bajo el pentagrama inferior
+
+  // Trazados vectoriales grabados de Clave de Sol y Clave de Fa
+  const TREBLE_CLEF_D =
+    "M11.8 73.2 Q11.8 69.7 12.9 66.8 Q13.9 63.9 15.7 61.4 Q17.5 58.9 19.9 56.7 Q22.3 54.5 25.1 52.3 Q24.5 49.0 24.4 45.2 Q24.4 38.8 26.4 34.8 Q28.4 30.7 31.7 30.7 Q34.1 30.7 35.5 33.3 Q37.0 35.9 37.0 40.9 Q37.0 47.3 33.7 51.8 Q32.6 53.3 31.2 54.8 Q29.8 56.3 28.0 57.8 Q28.7 61.6 29.4 65.8 Q34.0 65.8 36.8 68.6 Q39.7 71.5 39.7 76.2 Q39.7 80.0 37.9 82.7 Q36.0 85.4 33.0 86.7 Q33.3 89.0 33.5 91.0 Q33.6 93.0 33.6 94.9 Q33.6 99.8 31.4 102.0 Q29.1 104.2 25.4 104.2 Q21.7 104.2 19.6 102.1 Q17.4 99.9 17.4 97.4 Q17.4 95.2 18.6 93.8 Q19.9 92.4 21.9 92.4 Q24.0 92.4 25.1 93.7 Q26.2 94.9 26.2 96.8 Q26.2 97.8 25.9 98.6 Q25.5 99.4 24.8 100.0 Q24.1 100.5 23.2 100.6 Q22.3 100.8 21.3 100.6 Q22.6 102.4 25.5 102.4 Q28.7 102.4 30.3 100.5 Q32.0 98.6 32.0 94.9 Q32.0 93.2 31.8 91.3 Q31.6 89.4 31.3 87.2 Q29.6 87.6 27.7 87.6 Q24.3 87.6 21.4 86.7 Q18.5 85.8 16.4 83.9 Q14.2 82.1 13.0 79.4 Q11.8 76.7 11.8 73.2 Z M30.0 78.6 Q29.4 75.0 28.8 71.5 Q26.5 71.5 25.0 72.8 Q23.6 74.2 23.6 76.6 Q23.6 78.1 24.3 79.3 Q25.1 80.4 26.4 81.1 Q26.2 81.7 26.1 82.0 Q23.9 81.5 22.3 79.6 Q20.7 77.7 20.7 74.5 Q20.7 70.9 23.2 68.3 Q25.2 66.5 27.8 65.9 Q26.9 61.1 26.4 59.1 Q24.4 60.7 22.5 62.4 Q20.7 64.2 19.2 66.1 Q17.7 68.0 16.8 70.1 Q16.0 72.3 16.0 74.8 Q16.0 77.6 16.9 79.6 Q17.8 81.7 19.5 83.0 Q21.1 84.3 23.3 84.9 Q25.5 85.6 28.1 85.6 Q29.7 85.6 31.0 85.2 Q30.5 81.9 30.0 78.6 Z M26.9 51.1 Q30.7 48.3 32.4 45.6 Q34.2 42.9 34.2 40.1 Q34.2 38.7 33.5 37.7 Q32.9 36.7 31.7 36.7 Q29.4 36.7 28.0 40.0 Q26.6 43.1 26.6 47.8 Q26.6 49.3 26.9 51.1 Z M36.4 77.8 Q36.4 76.4 35.9 75.2 Q35.4 74.1 34.5 73.2 Q33.7 72.4 32.6 71.9 Q31.5 71.5 30.4 71.5 Q30.9 73.8 31.4 77.2 Q31.9 80.3 32.5 84.5 Q34.6 83.4 35.5 81.5 Q36.4 79.6 36.4 77.8 Z";
+  const BASS_CLEF_D =
+    "M21.7 127.2 Q24.2 127.2 26.3 128.2 Q28.3 129.1 29.8 130.7 Q31.3 132.3 32.0 134.5 Q32.8 136.8 32.8 139.4 Q32.8 141.3 32.5 143.0 Q32.2 144.8 31.5 146.4 Q30.9 148.0 30.0 149.5 Q29.1 151.0 28.1 152.4 Q27.1 153.6 25.8 154.7 Q24.6 155.8 23.2 156.8 Q21.9 157.7 20.5 158.5 Q19.1 159.3 17.8 159.8 Q16.5 160.4 15.5 160.7 Q14.4 161.0 13.7 161.0 Q13.1 161.0 13.1 160.5 Q13.1 160.3 13.3 160.1 Q13.6 160.0 13.9 159.8 Q17.5 158.3 20.3 156.0 Q23.2 153.6 25.1 150.5 Q26.4 148.2 27.2 145.6 Q27.9 143.0 27.9 140.0 Q27.9 137.9 27.4 136.0 Q26.9 134.1 26.0 132.6 Q25.0 131.2 23.6 130.3 Q22.2 129.5 20.4 129.5 Q19.5 129.5 18.6 129.8 Q17.7 130.0 17.0 130.6 Q16.2 131.1 15.7 131.9 Q15.2 132.7 15.2 133.7 Q15.6 133.5 16.2 133.4 Q16.7 133.3 17.5 133.3 Q18.4 133.3 19.1 133.6 Q19.9 133.9 20.5 134.5 Q21.1 135.0 21.4 135.9 Q21.7 136.7 21.7 137.8 Q21.7 140.0 20.4 141.2 Q19.1 142.4 16.9 142.4 Q15.8 142.4 14.9 142.1 Q13.9 141.7 13.2 141.0 Q12.5 140.3 12.1 139.2 Q11.6 138.0 11.6 136.6 Q11.6 134.7 12.4 133.0 Q13.1 131.3 14.5 130.0 Q15.8 128.7 17.7 128.0 Q19.5 127.2 21.7 127.2 Z M35.1 133.0 Q35.1 133.9 35.7 134.5 Q36.3 135.1 37.2 135.1 Q38.1 135.1 38.8 134.5 Q39.4 133.9 39.4 133.0 Q39.4 132.1 38.8 131.5 Q38.1 130.9 37.2 130.9 Q36.3 130.9 35.7 131.5 Q35.1 132.1 35.1 133.0 Z M35.1 143.0 Q35.1 143.9 35.7 144.5 Q36.3 145.1 37.2 145.1 Q38.1 145.1 38.8 144.5 Q39.4 143.9 39.4 143.0 Q39.4 142.1 38.8 141.5 Q38.1 140.9 37.2 140.9 Q36.3 140.9 35.7 141.5 Q35.1 142.1 35.1 143.0 Z";
+  const trebleClefPath = typeof Path2D !== "undefined" ? new Path2D(TREBLE_CLEF_D) : null;
+  const bassClefPath = typeof Path2D !== "undefined" ? new Path2D(BASS_CLEF_D) : null;
 
   /* ==================== HELPERS ==================== */
   function midiToFreq(midi) {
@@ -180,30 +201,16 @@
     return { lowMidi: 48, highMidi: 72 };
   }
 
-  function midiToStaffYDiscrete(midi) {
+  function midiToStaffPos(midi) {
     const semi = ((midi % 12) + 12) % 12;
     const oct = Math.floor(midi / 12) - 1;
     const diatonicAbs = oct * 7 + NOTE_LETTER_IDX[semi];
-    const treble = midi >= 60;
+    const degree = diatonicAbs - 28; // Do4 (oct 4, idx 0) = 0
     return {
-      treble,
+      degree,
       isSharp: IS_SHARP_SEMI.has(semi),
-      y: treble ? 88 - (diatonicAbs - 30) * 5 : 168 - (diatonicAbs - 18) * 5,
+      y: Y_C4 - degree * STEP_PX,
     };
-  }
-
-  function midiToStaffYContinuous(midiFloat, useTreble) {
-    const baseMidi = Math.floor(midiFloat);
-    const frac = midiFloat - baseMidi;
-    const diatAt = (m) => {
-      const oct = Math.floor(m / 12) - 1;
-      const semi = ((m % 12) + 12) % 12;
-      return oct * 7 + SEMI_TO_DIATONIC[semi];
-    };
-    const d0 = diatAt(baseMidi);
-    const d1 = diatAt(baseMidi + 1);
-    const diatonicAbs = d0 + (d1 - d0) * frac;
-    return useTreble ? 88 - (diatonicAbs - 30) * 5 : 168 - (diatonicAbs - 18) * 5;
   }
 
   function calcMedian(arr) {
@@ -211,12 +218,6 @@
     const s = arr.slice().sort((a, b) => a - b);
     const mid = s.length >> 1;
     return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-  }
-
-  function createSvgEl(tag, attrs = {}) {
-    const el = document.createElementNS(SVG_NS, tag);
-    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
-    return el;
   }
 
   /* ==================== PERSISTENCIA ==================== */
@@ -243,6 +244,7 @@
   settings.noteVolume = Math.max(0, Math.min(100, Number(settings.noteVolume ?? 75)));
   settings.clickVolume = Math.max(0, Math.min(100, Number(settings.clickVolume ?? 90)));
   settings.onlyFirstNote = Boolean(settings.onlyFirstNote);
+  settings.showInstructions = settings.showInstructions !== false;
   if (!VALID_TIMBRES.has(settings.timbre)) settings.timbre = "piano";
 
   const progress = loadJSON(STORAGE_KEYS.progress, { stars: {} });
@@ -266,9 +268,13 @@
   let prevSig1 = null;
   let prevSig2 = null;
   let currentExercise = null;
+  let lastResult = null;
+  let lastBar2Dur = 0;
+  let activeBeat = null; // null cuando no aparece; 0..3 en Compás 1; 4..7 en Compás 2
   let isRunning = false;
   let animRafId = null;
   let finishTimer = null;
+  let introStartTimer = null;
 
   /* ==================== GENERACIÓN DE EJERCICIOS ==================== */
   function generateExercise(levelId) {
@@ -404,6 +410,10 @@
   }
 
   function stopAllAudio() {
+    if (introStartTimer) {
+      window.clearTimeout(introStartTimer);
+      introStartTimer = null;
+    }
     if (animRafId) {
       cancelAnimationFrame(animRafId);
       animRafId = null;
@@ -414,6 +424,10 @@
     }
     captureActive = false;
     isRunning = false;
+    activeBeat = null;
+    if (dom && dom.staffCanvas) {
+      dom.staffCanvas.classList.remove("is-recording");
+    }
     for (const node of activeAudioNodes) {
       try {
         if (node.stop) node.stop();
@@ -551,178 +565,470 @@
     scheduleNoteTone(ctx, midi, ctx.currentTime + 0.01, 0.65);
   }
 
-  /* ==================== PENTAGRAMA DE DOS COMPASES ==================== */
-  function renderStaffNotes(exercise) {
-    if (!dom || !dom.staffNotesLayer) return;
-    dom.staffNotesLayer.innerHTML = "";
-    dom.staffVoiceLayer.innerHTML = "";
-    if (!exercise) return;
-
-    const beatStepX = BAR_WIDTH / 4; // 38.5 px
-    exercise.notes.forEach((midi, idx) => {
-      const { treble, isSharp, y } = midiToStaffYDiscrete(midi);
-      const cx = BAR1_X0 + (idx + 0.5) * beatStepX;
-
-      const g = createSvgEl("g", { class: "sg-note-group", "data-note-idx": idx });
-
-      // Líneas adicionales si corresponde
-      if (treble) {
-        if (y >= 98) {
-          for (let ly = 98; ly <= y + 1; ly += 10) {
-            g.appendChild(createSvgEl("line", { x1: cx - 9, y1: ly, x2: cx + 9, y2: ly, stroke: "#000000", "stroke-width": 1.05 }));
-          }
-        } else if (y <= 38) {
-          for (let ly = 38; ly >= y - 1; ly -= 10) {
-            g.appendChild(createSvgEl("line", { x1: cx - 9, y1: ly, x2: cx + 9, y2: ly, stroke: "#000000", "stroke-width": 1.05 }));
-          }
-        }
-      } else {
-        if (y <= 118) {
-          for (let ly = 118; ly >= y - 1; ly -= 10) {
-            g.appendChild(createSvgEl("line", { x1: cx - 9, y1: ly, x2: cx + 9, y2: ly, stroke: "#000000", "stroke-width": 1.05 }));
-          }
-        } else if (y >= 178) {
-          for (let ly = 178; ly <= y + 1; ly += 10) {
-            g.appendChild(createSvgEl("line", { x1: cx - 9, y1: ly, x2: cx + 9, y2: ly, stroke: "#000000", "stroke-width": 1.05 }));
-          }
-        }
-      }
-
-      // Sostenido
-      if (isSharp) {
-        const sh = createSvgEl("text", {
-          x: cx - 12,
-          y: y + 4.5,
-          fill: "#000000",
-          "font-family": "Times New Roman, Georgia, serif",
-          "font-size": "14",
-          "font-weight": "700",
-        });
-        sh.textContent = "♯";
-        g.appendChild(sh);
-      }
-
-      // Cabeza de negra + plica
-      const head = createSvgEl("ellipse", {
-        cx,
-        cy: y,
-        rx: 5.2,
-        ry: 3.9,
-        fill: "#000000",
-        transform: `rotate(-18 ${cx} ${y})`,
-      });
-      g.appendChild(head);
-
-      const stemUp = treble ? y >= 68 : y >= 148;
-      const stemX = stemUp ? cx + 4.6 : cx - 4.6;
-      const stemY2 = stemUp ? y - 26 : y + 26;
-      g.appendChild(createSvgEl("line", { x1: stemX, y1: y, x2: stemX, y2: stemY2, stroke: "#000000", "stroke-width": 1.25 }));
-
-      // Guías punteadas suaves en el compás 2 para referencia visual
-      const guideX0 = BAR_MID_X + idx * beatStepX + 4;
-      const guideX1 = BAR_MID_X + (idx + 1) * beatStepX - 4;
-      dom.staffNotesLayer.appendChild(
-        createSvgEl("line", {
-          x1: guideX0,
-          y1: y,
-          x2: guideX1,
-          y2: y,
-          stroke: "rgba(0,0,0,0.22)",
-          "stroke-width": 1.1,
-          "stroke-dasharray": "2.5 2.5",
-        })
-      );
-
-      // Área táctil invisible para escuchar la nota (0,65 s)
-      const hit = createSvgEl("circle", {
-        cx,
-        cy: y,
-        r: 14,
-        fill: "transparent",
-        style: "cursor: pointer;",
-      });
-      hit.addEventListener("click", (e) => {
-        e.stopPropagation();
-        playPreviewNote(midi);
-      });
-      g.appendChild(hit);
-
-      dom.staffNotesLayer.appendChild(g);
-    });
+  /* ==================== PENTAGRAMA EN CANVAS (440 × 235) ==================== */
+  function deviationToColor(absSemi) {
+    if (absSemi <= 0.4) return "#10b981";
+    if (absSemi <= 0.8) return "#f59e0b";
+    return "#ef4444";
   }
 
-  function setPlayhead(x, visible = true) {
-    if (!dom || !dom.playheadLine || !dom.playheadDot) return;
-    const disp = visible ? "" : "none";
-    dom.playheadLine.style.display = disp;
-    dom.playheadDot.style.display = disp;
-    if (visible) {
-      dom.playheadLine.setAttribute("x1", x.toFixed(1));
-      dom.playheadLine.setAttribute("x2", x.toFixed(1));
-      dom.playheadDot.setAttribute("cx", x.toFixed(1));
+  function drawQuarterRest(ctx, cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = "#111827";
+    ctx.fillStyle = "#111827";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Trazo superior
+    ctx.beginPath();
+    ctx.lineWidth = 1.6;
+    ctx.moveTo(-2.2, -11.5);
+    ctx.lineTo(3.2, -4.5);
+    ctx.stroke();
+
+    // Diagonal central gruesa
+    ctx.beginPath();
+    ctx.lineWidth = 2.8;
+    ctx.moveTo(3.0, -4.5);
+    ctx.lineTo(-2.6, 1.5);
+    ctx.stroke();
+
+    // Diagonal inferior
+    ctx.beginPath();
+    ctx.lineWidth = 1.8;
+    ctx.moveTo(-2.4, 1.5);
+    ctx.lineTo(3.2, 7.2);
+    ctx.stroke();
+
+    // Gancho inferior en C
+    ctx.beginPath();
+    ctx.lineWidth = 1.8;
+    ctx.moveTo(3.0, 7.0);
+    ctx.bezierCurveTo(-2.6, 5.2, -3.4, 10.6, 0.8, 12.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawQuarterNote(ctx, cx, midi) {
+    const { degree, isSharp, y } = midiToStaffPos(midi);
+
+    // Líneas adicionales: Do4 (grado 0) y notas fuera de ambos pentagramas
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 1.1;
+    if (degree === 0) {
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, Y_C4);
+      ctx.lineTo(cx + 9, Y_C4);
+      ctx.stroke();
+    } else if (degree >= 12) {
+      for (let d = 12; d <= degree; d += 2) {
+        const ly = Y_C4 - d * STEP_PX;
+        ctx.beginPath();
+        ctx.moveTo(cx - 9, ly);
+        ctx.lineTo(cx + 9, ly);
+        ctx.stroke();
+      }
+    } else if (degree <= -12) {
+      for (let d = -12; d >= degree; d -= 2) {
+        const ly = Y_C4 - d * STEP_PX;
+        ctx.beginPath();
+        ctx.moveTo(cx - 9, ly);
+        ctx.lineTo(cx + 9, ly);
+        ctx.stroke();
+      }
     }
+
+    // Sostenido a la izquierda
+    if (isSharp) {
+      ctx.save();
+      ctx.fillStyle = "#111827";
+      ctx.font = '700 13px "Times New Roman", Georgia, serif';
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText("♯", cx - 7, y + 0.5);
+      ctx.restore();
+    }
+
+    // Cabeza rellena inclinada
+    ctx.save();
+    ctx.translate(cx, y);
+    ctx.rotate((-20 * Math.PI) / 180);
+    ctx.fillStyle = "#111827";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 5.4, 4.0, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Plica hacia arriba si midi >= 60 (Do4 o más aguda), hacia abajo si más grave
+    const stemUp = midi >= 60;
+    const stemX = stemUp ? cx + 4.8 : cx - 4.8;
+    const stemY2 = stemUp ? y - 27 : y + 27;
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(stemX, y);
+    ctx.lineTo(stemX, stemY2);
+    ctx.stroke();
   }
 
-  function centsToStrokeColor(absCents) {
-    if (absCents <= 40) return "#38b856";
-    if (absCents <= 80) return "#d97706";
-    return "#dc2626";
+  function drawEvaluationIcon(ctx, cx, cy, r, grade) {
+    const g = grade === "regular" ? "casi" : grade === "fallido" ? "malo" : grade;
+    ctx.save();
+
+    if (g === "admirable") {
+      // Fondo #059669 + anillo claro #34d399 + rombo estrellado
+      ctx.fillStyle = "#059669";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 0.9, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const outer = r * 0.56;
+      const inner = r * 0.2;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outer);
+      ctx.quadraticCurveTo(cx + inner * 0.45, cy - inner * 0.45, cx + outer, cy);
+      ctx.quadraticCurveTo(cx + inner * 0.45, cy + inner * 0.45, cx, cy + outer);
+      ctx.quadraticCurveTo(cx - inner * 0.45, cy + inner * 0.45, cx - outer, cy);
+      ctx.quadraticCurveTo(cx - inner * 0.45, cy - inner * 0.45, cx, cy - outer);
+      ctx.closePath();
+      ctx.fill();
+    } else if (g === "bueno") {
+      // #10b981 con tick
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(1.8, r * 0.22);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.38, cy + r * 0.04);
+      ctx.lineTo(cx - r * 0.08, cy + r * 0.34);
+      ctx.lineTo(cx + r * 0.42, cy - r * 0.3);
+      ctx.stroke();
+    } else if (g === "aceptable") {
+      // #22c55e con círculo con punto
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(1.5, r * 0.17);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.46, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.17, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (g === "casi") {
+      // #f59e0b con onda doble
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(1.5, r * 0.18);
+      ctx.lineCap = "round";
+      const hw = r * 0.46;
+      const amp = r * 0.16;
+      [-r * 0.2, r * 0.2].forEach((dy) => {
+        ctx.beginPath();
+        ctx.moveTo(cx - hw, cy + dy);
+        ctx.bezierCurveTo(
+          cx - hw * 0.45,
+          cy + dy - amp * 2,
+          cx + hw * 0.45,
+          cy + dy + amp * 2,
+          cx + hw,
+          cy + dy
+        );
+        ctx.stroke();
+      });
+    } else {
+      // #ef4444 con cruz
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(1.8, r * 0.22);
+      ctx.lineCap = "round";
+      const d = r * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(cx - d, cy - d);
+      ctx.lineTo(cx + d, cy + d);
+      ctx.moveTo(cx + d, cy - d);
+      ctx.lineTo(cx - d, cy + d);
+      ctx.stroke();
+    }
+
+    ctx.restore();
   }
 
-  function renderVoiceCurveOnBar2(frames, totalBar2Dur, exercise, shiftSec) {
-    if (!dom || !dom.staffVoiceLayer || !exercise) return;
-    dom.staffVoiceLayer.innerHTML = "";
+  function drawVoiceCurve(ctx, result, totalBar2Dur, exercise) {
+    if (!result || !result.frames || !result.frames.length || !exercise || totalBar2Dur <= 0) return;
 
     const beatDur = totalBar2Dur / 4;
-    const useTrebleForIdx = (idx) => {
-      const m = exercise.notes[Math.min(exercise.notes.length - 1, Math.max(0, idx))];
-      return m >= 60;
-    };
+    const shiftSec = result.shiftSec || 0;
+    const runs = [];
+    let currentRun = null;
 
-    let prev = null;
-    frames.forEach((fr) => {
+    for (const fr of result.frames) {
       if (fr.midi === null) {
-        prev = null;
-        return;
+        if (currentRun) {
+          runs.push(currentRun);
+          currentRun = null;
+        }
+        continue;
       }
-      const tNorm = (fr.tRel - shiftSec) / totalBar2Dur;
-      if (tNorm < -0.02 || tNorm > 1.02) {
-        prev = null;
-        return;
+
+      const relT = fr.tRel - shiftSec;
+      const tNorm = relT / totalBar2Dur;
+      if (tNorm < 0 || tNorm > 1) {
+        if (currentRun) {
+          runs.push(currentRun);
+          currentRun = null;
+        }
+        continue;
       }
-      const x = Math.max(BAR_MID_X + 1, Math.min(BAR2_X1 - 1, BAR_MID_X + tNorm * BAR_WIDTH));
-      const pulseIdx = Math.floor((fr.tRel - shiftSec) / beatDur);
+
+      const x = Math.max(BAR2_X0 + 1, Math.min(BAR2_X1 - 5, BAR2_X0 + tNorm * BAR_WIDTH));
+      const pulseIdx = Math.floor(relT / beatDur);
       const noteIdx = Math.max(0, Math.min(exercise.notes.length - 1, pulseIdx));
       const targetMidi = exercise.notes[noteIdx];
-      const useTreble = useTrebleForIdx(noteIdx);
-      const y = Math.max(24, Math.min(192, midiToStaffYContinuous(fr.midi, useTreble)));
-      const absCents = Math.abs((fr.midi - targetMidi) * 100);
-      const color = centsToStrokeColor(absCents);
+      const targetY = midiToStaffPos(targetMidi).y;
+      const diffSemi = fr.midi - targetMidi;
+      const clampedDiff = Math.max(-4, Math.min(4, diffSemi));
+      const y = targetY - clampedDiff * STEP_PX;
+      const color = deviationToColor(Math.abs(diffSemi));
 
-      if (prev && Math.abs(x - prev.x) < 12 && Math.abs(y - prev.y) < 18) {
-        dom.staffVoiceLayer.appendChild(
-          createSvgEl("line", {
-            x1: prev.x.toFixed(1),
-            y1: prev.y.toFixed(1),
-            x2: x.toFixed(1),
-            y2: y.toFixed(1),
-            stroke: color,
-            "stroke-width": 2.4,
-            "stroke-linecap": "round",
-          })
-        );
-      } else {
-        dom.staffVoiceLayer.appendChild(
-          createSvgEl("circle", {
-            cx: x.toFixed(1),
-            cy: y.toFixed(1),
-            r: 1.9,
-            fill: color,
-          })
-        );
+      if (!currentRun) {
+        currentRun = [];
       }
-      prev = { x, y };
-    });
+      currentRun.push({ x, y, color });
+    }
+    if (currentRun) runs.push(currentRun);
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    for (const run of runs) {
+      if (run.length === 1) {
+        const pt = run[0];
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.lineWidth = 2.5;
+        for (let i = 1; i < run.length; i++) {
+          const a = run[i - 1];
+          const b = run[i];
+          ctx.strokeStyle = b.color;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawStaffCanvas() {
+    if (!dom || !dom.staffCanvas) return;
+    const canvas = dom.staffCanvas;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const cssW = canvas.clientWidth || REF_W;
+    const targetPxW = Math.max(REF_W, Math.round(cssW * dpr));
+    const targetPxH = Math.round((targetPxW * REF_H) / REF_W);
+    if (canvas.width !== targetPxW || canvas.height !== targetPxH) {
+      canvas.width = targetPxW;
+      canvas.height = targetPxH;
+    }
+
+    const scale = targetPxW / REF_W;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    // Fondo blanco
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, REF_W, REF_H);
+
+    // 1) Bloque de color del pulso activo (pulsos 0..3 Compás 1, 4..7 Compás 2)
+    if (activeBeat !== null && activeBeat >= 0 && activeBeat <= 7) {
+      const isBar1 = activeBeat < 4;
+      const colIdx = isBar1 ? activeBeat : activeBeat - 4;
+      const cx = (isBar1 ? BAR1_X0 : BAR2_X0) + (colIdx + 0.5) * COL_W;
+      const blockW = Math.min(26, COL_W);
+      const bx = cx - blockW / 2;
+      const yTop = TREBLE_TOP - 6;
+      const yBot = BASS_BOT + 6;
+
+      ctx.fillStyle = isBar1 ? "rgba(2, 132, 199, 0.16)" : "rgba(245, 158, 11, 0.20)";
+      ctx.fillRect(bx, yTop, blockW, yBot - yTop);
+
+      ctx.fillStyle = isBar1 ? "#0284c7" : "#d97706";
+      ctx.fillRect(bx, yTop, blockW, 4);
+      ctx.fillRect(bx, yBot - 4, blockW, 4);
+    }
+
+    // 2) Gran pentagrama: líneas horizontales (#111827, 10 px entre líneas)
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 5; i++) {
+      const yt = TREBLE_TOP + i * 10;
+      ctx.beginPath();
+      ctx.moveTo(1, yt);
+      ctx.lineTo(REF_W, yt);
+      ctx.stroke();
+
+      const yb = BASS_TOP + i * 10;
+      ctx.beginPath();
+      ctx.moveTo(1, yb);
+      ctx.lineTo(REF_W, yb);
+      ctx.stroke();
+    }
+
+    // Barra vertical inicial uniendo ambos pentagramas
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(1, TREBLE_TOP);
+    ctx.lineTo(1, BASS_BOT);
+    ctx.stroke();
+
+    // Barra de compás divisoria (mitad exacta entre 34 y 440)
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(BAR_MID_X, TREBLE_TOP);
+    ctx.lineTo(BAR_MID_X, BASS_BOT);
+    ctx.stroke();
+
+    // Doble barra final: línea fina a 4 px del borde y línea gruesa en el borde
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(REF_W - 4, TREBLE_TOP);
+    ctx.lineTo(REF_W - 4, BASS_BOT);
+    ctx.stroke();
+
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(REF_W - 1.5, TREBLE_TOP);
+    ctx.lineTo(REF_W - 1.5, BASS_BOT);
+    ctx.stroke();
+
+    // 3) Clave de Sol (arriba) y Clave de Fa (abajo) dentro de x = 0..34
+    ctx.fillStyle = "#111827";
+    if (trebleClefPath) {
+      ctx.save();
+      // En el trazado original Sol4 estaba en y=78 y x=11.8..39.7; escalamos a 0.92 y centramos Sol4 en y=92
+      ctx.translate(5 - 11.8 * 0.92, (Y_C4 - 4 * STEP_PX) - 78 * 0.92);
+      ctx.scale(0.92, 0.92);
+      ctx.fill(trebleClefPath);
+      ctx.restore();
+    }
+    if (bassClefPath) {
+      ctx.save();
+      // En el trazado original Fa3 estaba en y=138 y x=11.6..39.4; escalamos a 0.92 y centramos Fa3 en y=132
+      ctx.translate(5 - 11.6 * 0.92, (Y_C4 + 4 * STEP_PX) - 138 * 0.92);
+      ctx.scale(0.92, 0.92);
+      ctx.fill(bassClefPath);
+      ctx.restore();
+    }
+
+    // 4) Rótulos superiores centrados sobre cada compás
+    ctx.fillStyle = "#334155";
+    ctx.font = '600 10px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText("Compás 1 (Escucha)", BAR1_X0 + BAR_WIDTH / 2, 10);
+    ctx.fillText("Compás 2 (Canta)", BAR2_X0 + BAR_WIDTH / 2, 10);
+
+    // 5) Notas y silencios idénticos en ambos compases
+    if (currentExercise && currentExercise.notes && currentExercise.notes.length > 0) {
+      const notes = currentExercise.notes;
+      const firstIsTreble = notes[0] >= 60;
+      const restY = firstIsTreble ? Y_C4 - 6 * STEP_PX : Y_C4 + 6 * STEP_PX;
+
+      [BAR1_X0, BAR2_X0].forEach((barX0) => {
+        for (let beat = 0; beat < 4; beat++) {
+          const cx = barX0 + (beat + 0.5) * COL_W;
+          if (beat < notes.length) {
+            drawQuarterNote(ctx, cx, notes[beat]);
+          } else {
+            drawQuarterRest(ctx, cx, restY);
+          }
+        }
+      });
+    }
+
+    // 6) Curva de voz e iconos de evaluación después de cantar
+    if (lastResult && currentExercise) {
+      drawVoiceCurve(ctx, lastResult, lastBar2Dur, currentExercise);
+
+      // Icono por nota (radio 9 px, bajo el pentagrama inferior, centrado en cada nota del compás 2)
+      lastResult.noteResults.forEach((nr) => {
+        const cx = BAR2_X0 + (nr.idx + 0.5) * COL_W;
+        drawEvaluationIcon(ctx, cx, NOTE_ICON_Y, 9, nr.grade);
+      });
+
+      // Icono del ejercicio (radio 11 px, sobre la barra de compás, entre ambos pentagramas)
+      drawEvaluationIcon(ctx, BAR_MID_X, Y_C4, 11, lastResult.overallGrade);
+    }
+
+    // 7) BPM en esquina inferior izquierda, 4 px sobre el borde inferior
+    const bpmY = REF_H - 4;
+    ctx.fillStyle = "#111827";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '400 18px Georgia, "Times New Roman", serif';
+    const noteSymbol = "♩";
+    ctx.fillText(noteSymbol, 6, bpmY);
+    const symW = ctx.measureText(noteSymbol).width;
+
+    ctx.font = '600 10px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillText(`= ${settings.bpm} BPM`, 6 + symW + 3, bpmY - 2);
+  }
+
+  function handleCanvasClick(e) {
+    if (!dom || !dom.staffCanvas || !currentExercise || isRunning) return;
+    const rect = dom.staffCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = ((e.clientX - rect.left) / rect.width) * REF_W;
+    const y = ((e.clientY - rect.top) / rect.height) * REF_H;
+
+    for (const barX0 of [BAR1_X0, BAR2_X0]) {
+      for (let idx = 0; idx < currentExercise.notes.length; idx++) {
+        const midi = currentExercise.notes[idx];
+        const cx = barX0 + (idx + 0.5) * COL_W;
+        const cy = midiToStaffPos(midi).y;
+        const dx = x - cx;
+        const dy = y - cy;
+        if (dx * dx + dy * dy <= 18 * 18) {
+          playPreviewNote(midi);
+          return;
+        }
+      }
+    }
   }
 
   /* ==================== ANÁLISIS DE AUDIO (FRAMES DE 20 MS + SEGMENTACIÓN) ==================== */
@@ -846,8 +1152,14 @@
       currentExercise = generateExercise(activeLevelId);
     }
 
-    renderStaffNotes(currentExercise);
-    dom.gradesBar.innerHTML = "";
+    lastResult = null;
+    lastBar2Dur = 0;
+    activeBeat = null;
+    drawStaffCanvas();
+    if (dom.gradesBar) {
+      dom.gradesBar.innerHTML = "";
+      dom.gradesBar.style.display = "none";
+    }
     dom.detailLine.textContent = "";
 
     const ctx = ensureAudioCtx();
@@ -875,6 +1187,9 @@
     captureWindowEndCtx = tEnd + 0.08;
     captureActive = true;
     isRunning = true;
+    if (dom.staffCanvas) {
+      dom.staffCanvas.classList.add("is-recording");
+    }
 
     dom.mainBtn.disabled = true;
     dom.repeatBtn.disabled = true;
@@ -885,21 +1200,21 @@
       if (now < tBar1) {
         const prepBeat = now < tPrep1 ? 1 : 2;
         dom.phaseLabel.textContent = `Preparación · ${prepBeat} / 2`;
-        setPlayhead(BAR1_X0, true);
+        activeBeat = null;
       } else if (now < tBar2) {
-        const beat = Math.min(4, Math.floor((now - tBar1) / beatDur) + 1);
-        dom.phaseLabel.textContent = `Escucha · Compás 1 (pulso ${beat}/4)`;
-        const x = BAR1_X0 + ((now - tBar1) / (4 * beatDur)) * BAR_WIDTH;
-        setPlayhead(x, true);
+        const beatIdx = Math.min(3, Math.floor((now - tBar1) / beatDur));
+        dom.phaseLabel.textContent = `Escucha · Compás 1 (pulso ${beatIdx + 1}/4)`;
+        activeBeat = beatIdx;
       } else if (now < tEnd) {
-        const beat = Math.min(4, Math.floor((now - tBar2) / beatDur) + 1);
-        dom.phaseLabel.textContent = `Canta · Compás 2 (pulso ${beat}/4)`;
-        const x = BAR_MID_X + ((now - tBar2) / (4 * beatDur)) * BAR_WIDTH;
-        setPlayhead(x, true);
+        const beatIdx = Math.min(3, Math.floor((now - tBar2) / beatDur));
+        dom.phaseLabel.textContent = `Canta · Compás 2 (pulso ${beatIdx + 1}/4)`;
+        activeBeat = 4 + beatIdx;
       } else {
-        setPlayhead(BAR2_X1, true);
+        activeBeat = null;
+        drawStaffCanvas();
         return;
       }
+      drawStaffCanvas();
       animRafId = requestAnimationFrame(tick);
     }
     animRafId = requestAnimationFrame(tick);
@@ -914,11 +1229,14 @@
   function finishAndEvaluate(tBar2, beatDur) {
     captureActive = false;
     isRunning = false;
+    activeBeat = null;
+    if (dom && dom.staffCanvas) {
+      dom.staffCanvas.classList.remove("is-recording");
+    }
     if (animRafId) {
       cancelAnimationFrame(animRafId);
       animRafId = null;
     }
-    setPlayhead(0, false);
 
     if (!dom || !currentExercise) return;
     dom.mainBtn.disabled = false;
@@ -936,10 +1254,15 @@
 
     const firstOffsetSec = captureFirstBlockCtx !== null ? captureFirstBlockCtx - tBar2 : -0.2;
     const result = analyzeRecordedSinging(pcm, captureSampleRate, firstOffsetSec, beatDur, currentExercise);
-    if (!result) return;
+    if (!result) {
+      drawStaffCanvas();
+      return;
+    }
 
-    renderVoiceCurveOnBar2(result.frames, 4 * beatDur, currentExercise, result.shiftSec);
-    renderGradesBar(result);
+    lastResult = result;
+    lastBar2Dur = 4 * beatDur;
+    drawStaffCanvas();
+    renderEvaluationSummary(result);
 
     // Guardar en registro diario
     const isPass = GRADE_ORDER.indexOf(result.overallGrade) <= 2; // admirable, bueno, aceptable
@@ -958,32 +1281,12 @@
     renderLogsTable();
   }
 
-  function renderGradesBar(result) {
-    if (!dom || !dom.gradesBar) return;
-    const styleMap = window.TrinoPitchEngine ? window.TrinoPitchEngine.GRADE_STYLE : null;
-    if (!styleMap) return;
-
-    const noteBadges = result.noteResults
-      .map((nr) => {
-        const st = styleMap[nr.grade] || styleMap.malo;
-        const txtCls = st.lightText ? " is-light-text" : "";
-        return `<div class="sg-grade-chip">
-          <span class="sg-grade-chip-lbl">N${nr.idx + 1} · ${midiToSolfeoNoOct(nr.targetMidi)}</span>
-          <span class="sg-grade-badge${txtCls}" style="background-color:${st.color};">${st.svg}</span>
-        </div>`;
-      })
-      .join("");
-
-    const ovSt = styleMap[result.overallGrade] || styleMap.malo;
-    const ovTxtCls = ovSt.lightText ? " is-light-text" : "";
-
-    dom.gradesBar.innerHTML = `
-      <div class="sg-grades-notes">${noteBadges}</div>
-      <div class="sg-grade-overall">
-        <span class="sg-grade-chip-lbl">Ejercicio</span>
-        <span class="sg-grade-badge sg-grade-badge--main${ovTxtCls}" style="background-color:${ovSt.color};">${ovSt.svg}</span>
-      </div>
-    `;
+  function renderEvaluationSummary(result) {
+    if (!dom) return;
+    if (dom.gradesBar) {
+      dom.gradesBar.innerHTML = "";
+      dom.gradesBar.style.display = "none";
+    }
 
     dom.phaseLabel.textContent = `Resultado: ${GRADE_LABEL[result.overallGrade] || result.overallGrade}`;
 
@@ -993,7 +1296,7 @@
       const extras = [];
       if (a.voiceType === "vibrato" && a.vibratoHz) extras.push(`vib ${a.vibratoHz}Hz`);
       if (a.glissando) extras.push("gliss");
-      return `N${nr.idx + 1}: ${pctOk}%${extras.length ? ` (${extras.join(", ")})` : ""}`;
+      return `N${nr.idx + 1} (${midiToSolfeoNoOct(nr.targetMidi)}): ${pctOk}%${extras.length ? ` (${extras.join(", ")})` : ""}`;
     });
     dom.detailLine.textContent = summaryParts.join(" · ");
   }
@@ -1053,6 +1356,7 @@
 
   function showLevelsScreen() {
     activeScreen = "levels";
+    if (window.TrinoNav) window.TrinoNav.setModulePlayMode(null);
     stopAllAudio();
     currentExercise = null;
     if (!dom) return;
@@ -1065,30 +1369,55 @@
     updateModuleLauncherSummary();
   }
 
+  function getLevelIntroText(levelId) {
+    const lvl = LEVELS[levelId];
+    return `Nivel ${lvl.id} · ${lvl.title}. ${lvl.description} Escucha los 2 clics de preparación, oye las notas en el Compás 1 y cántalas siguiendo el pulso en el Compás 2.`;
+  }
+
+  function setIntroGateVisible(visible) {
+    if (!dom || !dom.introGate || !dom.exerciseStage) return;
+    dom.introGate.hidden = !visible;
+    dom.exerciseStage.hidden = visible;
+    if (visible && dom.introHide) dom.introHide.checked = false;
+  }
+
   function openPlayScreen(levelId) {
     activeScreen = "play";
+    if (window.TrinoNav) window.TrinoNav.setModulePlayMode("singing");
     activeLevelId = levelId;
     stopAllAudio();
     prevSig1 = null;
     prevSig2 = null;
     currentExercise = generateExercise(levelId);
+    lastResult = null;
+    lastBar2Dur = 0;
+    activeBeat = null;
 
     if (!dom) return;
     const lvl = LEVELS[levelId];
     dom.levelsScreen.classList.remove("is-active");
     dom.playScreen.className = `iv-screen is-active iv-theme-${lvl.block}`;
     dom.infoBtn.style.display = "flex";
-    dom.headerTitle.textContent = `Nivel ${levelId}`;
+    dom.headerTitle.textContent = `Cantar N${levelId}`;
     dom.root.scrollTop = 0;
 
     dom.mainBtn.disabled = false;
     dom.mainBtn.textContent = "Iniciar";
     dom.repeatBtn.disabled = false;
     dom.phaseLabel.textContent = `${settings.bpm} BPM · Toca una nota o pulsa Iniciar`;
-    dom.gradesBar.innerHTML = "";
+    if (dom.gradesBar) {
+      dom.gradesBar.innerHTML = "";
+      dom.gradesBar.style.display = "none";
+    }
     dom.detailLine.textContent = "";
-    setPlayhead(0, false);
-    renderStaffNotes(currentExercise);
+    if (settings.showInstructions) {
+      if (dom.introText) dom.introText.textContent = getLevelIntroText(levelId);
+      setIntroGateVisible(true);
+    } else {
+      setIntroGateVisible(false);
+      drawStaffCanvas();
+      requestAnimationFrame(drawStaffCanvas);
+    }
     renderLogsTable();
   }
 
@@ -1127,6 +1456,9 @@
     dom.setNoteVolVal.textContent = `${settings.noteVolume}%`;
     dom.setClickVol.value = String(settings.clickVolume);
     dom.setClickVolVal.textContent = `${settings.clickVolume}%`;
+    if (dom.setShowInstructions) {
+      dom.setShowInstructions.checked = Boolean(settings.showInstructions);
+    }
   }
 
   function renderLogsTable() {
@@ -1172,11 +1504,13 @@
       levelsScreen: document.getElementById("sg-levels-screen"),
       levelsList: document.getElementById("sg-levels-list"),
       playScreen: document.getElementById("sg-play-screen"),
+      introGate: document.getElementById("sg-intro-gate"),
+      introText: document.getElementById("sg-intro-text"),
+      introHide: document.getElementById("sg-intro-hide"),
+      introStart: document.getElementById("sg-intro-start"),
+      exerciseStage: document.getElementById("sg-exercise-stage"),
       phaseLabel: document.getElementById("sg-phase-label"),
-      staffNotesLayer: document.getElementById("sg-staff-notes"),
-      staffVoiceLayer: document.getElementById("sg-staff-voice"),
-      playheadLine: document.getElementById("sg-playhead-line"),
-      playheadDot: document.getElementById("sg-playhead-dot"),
+      staffCanvas: document.getElementById("sg-staff-canvas"),
       gradesBar: document.getElementById("sg-grades-bar"),
       detailLine: document.getElementById("sg-detail-line"),
       mainBtn: document.getElementById("sg-main-btn"),
@@ -1200,7 +1534,27 @@
       setNoteVolVal: document.getElementById("sg-set-note-vol-val"),
       setClickVol: document.getElementById("sg-set-click-vol"),
       setClickVolVal: document.getElementById("sg-set-click-vol-val"),
+      setShowInstructions: document.getElementById("sg-set-show-instructions"),
     };
+
+    if (dom.introStart) {
+      dom.introStart.addEventListener("click", () => {
+        if (dom.introHide && dom.introHide.checked) {
+          settings.showInstructions = false;
+          saveAllState();
+          if (dom.setShowInstructions) dom.setShowInstructions.checked = false;
+        }
+        setIntroGateVisible(false);
+        ensureAudioCtx();
+        drawStaffCanvas();
+        requestAnimationFrame(drawStaffCanvas);
+        stopAllAudio();
+        introStartTimer = window.setTimeout(() => {
+          introStartTimer = null;
+          if (activeScreen === "play") startSingingExercise(true);
+        }, 2000);
+      });
+    }
 
     dom.mainBtn.addEventListener("click", () => {
       const isFresh = dom.mainBtn.textContent === "Siguiente";
@@ -1225,11 +1579,24 @@
       if (e.target === dom.settingsModal) closeSettings();
     });
 
+    if (dom.staffCanvas) {
+      dom.staffCanvas.addEventListener("click", handleCanvasClick);
+    }
+    window.addEventListener("resize", () => {
+      if (activeScreen === "play") drawStaffCanvas();
+    });
+
     dom.setBpm.addEventListener("input", () => {
       settings.bpm = Number(dom.setBpm.value);
       dom.setBpmVal.textContent = `${settings.bpm} BPM`;
       saveAllState();
       updateModuleLauncherSummary();
+      if (activeScreen === "play") {
+        if (!isRunning && !lastResult) {
+          dom.phaseLabel.textContent = `${settings.bpm} BPM · Toca una nota o pulsa Iniciar`;
+        }
+        drawStaffCanvas();
+      }
     });
     dom.setOnlyFirst.addEventListener("change", () => {
       settings.onlyFirstNote = dom.setOnlyFirst.checked;
@@ -1249,6 +1616,12 @@
       dom.setClickVolVal.textContent = `${settings.clickVolume}%`;
       saveAllState();
     });
+    if (dom.setShowInstructions) {
+      dom.setShowInstructions.addEventListener("change", () => {
+        settings.showInstructions = dom.setShowInstructions.checked;
+        saveAllState();
+      });
+    }
 
     showLevelsScreen();
     renderLogsTable();
