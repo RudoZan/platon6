@@ -980,7 +980,7 @@
     dom.levelsScreen.classList.add("is-active");
     dom.playScreen.classList.remove("is-active");
     dom.headerTitle.textContent = "Intervalos";
-    dom.infoBtn.style.display = "none";
+    dom.infoBtn.style.display = "flex";
     dom.root.scrollTop = 0;
     renderLevelsList();
   }
@@ -1084,6 +1084,26 @@
     }
 
     return parts.join("");
+  }
+
+  function openModuleInfoModal() {
+    if (!dom || !dom.infoModal) return;
+    dom.infoTitle.textContent = "Reconocer Intervalos";
+    dom.infoBody.innerHTML = `
+      <div class="iv-info-block">
+        <h3>Entrenamiento de intervalos</h3>
+        <p>Identifica de oído la distancia entre dos notas, desde unísono y segundas hasta octavas e intervalos compuestos.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Progresivo y niveles directos</p>
+        <p>En <strong>Progresivo</strong> avanzas automáticamente al acumular aciertos y sumas nuevas tónicas. También puedes practicar cualquier nivel específico de la lista.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Configuración</p>
+        <p>Ajusta dirección (ascendente, descendente o ambas), reproducción melódica/armónica, velocidad, timbre y límite de tiempo desde el engranaje superior.</p>
+      </div>
+    `;
+    dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-1";
   }
 
   function openLevelInfoModal(levelId) {
@@ -1371,7 +1391,10 @@
 
     // Info modal
     const closeInfo = () => dom.infoModal.classList.remove("is-open");
-    dom.infoBtn.addEventListener("click", () => openLevelInfoModal(activeLevelId));
+    dom.infoBtn.addEventListener("click", () => {
+      if (activeScreen === "levels") openModuleInfoModal();
+      else openLevelInfoModal(activeLevelId);
+    });
     dom.infoClose.addEventListener("click", closeInfo);
     dom.infoModal.addEventListener("click", (e) => {
       if (e.target === dom.infoModal) closeInfo();

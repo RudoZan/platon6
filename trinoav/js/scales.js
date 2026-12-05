@@ -835,7 +835,7 @@
     if (!dom) return;
     dom.levelsScreen.classList.add("is-active");
     dom.playScreen.classList.remove("is-active");
-    dom.infoBtn.style.display = "none";
+    dom.infoBtn.style.display = "flex";
     dom.headerTitle.textContent = "Escalas";
     dom.root.scrollTop = 0;
     renderLevelsList();
@@ -917,6 +917,26 @@
     `);
 
     return parts.join("");
+  }
+
+  function openModuleInfoModal() {
+    if (!dom || !dom.infoModal) return;
+    dom.infoTitle.textContent = "Reconocer Escalas";
+    dom.infoBody.innerHTML = `
+      <div class="iv-info-block">
+        <h3>Entrenamiento de escalas y modos</h3>
+        <p>Identifica escalas mayores, menores (natural, armónica y melódica), pentatónicas, blues y los modos griegos.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Progresivo y niveles directos</p>
+        <p>Practica en <strong>Progresivo</strong> para avanzar automáticamente al completar rachas de aciertos, o selecciona directamente cualquier nivel.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Configuración</p>
+        <p>Ajusta dirección (ascendente, descendente o ida y vuelta), velocidad, timbre y límite de tiempo desde el icono de configuración.</p>
+      </div>
+    `;
+    dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-1";
   }
 
   function openLevelInfoModal(levelId) {
@@ -1200,7 +1220,10 @@
     dom.repeatBtn.addEventListener("click", () => playCurrentScale(true));
     dom.scaleBox.addEventListener("click", () => playCurrentScale(true));
 
-    dom.infoBtn.addEventListener("click", () => openLevelInfoModal(activeLevelId));
+    dom.infoBtn.addEventListener("click", () => {
+      if (activeScreen === "levels") openModuleInfoModal();
+      else openLevelInfoModal(activeLevelId);
+    });
     dom.infoClose.addEventListener("click", () => dom.infoModal.classList.remove("is-open"));
     dom.infoModal.addEventListener("click", (e) => {
       if (e.target === dom.infoModal) dom.infoModal.classList.remove("is-open");

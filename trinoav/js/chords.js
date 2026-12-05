@@ -827,7 +827,7 @@
     if (!dom) return;
     dom.levelsScreen.classList.add("is-active");
     dom.playScreen.classList.remove("is-active");
-    dom.infoBtn.style.display = "none";
+    dom.infoBtn.style.display = "flex";
     dom.headerTitle.textContent = "Acordes";
     dom.root.scrollTop = 0;
     renderLevelsList();
@@ -910,6 +910,26 @@
     `);
 
     return parts.join("");
+  }
+
+  function openModuleInfoModal() {
+    if (!dom || !dom.infoModal) return;
+    dom.infoTitle.textContent = "Reconocer Acordes";
+    dom.infoBody.innerHTML = `
+      <div class="iv-info-block">
+        <h3>Entrenamiento de acordes</h3>
+        <p>Reconoce de oído tríadas (mayor, menor, aumentado, disminuido, sus2, sus4), cuatríadas con séptima e inversiones.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Progresivo y niveles directos</p>
+        <p>En <strong>Progresivo</strong> desbloqueas nuevos tipos de acordes y tónicas conforme encadenas aciertos, o puedes elegir cualquier nivel directamente.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Configuración</p>
+        <p>Cambia entre reproducción simultánea y arpegio, timbre, volumen y límite de tiempo en el botón de configuración.</p>
+      </div>
+    `;
+    dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-1";
   }
 
   function openLevelInfoModal(levelId) {
@@ -1199,7 +1219,10 @@
     dom.repeatBtn.addEventListener("click", () => playCurrentChord(true));
     dom.chordBox.addEventListener("click", () => playCurrentChord(true));
 
-    dom.infoBtn.addEventListener("click", () => openLevelInfoModal(activeLevelId));
+    dom.infoBtn.addEventListener("click", () => {
+      if (activeScreen === "levels") openModuleInfoModal();
+      else openLevelInfoModal(activeLevelId);
+    });
     dom.infoClose.addEventListener("click", () => dom.infoModal.classList.remove("is-open"));
     dom.infoModal.addEventListener("click", (e) => {
       if (e.target === dom.infoModal) dom.infoModal.classList.remove("is-open");

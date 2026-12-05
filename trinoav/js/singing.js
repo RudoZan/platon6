@@ -1362,7 +1362,7 @@
     if (!dom) return;
     dom.levelsScreen.classList.add("is-active");
     dom.playScreen.classList.remove("is-active");
-    dom.infoBtn.style.display = "none";
+    dom.infoBtn.style.display = "flex";
     dom.headerTitle.textContent = "Cantar Notas";
     dom.root.scrollTop = 0;
     renderLevelsList();
@@ -1419,6 +1419,26 @@
       requestAnimationFrame(drawStaffCanvas);
     }
     renderLogsTable();
+  }
+
+  function openModuleInfoModal() {
+    if (!dom || !dom.infoModal) return;
+    dom.infoTitle.textContent = "Cantar Notas";
+    dom.infoBody.innerHTML = `
+      <div class="iv-info-block">
+        <h3>Entonación guiada en pentagrama</h3>
+        <p>Escucha las notas de referencia en el Compás 1 (tras 2 clics de preparación) y cántalas siguiendo el pulso en el Compás 2 con lectura en tiempo real de tu afinación.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Rango vocal y niveles</p>
+        <p>Todas las melodías se generan dentro de tu rango vocal configurado, progresando desde notas individuales hasta saltos e intervalos amplios.</p>
+      </div>
+      <div class="iv-info-block">
+        <p class="iv-info-sub">Configuración</p>
+        <p>Ajusta el tempo (BPM), el timbre y el volumen de la referencia desde el engranaje superior.</p>
+      </div>
+    `;
+    dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-2";
   }
 
   function openLevelInfoModal(levelId) {
@@ -1562,7 +1582,10 @@
     });
     dom.repeatBtn.addEventListener("click", () => startSingingExercise(true));
 
-    dom.infoBtn.addEventListener("click", () => openLevelInfoModal(activeLevelId));
+    dom.infoBtn.addEventListener("click", () => {
+      if (activeScreen === "levels") openModuleInfoModal();
+      else openLevelInfoModal(activeLevelId);
+    });
     dom.infoClose.addEventListener("click", () => dom.infoModal.classList.remove("is-open"));
     dom.infoModal.addEventListener("click", (e) => {
       if (e.target === dom.infoModal) dom.infoModal.classList.remove("is-open");

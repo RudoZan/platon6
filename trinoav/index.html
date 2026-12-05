@@ -1025,6 +1025,60 @@
       --mod-soft: #b2c5d8;
     }
 
+    /* === MODULOS 3D STACK START === */
+    .view-modulos.is-stack-3d {
+      overflow: hidden;
+    }
+
+    .view-modulos.is-stack-3d .modulos-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: y proximity;
+      padding: 20px 16px 56vh 16px;
+      gap: 14px;
+      perspective: 950px;
+      scrollbar-width: none;
+      cursor: grab;
+    }
+
+    .view-modulos.is-stack-3d .modulos-body.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .view-modulos.is-stack-3d .modulos-body.is-dragging .modulo-card-btn {
+      cursor: grabbing;
+    }
+
+    .view-modulos.is-stack-3d .modulos-body::-webkit-scrollbar {
+      display: none;
+    }
+
+    .view-modulos.is-stack-3d .modulo-card-frame {
+      position: relative;
+      flex: 0 0 auto;
+      min-height: 104px;
+      scroll-snap-align: start;
+      scroll-margin-top: 20px;
+      transform-origin: center top;
+      will-change: transform, filter, opacity;
+      transition: filter 0.12s ease-out;
+    }
+
+    .view-modulos.is-stack-3d .modulo-card-frame.is-focus-card {
+      background-color: var(--mod-accent, rgba(255, 255, 255, 0.72));
+    }
+
+    .view-modulos.is-stack-3d .modulo-card-btn {
+      min-height: 102px;
+      justify-content: space-between;
+    }
+    /* === MODULOS 3D STACK END === */
+
     .tn-levels-diff-bar {
       padding: 8px 14px 2px 14px;
       display: flex;
@@ -2148,7 +2202,9 @@
     #ch-info-modal .piano-modal-frame,
     #sc-info-modal .piano-modal-frame,
     #tn-info-modal .piano-modal-frame,
-    #sg-info-modal .piano-modal-frame {
+    #sg-info-modal .piano-modal-frame,
+    #air-info-modal .piano-modal-frame,
+    #av-info-modal .piano-modal-frame {
       background-color: var(--iv-accent, var(--white));
     }
 
@@ -2156,7 +2212,9 @@
     #ch-info-modal .piano-modal,
     #sc-info-modal .piano-modal,
     #tn-info-modal .piano-modal,
-    #sg-info-modal .piano-modal {
+    #sg-info-modal .piano-modal,
+    #air-info-modal .piano-modal,
+    #av-info-modal .piano-modal {
       background-color: var(--iv-base, #141414);
       background-image: linear-gradient(135deg, var(--iv-tint, rgba(255, 255, 255, 0.06)), var(--iv-base, #141414) 78%);
       border-left: 4px solid var(--iv-accent, var(--white));
@@ -2166,7 +2224,9 @@
     #ch-info-modal .piano-modal-head,
     #sc-info-modal .piano-modal-head,
     #tn-info-modal .piano-modal-head,
-    #sg-info-modal .piano-modal-head {
+    #sg-info-modal .piano-modal-head,
+    #air-info-modal .piano-modal-head,
+    #av-info-modal .piano-modal-head {
       border-bottom-color: var(--iv-border, var(--muted-line-inv));
     }
 
@@ -2174,7 +2234,9 @@
     #ch-info-modal .piano-modal-title,
     #sc-info-modal .piano-modal-title,
     #tn-info-modal .piano-modal-title,
-    #sg-info-modal .piano-modal-title {
+    #sg-info-modal .piano-modal-title,
+    #air-info-modal .piano-modal-title,
+    #av-info-modal .piano-modal-title {
       color: var(--iv-accent, var(--white));
     }
 
@@ -2182,7 +2244,9 @@
     #ch-info-modal .piano-modal-close,
     #sc-info-modal .piano-modal-close,
     #tn-info-modal .piano-modal-close,
-    #sg-info-modal .piano-modal-close {
+    #sg-info-modal .piano-modal-close,
+    #air-info-modal .piano-modal-close,
+    #av-info-modal .piano-modal-close {
       border-color: var(--iv-border, var(--white));
       color: var(--iv-accent, var(--white));
       background-color: rgba(0, 0, 0, 0.45);
@@ -2192,7 +2256,9 @@
     #ch-info-modal .iv-info-block h3,
     #sc-info-modal .iv-info-block h3,
     #tn-info-modal .iv-info-block h3,
-    #sg-info-modal .iv-info-block h3 {
+    #sg-info-modal .iv-info-block h3,
+    #air-info-modal .iv-info-block h3,
+    #av-info-modal .iv-info-block h3 {
       color: var(--iv-accent, var(--white));
     }
 
@@ -2200,7 +2266,9 @@
     #ch-info-modal .iv-info-sub,
     #sc-info-modal .iv-info-sub,
     #tn-info-modal .iv-info-sub,
-    #sg-info-modal .iv-info-sub {
+    #sg-info-modal .iv-info-sub,
+    #air-info-modal .iv-info-sub,
+    #av-info-modal .iv-info-sub {
       color: var(--iv-accent, rgba(255, 255, 255, 0.7));
       opacity: 0.9;
     }
@@ -2209,7 +2277,9 @@
     #ch-info-modal .iv-info-list li::marker,
     #sc-info-modal .iv-info-list li::marker,
     #tn-info-modal .iv-info-list li::marker,
-    #sg-info-modal .iv-info-list li::marker {
+    #sg-info-modal .iv-info-list li::marker,
+    #air-info-modal .iv-info-list li::marker,
+    #av-info-modal .iv-info-list li::marker {
       color: var(--iv-accent, var(--white));
     }
 
@@ -4519,7 +4589,7 @@
       </section>
 
       <!-- VISTA: MÓDULOS -->
-      <section class="view view-modulos" data-view="modulos" aria-label="Módulos">
+      <section class="view view-modulos is-stack-3d" id="view-modulos" data-view="modulos" aria-label="Módulos">
         <div class="config-header">
           <h1 class="config-title">Módulos</h1>
         </div>
@@ -4613,7 +4683,7 @@
           <div class="piano-header-actions">
             <span class="module-usage-pill" data-usage-badge="intervals" hidden></span>
             <button type="button" class="piano-settings-btn piano-info-btn" id="iv-info-btn"
-              aria-label="Descripción del nivel" style="display: none;">
+              aria-label="Información de Reconocer Intervalos">
               i
             </button>
             <button type="button" class="piano-settings-btn" id="iv-settings-btn"
@@ -4795,7 +4865,7 @@
           <div class="piano-header-actions">
             <span class="module-usage-pill" data-usage-badge="chords" hidden></span>
             <button type="button" class="piano-settings-btn piano-info-btn" id="ch-info-btn"
-              aria-label="Descripción del nivel" style="display: none;">
+              aria-label="Información de Reconocer Acordes">
               i
             </button>
             <button type="button" class="piano-settings-btn" id="ch-settings-btn"
@@ -4988,7 +5058,7 @@
           <div class="piano-header-actions">
             <span class="module-usage-pill" data-usage-badge="scales" hidden></span>
             <button type="button" class="piano-settings-btn piano-info-btn" id="sc-info-btn"
-              aria-label="Descripción del nivel" style="display: none;">
+              aria-label="Información de Reconocer Escalas">
               i
             </button>
             <button type="button" class="piano-settings-btn" id="sc-settings-btn"
@@ -5372,7 +5442,7 @@
           <div class="piano-header-actions">
             <span class="module-usage-pill" data-usage-badge="singing" hidden></span>
             <button type="button" class="piano-settings-btn piano-info-btn" id="sg-info-btn"
-              aria-label="Descripción del nivel" style="display: none;">
+              aria-label="Información de Cantar Notas">
               i
             </button>
             <button type="button" class="piano-settings-btn" id="sg-settings-btn"
@@ -6548,6 +6618,9 @@
         if (tabName === "estadisticas" && window.TrinoAirVol) {
           window.TrinoAirVol.renderStats();
         }
+        if (tabName === "modulos" && window.TrinoModulos3D) {
+          requestAnimationFrame(() => window.TrinoModulos3D.update());
+        }
         if (window.TrinoUsage) {
           window.TrinoUsage.setView(tabName);
         }
@@ -6618,6 +6691,121 @@
       if (openAirVolBtn) {
         openAirVolBtn.addEventListener("click", () => setActiveTab("airvol"));
       }
+
+      /* === MODULOS 3D STACK JS START === */
+      (() => {
+        const modulosView = document.getElementById("view-modulos");
+        if (!modulosView || !modulosView.classList.contains("is-stack-3d")) return;
+        const scroller = modulosView.querySelector(".modulos-body");
+        const cards = Array.from(modulosView.querySelectorAll(".modulo-card-frame"));
+        if (!scroller || !cards.length) return;
+
+        let rafId = null;
+
+        function updateStack() {
+          rafId = null;
+          if (!modulosView.classList.contains("is-active")) return;
+
+          const firstCard = cards[0];
+          const secondCard = cards[1];
+          const cardH = Math.max(96, firstCard.offsetHeight);
+          const stride = secondCard
+            ? Math.max(80, secondCard.offsetTop - firstCard.offsetTop)
+            : Math.max(100, cardH + 14);
+
+          const focusIdx = Math.max(0, Math.min(cards.length - 1, scroller.scrollTop / stride));
+          // Al bajar más allá del módulo 1, da espacio superior para que la tarjeta anterior se meta detrás sin cortarse
+          const focusTopShift = Math.min(1, focusIdx) * (cardH * 0.72);
+
+          for (let i = 0; i < cards.length; i++) {
+            const card = cards[i];
+            const d = i - focusIdx; // 0 = en foco, >0 = debajo, <0 = arriba (retrocediendo detrás)
+            const absD = Math.abs(d);
+
+            let visualOffset;
+            if (d >= 0) {
+              if (d <= 2) {
+                // Los 3 módulos más visibles (d=0, 1, 2) bien separados y completamente legibles
+                visualOffset = cardH * (1.22 * d - 0.08 * d * d);
+              } else {
+                // A partir del 4º módulo (d>2) se esconden progresivamente uno detrás del otro (continuidad C1)
+                visualOffset = cardH * (2.12 + 1.50 * (1 - Math.exp(-0.60 * (d - 2))));
+              }
+            } else {
+              // Tarjetas superiores se meten progresivamente detrás de la tarjeta en foco
+              visualOffset = -cardH * 1.28 * (1 - Math.exp(-0.78 * absD));
+            }
+
+            const ty = focusTopShift + visualOffset - d * stride;
+            const scale = Math.max(0.84, 1 - absD * 0.03);
+            const rotX = d >= 0 ? Math.min(9, d * 1.8) : Math.max(-9, d * 1.8);
+            const brightness = Math.max(0.55, 1 - Math.max(0, absD - 0.5) * 0.08);
+            const opacity = Math.max(0.42, 1 - Math.max(0, absD - 3) * 0.2);
+            const z = Math.round(100 - absD * 10);
+
+            card.style.zIndex = String(z);
+            card.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotateX(${rotX.toFixed(1)}deg)`;
+            card.style.filter = `brightness(${brightness.toFixed(2)})`;
+            card.style.opacity = opacity.toFixed(2);
+            card.classList.toggle("is-focus-card", absD < 0.45);
+          }
+        }
+
+        function scheduleUpdate() {
+          if (!rafId) rafId = requestAnimationFrame(updateStack);
+        }
+
+        // Arrastre vertical con mouse (sin disparar click accidental al soltar)
+        let mouseDown = false;
+        let mouseStartY = 0;
+        let mouseStartScroll = 0;
+        let mouseDragged = false;
+        let suppressClickUntil = 0;
+
+        scroller.addEventListener("mousedown", (e) => {
+          if (e.button !== 0) return;
+          mouseDown = true;
+          mouseDragged = false;
+          mouseStartY = e.clientY;
+          mouseStartScroll = scroller.scrollTop;
+          scroller.classList.add("is-dragging");
+        });
+
+        window.addEventListener("mousemove", (e) => {
+          if (!mouseDown) return;
+          const dy = e.clientY - mouseStartY;
+          if (!mouseDragged && Math.abs(dy) > 5) {
+            mouseDragged = true;
+          }
+          if (mouseDragged) {
+            e.preventDefault();
+            scroller.scrollTop = mouseStartScroll - dy * 1.15;
+            scheduleUpdate();
+          }
+        });
+
+        window.addEventListener("mouseup", () => {
+          if (!mouseDown) return;
+          mouseDown = false;
+          scroller.classList.remove("is-dragging");
+          if (mouseDragged) {
+            suppressClickUntil = Date.now() + 260;
+          }
+          mouseDragged = false;
+        });
+
+        scroller.addEventListener("click", (e) => {
+          if (Date.now() < suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
+        scroller.addEventListener("scroll", scheduleUpdate, { passive: true });
+        window.addEventListener("resize", scheduleUpdate);
+        window.TrinoModulos3D = { update: updateStack };
+      })();
+      /* === MODULOS 3D STACK JS END === */
 
       /* ==================== CARRUSEL CIRCULAR (INICIO) ==================== */
       const carousel = document.getElementById("inicio-carousel");
