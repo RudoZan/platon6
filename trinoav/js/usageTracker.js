@@ -12,6 +12,7 @@
   const FLUSH_INTERVAL_SEC = 10;
   const SESSION_GAP_MS = 5 * 60 * 1000; // 5 min en segundo plano inicia nueva sesión
   const MODULE_BADGE_THRESHOLD_SEC = 10; // mostrar solo si es > 10 segundos
+  const VOCAL_HEALTH_NOTICE_SEC = 30 * 60; // 30 minutos de práctica vocal hoy
 
   const MONTH_NAMES = [
     "Enero",
@@ -52,11 +53,13 @@
     scales: "sc-play-screen",
     tuning: "tn-play-screen",
     singing: "sg-play-screen",
+    singscales: "ss-play-screen",
     air: "air-play-screen",
     airvol: "av-play-screen",
   };
 
-  const PRACTICE_VIEW_KEYS = ["intervals", "chords", "scales", "tuning", "singing", "air", "airvol", "piano"];
+  const PRACTICE_VIEW_KEYS = ["intervals", "chords", "scales", "tuning", "singing", "singscales", "air", "airvol", "piano"];
+  const VOCAL_VIEW_KEYS = ["singing", "singscales", "air", "airvol", "piano"];
 
   const EXERCISE_LOG_SOURCES = [
     { key: "intervals", storageKey: "trino_day_logs_v1" },
@@ -64,6 +67,7 @@
     { key: "scales", storageKey: "trino_scales_day_logs_v1" },
     { key: "tuning", storageKey: "trino_tuning_day_logs_v1" },
     { key: "singing", storageKey: "trino_singing_day_logs_v1" },
+    { key: "singscales", storageKey: "trino_singscales_day_logs_v1" },
     { key: "air", storageKey: "trino_air_logs_v1" },
     { key: "airvol", storageKey: "trino_airvol_logs_v1" },
   ];
@@ -74,7 +78,8 @@
     scales: { label: "Reconocer Escalas", color: "#87997e" },
     tuning: { label: "Detectar Afinación", color: "#7f93a1" },
     singing: { label: "Cantar Notas", color: "#9b859e" },
-    air: { label: "Práctica Vocal", color: "#7aa39b" },
+    singscales: { label: "Cantar Escalas", color: "#b58b6b" },
+    air: { label: "Práctica de Sonidos Sostenidos", color: "#7aa39b" },
     airvol: { label: "Práctica de Altura e Intensidad", color: "#7890a8" },
     piano: { label: "Teclado", color: "#d4d4d4" },
   };
@@ -170,6 +175,9 @@
   let lastActivityAt = Date.now();
   let hiddenAt = null;
   let pendingMs = 0;
+  let pianoCarryMs = 0;
+  let pianoRecording = false;
+  let vocalHealthDismissedDay = null;
   let dirtySeconds = 0;
   let tickTimer = null;
   let initialized = false;
@@ -193,9 +201,13 @@
     );
   }
 
+  function isPianoRecordingActive() {
+    return pianoRecording;
+  }
+
   function isExercisingNow() {
     if (document.querySelector(".piano-modal-backdrop.is-open")) return false;
-    if (currentView === "piano") return true;
+    if (currentView === "piano") return isPianoRecordingActive();
     const playScreenId = MODULE_PLAY_SCREEN_ID[currentView];
     if (!playScreenId) return false;
     const el = document.getElementById(playScreenId);
@@ -208,6 +220,15 @@
     if (!rec || !rec.views) return 0;
     let sum = 0;
     for (const key of PRACTICE_VIEW_KEYS) {
+      sum += Math.floor(rec.views[key] || 0);
+    }
+    return sum;
+  }
+
+  function getDayVocalTotal(rec) {
+    if (!rec || !rec.views) return 0;
+    let sum = 0;
+    for (const key of VOCAL_VIEW_KEYS) {
       sum += Math.floor(rec.views[key] || 0);
     }
     return sum;
@@ -248,15 +269,24 @@
     }
 
     const clampedDelta = Math.min(rawDelta, MAX_TICK_DELTA_MS);
-    pendingMs += clampedDelta;
-
-    const wholeSec = Math.floor(pendingMs / 1000);
-    if (wholeSec <= 0) {
-      if (forceFlush) flushStore();
-      return false;
+    let wholeSec = 0;
+    if (currentView === "piano") {
+      pianoCarryMs += clampedDelta;
+      wholeSec = Math.floor(pianoCarryMs / 1000);
+      if (wholeSec <= 0) {
+        if (forceFlush) flushStore();
+        return false;
+      }
+      pianoCarryMs -= wholeSec * 1000;
+    } else {
+      pendingMs += clampedDelta;
+      wholeSec = Math.floor(pendingMs / 1000);
+      if (wholeSec <= 0) {
+        if (forceFlush) flushStore();
+        return false;
+      }
+      pendingMs -= wholeSec * 1000;
     }
-
-    pendingMs -= wholeSec * 1000;
     const todayKey = getTodayKey();
     const rec = ensureDayRecord(todayKey);
     rec.views[currentView] = (rec.views[currentView] || 0) + wholeSec;
@@ -277,6 +307,42 @@
 
   function getTodayTotalSeconds() {
     return getDayPracticeTotal(store.days[getTodayKey()]);
+  }
+
+  function getTodayVocalSeconds() {
+    return getDayVocalTotal(store.days[getTodayKey()]);
+  }
+
+  function updateVocalHealthBanners() {
+    const banners = document.querySelectorAll("[data-vocal-health-banner]");
+    if (!banners.length) return;
+    const todayKey = getTodayKey();
+    const shouldShow =
+      vocalHealthDismissedDay !== todayKey &&
+      getTodayVocalSeconds() >= VOCAL_HEALTH_NOTICE_SEC;
+    banners.forEach((el) => {
+      el.hidden = !shouldShow;
+    });
+  }
+
+  function setPianoRecording(active) {
+    const isRec = Boolean(active);
+    if (isRec === pianoRecording) return;
+    if (isRec) {
+      // Descarta cualquier tiempo previo sin grabar y empieza a contar exacto desde el inicio
+      lastTickAt = Date.now();
+      lastActivityAt = lastTickAt;
+      pendingMs = 0;
+      pianoRecording = true;
+    } else {
+      // Contabiliza el tramo exacto hasta el fin de la grabación antes de desactivar
+      const added = accumulateElapsed(true);
+      pianoRecording = false;
+      if (added) {
+        updateBadges();
+        updateVocalHealthBanners();
+      }
+    }
   }
 
   /* -------------------- Actualización de badges -------------------- */
@@ -613,8 +679,10 @@
     if (!viewName) return;
     accumulateElapsed(true);
     currentView = viewName;
+    if (viewName !== "piano") pianoRecording = false;
     recordActivity();
     updateBadges();
+    updateVocalHealthBanners();
     if (viewName === "estadisticas") {
       const selectEl = document.getElementById("stats-report-select");
       if (selectEl) {
@@ -644,6 +712,7 @@
       lastTickAt = now;
       lastActivityAt = now;
       updateBadges();
+      updateVocalHealthBanners();
     }
   }
 
@@ -719,6 +788,7 @@
     const added = accumulateElapsed(false);
     if (!added) return;
     updateBadges();
+    updateVocalHealthBanners();
     if (currentView === "estadisticas") {
       updateCalendarLive();
     }
@@ -751,23 +821,34 @@
       });
     }
 
+    document.querySelectorAll("[data-vocal-health-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        vocalHealthDismissedDay = getTodayKey();
+        updateVocalHealthBanners();
+      });
+    });
+
     lastTickAt = Date.now();
     lastActivityAt = Date.now();
     tickTimer = window.setInterval(onTick, 1000);
 
     updateBadges();
+    updateVocalHealthBanners();
     renderCalendarReport();
   }
 
   window.TrinoUsage = {
     init,
     setView,
+    setPianoRecording,
     ping: recordActivity,
     flush: () => accumulateElapsed(true),
     renderCalendar: renderCalendarReport,
     updateBadges,
+    updateVocalHealthBanners,
     getTodayViewSeconds,
     getTodayTotalSeconds,
+    getTodayVocalSeconds,
     getStore: () => store,
   };
 

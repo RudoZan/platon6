@@ -1272,6 +1272,203 @@
     showLevelsScreen();
     renderLogsTable();
     updateModuleLauncherSummary();
+
+    const statsSelect = document.getElementById("stats-report-select");
+    if (statsSelect) {
+      statsSelect.addEventListener("change", renderScaleStats);
+    }
+    renderScaleStats();
+  }
+
+  /* ==================== ESTADÍSTICA DE ESCALAS (PROGRESO) ==================== */
+  const SCALE_CATALOG_LIST = Object.values(SCALES);
+  const DIFFICULTY_LABELS = {
+    1: "Muy fácil",
+    2: "Fácil",
+    3: "Regular",
+    4: "Difícil",
+    5: "Muy difícil",
+  };
+
+  function formatDayKeyDMY(dayKey) {
+    if (!dayKey || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return "";
+    const [y, m, d] = dayKey.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  function getStatsRowClass(good, bad) {
+    const total = good + bad;
+    if (total < 20) return "";
+    if (bad / total > 0.2) return "is-row-bad";
+    if (good / total >= 0.9) return "is-row-good";
+    return "";
+  }
+
+  function formatGoodCell(n) {
+    return n > 0 ? `<span class="stats-val-good">${n}</span>` : `<span class="stats-val-zero">-</span>`;
+  }
+
+  function formatBadCell(n) {
+    return n > 0 ? `<span class="stats-val-bad">${n}</span>` : `<span class="stats-val-zero">-</span>`;
+  }
+
+  function formatDifficultyCell(sum, count) {
+    if (count < 10) return `<span class="stats-val-zero">-</span>`;
+    const rounded = Math.max(1, Math.min(5, Math.round(sum / count)));
+    return DIFFICULTY_LABELS[rounded] || `<span class="stats-val-zero">-</span>`;
+  }
+
+  function renderScaleStats() {
+    const selectEl = document.getElementById("stats-report-select");
+    const containerEl = document.getElementById("stats-table-container");
+    const footerEl = document.getElementById("stats-footer");
+    if (!selectEl || !containerEl || !footerEl) return;
+
+    const report = selectEl.value;
+    if (report !== "scales_abs" && report !== "scales_notes") return;
+
+    let total = 0;
+    let minDay = null;
+    let maxDay = null;
+    const validLogs = [];
+
+    for (const r of dayLogs) {
+      if (!r || typeof r !== "object" || !r.scale || !SCALES[r.scale]) continue;
+      validLogs.push(r);
+      total += 1;
+      if (typeof r.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.dayKey)) {
+        if (!minDay || r.dayKey < minDay) minDay = r.dayKey;
+        if (!maxDay || r.dayKey > maxDay) maxDay = r.dayKey;
+      }
+    }
+
+    if (report === "scales_notes") {
+      const scaleOrder = new Map(SCALE_CATALOG_LIST.map((sc, idx) => [sc.key, idx]));
+      const map = new Map();
+      for (const r of validLogs) {
+        const tonicMidi = typeof r.tonicMidi === "number" && Number.isFinite(r.tonicMidi) ? r.tonicMidi : null;
+        const noteLabel =
+          tonicMidi !== null ? midiToSolfeoWithOct(tonicMidi) : typeof r.tonic === "string" ? r.tonic : "";
+        if (!noteLabel) continue;
+        const key = `${tonicMidi !== null ? tonicMidi : noteLabel}|${r.scale}`;
+        let row = map.get(key);
+        if (!row) {
+          row = {
+            tonicMidi: tonicMidi !== null ? tonicMidi : 999,
+            noteLabel,
+            scaleKey: r.scale,
+            label: SCALES[r.scale].label,
+            good: 0,
+            bad: 0,
+            diffSum: 0,
+            diffCount: 0,
+          };
+          map.set(key, row);
+        }
+        if (r.correct) row.good += 1;
+        else row.bad += 1;
+        const diff = Number(r.difficulty);
+        if (Number.isFinite(diff) && diff >= 1 && diff <= 5) {
+          row.diffSum += diff;
+          row.diffCount += 1;
+        }
+      }
+
+      const rows = Array.from(map.values()).sort((a, b) => {
+        const sDiff = (scaleOrder.get(a.scaleKey) ?? 99) - (scaleOrder.get(b.scaleKey) ?? 99);
+        if (sDiff !== 0) return sDiff;
+        if (a.tonicMidi !== b.tonicMidi) return a.tonicMidi - b.tonicMidi;
+        return a.noteLabel.localeCompare(b.noteLabel);
+      });
+
+      if (rows.length === 0) {
+        containerEl.innerHTML = `<div class="stats-empty-msg">Sin registros aún.</div>`;
+      } else {
+        const bodyHtml = rows
+          .map((row) => {
+            const cls = getStatsRowClass(row.good, row.bad);
+            return `<tr${cls ? ` class="${cls}"` : ""}>
+              <td><strong>${row.noteLabel}</strong></td>
+              <td>${row.label}</td>
+              <td>${formatGoodCell(row.good)}</td>
+              <td>${formatBadCell(row.bad)}</td>
+              <td>${formatDifficultyCell(row.diffSum, row.diffCount)}</td>
+            </tr>`;
+          })
+          .join("");
+
+        containerEl.innerHTML = `<table class="stats-table">
+          <thead>
+            <tr>
+              <th>Nota</th>
+              <th>Escala</th>
+              <th>Buenas</th>
+              <th>Fallidas</th>
+              <th>Dificultad<br>observada</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>`;
+      }
+    } else {
+      const map = new Map();
+      for (const sc of SCALE_CATALOG_LIST) {
+        map.set(sc.key, {
+          key: sc.key,
+          label: sc.label,
+          good: 0,
+          bad: 0,
+          diffSum: 0,
+          diffCount: 0,
+        });
+      }
+
+      for (const r of validLogs) {
+        const row = map.get(r.scale);
+        if (r.correct) row.good += 1;
+        else row.bad += 1;
+        const diff = Number(r.difficulty);
+        if (Number.isFinite(diff) && diff >= 1 && diff <= 5) {
+          row.diffSum += diff;
+          row.diffCount += 1;
+        }
+      }
+
+      const bodyHtml = SCALE_CATALOG_LIST.map((sc) => {
+        const row = map.get(sc.key);
+        const cls = getStatsRowClass(row.good, row.bad);
+        return `<tr${cls ? ` class="${cls}"` : ""}>
+          <td><strong>${row.label}</strong></td>
+          <td>${formatGoodCell(row.good)}</td>
+          <td>${formatBadCell(row.bad)}</td>
+          <td>${formatDifficultyCell(row.diffSum, row.diffCount)}</td>
+        </tr>`;
+      }).join("");
+
+      containerEl.innerHTML = `<table class="stats-table">
+        <thead>
+          <tr>
+            <th>Escala</th>
+            <th>Buenas</th>
+            <th>Fallidas</th>
+            <th>Dificultad<br>observada</th>
+          </tr>
+        </thead>
+        <tbody>${bodyHtml}</tbody>
+      </table>`;
+    }
+
+    if (total === 0) {
+      footerEl.textContent = "Sin ejercicios de escalas registrados aún.";
+    } else {
+      const noun = total === 1 ? "ejercicio" : "ejercicios";
+      const line1 = `Estadística respecto de ${total} ${noun}.`;
+      const line2 =
+        minDay && maxDay
+          ? `<br>Durante el periodo del ${formatDayKeyDMY(minDay)} al ${formatDayKeyDMY(maxDay)}`
+          : "";
+      footerEl.innerHTML = `${line1}${line2}`;
+    }
   }
 
   window.TrinoScales = {
@@ -1292,6 +1489,7 @@
       }
       return false;
     },
+    renderStats: renderScaleStats,
   };
 
   if (document.readyState === "loading") {

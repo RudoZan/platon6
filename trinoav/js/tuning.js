@@ -832,13 +832,14 @@
     el.textContent = `${g.name} · ★ ${totalStars}`;
   }
 
-  function renderDifficultyBarsHTML(gradeId) {
+  function renderDifficultyBarsHTML(gradeId, showLabel = true) {
     const g = GRADES[gradeId] || GRADES[1];
     const gradeCls = `is-g${gradeId}`;
     const barsHtml = [1, 2, 3, 4, 5]
       .map((n) => `<span class="tn-diff-bar${n <= gradeId ? " is-on" : ""}"></span>`)
       .join("");
-    return `<span>Dificultad</span><span class="tn-diff-bars ${gradeCls}" role="img" aria-label="Dificultad ${gradeId} de ${MAX_GRADE}: ${g.name}">${barsHtml}</span>`;
+    const labelHtml = showLabel ? "<span>Dificultad</span>" : "";
+    return `${labelHtml}<span class="tn-diff-bars ${gradeCls}" role="img" aria-label="Dificultad ${gradeId} de ${MAX_GRADE}: ${g.name}">${barsHtml}</span>`;
   }
 
   function renderLevelsList() {
@@ -1037,7 +1038,7 @@
     const sub = lvl.sublevels[curSubIdx];
 
     dom.statusTitle.textContent = getExerciseInstruction(sub);
-    dom.statusMeta.innerHTML = renderDifficultyBarsHTML(curGrade);
+    dom.statusMeta.innerHTML = renderDifficultyBarsHTML(curGrade, false);
     if (dom.levelsDiff) {
       dom.levelsDiff.innerHTML = renderDifficultyBarsHTML(settings.grade);
     }
@@ -1166,8 +1167,12 @@
       if (lastAnswerState && lastAnswerState.mode === "identify" && lastAnswerState.chosenIdx === i) {
         chip.classList.add(lastAnswerState.isCorrect ? "is-chosen-ok" : "is-chosen-bad");
         markSymbol = lastAnswerState.isCorrect ? "✓" : "✕";
-      } else if (lastAnswerState && lastAnswerState.mode === "classify" && !isRef && lastAnswerState.perNoteOk) {
-        chip.classList.add(lastAnswerState.perNoteOk[i] ? "is-chosen-ok" : "is-chosen-bad");
+      } else if (lastAnswerState && lastAnswerState.mode === "classify" && lastAnswerState.perNoteOk) {
+        if (isRef) {
+          chip.classList.add("is-chosen-ok");
+        } else {
+          chip.classList.add(lastAnswerState.perNoteOk[i] ? "is-chosen-ok" : "is-chosen-bad");
+        }
       }
 
       let subTxt = isRef ? "Ref" : dir === 1 ? "↑" : dir === -1 ? "↓" : "";
@@ -1207,6 +1212,18 @@
       slot.appendChild(chip);
       dom.seqStrip.appendChild(slot);
     });
+
+    if (lastAnswerState) {
+      const badge = document.createElement("div");
+      const ok = Boolean(lastAnswerState.isCorrect);
+      badge.className = `tn-result-badge ${ok ? "is-ok" : "is-bad"}`;
+      badge.setAttribute("role", "img");
+      badge.setAttribute("aria-label", ok ? "Respuesta correcta" : "Respuesta incorrecta");
+      badge.innerHTML = ok
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4,13 9.5,18.5 20,6.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+      dom.seqStrip.appendChild(badge);
+    }
   }
 
   function renderAnswerArea() {
@@ -1556,6 +1573,149 @@
     showLevelsScreen();
     renderLogsTable();
     updateModuleLauncherSummary();
+
+    const statsSelect = document.getElementById("stats-report-select");
+    if (statsSelect) {
+      statsSelect.addEventListener("change", renderTuningStats);
+    }
+    renderTuningStats();
+  }
+
+  /* ==================== ESTADÍSTICA DE AFINACIÓN (PROGRESO) ==================== */
+  function formatDayKeyDMY(dayKey) {
+    if (!dayKey || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return "";
+    const [y, m, d] = dayKey.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  function getStatsRowClass(good, bad) {
+    const total = good + bad;
+    if (total < 20) return "";
+    if (bad / total > 0.2) return "is-row-bad";
+    if (good / total >= 0.9) return "is-row-good";
+    return "";
+  }
+
+  function formatGoodCell(n) {
+    return n > 0 ? `<span class="stats-val-good">${n}</span>` : `<span class="stats-val-zero">-</span>`;
+  }
+
+  function formatBadCell(n) {
+    return n > 0 ? `<span class="stats-val-bad">${n}</span>` : `<span class="stats-val-zero">-</span>`;
+  }
+
+  function formatAccCell(good, bad) {
+    const total = good + bad;
+    if (total === 0) return `<span class="stats-val-zero">-</span>`;
+    return `${Math.round((good / total) * 100)}%`;
+  }
+
+  function renderTuningStats() {
+    const selectEl = document.getElementById("stats-report-select");
+    const containerEl = document.getElementById("stats-table-container");
+    const footerEl = document.getElementById("stats-footer");
+    if (!selectEl || !containerEl || !footerEl) return;
+
+    const report = selectEl.value;
+    if (report !== "tuning_levels" && report !== "tuning_grades") return;
+
+    let total = 0;
+    let minDay = null;
+    let maxDay = null;
+
+    for (const r of dayLogs) {
+      if (!r || typeof r !== "object") continue;
+      total += 1;
+      if (typeof r.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.dayKey)) {
+        if (!minDay || r.dayKey < minDay) minDay = r.dayKey;
+        if (!maxDay || r.dayKey > maxDay) maxDay = r.dayKey;
+      }
+    }
+
+    if (report === "tuning_grades") {
+      const rowsHtml = [];
+      for (let gid = 1; gid <= MAX_GRADE; gid++) {
+        const g = GRADES[gid];
+        let good = 0;
+        let bad = 0;
+        for (const r of dayLogs) {
+          if (!r || Number(r.gradeId) !== gid) continue;
+          if (r.correct) good += 1;
+          else bad += 1;
+        }
+        const cls = getStatsRowClass(good, bad);
+        rowsHtml.push(`<tr${cls ? ` class="${cls}"` : ""}>
+          <td><strong>${g.name}</strong><br><span style="opacity:0.68;font-size:0.65rem;">±${g.minCents}–${g.maxCents}c</span></td>
+          <td>${formatGoodCell(good)}</td>
+          <td>${formatBadCell(bad)}</td>
+          <td>${formatAccCell(good, bad)}</td>
+        </tr>`);
+      }
+
+      containerEl.innerHTML = `<table class="stats-table">
+        <thead>
+          <tr>
+            <th>Dificultad</th>
+            <th>Buenas</th>
+            <th>Fallidas</th>
+            <th>Acierto</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml.join("")}</tbody>
+      </table>`;
+    } else {
+      const rowsHtml = [];
+      for (let lid = 1; lid <= MAX_LEVEL; lid++) {
+        const lvl = LEVELS[lid];
+        let good = 0;
+        let bad = 0;
+        let bestOkGrade = 0;
+        for (const r of dayLogs) {
+          if (!r || Number(r.levelId) !== lid) continue;
+          if (r.correct) {
+            good += 1;
+            const gId = Number(r.gradeId) || 0;
+            if (gId > bestOkGrade) bestOkGrade = gId;
+          } else {
+            bad += 1;
+          }
+        }
+        const cls = getStatsRowClass(good, bad);
+        const bestLabel = bestOkGrade && GRADES[bestOkGrade] ? GRADES[bestOkGrade].name : `<span class="stats-val-zero">-</span>`;
+        rowsHtml.push(`<tr${cls ? ` class="${cls}"` : ""}>
+          <td><strong>${lvl.title}</strong></td>
+          <td>${formatGoodCell(good)}</td>
+          <td>${formatBadCell(bad)}</td>
+          <td>${formatAccCell(good, bad)}</td>
+          <td>${bestLabel}</td>
+        </tr>`);
+      }
+
+      containerEl.innerHTML = `<table class="stats-table">
+        <thead>
+          <tr>
+            <th>Nivel</th>
+            <th>Buenas</th>
+            <th>Fallidas</th>
+            <th>Acierto</th>
+            <th>Mejor<br>dificultad</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml.join("")}</tbody>
+      </table>`;
+    }
+
+    if (total === 0) {
+      footerEl.textContent = "Sin ejercicios de afinación registrados aún.";
+    } else {
+      const noun = total === 1 ? "ejercicio" : "ejercicios";
+      const line1 = `Estadística respecto de ${total} ${noun}.`;
+      const line2 =
+        minDay && maxDay
+          ? `<br>Durante el periodo del ${formatDayKeyDMY(minDay)} al ${formatDayKeyDMY(maxDay)}`
+          : "";
+      footerEl.innerHTML = `${line1}${line2}`;
+    }
   }
 
   window.TrinoTuning = {
@@ -1575,6 +1735,7 @@
       }
       return false;
     },
+    renderStats: renderTuningStats,
   };
 
   if (document.readyState === "loading") {

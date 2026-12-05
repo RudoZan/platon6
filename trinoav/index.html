@@ -552,6 +552,35 @@
       line-height: 1.45;
     }
 
+    .view-inicio .slide-title {
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    .view-inicio .slide-lead {
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .view-inicio .slide-list li {
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+
+    .view-inicio .slide-text {
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .view-inicio .avoch-slogan {
+      font-size: 15px;
+    }
+
+    .view-inicio .avoch-top .slide-text {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
     /* Indicadores inferiores (círculos pequeños) */
     .carousel-dots {
       position: absolute;
@@ -611,20 +640,24 @@
     }
 
     .stats-body {
-      padding: 14px 16px 24px 16px;
+      padding: 14px 0 24px 0;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
     .stats-selector-wrap {
+      padding: 0 16px;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
     .stats-table-card {
-      border: 1px solid var(--muted-line-inv);
+      border-top: 1px solid var(--muted-line-inv);
+      border-bottom: 1px solid var(--muted-line-inv);
+      border-left: none;
+      border-right: none;
       background-color: var(--black);
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -645,15 +678,25 @@
       font-weight: 700;
       text-align: center;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       line-height: 1.25;
-      padding: 9px 8px;
+      padding: 9px 5px;
       white-space: nowrap;
       border-bottom: 1px solid var(--muted-line-inv);
     }
 
+    .stats-table thead th:first-child,
+    .stats-table tbody td:first-child {
+      padding-left: 8px;
+    }
+
+    .stats-table thead th:last-child,
+    .stats-table tbody td:last-child {
+      padding-right: 8px;
+    }
+
     .stats-table tbody td {
-      padding: 8px 8px;
+      padding: 8px 5px;
       text-align: center;
       color: var(--white);
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -700,6 +743,7 @@
     }
 
     .stats-footer {
+      padding: 0 16px;
       text-align: center;
       color: rgba(255, 255, 255, 0.58);
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
@@ -1009,6 +1053,141 @@
       --mod-soft: #cbb8ce;
     }
 
+    .modulo-card--singscales {
+      --mod-accent: #b58b6b;
+      --mod-border: rgba(181, 139, 107, 0.52);
+      --mod-tint: rgba(181, 139, 107, 0.2);
+      --mod-base: #17120e;
+      --mod-soft: #d9bda6;
+    }
+
+    .ss-headphones-tip {
+      margin: 0 0 8px 0;
+      padding: 7px 10px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.08);
+      color: #bae6fd;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .ss-headphones-tip[hidden] {
+      display: none;
+    }
+
+    .ss-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 11.5px;
+      color: #d4d4d4;
+    }
+
+    .ss-range-badge {
+      padding: 2px 7px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e5e5e5;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+
+    .ss-notes-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      margin: 8px 0 6px 0;
+    }
+
+    .ss-note-pill {
+      padding: 3px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e5e5e5;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      min-width: 30px;
+      text-align: center;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .ss-note-pill.is-active {
+      border-color: #38bdf8;
+      background: rgba(2, 132, 199, 0.35);
+      color: #ffffff;
+    }
+
+    .ss-note-pill.is-green {
+      border-color: #22c55e;
+      background: rgba(22, 163, 74, 0.28);
+      color: #bbf7d0;
+    }
+
+    .ss-note-pill.is-orange {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.28);
+      color: #fde68a;
+    }
+
+    .ss-note-pill.is-red {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.28);
+      color: #fecaca;
+    }
+
+    .ss-actions-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .ss-nav-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: #141414;
+      color: #f5f5f5;
+      padding: 10px 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ss-nav-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .ss-res-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .ss-res-pill.is-ok {
+      border-color: rgba(34, 197, 94, 0.6);
+      color: #86efac;
+    }
+
+    .ss-res-pill.is-warn {
+      border-color: rgba(245, 158, 11, 0.6);
+      color: #fde68a;
+    }
+
+    .ss-res-pill.is-bad {
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fca5a5;
+    }
+
     .modulo-card--air {
       --mod-accent: #7aa39b;
       --mod-border: rgba(122, 163, 155, 0.52);
@@ -1031,6 +1210,7 @@
     }
 
     .view-modulos.is-stack-3d .modulos-body {
+      position: relative;
       flex: 1 1 auto;
       overflow-y: auto;
       overflow-x: hidden;
@@ -1177,6 +1357,7 @@
     }
 
     .air-health-banner {
+      flex: 0 0 auto;
       margin: 10px 14px 0 14px;
       padding: 9px 12px;
       border: 1px solid rgba(245, 158, 11, 0.55);
@@ -1210,7 +1391,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       padding: 10px 12px;
       border: 1px solid var(--iv-border, rgba(255, 255, 255, 0.25));
       border-left: 4px solid var(--iv-accent, #7aa39b);
@@ -1218,9 +1399,10 @@
     }
 
     .air-prompt-main {
+      flex: 1 1 auto;
       display: flex;
-      align-items: baseline;
-      gap: 10px;
+      flex-direction: column;
+      gap: 3px;
       min-width: 0;
     }
 
@@ -1233,10 +1415,22 @@
     }
 
     .air-target-sub {
+      margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       font-size: 12px;
+      font-weight: 500;
+      line-height: 1.42;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .air-target-sub strong {
+      color: var(--white);
       font-weight: 700;
-      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .air-prompt-bar .air-diff-inline {
+      flex: 0 0 auto;
+      margin-left: auto;
     }
 
     .air-timer-readout {
@@ -1382,6 +1576,63 @@
 
     .air-feedback-card[hidden] {
       display: none;
+    }
+
+    .air-goal-banner {
+      border: 2px solid #10b981;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), #0e1a15 78%);
+      padding: 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+    }
+
+    .air-goal-banner[hidden] {
+      display: none;
+    }
+
+    .air-goal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .air-goal-title {
+      margin: 0;
+      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #a7f3d0;
+    }
+
+    .air-goal-meta {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .air-goal-next {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .air-goal-next strong {
+      color: #ffffff;
+    }
+
+    .air-goal-continue-btn {
+      width: 100%;
+      margin-top: 2px;
+      background-color: #10b981;
+      color: #04130d;
     }
 
     .air-fb-row1 {
@@ -2463,6 +2714,7 @@
     .tn-seq-strip {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: center;
       gap: 8px;
       padding: 6px 2px;
@@ -2569,6 +2821,7 @@
       border-color: #56db6c;
       background: rgba(46, 139, 68, 0.36);
       color: #ffffff;
+      opacity: 1;
     }
 
     .tn-seq-chip.is-chosen-bad {
@@ -2609,11 +2862,51 @@
       width: 100%;
     }
 
+    .tn-result-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      align-self: center;
+      margin-left: 4px;
+      color: #ffffff;
+    }
+
+    .tn-result-badge.is-ok {
+      background-color: #16a34a;
+      border: 2px solid #56db6c;
+      box-shadow: 0 0 12px rgba(86, 219, 108, 0.35);
+    }
+
+    .tn-result-badge.is-bad {
+      background-color: #dc2626;
+      border: 2px solid #f87171;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    }
+
+    .tn-result-badge svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .tn-status-row {
-      gap: 8px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     .tn-instruction {
+      flex: 1 1 auto;
+      min-width: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       font-size: 13px;
       font-weight: 600;
@@ -2621,6 +2914,10 @@
       text-transform: none;
       line-height: 1.35;
       color: var(--white);
+    }
+
+    .tn-status-row .tn-diff-row {
+      flex: 0 0 auto;
     }
 
     .tn-diff-row {
@@ -2662,6 +2959,10 @@
     .tn-diff-bars.is-g5 .tn-diff-bar.is-on { background-color: #ef4444; }
 
     /* Módulo Cantar Notas */
+    .sg-sublevel-bar {
+      width: 100%;
+    }
+
     .sg-phase-label {
       text-align: center;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -3828,6 +4129,48 @@
         display: block;
       }
 
+      .about-modal-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        color: var(--white);
+      }
+
+      .about-app-name {
+        margin: 0;
+        font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: 0.04em;
+        color: var(--white);
+      }
+
+      .about-meta-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 0;
+        border-top: 1px solid var(--muted-line-inv);
+        border-bottom: 1px solid var(--muted-line-inv);
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .about-meta-row strong {
+        color: var(--white);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .about-credit {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.45;
+        color: rgba(255, 255, 255, 0.82);
+      }
+
       /* Popup de configuración de sonido (solo sección Piano) */
       .piano-modal-backdrop {
         position: absolute;
@@ -4370,7 +4713,7 @@
       <div class="topbar-menu-wrap" id="topbar-menu" role="menu" aria-label="Menú principal">
         <div class="topbar-menu">
           <button type="button" class="topbar-menu-item" id="menu-open-config" role="menuitem">Configuración</button>
-          <button type="button" class="topbar-menu-item" role="menuitem">Acerca</button>
+          <button type="button" class="topbar-menu-item" id="menu-open-about" role="menuitem">Acerca de</button>
         </div>
       </div>
     </header>
@@ -4649,12 +4992,23 @@
             </button>
           </div>
 
+          <div class="modulo-card-frame modulo-card--singscales">
+            <button type="button" class="modulo-card-btn" id="open-singscales-btn">
+              <span class="modulo-card-kicker">Práctica Vocal</span>
+              <h2 class="modulo-card-title">Cantar Escalas</h2>
+              <div class="modulo-card-footer">
+                <span class="modulo-card-meta" id="mod-singscales-summary">110 BPM · ★ 0</span>
+                <span class="modulo-card-usage" data-usage-card="singscales" hidden></span>
+              </div>
+            </button>
+          </div>
+
           <div class="modulo-card-frame modulo-card--air">
             <button type="button" class="modulo-card-btn" id="open-air-btn">
-              <span class="modulo-card-kicker">Control del Aire</span>
-              <h2 class="modulo-card-title">Práctica Vocal</h2>
+              <span class="modulo-card-kicker">Práctica Vocal</span>
+              <h2 class="modulo-card-title">Práctica de Sonidos Sostenidos</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-air-summary">5 s · m · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-air-summary">5 segundos · m · ★ 0</span>
                 <span class="modulo-card-usage" data-usage-card="air" hidden></span>
               </div>
             </button>
@@ -4662,10 +5016,10 @@
 
           <div class="modulo-card-frame modulo-card--airvol">
             <button type="button" class="modulo-card-btn" id="open-airvol-btn">
-              <span class="modulo-card-kicker">Control del Aire</span>
+              <span class="modulo-card-kicker">Práctica Vocal</span>
               <h2 class="modulo-card-title">Práctica de Altura e Intensidad</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-airvol-summary">5 s · Libre · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-airvol-summary">5 segundos · Libre · ★ 0</span>
                 <span class="modulo-card-usage" data-usage-card="airvol" hidden></span>
               </div>
             </button>
@@ -5456,6 +5810,12 @@
           </div>
         </div>
 
+        <!-- Aviso de hidratación vocal (>30 min cantando o con sonidos sostenidos) -->
+        <div class="air-health-banner" id="sg-health-banner" data-vocal-health-banner hidden>
+          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+          <button type="button" class="air-health-close" id="sg-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
+        </div>
+
         <!-- Pantalla 1: Selección de niveles de Cantar Notas -->
         <div class="iv-screen is-active" id="sg-levels-screen">
           <p class="iv-module-intro">
@@ -5479,6 +5839,9 @@
             </div>
 
             <div class="mod-exercise-stage" id="sg-exercise-stage">
+            <div class="sg-sublevel-bar">
+              <select class="range-select range-select--full" id="sg-sublevel-select" aria-label="Seleccionar subnivel"></select>
+            </div>
             <div class="sg-phase-label" id="sg-phase-label" aria-live="polite">72 BPM · Pulsa Iniciar</div>
 
             <div class="sg-staff-wrap">
@@ -5596,21 +5959,21 @@
         </div>
       </section>
 
-      <!-- VISTA: MÓDULO PRÁCTICA VOCAL (SONIDOS SOSTENIDOS) -->
-      <section class="view view-intervals" id="air-module-root" data-view="air"
-        aria-label="Práctica Vocal">
+      <!-- VISTA: MÓDULO CANTAR ESCALAS -->
+      <section class="view view-intervals" id="singscales-module-root" data-view="singscales"
+        aria-label="Cantar Escalas">
         <div class="piano-header">
           <div class="iv-header-left">
-            <h1 class="piano-title" id="air-header-title">Práctica Vocal</h1>
+            <h1 class="piano-title" id="ss-header-title">Cantar Escalas</h1>
           </div>
           <div class="piano-header-actions">
-            <span class="module-usage-pill" data-usage-badge="air" hidden></span>
-            <button type="button" class="piano-settings-btn piano-info-btn" id="air-info-btn"
-              aria-label="Información de Práctica Vocal">
+            <span class="module-usage-pill" data-usage-badge="singscales" hidden></span>
+            <button type="button" class="piano-settings-btn piano-info-btn" id="ss-info-btn"
+              aria-label="Información de Cantar Escalas">
               i
             </button>
-            <button type="button" class="piano-settings-btn" id="air-settings-btn"
-              aria-label="Configuración de Práctica Vocal">
+            <button type="button" class="piano-settings-btn" id="ss-settings-btn"
+              aria-label="Configuración de Cantar Escalas">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="3.5" />
                 <path
@@ -5620,20 +5983,200 @@
           </div>
         </div>
 
+        <div class="air-health-banner" id="ss-health-banner" data-vocal-health-banner hidden>
+          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+          <button type="button" class="air-health-close" id="ss-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
+        </div>
+
+        <!-- Pantalla 1: Selección de niveles de Cantar Escalas -->
+        <div class="iv-screen is-active" id="ss-levels-screen">
+          <p class="iv-module-intro">
+            Vocaliza escalas, arpegios y patrones guiados dentro de tu rango vocal al ritmo del metrónomo. Con detección
+            de voz activa, cada nota cambia de color en el pentagrama según tu afinación.
+          </p>
+          <div class="iv-levels-list" id="ss-levels-list"></div>
+        </div>
+
+        <!-- Pantalla 2: Ejercicios de Cantar Escalas -->
+        <div class="iv-screen" id="ss-play-screen">
+          <div class="iv-body">
+            <div class="mod-intro-gate" id="ss-intro-gate" hidden>
+              <h2 class="mod-intro-title">Instrucciones</h2>
+              <p class="mod-intro-text" id="ss-intro-text"></p>
+              <label class="mod-intro-check" for="ss-intro-hide">
+                <input type="checkbox" class="piano-checkbox" id="ss-intro-hide" />
+                <span>No mostrar más esta instrucción</span>
+              </label>
+              <button type="button" class="iv-main-btn mod-intro-start" id="ss-intro-start">Comenzar</button>
+            </div>
+
+            <div class="mod-exercise-stage" id="ss-exercise-stage">
+              <div class="ss-headphones-tip" id="ss-headphones-tip">
+                Usa audífonos para mayor precisión al detectar tu voz. Si usas parlantes, activa «Cancelación de eco» o
+                «Solo tónica de referencia» en Configuración.
+              </div>
+
+              <div class="ss-meta-bar">
+                <span id="ss-step-label">Tónica inicial</span>
+                <span class="ss-range-badge" id="ss-range-badge">Rango vocal</span>
+              </div>
+
+              <div class="sg-staff-wrap">
+                <canvas class="sg-staff-canvas" id="ss-staff-canvas" width="440" height="235" role="img"
+                  aria-label="Gran pentagrama de Cantar Escalas"></canvas>
+              </div>
+
+              <div class="ss-notes-strip" id="ss-notes-strip" aria-live="polite"></div>
+              <div class="sg-detail-line" id="ss-detail-line" aria-live="polite"></div>
+
+              <div class="ss-actions-row">
+                <button type="button" class="ss-nav-btn" id="ss-prev-btn" title="Tónica anterior">⏮ Ant.</button>
+                <button type="button" class="iv-main-btn" id="ss-toggle-btn">Comenzar</button>
+                <button type="button" class="ss-nav-btn" id="ss-next-btn" title="Tónica siguiente">Sig. ⏭</button>
+              </div>
+            </div>
+
+            <div class="iv-inline-log" aria-label="Registro del día de Cantar Escalas">
+              <div class="iv-inline-log-head">
+                <span>Registro de sesión</span>
+                <span id="ss-inline-logs-count">0 hoy</span>
+              </div>
+              <div class="iv-log-table-wrap">
+                <table class="iv-log-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Niv</th>
+                      <th>Tón.</th>
+                      <th>BPM</th>
+                      <th>Bien</th>
+                      <th>Res</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ss-inline-logs-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popup Descripción de Cantar Escalas -->
+        <div class="piano-modal-backdrop" id="ss-info-modal" role="dialog" aria-modal="true"
+          aria-labelledby="ss-info-title">
+          <div class="piano-modal-frame" style="max-width: 380px;">
+            <div class="piano-modal">
+              <div class="piano-modal-head">
+                <h2 class="piano-modal-title" id="ss-info-title">Cantar Escalas</h2>
+                <button type="button" class="piano-modal-close" id="ss-info-close" aria-label="Cerrar">×</button>
+              </div>
+              <div class="iv-info-scroll" id="ss-info-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popup Configuración de Cantar Escalas -->
+        <div class="piano-modal-backdrop" id="ss-settings-modal" role="dialog" aria-modal="true"
+          aria-labelledby="ss-settings-title">
+          <div class="piano-modal-frame">
+            <div class="piano-modal">
+              <div class="piano-modal-head">
+                <h2 class="piano-modal-title" id="ss-settings-title">Configuración</h2>
+                <button type="button" class="piano-modal-close" id="ss-settings-close" aria-label="Cerrar">×</button>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="ss-set-bpm">
+                  <span>Velocidad (BPM)</span>
+                  <span id="ss-set-bpm-val">110 BPM</span>
+                </label>
+                <input type="range" class="piano-slider" id="ss-set-bpm" min="40" max="220" step="2" value="110" />
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="ss-set-timbre"><span>Timbre guía</span></label>
+                <select class="range-select" id="ss-set-timbre">
+                  <option value="piano">Piano Synth</option>
+                  <option value="electric">EP Synth</option>
+                  <option value="organ">Órgano</option>
+                  <option value="pure">Tono Puro</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="ss-set-note-vol">
+                  <span>Volumen guía</span>
+                  <span id="ss-set-note-vol-val">70%</span>
+                </label>
+                <input type="range" class="piano-slider" id="ss-set-note-vol" min="0" max="100" step="1" value="70" />
+              </div>
+
+              <label class="piano-toggle-row" for="ss-set-detect-voice">
+                <input type="checkbox" class="piano-checkbox" id="ss-set-detect-voice" checked />
+                <span>Detectar afinación de voz en vivo</span>
+              </label>
+
+              <label class="piano-toggle-row" for="ss-set-echo-cancel">
+                <input type="checkbox" class="piano-checkbox" id="ss-set-echo-cancel" />
+                <span>Cancelación de eco (si usas parlantes)</span>
+              </label>
+
+              <label class="piano-toggle-row" for="ss-set-only-ref">
+                <input type="checkbox" class="piano-checkbox" id="ss-set-only-ref" />
+                <span>Solo tónica de referencia (sin guía)</span>
+              </label>
+
+              <label class="piano-toggle-row" for="ss-set-show-instructions">
+                <input type="checkbox" class="piano-checkbox" id="ss-set-show-instructions" checked />
+                <span>Mostrar instrucciones al inicio</span>
+              </label>
+
+              <div class="piano-modal-actions">
+                <button type="button" class="piano-modal-btn piano-modal-btn--primary"
+                  id="ss-settings-done">Listo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: MÓDULO PRÁCTICA DE SONIDOS SOSTENIDOS -->
+      <section class="view view-intervals" id="air-module-root" data-view="air"
+        aria-label="Práctica de Sonidos Sostenidos">
+        <div class="piano-header">
+          <div class="iv-header-left">
+            <h1 class="piano-title" id="air-header-title">Práctica de Sonidos Sostenidos</h1>
+          </div>
+          <div class="piano-header-actions">
+            <span class="module-usage-pill" data-usage-badge="air" hidden></span>
+            <button type="button" class="piano-settings-btn piano-info-btn" id="air-info-btn"
+              aria-label="Información de Práctica de Sonidos Sostenidos">
+              i
+            </button>
+            <button type="button" class="piano-settings-btn" id="air-settings-btn"
+              aria-label="Configuración de Práctica de Sonidos Sostenidos">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.5" />
+                <path
+                  d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.4 7.4M16.6 16.6L18.7 18.7M18.7 5.3L16.6 7.4M7.4 16.6L5.3 18.7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="air-health-banner" id="air-health-banner" data-vocal-health-banner hidden>
+          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+          <button type="button" class="air-health-close" id="air-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
+        </div>
+
         <!-- Pantalla 1: Selección de sonidos -->
         <div class="iv-screen is-active" id="air-levels-screen">
-          <div class="air-health-banner" id="air-health-banner" hidden>
-            <span>Llevas más de 10 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
-            <button type="button" class="air-health-close" id="air-health-close" aria-label="Cerrar aviso">×</button>
-          </div>
-
           <p class="iv-module-intro">
             Sostén cada sonido («m», «z», «f», «sh», «s», «r») a una intensidad cómoda y constante. La curva avanza en
             continuo de derecha a izquierda: solo importa mantener constancia sin cortes hasta llenar la barra.
           </p>
 
           <div class="air-dur-pill">
-            <span>Meta: <strong id="air-dur-indicator">5 s</strong></span>
+            <span>Meta: <strong id="air-dur-indicator">5 segundos</strong></span>
             <span class="air-diff-inline">
               <span class="tn-diff-bars is-g3" id="air-diff-bars" aria-hidden="true">
                 <span class="tn-diff-bar is-on"></span>
@@ -5665,8 +6208,7 @@
             <div class="mod-exercise-stage" id="air-exercise-stage">
               <div class="air-prompt-bar">
                 <div class="air-prompt-main">
-                  <span class="air-target-symbol" id="air-target-symbol">m</span>
-                  <span class="air-target-sub" id="air-target-sub">Meta: 5 s · intensidad constante (±3 dB)</span>
+                  <p class="air-target-sub" id="air-target-sub">Haz el sonido <strong>«m»</strong> en forma constante. Procura mantener un volumen estable (dentro de la franja verde). La meta es lograr mantener <strong>5 segundos</strong>.</p>
                 </div>
                 <span class="air-diff-inline">
                   <span class="tn-diff-bars is-g3" id="air-play-diff-bars" aria-hidden="true">
@@ -5737,13 +6279,13 @@
           </div>
         </div>
 
-        <!-- Popup Información de Práctica Vocal -->
+        <!-- Popup Información de Práctica de Sonidos Sostenidos -->
         <div class="piano-modal-backdrop" id="air-info-modal" role="dialog" aria-modal="true"
           aria-labelledby="air-info-title">
           <div class="piano-modal-frame" style="max-width: 380px;">
             <div class="piano-modal">
               <div class="piano-modal-head">
-                <h2 class="piano-modal-title" id="air-info-title">Práctica Vocal</h2>
+                <h2 class="piano-modal-title" id="air-info-title">Práctica de Sonidos Sostenidos</h2>
                 <button type="button" class="piano-modal-close" id="air-info-close" aria-label="Cerrar">×</button>
               </div>
               <div class="iv-info-scroll" id="air-info-body"></div>
@@ -5777,8 +6319,8 @@
               <div class="piano-setting-group">
                 <label class="piano-setting-label" for="air-set-difficulty"><span>Dificultad (tolerancia)</span></label>
                 <select class="range-select" id="air-set-difficulty">
-                  <option value="1">Muy fácil (±6 dB)</option>
-                  <option value="2">Fácil (±4,5 dB)</option>
+                  <option value="1">Muy fácil (±8 dB)</option>
+                  <option value="2">Fácil (±5 dB)</option>
                   <option value="3" selected>Regular (±3 dB)</option>
                   <option value="4">Difícil (±2 dB)</option>
                   <option value="5">Muy difícil (±1,2 dB)</option>
@@ -5823,20 +6365,20 @@
           </div>
         </div>
 
+        <div class="air-health-banner" id="av-health-banner" data-vocal-health-banner hidden>
+          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+          <button type="button" class="air-health-close" id="av-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
+        </div>
+
         <!-- Pantalla 1: Selección de intensidades -->
         <div class="iv-screen is-active" id="av-levels-screen">
-          <div class="air-health-banner" id="av-health-banner" hidden>
-            <span>Llevas más de 10 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
-            <button type="button" class="air-health-close" id="av-health-close" aria-label="Cerrar aviso">×</button>
-          </div>
-
           <p class="iv-module-intro">
             Mantén una nota de tu rango vocal central con la vocal «a» en intensidad libre o calibrada (Libre, pp, p, mp, mf, f).
             Ambas gráficas avanzan en continuo de derecha a izquierda: el indicador verde y la barra muestran tu avance.
           </p>
 
           <div class="air-dur-pill">
-            <span>Meta: <strong id="av-dur-indicator">5 s</strong></span>
+            <span>Meta: <strong id="av-dur-indicator">5 segundos</strong></span>
             <span class="air-diff-inline">
               <span class="tn-diff-bars is-g3" id="av-diff-bars" aria-hidden="true">
                 <span class="tn-diff-bar is-on"></span>
@@ -5873,8 +6415,7 @@
             <div class="mod-exercise-stage" id="av-exercise-stage">
               <div class="air-prompt-bar">
                 <div class="air-prompt-main">
-                  <span class="air-target-symbol" id="av-target-symbol">Libre</span>
-                  <span class="air-target-sub" id="av-target-sub">Do4 · vocal «a» · 5 s</span>
+                  <p class="air-target-sub" id="av-target-sub">Canta <strong>Do4</strong> con la vocal «a» en forma constante. Procura mantener un volumen estable y la altura afinada (dentro de la franja verde). La meta es lograr mantener <strong>5 segundos</strong>.</p>
                 </div>
                 <span class="air-diff-inline">
                   <span class="tn-diff-bars is-g3" id="av-play-diff-bars" aria-hidden="true">
@@ -5911,6 +6452,16 @@
               </div>
 
               <div class="air-phase-status" id="av-phase-status" aria-live="polite"></div>
+
+              <div class="air-goal-banner" id="av-goal-banner" hidden aria-live="polite">
+                <div class="air-goal-head">
+                  <h3 class="air-goal-title">¡Lo lograste!</h3>
+                  <span class="air-fb-grade-pill" id="av-goal-ticks"></span>
+                </div>
+                <p class="air-goal-meta" id="av-goal-meta"></p>
+                <p class="air-goal-next" id="av-goal-next"></p>
+                <button type="button" class="iv-main-btn air-goal-continue-btn" id="av-continue-btn">Continuar</button>
+              </div>
 
               <div class="air-feedback-card" id="av-feedback-card" hidden aria-live="polite">
                 <div class="air-fb-row1" id="av-fb-row1"></div>
@@ -5991,11 +6542,11 @@
               <div class="piano-setting-group">
                 <label class="piano-setting-label" for="av-set-difficulty"><span>Dificultad (tolerancia)</span></label>
                 <select class="range-select" id="av-set-difficulty">
-                  <option value="1">Muy fácil (±6 dB · ±50c)</option>
-                  <option value="2">Fácil (±4,5 dB · ±35c)</option>
-                  <option value="3" selected>Regular (±3 dB · ±22c)</option>
-                  <option value="4">Difícil (±2 dB · ±14c)</option>
-                  <option value="5">Muy difícil (±1,2 dB · ±8c)</option>
+                  <option value="1">Muy fácil (±8 dB · ±48c)</option>
+                  <option value="2">Fácil (±5 dB · ±36c)</option>
+                  <option value="3" selected>Regular (±3 dB · ±24c)</option>
+                  <option value="4">Difícil (±2 dB · ±12c)</option>
+                  <option value="5">Muy difícil (±1,2 dB · ±6c)</option>
                 </select>
               </div>
 
@@ -6080,6 +6631,11 @@
               </svg>
             </button>
           </div>
+        </div>
+
+        <div class="air-health-banner" id="piano-health-banner" data-vocal-health-banner hidden>
+          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+          <button type="button" class="air-health-close" id="piano-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
         </div>
 
         <div class="staff-stage">
@@ -6285,7 +6841,17 @@
               <option value="exercises_calendar">Ejercicios hechos · Calendario</option>
               <option value="intervals_abs">Módulo - Reconocer intervalos · Absolutos</option>
               <option value="intervals_notes">Módulo - Reconocer intervalos · Por notas</option>
-              <option value="air_b1">Módulo - Práctica Vocal</option>
+              <option value="chords_abs">Módulo - Reconocer acordes · Absolutos</option>
+              <option value="chords_notes">Módulo - Reconocer acordes · Por notas</option>
+              <option value="scales_abs">Módulo - Reconocer escalas · Absolutos</option>
+              <option value="scales_notes">Módulo - Reconocer escalas · Por notas</option>
+              <option value="tuning_levels">Módulo - Detectar afinación · Por niveles</option>
+              <option value="tuning_grades">Módulo - Detectar afinación · Por dificultad</option>
+              <option value="singing_abs">Módulo - Cantar notas · Por intervalos</option>
+              <option value="singing_notes">Módulo - Cantar notas · Por notas</option>
+              <option value="singscales_levels">Módulo - Cantar escalas · Por niveles</option>
+              <option value="singscales_notes">Módulo - Cantar escalas · Por notas</option>
+              <option value="air_b1">Módulo - Práctica de Sonidos Sostenidos</option>
               <option value="air_b2">Módulo - Práctica de Altura e Intensidad</option>
             </select>
           </div>
@@ -6453,14 +7019,60 @@
         <span>Progreso</span>
       </button>
     </nav>
+
+    <!-- Popup Acerca de -->
+    <div class="piano-modal-backdrop" id="about-modal" role="dialog" aria-modal="true"
+      aria-labelledby="about-modal-title">
+      <div class="piano-modal-frame">
+        <div class="piano-modal">
+          <div class="piano-modal-head">
+            <h2 class="piano-modal-title" id="about-modal-title">Acerca de</h2>
+            <button type="button" class="piano-modal-close" id="about-modal-close" aria-label="Cerrar">×</button>
+          </div>
+          <div class="about-modal-body">
+            <p class="about-app-name">Entrenamiento Auditivo y Práctica Vocal AVOCH</p>
+            <div class="about-meta-row">
+              <span>Versión de software</span>
+              <strong id="about-app-version">2.7.15</strong>
+            </div>
+            <p class="about-credit">Desarrollado por Astutosoft 2026</p>
+          </div>
+          <div class="piano-modal-actions">
+            <button type="button" class="piano-modal-btn piano-modal-btn--primary" id="about-modal-done">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     (() => {
+      /** Versión de la aplicación — incrementar el último número con cada cambio. */
+      const APP_VERSION = "2.7.15";
+
       /* ==================== MENÚ SUPERIOR ==================== */
       const menuBtn = document.getElementById("menu-toggle");
       const menuWrap = document.getElementById("topbar-menu");
       const menuOpenConfigBtn = document.getElementById("menu-open-config");
+      const menuOpenAboutBtn = document.getElementById("menu-open-about");
+      const aboutModal = document.getElementById("about-modal");
+      const aboutModalClose = document.getElementById("about-modal-close");
+      const aboutModalDone = document.getElementById("about-modal-done");
+      const aboutAppVersionEl = document.getElementById("about-app-version");
+      if (aboutAppVersionEl) aboutAppVersionEl.textContent = APP_VERSION;
+
+      function setAboutModalOpen(open) {
+        if (!aboutModal) return;
+        aboutModal.classList.toggle("is-open", open);
+      }
+
+      if (aboutModalClose) aboutModalClose.addEventListener("click", () => setAboutModalOpen(false));
+      if (aboutModalDone) aboutModalDone.addEventListener("click", () => setAboutModalOpen(false));
+      if (aboutModal) {
+        aboutModal.addEventListener("click", (e) => {
+          if (e.target === aboutModal) setAboutModalOpen(false);
+        });
+      }
 
       function closeMenu() {
         menuWrap.classList.remove("is-open");
@@ -6478,6 +7090,8 @@
           closeMenu();
           if (item === menuOpenConfigBtn) {
             setActiveTab("config");
+          } else if (item === menuOpenAboutBtn) {
+            setAboutModalOpen(true);
           }
         });
       });
@@ -6489,7 +7103,10 @@
       });
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeMenu();
+        if (e.key === "Escape") {
+          closeMenu();
+          setAboutModalOpen(false);
+        }
       });
 
       /* ==================== NAVEGACIÓN INFERIOR ==================== */
@@ -6505,6 +7122,7 @@
         scales: () => window.TrinoScales,
         tuning: () => window.TrinoTuning,
         singing: () => window.TrinoSinging,
+        singscales: () => window.TrinoSingScales,
         air: () => window.TrinoAir,
         airvol: () => window.TrinoAirVol,
       };
@@ -6547,7 +7165,7 @@
         navButtons.forEach((btn) => {
           const active =
             btn.dataset.tab === tabName ||
-            ((tabName === "intervals" || tabName === "chords" || tabName === "scales" || tabName === "tuning" || tabName === "singing" || tabName === "air" || tabName === "airvol" || tabName === "learn") &&
+            ((tabName === "intervals" || tabName === "chords" || tabName === "scales" || tabName === "tuning" || tabName === "singing" || tabName === "singscales" || tabName === "air" || tabName === "airvol" || tabName === "learn") &&
               btn.dataset.tab === "modulos");
           btn.classList.toggle("is-active", active);
           if (active) {
@@ -6594,6 +7212,12 @@
         if (tabName === "singing" && window.TrinoSinging) {
           window.TrinoSinging.onEnter();
         }
+        if (tabName !== "singscales" && window.TrinoSingScales) {
+          window.TrinoSingScales.onLeave();
+        }
+        if (tabName === "singscales" && window.TrinoSingScales) {
+          window.TrinoSingScales.onEnter();
+        }
         if (tabName !== "air" && window.TrinoAir) {
           window.TrinoAir.onLeave();
         }
@@ -6611,6 +7235,21 @@
         }
         if (tabName === "estadisticas" && window.TrinoIntervals) {
           window.TrinoIntervals.renderStats();
+        }
+        if (tabName === "estadisticas" && window.TrinoChords) {
+          window.TrinoChords.renderStats();
+        }
+        if (tabName === "estadisticas" && window.TrinoScales) {
+          window.TrinoScales.renderStats();
+        }
+        if (tabName === "estadisticas" && window.TrinoTuning) {
+          window.TrinoTuning.renderStats();
+        }
+        if (tabName === "estadisticas" && window.TrinoSinging) {
+          window.TrinoSinging.renderStats();
+        }
+        if (tabName === "estadisticas" && window.TrinoSingScales) {
+          window.TrinoSingScales.renderStats();
         }
         if (tabName === "estadisticas" && window.TrinoAir) {
           window.TrinoAir.renderStats();
@@ -6682,6 +7321,11 @@
         openSingingBtn.addEventListener("click", () => setActiveTab("singing"));
       }
 
+      const openSingScalesBtn = document.getElementById("open-singscales-btn");
+      if (openSingScalesBtn) {
+        openSingScalesBtn.addEventListener("click", () => setActiveTab("singscales"));
+      }
+
       const openAirBtn = document.getElementById("open-air-btn");
       if (openAirBtn) {
         openAirBtn.addEventListener("click", () => setActiveTab("air"));
@@ -6701,6 +7345,7 @@
         if (!scroller || !cards.length) return;
 
         let rafId = null;
+        let maxFocusScroll = 0;
 
         function updateStack() {
           rafId = null;
@@ -6708,10 +7353,22 @@
 
           const firstCard = cards[0];
           const secondCard = cards[1];
+          const lastCard = cards[cards.length - 1];
           const cardH = Math.max(96, firstCard.offsetHeight);
           const stride = secondCard
             ? Math.max(80, secondCard.offsetTop - firstCard.offsetTop)
             : Math.max(100, cardH + 14);
+
+          // Ajusta el padding inferior exacto para que el scroll se detenga justo cuando el último módulo toma el foco central
+          maxFocusScroll = (cards.length - 1) * stride;
+          const contentEnd = lastCard.offsetTop + lastCard.offsetHeight;
+          const exactPadBottom = Math.max(20, Math.round(maxFocusScroll + scroller.clientHeight - contentEnd));
+          if (scroller.style.paddingBottom !== `${exactPadBottom}px`) {
+            scroller.style.paddingBottom = `${exactPadBottom}px`;
+          }
+          if (scroller.scrollTop > maxFocusScroll) {
+            scroller.scrollTop = maxFocusScroll;
+          }
 
           const focusIdx = Math.max(0, Math.min(cards.length - 1, scroller.scrollTop / stride));
           // Al bajar más allá del módulo 1, da espacio superior para que la tarjeta anterior se meta detrás sin cortarse
@@ -6779,7 +7436,8 @@
           }
           if (mouseDragged) {
             e.preventDefault();
-            scroller.scrollTop = mouseStartScroll - dy * 1.15;
+            const nextScroll = mouseStartScroll - dy * 1.15;
+            scroller.scrollTop = Math.max(0, maxFocusScroll > 0 ? Math.min(maxFocusScroll, nextScroll) : nextScroll);
             scheduleUpdate();
           }
         });
@@ -7603,21 +8261,22 @@
 
       let micStream = null;
       let micSource = null;
-      let micAnalyser = null;
-      let micBuffer = null;
+      let micProcessor = null;
+      let micZeroGain = null;
+      let micLiveRms = 0;
+      let activeMicChunkSink = null;
       let micHolding = false;
       let micRecording = false;
       let micActiveMaxMs = MIC_MAX_MS;
       let micHasTargetAtStart = false;
       let micStartTime = 0;
       let micDelayTimer = null;
-      let micSampleTimer = null;
       let micRafId = null;
       let micHideTimer = null;
       let randomFlowTimers = [];
       let randomFlowActive = false;
       let micLevelSmooth = 0;
-      let recordedFrames = [];
+      let recordedChunks = [];
 
       function cancelRandomFlow() {
         randomFlowTimers.forEach((id) => window.clearTimeout(id));
@@ -7657,17 +8316,36 @@
               autoGainControl: false,
             },
           });
+          if (micProcessor) {
+            try { micProcessor.disconnect(); } catch (_) { }
+          }
+          if (micSource) {
+            try { micSource.disconnect(); } catch (_) { }
+          }
+          if (micZeroGain) {
+            try { micZeroGain.disconnect(); } catch (_) { }
+          }
           micSource = ctx.createMediaStreamSource(micStream);
-          micAnalyser = ctx.createAnalyser();
-          micAnalyser.fftSize = 2048;
-          micAnalyser.smoothingTimeConstant = 0;
-          micSource.connect(micAnalyser);
-          micBuffer = new Float32Array(micAnalyser.fftSize);
+          micProcessor = ctx.createScriptProcessor(2048, 1, 1);
+          micZeroGain = ctx.createGain();
+          micZeroGain.gain.value = 0;
+          micProcessor.onaudioprocess = (e) => {
+            const input = e.inputBuffer.getChannelData(0);
+            let sum = 0;
+            for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+            micLiveRms = Math.sqrt(sum / input.length);
+            if (activeMicChunkSink) {
+              activeMicChunkSink(new Float32Array(input));
+            }
+          };
+          micSource.connect(micProcessor);
+          micProcessor.connect(micZeroGain);
+          micZeroGain.connect(ctx.destination);
         }
         return ctx;
       }
 
-      // Detector de frecuencia fundamental (YIN simplificado, ventana 2048, 65–1000 Hz, umbral 0.18)
+      // Detector de frecuencia fundamental (YIN con interpolación parabólica, ventana 2048, 65–1000 Hz, umbral 0.18)
       function detectPitchYIN(buf, sampleRate) {
         const size = buf.length;
         const half = 1024;
@@ -7708,8 +8386,114 @@
         }
 
         if (bestTau === -1) return null;
-        const freq = sampleRate / bestTau;
+        let refinedTau = bestTau;
+        if (bestTau > 0 && bestTau < maxTau) {
+          const s0 = cmnd[bestTau - 1];
+          const s1 = cmnd[bestTau];
+          const s2 = cmnd[bestTau + 1];
+          const denom = 2 * (s0 - 2 * s1 + s2);
+          if (Math.abs(denom) > 1e-9) {
+            const shift = (s0 - s2) / denom;
+            if (Math.abs(shift) <= 1) refinedTau = bestTau + shift;
+          }
+        }
+        const freq = sampleRate / refinedTau;
         return freq >= 65 && freq <= 1000 ? freq : null;
+      }
+
+      // Despiker selectivo (sin mediana global): anula únicamente saltos fisiológicamente imposibles de 1–2 frames (>= 150 cents)
+      function despikeMidiFrames(framesMidi) {
+        const n = framesMidi.length;
+        const out = framesMidi.slice();
+        const SPIKE_SEMI = 1.5;
+        const ANCHOR_SEMI = 1.2;
+
+        // 1) Picos aislados de 1 frame entre dos vecinos coherentes
+        for (let i = 1; i < n - 1; i++) {
+          const cur = out[i];
+          const prev = out[i - 1];
+          const next = out[i + 1];
+          if (cur === null || prev === null || next === null) continue;
+          if (Math.abs(prev - next) < ANCHOR_SEMI && Math.abs(cur - prev) >= SPIKE_SEMI && Math.abs(cur - next) >= SPIKE_SEMI) {
+            out[i] = null;
+          }
+        }
+
+        // 2) Picos aislados de 2 frames seguidos entre dos vecinos coherentes
+        for (let i = 1; i < n - 2; i++) {
+          const a = out[i];
+          const b = out[i + 1];
+          const prev = out[i - 1];
+          const next = out[i + 2];
+          if (a === null || b === null || prev === null || next === null) continue;
+          if (
+            Math.abs(prev - next) < ANCHOR_SEMI &&
+            Math.abs(a - prev) >= SPIKE_SEMI &&
+            Math.abs(a - next) >= SPIKE_SEMI &&
+            Math.abs(b - prev) >= SPIKE_SEMI &&
+            Math.abs(b - next) >= SPIKE_SEMI
+          ) {
+            out[i] = null;
+            out[i + 1] = null;
+            i++;
+          }
+        }
+
+        // 3) Artefactos de 1 frame en borde de inicio/fin de tramo con voz
+        for (let i = 0; i < n; i++) {
+          if (out[i] === null) continue;
+          const prevNull = i === 0 || out[i - 1] === null;
+          const nextNull = i === n - 1 || out[i + 1] === null;
+
+          if (prevNull && nextNull) {
+            // Blip solitario de 20 ms rodeado de silencio
+            let nearSame = false;
+            for (let k = Math.max(0, i - 4); k <= Math.min(n - 1, i + 4); k++) {
+              if (k !== i && out[k] !== null && Math.abs(out[k] - out[i]) < SPIKE_SEMI) {
+                nearSame = true;
+                break;
+              }
+            }
+            if (!nearSame) out[i] = null;
+          } else if (prevNull && i + 2 < n && out[i + 1] !== null && out[i + 2] !== null) {
+            if (Math.abs(out[i + 1] - out[i + 2]) < 1.0 && Math.abs(out[i] - out[i + 1]) >= SPIKE_SEMI) {
+              out[i] = null;
+            }
+          } else if (nextNull && i - 2 >= 0 && out[i - 1] !== null && out[i - 2] !== null) {
+            if (Math.abs(out[i - 1] - out[i - 2]) < 1.0 && Math.abs(out[i] - out[i - 1]) >= SPIKE_SEMI) {
+              out[i] = null;
+            }
+          }
+        }
+
+        return out;
+      }
+
+      function concatPcmChunks(chunks, maxSamples = Infinity) {
+        const rawLen = chunks.reduce((acc, c) => acc + c.length, 0);
+        const total = Math.min(rawLen, maxSamples);
+        const pcm = new Float32Array(total);
+        let offset = 0;
+        for (const c of chunks) {
+          const rem = total - offset;
+          if (rem <= 0) break;
+          const len = Math.min(c.length, rem);
+          pcm.set(c.subarray(0, len), offset);
+          offset += len;
+        }
+        return pcm;
+      }
+
+      function extractMidiFramesFromPcm(pcm, sampleRate) {
+        const winSize = 2048;
+        const hop = Math.max(1, Math.round(sampleRate * (MIC_HOP_MS / 1000)));
+        const raw = [];
+        for (let pos = 0; pos + winSize <= pcm.length; pos += hop) {
+          const slice = pcm.subarray(pos, pos + winSize);
+          const freq = detectPitchYIN(slice, sampleRate);
+          raw.push(freq ? 69 + 12 * Math.log2(freq / 440) : null);
+        }
+        return despikeMidiFrames(raw);
       }
 
       /* ==================== MOTOR DE ANÁLISIS DE AFINACIÓN (PASOS 2–9) ==================== */
@@ -8167,7 +8951,7 @@
         pitchFeedbackEl.appendChild(row3);
       }
 
-      function midiToContinuousStaffY(midiFloat) {
+      function midiToContinuousStaffY(midiFloat, useTreble) {
         const clamped = Math.max(35, Math.min(85, midiFloat));
         const baseMidi = Math.floor(clamped);
         const frac = clamped - baseMidi;
@@ -8181,12 +8965,11 @@
         const d0 = diatonicAt(baseMidi);
         const d1 = diatonicAt(baseMidi + 1);
         const diatonicAbs = d0 + (d1 - d0) * frac;
-        const isTreble = clamped >= 59.5;
 
-        const y = isTreble
+        const rawY = useTreble
           ? 88 - (diatonicAbs - 30) * 5
           : 168 - (diatonicAbs - 18) * 5;
-        return { y, isTreble };
+        return Math.max(22, Math.min(194, rawY));
       }
 
       function frameColorByDeviation(midi, targetMidi) {
@@ -8197,7 +8980,7 @@
         return "#dc2626"; // rojo (> 80 cents)
       }
 
-      function renderPitchTrackOnStaff(frames, sampleRate, targetNoteObj) {
+      function renderPitchTrackOnStaff(pcm, sampleRate, targetNoteObj) {
         const SVG_NS = "http://www.w3.org/2000/svg";
         staffPitchLayer.innerHTML = "";
         clearPitchFeedback();
@@ -8205,13 +8988,8 @@
         const hadTarget = Boolean(targetNoteObj);
         const targetMidi = hadTarget ? targetNoteObj.midi : null;
 
-        const framesMidi = frames.map((f) => {
-          const freq = detectPitchYIN(f.samples, sampleRate);
-          return freq ? 69 + 12 * Math.log2(freq / 440) : null;
-        });
-
-        const points = frames.map((f, i) => ({ t: f.t, midi: framesMidi[i] }));
-        const voiced = points.filter((p) => p.midi !== null);
+        const framesMidi = extractMidiFramesFromPcm(pcm, sampleRate);
+        const voiced = framesMidi.filter((m) => m !== null);
 
         if (hadTarget) {
           const analysis = analyzeNotePitch(framesMidi, targetMidi);
@@ -8227,7 +9005,8 @@
 
         const xStart = hadTarget ? 92 : 54;
         const xEnd = 350;
-        const spanMs = MIC_MAX_MS;
+        const medMidiAll = calcMedian(voiced);
+        const useTreble = hadTarget ? targetMidi >= 60 : medMidiAll >= 60;
 
         function addSvgEl(tag, attrs) {
           const el = document.createElementNS(SVG_NS, tag);
@@ -8235,35 +9014,23 @@
           staffPitchLayer.appendChild(el);
         }
 
-        // Agrupar segmentos continuos (cortando silencios o cambios de llave)
+        // Agrupar segmentos continuos cortando solo en silencios reales (igual que Trino)
         const segments = [];
         let currentSeg = [];
-        let lastClef = null;
-        let lastT = -1;
+        const totalFrames = framesMidi.length;
 
-        points.forEach((p) => {
-          if (p.midi === null) {
+        framesMidi.forEach((midi, idx) => {
+          if (midi === null) {
             if (currentSeg.length) {
               segments.push(currentSeg);
               currentSeg = [];
             }
-            lastClef = null;
             return;
           }
-          const x = xStart + (Math.min(p.t, spanMs) / spanMs) * (xEnd - xStart);
-          const { y, isTreble } = midiToContinuousStaffY(p.midi);
-          const color = frameColorByDeviation(p.midi, targetMidi);
-
-          if (
-            currentSeg.length &&
-            (lastClef !== isTreble || p.t - lastT > 60 || Math.abs(y - currentSeg[currentSeg.length - 1].y) > 28)
-          ) {
-            segments.push(currentSeg);
-            currentSeg = [];
-          }
-          currentSeg.push({ x, y, isTreble, color });
-          lastClef = isTreble;
-          lastT = p.t;
+          const x = xStart + (totalFrames > 1 ? idx / (totalFrames - 1) : 0) * (xEnd - xStart);
+          const y = midiToContinuousStaffY(midi, useTreble);
+          const color = frameColorByDeviation(midi, targetMidi);
+          currentSeg.push({ x, y, color });
         });
         if (currentSeg.length) segments.push(currentSeg);
 
@@ -8295,20 +9062,8 @@
 
         // Si no había nota objetivo, mostrar la nota mediana cantada
         if (!hadTarget) {
-          const medMidi = Math.round(calcMedian(voiced.map((p) => p.midi)));
-          pianoActiveNoteEl.textContent = midiToNoteLabel(medMidi);
+          pianoActiveNoteEl.textContent = midiToNoteLabel(Math.round(medMidiAll));
         }
-      }
-
-      function captureMicWindow() {
-        if (!micRecording || !micAnalyser || !micBuffer) return;
-        const elapsed = performance.now() - micStartTime;
-        if (elapsed > micActiveMaxMs) return;
-        micAnalyser.getFloatTimeDomainData(micBuffer);
-        recordedFrames.push({
-          t: elapsed,
-          samples: new Float32Array(micBuffer),
-        });
       }
 
       function updateRecBarLabel(elapsedMs) {
@@ -8325,10 +9080,6 @@
           window.clearTimeout(micDelayTimer);
           micDelayTimer = null;
         }
-        if (micSampleTimer) {
-          window.clearInterval(micSampleTimer);
-          micSampleTimer = null;
-        }
         if (micRafId) {
           cancelAnimationFrame(micRafId);
           micRafId = null;
@@ -8336,17 +9087,26 @@
 
         const wasRecording = micRecording;
         const targetAtStart = micHasTargetAtStart ? currentTargetNote : null;
+        const chunksSnapshot = recordedChunks;
         micRecording = false;
+        if (window.TrinoUsage && window.TrinoUsage.setPianoRecording) {
+          window.TrinoUsage.setPianoRecording(false);
+        }
+        activeMicChunkSink = null;
+        recordedChunks = [];
         micLevelSmooth = 0;
         micBtn.style.setProperty("--mic-level", "0");
         micBar.classList.remove("is-recording");
         recProgressBar.classList.remove("is-visible", "is-warning");
         recProgressFill.style.width = "0%";
 
-        if (wasRecording && !discard && recordedFrames.length > 0 && audioCtx) {
-          renderPitchTrackOnStaff(recordedFrames, audioCtx.sampleRate, targetAtStart);
+        if (wasRecording && !discard && chunksSnapshot.length > 0 && audioCtx) {
+          const maxSamples = Math.round((micActiveMaxMs / 1000) * audioCtx.sampleRate);
+          const pcm = concatPcmChunks(chunksSnapshot, maxSamples);
+          if (pcm.length >= 2048) {
+            renderPitchTrackOnStaff(pcm, audioCtx.sampleRate, targetAtStart);
+          }
         }
-        recordedFrames = [];
       }
 
       function tickMicRecording(now) {
@@ -8357,17 +9117,11 @@
         recProgressFill.style.width = `${(ratio * 100).toFixed(2)}%`;
         updateRecBarLabel(elapsed);
 
-        if (micAnalyser && micBuffer) {
-          micAnalyser.getFloatTimeDomainData(micBuffer);
-          let sum = 0;
-          for (let i = 0; i < micBuffer.length; i++) sum += micBuffer[i] * micBuffer[i];
-          const rms = Math.sqrt(sum / micBuffer.length);
-          const noiseFloor = 0.02;
-          const norm = Math.max(0, Math.min(1, (rms - noiseFloor) / 0.22));
-          const targetLevel = 0.05 + Math.pow(norm, 0.9) * 0.95;
-          micLevelSmooth = micLevelSmooth * 0.55 + targetLevel * 0.45;
-          micBtn.style.setProperty("--mic-level", micLevelSmooth.toFixed(3));
-        }
+        const noiseFloor = 0.02;
+        const norm = Math.max(0, Math.min(1, (micLiveRms - noiseFloor) / 0.22));
+        const targetLevel = 0.05 + Math.pow(norm, 0.9) * 0.95;
+        micLevelSmooth = micLevelSmooth * 0.55 + targetLevel * 0.45;
+        micBtn.style.setProperty("--mic-level", micLevelSmooth.toFixed(3));
 
         if (ratio >= 1) {
           finishMicRecording(false);
@@ -8393,11 +9147,15 @@
         micDelayTimer = window.setTimeout(() => {
           micDelayTimer = null;
           if (requireHold && !micHolding) return;
-          recordedFrames = [];
+          recordedChunks = [];
           micRecording = true;
+          if (window.TrinoUsage && window.TrinoUsage.setPianoRecording) {
+            window.TrinoUsage.setPianoRecording(true);
+          }
           micStartTime = performance.now();
-          captureMicWindow();
-          micSampleTimer = window.setInterval(captureMicWindow, MIC_HOP_MS);
+          activeMicChunkSink = (chunk) => {
+            if (micRecording) recordedChunks.push(chunk);
+          };
           micRafId = requestAnimationFrame(tickMicRecording);
         }, MIC_START_DELAY_MS);
       }
@@ -8695,8 +9453,8 @@
 
       function stopRangeDetection(keepMessageFor = 0) {
         if (!rangeDetectState) return;
-        const { which, sampleTimer, rafId, ui } = rangeDetectState;
-        if (sampleTimer) window.clearInterval(sampleTimer);
+        const { which, rafId, ui, sink } = rangeDetectState;
+        if (activeMicChunkSink === sink) activeMicChunkSink = null;
         if (rafId) cancelAnimationFrame(rafId);
         ui.btn.classList.remove("is-detecting");
         ui.btn.querySelector("span").textContent = "Detectar";
@@ -8738,17 +9496,16 @@
         }
 
         const startTime = performance.now();
-        const frames = [];
+        const rangeChunks = [];
         ui.btn.classList.add("is-detecting");
         ui.btn.querySelector("span").textContent = "Midiendo…";
 
-        const sampleTimer = window.setInterval(() => {
-          if (!micAnalyser || !micBuffer) return;
-          micAnalyser.getFloatTimeDomainData(micBuffer);
-          frames.push(new Float32Array(micBuffer));
-        }, 30);
+        const sink = (chunk) => {
+          rangeChunks.push(chunk);
+        };
+        activeMicChunkSink = sink;
 
-        const state = { which, sampleTimer, rafId: null, ui };
+        const state = { which, sink, rafId: null, ui };
         rangeDetectState = state;
 
         function tick(now) {
@@ -8759,11 +9516,14 @@
           ui.text.textContent = `Sostén la nota · ${(Math.min(elapsed, RANGE_DETECT_MS) / 1000).toFixed(1)}s / 2.5s`;
 
           if (ratio >= 1) {
+            if (activeMicChunkSink === sink) activeMicChunkSink = null;
+            const maxSamples = Math.round((RANGE_DETECT_MS / 1000) * ctx.sampleRate);
+            const pcm = concatPcmChunks(rangeChunks, maxSamples);
+            const framesMidi = pcm.length >= 2048 ? extractMidiFramesFromPcm(pcm, ctx.sampleRate) : [];
             const detectedMidis = [];
-            frames.forEach((buf) => {
-              const f = detectPitchYIN(buf, ctx.sampleRate);
-              if (f) {
-                const m = Math.round(69 + 12 * Math.log2(f / 440));
+            framesMidi.forEach((mFloat) => {
+              if (mFloat !== null) {
+                const m = Math.round(mFloat);
                 if (m >= MIDI_MIN && m <= MIDI_MAX) detectedMidis.push(m);
               }
             });
@@ -8809,9 +9569,10 @@
       // Sincronizar UI inicial con rango vocal guardado
       syncVocalRangeUI(false);
 
-      // Exponer motor compartido de afinación y rango vocal para el módulo Cantar Notas
+      // Exponer motor compartido de afinación y rango vocal para los módulos de canto y práctica vocal
       window.TrinoPitchEngine = {
         detectPitchYIN,
+        despikeMidiFrames,
         analyzeNotePitch,
         GRADE_STYLE,
         getVocalRange: () => ({ lowMidi: vocalRange.lowMidi, highMidi: vocalRange.highMidi }),
@@ -8823,6 +9584,7 @@
   <script src="js/scales.js"></script>
   <script src="js/tuning.js"></script>
   <script src="js/singing.js"></script>
+  <script src="js/singScales.js"></script>
   <script src="js/air.js"></script>
   <script src="js/learn.js"></script>
   <script src="js/usageTracker.js"></script>

@@ -29,86 +29,65 @@
     1: {
       id: 1,
       block: 1,
-      group: "Grupo A · 2 notas",
-      title: "2 notas · Comunes ascendente",
-      description: "Escucha y canta 2 notas separadas por un intervalo común ascendente.",
-      noteCount: 2,
-      direction: "up",
-      intervals: COMMON_INTERVALS,
+      group: "Nivel 1 · 2 notas",
+      title: "2 notas",
+      description: "Escucha y canta 2 notas con intervalos comunes y menos comunes, continuas o separadas por un silencio.",
+      sublevels: [
+        { code: "S1", title: "Comunes ascendentes · ♩ ♩ 𝄽 𝄽", pattern: "n2_adj", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S2", title: "Comunes ascendentes · ♩ 𝄽 ♩ 𝄽", pattern: "n2_gap", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S3", title: "Comunes descendentes · ♩ ♩ 𝄽 𝄽", pattern: "n2_adj", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S4", title: "Comunes descendentes · ♩ 𝄽 ♩ 𝄽", pattern: "n2_gap", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S5", title: "Menos comunes ascendentes · ♩ ♩ 𝄽 𝄽", pattern: "n2_adj", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S6", title: "Menos comunes ascendentes · ♩ 𝄽 ♩ 𝄽", pattern: "n2_gap", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S7", title: "Menos comunes descendentes · ♩ ♩ 𝄽 𝄽", pattern: "n2_adj", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S8", title: "Menos comunes descendentes · ♩ 𝄽 ♩ 𝄽", pattern: "n2_gap", direction: "down", intervals: UNCOMMON_INTERVALS },
+      ],
     },
     2: {
       id: 2,
-      block: 1,
-      group: "Grupo A · 2 notas",
-      title: "2 notas · Comunes descendente",
-      description: "Escucha y canta 2 notas separadas por un intervalo común descendente.",
-      noteCount: 2,
-      direction: "down",
-      intervals: COMMON_INTERVALS,
+      block: 2,
+      group: "Nivel 2 · 3 notas (1 variante)",
+      title: "3 notas · 1 variante",
+      description: "Canta 3 notas combinando una tónica y una variante (repitiendo la tónica o la variante) seguidas de un silencio.",
+      sublevels: [
+        { code: "S1", title: "Comunes ascendentes · T – T – V – 𝄽", pattern: "n3_ttv", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S2", title: "Comunes ascendentes · T – V – T – 𝄽", pattern: "n3_tvt", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S3", title: "Comunes ascendentes · T – V – V – 𝄽", pattern: "n3_tvv", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S4", title: "Comunes descendentes · T – T – V – 𝄽", pattern: "n3_ttv", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S5", title: "Comunes descendentes · T – V – T – 𝄽", pattern: "n3_tvt", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S6", title: "Comunes descendentes · T – V – V – 𝄽", pattern: "n3_tvv", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S7", title: "Menos comunes ascendentes · T – T – V – 𝄽", pattern: "n3_ttv", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S8", title: "Menos comunes ascendentes · T – V – T – 𝄽", pattern: "n3_tvt", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S9", title: "Menos comunes ascendentes · T – V – V – 𝄽", pattern: "n3_tvv", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S10", title: "Menos comunes descendentes · T – T – V – 𝄽", pattern: "n3_ttv", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S11", title: "Menos comunes descendentes · T – V – T – 𝄽", pattern: "n3_tvt", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S12", title: "Menos comunes descendentes · T – V – V – 𝄽", pattern: "n3_tvv", direction: "down", intervals: UNCOMMON_INTERVALS },
+      ],
     },
     3: {
       id: 3,
-      block: 2,
-      group: "Grupo A · 2 notas",
-      title: "2 notas · Menos comunes ascendente",
-      description: "Escucha y canta 2 notas separadas por un intervalo menos común ascendente.",
-      noteCount: 2,
-      direction: "up",
-      intervals: UNCOMMON_INTERVALS,
-    },
-    4: {
-      id: 4,
-      block: 2,
-      group: "Grupo A · 2 notas",
-      title: "2 notas · Menos comunes descendente",
-      description: "Escucha y canta 2 notas separadas por un intervalo menos común descendente.",
-      noteCount: 2,
-      direction: "down",
-      intervals: UNCOMMON_INTERVALS,
-    },
-    5: {
-      id: 5,
       block: 3,
-      group: "Grupo B · 3 notas",
-      title: "3 notas · Comunes ascendente",
-      description: "Dos primeras notas iguales y la tercera más aguda por un intervalo común.",
-      noteCount: 3,
-      direction: "up",
-      intervals: COMMON_INTERVALS,
-    },
-    6: {
-      id: 6,
-      block: 3,
-      group: "Grupo B · 3 notas",
-      title: "3 notas · Comunes descendente",
-      description: "Dos primeras notas iguales y la tercera más grave por un intervalo común.",
-      noteCount: 3,
-      direction: "down",
-      intervals: COMMON_INTERVALS,
-    },
-    7: {
-      id: 7,
-      block: 4,
-      group: "Grupo B · 3 notas",
-      title: "3 notas · Menos comunes ascendente",
-      description: "Dos primeras notas iguales y la tercera más aguda por un intervalo menos común.",
-      noteCount: 3,
-      direction: "up",
-      intervals: UNCOMMON_INTERVALS,
-    },
-    8: {
-      id: 8,
-      block: 4,
-      group: "Grupo B · 3 notas",
-      title: "3 notas · Menos comunes descendente",
-      description: "Dos primeras notas iguales y la tercera más grave por un intervalo menos común.",
-      noteCount: 3,
-      direction: "down",
-      intervals: UNCOMMON_INTERVALS,
+      group: "Nivel 3 · 3 notas (2 variantes)",
+      title: "3 notas · 2 variantes",
+      description: "Canta una tónica seguida de dos variantes distintas (en la misma dirección, intermedia o en dirección contraria) más silencio.",
+      sublevels: [
+        { code: "S1", title: "Comunes ascendentes · T – V1↑ – V2↑ – 𝄽", pattern: "v2_asc_asc", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S2", title: "Comunes descendentes · T – V1↓ – V2↓ – 𝄽", pattern: "v2_desc_desc", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S3", title: "Comunes ascendentes · T – V1↑ – V2 (entre T y V1) – 𝄽", pattern: "v2_asc_between", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S4", title: "Comunes descendentes · T – V1↓ – V2 (entre T y V1) – 𝄽", pattern: "v2_desc_between", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S5", title: "Comunes ascendentes · T – V1↑ – V2↓ (bajo T) – 𝄽", pattern: "v2_asc_below", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S6", title: "Comunes descendentes · T – V1↓ – V2↑ (sobre T) – 𝄽", pattern: "v2_desc_above", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S7", title: "Menos comunes ascendentes · T – V1↑ – V2↑ – 𝄽", pattern: "v2_asc_asc", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S8", title: "Menos comunes descendentes · T – V1↓ – V2↓ – 𝄽", pattern: "v2_desc_desc", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S9", title: "Menos comunes ascendentes · T – V1↑ – V2 (entre T y V1) – 𝄽", pattern: "v2_asc_between", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S10", title: "Menos comunes descendentes · T – V1↓ – V2 (entre T y V1) – 𝄽", pattern: "v2_desc_between", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S11", title: "Menos comunes ascendentes · T – V1↑ – V2↓ (bajo T) – 𝄽", pattern: "v2_asc_below", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S12", title: "Menos comunes descendentes · T – V1↓ – V2↑ (sobre T) – 𝄽", pattern: "v2_desc_above", direction: "down", intervals: UNCOMMON_INTERVALS },
+      ],
     },
   };
 
-  const MAX_LEVEL = 8;
+  const MAX_LEVEL = 3;
   const GRADE_ORDER = ["admirable", "bueno", "aceptable", "casi", "malo"];
   const GRADE_LABEL = {
     admirable: "Admirable",
@@ -247,8 +226,9 @@
   settings.showInstructions = settings.showInstructions !== false;
   if (!VALID_TIMBRES.has(settings.timbre)) settings.timbre = "piano";
 
-  const progress = loadJSON(STORAGE_KEYS.progress, { stars: {} });
+  const progress = loadJSON(STORAGE_KEYS.progress, { stars: {}, subIdx: {} });
   if (!progress.stars) progress.stars = {};
+  if (!progress.subIdx) progress.subIdx = {};
 
   let dayLogs = loadJSON(STORAGE_KEYS.logs, []);
   if (!Array.isArray(dayLogs)) dayLogs = [];
@@ -265,6 +245,8 @@
   /* ==================== ESTADO DEL MÓDULO ==================== */
   let activeScreen = "levels";
   let activeLevelId = 1;
+  let activeSubIdx = 0;
+  let subStreak = 0;
   let prevSig1 = null;
   let prevSig2 = null;
   let currentExercise = null;
@@ -277,35 +259,155 @@
   let introStartTimer = null;
 
   /* ==================== GENERACIÓN DE EJERCICIOS ==================== */
-  function generateExercise(levelId) {
-    const lvl = LEVELS[levelId];
-    const { lowMidi, highMidi } = getVocalRange();
-    const span = highMidi - lowMidi;
+  function randInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
 
-    const validIntervals = lvl.intervals.filter((k) => INTERVAL_META[k].semi <= span);
+  function getActiveSublevel(levelId = activeLevelId, subIdx = activeSubIdx) {
+    const lvl = LEVELS[levelId] || LEVELS[1];
+    const safeIdx = Math.max(0, Math.min(lvl.sublevels.length - 1, subIdx));
+    return { lvl, sub: lvl.sublevels[safeIdx], subIdx: safeIdx };
+  }
+
+  function generateExercise(levelId, subIdx = activeSubIdx) {
+    const { sub, subIdx: safeSubIdx } = getActiveSublevel(levelId, subIdx);
+    const { lowMidi, highMidi } = getVocalRange();
+    const span = Math.max(2, highMidi - lowMidi);
+
+    const validIntervals = sub.intervals.filter((k) => INTERVAL_META[k].semi <= span);
     const pool = validIntervals.length ? validIntervals : ["2M"];
 
     let chosen = null;
-    for (let attempt = 0; attempt < 24; attempt++) {
-      const key = pool[Math.floor(Math.random() * pool.length)];
-      const semi = INTERVAL_META[key].semi;
-      let firstMidi;
-      let secondMidi;
+    for (let attempt = 0; attempt < 28; attempt++) {
+      let slots = [60, 62, null, null];
+      let intervalKey = pool[0];
+      let intervalDisplay = intervalKey;
 
-      if (lvl.direction === "up") {
-        const maxStart = Math.max(lowMidi, highMidi - semi);
-        firstMidi = lowMidi + Math.floor(Math.random() * (maxStart - lowMidi + 1));
-        secondMidi = firstMidi + semi;
+      if (sub.pattern.startsWith("v2_")) {
+        // Nivel 3: 3 notas con 2 variantes distintas
+        if (sub.pattern === "v2_asc_asc" || sub.pattern === "v2_desc_desc") {
+          const pairs = [];
+          for (let a = 0; a < pool.length; a++) {
+            for (let b = 0; b < pool.length; b++) {
+              if (INTERVAL_META[pool[a]].semi < INTERVAL_META[pool[b]].semi) {
+                pairs.push([pool[a], pool[b]]);
+              }
+            }
+          }
+          const [k1, k2] = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : [pool[0], pool[pool.length - 1]];
+          const s1 = INTERVAL_META[k1].semi;
+          const s2 = Math.min(span, Math.max(s1 + 1, INTERVAL_META[k2].semi));
+          let tonic, v1, v2;
+          if (sub.pattern === "v2_asc_asc") {
+            tonic = randInt(lowMidi, Math.max(lowMidi, highMidi - s2));
+            v1 = tonic + s1;
+            v2 = tonic + s2;
+          } else {
+            tonic = randInt(Math.min(highMidi, lowMidi + s2), highMidi);
+            v1 = tonic - s1;
+            v2 = tonic - s2;
+          }
+          slots = [tonic, v1, v2, null];
+          intervalKey = k1;
+          intervalDisplay = `${k1}·${k2}`;
+        } else if (sub.pattern === "v2_asc_between" || sub.pattern === "v2_desc_between") {
+          const pairs = [];
+          for (let a = 0; a < pool.length; a++) {
+            for (let b = 0; b < pool.length; b++) {
+              if (INTERVAL_META[pool[a]].semi > INTERVAL_META[pool[b]].semi) {
+                pairs.push([pool[a], pool[b]]);
+              }
+            }
+          }
+          const [k1, k2] = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : [pool[pool.length - 1], pool[0]];
+          const s1 = Math.min(span, Math.max(2, INTERVAL_META[k1].semi));
+          const s2 = Math.min(s1 - 1, INTERVAL_META[k2].semi);
+          let tonic, v1, v2;
+          if (sub.pattern === "v2_asc_between") {
+            tonic = randInt(lowMidi, Math.max(lowMidi, highMidi - s1));
+            v1 = tonic + s1;
+            v2 = tonic + s2;
+          } else {
+            tonic = randInt(Math.min(highMidi, lowMidi + s1), highMidi);
+            v1 = tonic - s1;
+            v2 = tonic - s2;
+          }
+          slots = [tonic, v1, v2, null];
+          intervalKey = k1;
+          intervalDisplay = `${k1}·${k2}`;
+        } else {
+          // v2_asc_below (V2 < T < V1) o v2_desc_above (V1 < T < V2)
+          const pairs = [];
+          for (let a = 0; a < pool.length; a++) {
+            for (let b = 0; b < pool.length; b++) {
+              if (INTERVAL_META[pool[a]].semi + INTERVAL_META[pool[b]].semi <= span) {
+                pairs.push([pool[a], pool[b]]);
+              }
+            }
+          }
+          const [k1, k2] = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : [pool[0], pool[0]];
+          let s1 = INTERVAL_META[k1].semi;
+          let s2 = INTERVAL_META[k2].semi;
+          if (s1 + s2 > span) {
+            s1 = Math.max(1, Math.floor(span / 2));
+            s2 = Math.max(1, span - s1);
+          }
+          let tonic, v1, v2;
+          if (sub.pattern === "v2_asc_below") {
+            tonic = randInt(lowMidi + s2, Math.max(lowMidi + s2, highMidi - s1));
+            v1 = tonic + s1;
+            v2 = tonic - s2;
+          } else {
+            tonic = randInt(lowMidi + s1, Math.max(lowMidi + s1, highMidi - s2));
+            v1 = tonic - s1;
+            v2 = tonic + s2;
+          }
+          slots = [tonic, v1, v2, null];
+          intervalKey = k1;
+          intervalDisplay = `${k1}·${k2}`;
+        }
       } else {
-        const minStart = Math.min(highMidi, lowMidi + semi);
-        firstMidi = minStart + Math.floor(Math.random() * (highMidi - minStart + 1));
-        secondMidi = firstMidi - semi;
+        // Nivel 1 (2 notas) y Nivel 2 (3 notas con 1 variante)
+        const key = pool[Math.floor(Math.random() * pool.length)];
+        const semi = INTERVAL_META[key].semi;
+        let tonic, variant;
+        if (sub.direction === "up") {
+          const maxStart = Math.max(lowMidi, highMidi - semi);
+          tonic = randInt(lowMidi, maxStart);
+          variant = tonic + semi;
+        } else {
+          const minStart = Math.min(highMidi, lowMidi + semi);
+          tonic = randInt(minStart, highMidi);
+          variant = tonic - semi;
+        }
+
+        if (sub.pattern === "n2_adj") slots = [tonic, variant, null, null];
+        else if (sub.pattern === "n2_gap") slots = [tonic, null, variant, null];
+        else if (sub.pattern === "n3_ttv") slots = [tonic, tonic, variant, null];
+        else if (sub.pattern === "n3_tvt") slots = [tonic, variant, tonic, null];
+        else slots = [tonic, variant, variant, null]; // n3_tvv
+
+        intervalKey = key;
+        intervalDisplay = key;
       }
 
-      const notes = lvl.noteCount === 3 ? [firstMidi, firstMidi, secondMidi] : [firstMidi, secondMidi];
-      const sig = `${key}|${notes.join(",")}`;
-      chosen = { levelId, intervalKey: key, notes, sig };
-      // Nunca repetir el mismo ejercicio exacto más de 2 veces seguidas
+      const sungNotes = [];
+      slots.forEach((midi, beatIdx) => {
+        if (midi !== null) sungNotes.push({ idx: sungNotes.length, beatIdx, midi });
+      });
+      const notes = sungNotes.map((n) => n.midi);
+      const sig = `${sub.code}|${intervalDisplay}|${slots.map((s) => (s === null ? "_" : s)).join(",")}`;
+      chosen = {
+        levelId,
+        subIdx: safeSubIdx,
+        subCode: sub.code,
+        intervalKey,
+        intervalDisplay,
+        slots,
+        sungNotes,
+        notes,
+        sig,
+      };
       if (!(sig === prevSig1 && sig === prevSig2)) break;
     }
 
@@ -349,6 +451,7 @@
     try {
       micStream = await navigator.mediaDevices.getUserMedia({
         audio: {
+          channelCount: 1,
           echoCancellation: false,
           noiseSuppression: false,
           autoGainControl: false,
@@ -808,9 +911,22 @@
       }
 
       const x = Math.max(BAR2_X0 + 1, Math.min(BAR2_X1 - 5, BAR2_X0 + tNorm * BAR_WIDTH));
-      const pulseIdx = Math.floor(relT / beatDur);
-      const noteIdx = Math.max(0, Math.min(exercise.notes.length - 1, pulseIdx));
-      const targetMidi = exercise.notes[noteIdx];
+      const pulseIdx = Math.max(0, Math.min(3, Math.floor(relT / beatDur)));
+      let targetMidi = exercise.slots && exercise.slots[pulseIdx] !== null ? exercise.slots[pulseIdx] : null;
+      if (targetMidi === null && exercise.sungNotes && exercise.sungNotes.length) {
+        // Si cantó sobre un pulso de silencio, usar la nota cantada más cercana (preferentemente la anterior)
+        let best = exercise.sungNotes[0];
+        let bestDist = Infinity;
+        for (const sn of exercise.sungNotes) {
+          const dist = Math.abs(sn.beatIdx - pulseIdx);
+          if (dist < bestDist || (dist === bestDist && sn.beatIdx <= pulseIdx)) {
+            bestDist = dist;
+            best = sn;
+          }
+        }
+        targetMidi = best.midi;
+      }
+      if (targetMidi === null) targetMidi = exercise.notes[0];
       const targetY = midiToStaffPos(targetMidi).y;
       const diffSemi = fr.midi - targetMidi;
       const clampedDiff = Math.max(-4, Math.min(4, diffSemi));
@@ -963,17 +1079,18 @@
     ctx.fillText("Compás 1 (Escucha)", BAR1_X0 + BAR_WIDTH / 2, 10);
     ctx.fillText("Compás 2 (Canta)", BAR2_X0 + BAR_WIDTH / 2, 10);
 
-    // 5) Notas y silencios idénticos en ambos compases
-    if (currentExercise && currentExercise.notes && currentExercise.notes.length > 0) {
-      const notes = currentExercise.notes;
-      const firstIsTreble = notes[0] >= 60;
+    // 5) Notas y silencios idénticos en ambos compases (usando los 4 pulsos exactos de slots)
+    if (currentExercise && currentExercise.slots && currentExercise.slots.length === 4) {
+      const slots = currentExercise.slots;
+      const firstNoteMidi = currentExercise.notes && currentExercise.notes.length ? currentExercise.notes[0] : 60;
+      const firstIsTreble = firstNoteMidi >= 60;
       const restY = firstIsTreble ? Y_C4 - 6 * STEP_PX : Y_C4 + 6 * STEP_PX;
 
       [BAR1_X0, BAR2_X0].forEach((barX0) => {
         for (let beat = 0; beat < 4; beat++) {
           const cx = barX0 + (beat + 0.5) * COL_W;
-          if (beat < notes.length) {
-            drawQuarterNote(ctx, cx, notes[beat]);
+          if (slots[beat] !== null) {
+            drawQuarterNote(ctx, cx, slots[beat]);
           } else {
             drawQuarterRest(ctx, cx, restY);
           }
@@ -985,9 +1102,10 @@
     if (lastResult && currentExercise) {
       drawVoiceCurve(ctx, lastResult, lastBar2Dur, currentExercise);
 
-      // Icono por nota (radio 9 px, bajo el pentagrama inferior, centrado en cada nota del compás 2)
+      // Icono por nota (radio 9 px, bajo el pentagrama inferior, centrado en el pulso real de cada nota en Compás 2)
       lastResult.noteResults.forEach((nr) => {
-        const cx = BAR2_X0 + (nr.idx + 0.5) * COL_W;
+        const beatPos = typeof nr.beatIdx === "number" ? nr.beatIdx : nr.idx;
+        const cx = BAR2_X0 + (beatPos + 0.5) * COL_W;
         drawEvaluationIcon(ctx, cx, NOTE_ICON_Y, 9, nr.grade);
       });
 
@@ -1017,14 +1135,13 @@
     const y = ((e.clientY - rect.top) / rect.height) * REF_H;
 
     for (const barX0 of [BAR1_X0, BAR2_X0]) {
-      for (let idx = 0; idx < currentExercise.notes.length; idx++) {
-        const midi = currentExercise.notes[idx];
-        const cx = barX0 + (idx + 0.5) * COL_W;
-        const cy = midiToStaffPos(midi).y;
+      for (const sn of currentExercise.sungNotes || []) {
+        const cx = barX0 + (sn.beatIdx + 0.5) * COL_W;
+        const cy = midiToStaffPos(sn.midi).y;
         const dx = x - cx;
         const dy = y - cy;
         if (dx * dx + dy * dy <= 18 * 18) {
-          playPreviewNote(midi);
+          playPreviewNote(sn.midi);
           return;
         }
       }
@@ -1038,17 +1155,21 @@
 
     const frameStep = Math.max(1, Math.round(sampleRate * 0.02)); // 20 ms
     const winSize = 2048;
-    const frames = [];
+    const rawMidis = [];
+    const tRels = [];
 
     for (let pos = 0; pos + winSize <= pcm.length; pos += frameStep) {
       const slice = pcm.subarray(pos, pos + winSize);
       const freq = engine.detectPitchYIN(slice, sampleRate);
-      const midi = freq ? 69 + 12 * Math.log2(freq / 440) : null;
-      const tRel = firstBlockOffsetSec + (pos + winSize * 0.5) / sampleRate;
-      frames.push({ tRel, midi });
+      rawMidis.push(freq ? 69 + 12 * Math.log2(freq / 440) : null);
+      tRels.push(firstBlockOffsetSec + (pos + winSize * 0.5) / sampleRate);
     }
 
-    // 1) Detectar tramos con voz y partirlos ante salto brusco >= 150 cents (1.5 semitonos)
+    const cleanedMidis = engine.despikeMidiFrames ? engine.despikeMidiFrames(rawMidis) : rawMidis;
+    const frames = cleanedMidis.map((midi, idx) => ({ tRel: tRels[idx], midi }));
+
+    // 1) Detectar tramos con voz y partirlos ante cambio sostenido >= 150 cents respecto a los 3 frames previos
+    const PITCH_BREAK_FRAMES = 3;
     const rawSegments = [];
     let curSeg = null;
     for (let i = 0; i < frames.length; i++) {
@@ -1063,14 +1184,17 @@
       if (!curSeg) {
         curSeg = { startIdx: i, endIdx: i, midis: [m] };
       } else {
-        const prevM = frames[i - 1].midi;
-        if (Math.abs(m - prevM) >= 1.5) {
-          rawSegments.push(curSeg);
-          curSeg = { startIdx: i, endIdx: i, midis: [m] };
-        } else {
-          curSeg.endIdx = i;
-          curSeg.midis.push(m);
+        const recent = curSeg.midis.slice(-PITCH_BREAK_FRAMES);
+        if (recent.length >= 2) {
+          const recentMean = recent.reduce((acc, v) => acc + v, 0) / recent.length;
+          if (Math.abs(m - recentMean) >= 1.5) {
+            rawSegments.push(curSeg);
+            curSeg = { startIdx: i, endIdx: i, midis: [m] };
+            continue;
+          }
         }
+        curSeg.endIdx = i;
+        curSeg.midis.push(m);
       }
     }
     if (curSeg) rawSegments.push(curSeg);
@@ -1102,9 +1226,11 @@
       }
     }
 
-    // 4) Evaluar cada nota contra su objetivo usando el mismo motor de análisis de Teclado
-    const noteResults = exercise.notes.map((targetMidi, k) => {
-      const winStart = shiftSec + k * beatDur - (k === 0 ? 0.2 : 0.04);
+    // 4) Evaluar cada nota en su pulso real (respetando silencios intermedios como ♩ 𝄽 ♩ 𝄽)
+    const sungList = exercise.sungNotes || exercise.notes.map((midi, idx) => ({ idx, beatIdx: idx, midi }));
+    const noteResults = sungList.map((sn) => {
+      const k = sn.beatIdx;
+      const winStart = shiftSec + k * beatDur - (sn.idx === 0 ? 0.2 : 0.04);
       const winEnd = shiftSec + (k + 1) * beatDur - 0.02;
       const noteFramesMidi = [];
       for (const fr of frames) {
@@ -1112,10 +1238,11 @@
           noteFramesMidi.push(fr.midi);
         }
       }
-      const analysis = engine.analyzeNotePitch(noteFramesMidi, targetMidi);
+      const analysis = engine.analyzeNotePitch(noteFramesMidi, sn.midi);
       return {
-        idx: k,
-        targetMidi,
+        idx: sn.idx,
+        beatIdx: sn.beatIdx,
+        targetMidi: sn.midi,
         analysis,
         grade: analysis.grade,
       };
@@ -1149,7 +1276,7 @@
     }
 
     if (!useExisting || !currentExercise) {
-      currentExercise = generateExercise(activeLevelId);
+      currentExercise = generateExercise(activeLevelId, activeSubIdx);
     }
 
     lastResult = null;
@@ -1174,10 +1301,10 @@
     scheduleMetronomeClick(ctx, tPrep0);
     scheduleMetronomeClick(ctx, tPrep1);
 
-    // Compás 1: notas (90% del pulso) — si onlyFirstNote, solo la primera
-    currentExercise.notes.forEach((midi, idx) => {
-      if (settings.onlyFirstNote && idx > 0) return;
-      scheduleNoteTone(ctx, midi, tBar1 + idx * beatDur, beatDur * 0.9);
+    // Compás 1: notas en su pulso exacto (90% del pulso) — si onlyFirstNote, solo la primera nota
+    (currentExercise.sungNotes || []).forEach((sn) => {
+      if (settings.onlyFirstNote && sn.idx > 0) return;
+      scheduleNoteTone(ctx, sn.midi, tBar1 + sn.beatIdx * beatDur, beatDur * 0.9);
     });
 
     // Ventana de grabación: 200 ms antes del Compás 2 hasta el final del Compás 2
@@ -1264,18 +1391,38 @@
     drawStaffCanvas();
     renderEvaluationSummary(result);
 
-    // Guardar en registro diario
+    // Guardar en registro diario y progresión de subniveles (2 aprobados seguidos avanza subnivel)
     const isPass = GRADE_ORDER.indexOf(result.overallGrade) <= 2; // admirable, bueno, aceptable
     const today = getBusinessDayKey();
     dayLogs.push({
       dayKey: today,
       levelId: activeLevelId,
+      subCode: currentExercise.subCode || "S1",
       notes: currentExercise.notes.map(midiToSolfeoWithOct).join("→"),
       intervalKey: currentExercise.intervalKey,
+      intervalDisplay: currentExercise.intervalDisplay || currentExercise.intervalKey,
       bpm: settings.bpm,
       grade: result.overallGrade,
       correct: isPass,
     });
+
+    if (isPass) {
+      subStreak += 1;
+      const { lvl } = getActiveSublevel(activeLevelId, activeSubIdx);
+      if (subStreak >= 2 && activeSubIdx + 1 < lvl.sublevels.length) {
+        subStreak = 0;
+        activeSubIdx += 1;
+        progress.subIdx[activeLevelId] = activeSubIdx;
+        syncSublevelSelectorUI();
+        if (dom.phaseLabel) {
+          const nextSub = lvl.sublevels[activeSubIdx];
+          dom.phaseLabel.textContent = `Resultado: ${GRADE_LABEL[result.overallGrade] || result.overallGrade} · ¡Avanzas a ${nextSub.code}!`;
+        }
+      }
+    } else {
+      subStreak = 0;
+    }
+
     saveAllState();
     updateStarsForLevel(activeLevelId);
     renderLogsTable();
@@ -1331,12 +1478,15 @@
     for (let id = 1; id <= MAX_LEVEL; id++) {
       const lvl = LEVELS[id];
       const stars = progress.stars[id] || 0;
+      const savedSub = Math.max(0, Math.min(lvl.sublevels.length - 1, Number(progress.subIdx[id]) || 0));
+      const curSub = lvl.sublevels[savedSub];
       const row = document.createElement("div");
       row.className = `iv-level-card-row iv-block-${lvl.block}`;
       row.innerHTML = `
         <button type="button" class="iv-level-card-main" data-sg-open-level="${id}">
-          <span class="iv-level-card-kicker">Nivel ${id} · ${lvl.group}${stars ? ` · ${"★".repeat(stars)}` : ""}</span>
+          <span class="iv-level-card-kicker">Nivel ${id} · ${lvl.sublevels.length} subniveles (${curSub.code})${stars ? ` · ${"★".repeat(stars)}` : ""}</span>
           <strong>${lvl.title}</strong>
+          <span class="iv-level-card-sub">${lvl.description}</span>
         </button>
         <button type="button" class="iv-level-card-info" data-sg-info-level="${id}" aria-label="Información Nivel ${id}">i</button>
       `;
@@ -1352,6 +1502,45 @@
         openLevelInfoModal(Number(btn.dataset.sgInfoLevel));
       });
     });
+  }
+
+  function syncSublevelSelectorUI() {
+    if (!dom) return;
+    const { lvl, sub, subIdx } = getActiveSublevel(activeLevelId, activeSubIdx);
+    activeSubIdx = subIdx;
+    if (dom.sublevelSelect) {
+      dom.sublevelSelect.innerHTML = lvl.sublevels
+        .map((s, idx) => `<option value="${idx}">${s.code} · ${s.title}</option>`)
+        .join("");
+      dom.sublevelSelect.value = String(subIdx);
+    }
+    if (activeScreen === "play" && dom.headerTitle) {
+      dom.headerTitle.textContent = `Cantar N${activeLevelId} · ${sub.code}`;
+    }
+  }
+
+  function selectSublevel(newIdx) {
+    const { lvl } = getActiveSublevel(activeLevelId, newIdx);
+    activeSubIdx = Math.max(0, Math.min(lvl.sublevels.length - 1, Number(newIdx) || 0));
+    progress.subIdx[activeLevelId] = activeSubIdx;
+    subStreak = 0;
+    saveAllState();
+    stopAllAudio();
+    prevSig1 = null;
+    prevSig2 = null;
+    currentExercise = generateExercise(activeLevelId, activeSubIdx);
+    lastResult = null;
+    lastBar2Dur = 0;
+    activeBeat = null;
+    syncSublevelSelectorUI();
+    if (dom) {
+      dom.mainBtn.disabled = false;
+      dom.mainBtn.textContent = "Iniciar";
+      dom.repeatBtn.disabled = false;
+      dom.phaseLabel.textContent = `${settings.bpm} BPM · Toca una nota o pulsa Iniciar`;
+      dom.detailLine.textContent = "";
+      drawStaffCanvas();
+    }
   }
 
   function showLevelsScreen() {
@@ -1370,8 +1559,8 @@
   }
 
   function getLevelIntroText(levelId) {
-    const lvl = LEVELS[levelId];
-    return `Nivel ${lvl.id} · ${lvl.title}. ${lvl.description} Escucha los 2 clics de preparación, oye las notas en el Compás 1 y cántalas siguiendo el pulso en el Compás 2.`;
+    const { lvl, sub } = getActiveSublevel(levelId, activeSubIdx);
+    return `Nivel ${lvl.id} · ${lvl.title} (${sub.code}: ${sub.title}). ${lvl.description} Escucha los 2 clics de preparación, oye las notas en el Compás 1 y cántalas siguiendo el pulso en el Compás 2.`;
   }
 
   function setIntroGateVisible(visible) {
@@ -1384,21 +1573,24 @@
   function openPlayScreen(levelId) {
     activeScreen = "play";
     if (window.TrinoNav) window.TrinoNav.setModulePlayMode("singing");
-    activeLevelId = levelId;
+    activeLevelId = LEVELS[levelId] ? levelId : 1;
+    const savedSub = Number(progress.subIdx[activeLevelId]) || 0;
+    activeSubIdx = Math.max(0, Math.min(LEVELS[activeLevelId].sublevels.length - 1, savedSub));
+    subStreak = 0;
     stopAllAudio();
     prevSig1 = null;
     prevSig2 = null;
-    currentExercise = generateExercise(levelId);
+    currentExercise = generateExercise(activeLevelId, activeSubIdx);
     lastResult = null;
     lastBar2Dur = 0;
     activeBeat = null;
 
     if (!dom) return;
-    const lvl = LEVELS[levelId];
+    const lvl = LEVELS[activeLevelId];
     dom.levelsScreen.classList.remove("is-active");
     dom.playScreen.className = `iv-screen is-active iv-theme-${lvl.block}`;
     dom.infoBtn.style.display = "flex";
-    dom.headerTitle.textContent = `Cantar N${levelId}`;
+    syncSublevelSelectorUI();
     dom.root.scrollTop = 0;
 
     dom.mainBtn.disabled = false;
@@ -1411,7 +1603,7 @@
     }
     dom.detailLine.textContent = "";
     if (settings.showInstructions) {
-      if (dom.introText) dom.introText.textContent = getLevelIntroText(levelId);
+      if (dom.introText) dom.introText.textContent = getLevelIntroText(activeLevelId);
       setIntroGateVisible(true);
     } else {
       setIntroGateVisible(false);
@@ -1443,20 +1635,20 @@
 
   function openLevelInfoModal(levelId) {
     if (!dom) return;
-    const lvl = LEVELS[levelId];
+    const lvl = LEVELS[levelId] || LEVELS[1];
     const vr = getVocalRange();
-    const intList = lvl.intervals
-      .map((k) => `<li><strong>${INTERVAL_META[k].label} (${k})</strong></li>`)
+    const subList = lvl.sublevels
+      .map((s) => `<li><strong>${s.code}:</strong> ${s.title}</li>`)
       .join("");
-    dom.infoTitle.textContent = `Nivel ${levelId}`;
+    dom.infoTitle.textContent = `Nivel ${lvl.id}`;
     dom.infoBody.innerHTML = `
       <div class="iv-info-block">
-        <h3>Nivel ${levelId} · ${lvl.title}</h3>
+        <h3>Nivel ${lvl.id} · ${lvl.title}</h3>
         <p>${lvl.description}</p>
       </div>
       <div class="iv-info-block">
-        <p class="iv-info-sub">Intervalos (${lvl.intervals.length})</p>
-        <ul class="iv-info-list">${intList}</ul>
+        <p class="iv-info-sub">Subniveles (${lvl.sublevels.length})</p>
+        <ul class="iv-info-list">${subList}</ul>
       </div>
       <div class="iv-info-block">
         <p class="iv-info-sub">Rango vocal configurado</p>
@@ -1481,6 +1673,15 @@
     }
   }
 
+  function renderGradeIconHTML(grade) {
+    const g = grade === "regular" ? "casi" : grade === "fallido" ? "malo" : grade;
+    const styleMap = window.TrinoPitchEngine ? window.TrinoPitchEngine.GRADE_STYLE : null;
+    const st = styleMap && styleMap[g] ? styleMap[g] : { svg: "✕", color: "#dc2626", lightText: true };
+    const lightCls = st.lightText ? " is-light-text" : "";
+    const label = GRADE_LABEL[g] || g || "";
+    return `<span class="air-grade-icon${lightCls}" style="background-color:${st.color};" title="${label}" aria-label="${label}">${st.svg}</span>`;
+  }
+
   function renderLogsTable() {
     if (!dom || !dom.inlineLogsBody) return;
     const today = getBusinessDayKey();
@@ -1501,14 +1702,16 @@
       .map((r, i) => {
         const idx = todayLogs.length - i;
         const resCls = r.correct ? "iv-log-ok" : "iv-log-bad";
-        const resTxt = GRADE_LABEL[r.grade] || r.grade;
+        const resIcon = renderGradeIconHTML(r.grade);
+        const lvlCode = r.subCode ? `N${r.levelId}-${r.subCode}` : `N${r.levelId}`;
+        const intTxt = r.intervalDisplay || r.intervalKey;
         return `<tr>
           <td>${idx}</td>
-          <td>N${r.levelId}</td>
+          <td>${lvlCode}</td>
           <td>${r.notes}</td>
-          <td>${r.intervalKey}</td>
+          <td>${intTxt}</td>
           <td>${r.bpm}</td>
-          <td class="${resCls}">${resTxt}</td>
+          <td class="${resCls}">${resIcon}</td>
         </tr>`;
       })
       .join("");
@@ -1529,6 +1732,7 @@
       introHide: document.getElementById("sg-intro-hide"),
       introStart: document.getElementById("sg-intro-start"),
       exerciseStage: document.getElementById("sg-exercise-stage"),
+      sublevelSelect: document.getElementById("sg-sublevel-select"),
       phaseLabel: document.getElementById("sg-phase-label"),
       staffCanvas: document.getElementById("sg-staff-canvas"),
       gradesBar: document.getElementById("sg-grades-bar"),
@@ -1573,6 +1777,12 @@
           introStartTimer = null;
           if (activeScreen === "play") startSingingExercise(true);
         }, 2000);
+      });
+    }
+
+    if (dom.sublevelSelect) {
+      dom.sublevelSelect.addEventListener("change", () => {
+        selectSublevel(Number(dom.sublevelSelect.value));
       });
     }
 
@@ -1649,6 +1859,186 @@
     showLevelsScreen();
     renderLogsTable();
     updateModuleLauncherSummary();
+
+    const statsSelect = document.getElementById("stats-report-select");
+    if (statsSelect) {
+      statsSelect.addEventListener("change", renderSingingStats);
+    }
+    renderSingingStats();
+  }
+
+  /* ==================== ESTADÍSTICA DE CANTAR NOTAS (PROGRESO) ==================== */
+  const SING_INTERVAL_LIST = Object.values(INTERVAL_META).sort((a, b) => a.semi - b.semi);
+
+  function formatDayKeyDMY(dayKey) {
+    if (!dayKey || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return "";
+    const [y, m, d] = dayKey.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  function getStatsRowClass(good, bad) {
+    const total = good + bad;
+    if (total < 20) return "";
+    if (bad / total > 0.2) return "is-row-bad";
+    if (good / total >= 0.9) return "is-row-good";
+    return "";
+  }
+
+  function formatGoodCell(n) {
+    return n > 0 ? `<span class="stats-val-good">${n}</span>` : `<span class="stats-val-zero">-</span>`;
+  }
+
+  function formatBadCell(n) {
+    return n > 0 ? `<span class="stats-val-bad">${n}</span>` : `<span class="stats-val-zero">-</span>`;
+  }
+
+  function formatAccCell(good, bad) {
+    const total = good + bad;
+    if (total === 0) return `<span class="stats-val-zero">-</span>`;
+    return `${Math.round((good / total) * 100)}%`;
+  }
+
+  function renderSingingStats() {
+    const selectEl = document.getElementById("stats-report-select");
+    const containerEl = document.getElementById("stats-table-container");
+    const footerEl = document.getElementById("stats-footer");
+    if (!selectEl || !containerEl || !footerEl) return;
+
+    const report = selectEl.value;
+    if (report !== "singing_abs" && report !== "singing_notes") return;
+
+    let total = 0;
+    let minDay = null;
+    let maxDay = null;
+    const validLogs = [];
+
+    for (const r of dayLogs) {
+      if (!r || typeof r !== "object" || !r.intervalKey || !INTERVAL_META[r.intervalKey]) continue;
+      validLogs.push(r);
+      total += 1;
+      if (typeof r.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.dayKey)) {
+        if (!minDay || r.dayKey < minDay) minDay = r.dayKey;
+        if (!maxDay || r.dayKey > maxDay) maxDay = r.dayKey;
+      }
+    }
+
+    if (report === "singing_notes") {
+      const map = new Map();
+      for (const r of validLogs) {
+        const notesLabel = typeof r.notes === "string" ? r.notes : "";
+        if (!notesLabel) continue;
+        const key = `${notesLabel}|${r.intervalKey}`;
+        let row = map.get(key);
+        if (!row) {
+          row = {
+            notesLabel,
+            intervalKey: r.intervalKey,
+            label: INTERVAL_META[r.intervalKey].label,
+            semi: INTERVAL_META[r.intervalKey].semi,
+            good: 0,
+            bad: 0,
+          };
+          map.set(key, row);
+        }
+        if (r.correct) row.good += 1;
+        else row.bad += 1;
+      }
+
+      const rows = Array.from(map.values()).sort((a, b) => {
+        if (a.semi !== b.semi) return a.semi - b.semi;
+        return a.notesLabel.localeCompare(b.notesLabel);
+      });
+
+      if (rows.length === 0) {
+        containerEl.innerHTML = `<div class="stats-empty-msg">Sin registros aún.</div>`;
+      } else {
+        const bodyHtml = rows
+          .map((row) => {
+            const cls = getStatsRowClass(row.good, row.bad);
+            return `<tr${cls ? ` class="${cls}"` : ""}>
+              <td><strong>${row.notesLabel}</strong></td>
+              <td>${row.label}</td>
+              <td>${formatGoodCell(row.good)}</td>
+              <td>${formatBadCell(row.bad)}</td>
+              <td>${formatAccCell(row.good, row.bad)}</td>
+            </tr>`;
+          })
+          .join("");
+
+        containerEl.innerHTML = `<table class="stats-table">
+          <thead>
+            <tr>
+              <th>Notas</th>
+              <th>Intervalo</th>
+              <th>Aprob.</th>
+              <th>Fall.</th>
+              <th>Acierto</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>`;
+      }
+    } else {
+      const map = new Map();
+      for (const it of SING_INTERVAL_LIST) {
+        map.set(it.key, {
+          key: it.key,
+          label: it.label,
+          good: 0,
+          bad: 0,
+          bestGradeIdx: 99,
+        });
+      }
+
+      for (const r of validLogs) {
+        const row = map.get(r.intervalKey);
+        if (r.correct) row.good += 1;
+        else row.bad += 1;
+        const gi = GRADE_ORDER.indexOf(r.grade);
+        if (gi >= 0 && gi < row.bestGradeIdx) row.bestGradeIdx = gi;
+      }
+
+      const bodyHtml = SING_INTERVAL_LIST.map((it) => {
+        const row = map.get(it.key);
+        const cls = getStatsRowClass(row.good, row.bad);
+        const bestLabel =
+          row.bestGradeIdx < GRADE_ORDER.length
+            ? GRADE_LABEL[GRADE_ORDER[row.bestGradeIdx]]
+            : `<span class="stats-val-zero">-</span>`;
+        return `<tr${cls ? ` class="${cls}"` : ""}>
+          <td><strong>${row.label}</strong></td>
+          <td>${formatGoodCell(row.good)}</td>
+          <td>${formatBadCell(row.bad)}</td>
+          <td>${formatAccCell(row.good, row.bad)}</td>
+          <td>${bestLabel}</td>
+        </tr>`;
+      }).join("");
+
+      containerEl.innerHTML = `<table class="stats-table">
+        <thead>
+          <tr>
+            <th>Intervalo</th>
+            <th>Aprob.</th>
+            <th>Fall.</th>
+            <th>Acierto</th>
+            <th>Mejor</th>
+          </tr>
+        </thead>
+        <tbody>${bodyHtml}</tbody>
+      </table>`;
+    }
+
+    if (total === 0) {
+      footerEl.textContent = "Sin ejercicios de cantar notas registrados aún.";
+    } else {
+      const noun = total === 1 ? "ejercicio" : "ejercicios";
+      const line1 = `Estadística respecto de ${total} ${noun}.`;
+      const line2 =
+        minDay && maxDay
+          ? `<br>Durante el periodo del ${formatDayKeyDMY(minDay)} al ${formatDayKeyDMY(maxDay)}`
+          : "";
+      footerEl.innerHTML = `${line1}${line2}`;
+    }
   }
 
   window.TrinoSinging = {
@@ -1668,6 +2058,7 @@
       }
       return false;
     },
+    renderStats: renderSingingStats,
   };
 
   if (document.readyState === "loading") {
