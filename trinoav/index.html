@@ -452,10 +452,100 @@
 
     .carousel-slide[data-slide-index="1"] .slide-text,
     .carousel-slide[data-slide-index="2"] .slide-text,
-    .carousel-slide[data-slide-index="3"] .slide-text {
+    .carousel-slide[data-slide-index="3"] .slide-text,
+    .carousel-slide[data-slide-index="4"] .slide-text,
+    .carousel-slide[data-slide-index="5"] .slide-text,
+    .carousel-slide[data-slide-index="6"] .slide-text {
       text-align: justify;
       text-justify: inter-word;
       hyphens: none;
+    }
+
+    /* Página 1: Mitad superior AVOCH (logo circular + eslogan) y mitad inferior Aplicación */
+    .slide-body--avoch {
+      height: 100%;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .avoch-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .avoch-seal {
+      width: 204px;
+      height: 204px;
+      display: block;
+      flex-shrink: 0;
+      margin: 2px 0;
+    }
+
+    .avoch-seal text {
+      font-family: "Bodoni Moda", "Bodoni 72", "Didot", Georgia, serif;
+      font-weight: 400;
+      fill: #000000;
+    }
+
+    .avoch-slogan {
+      margin: 0;
+      font-family: var(--font-text);
+      font-size: 15px;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--black);
+    }
+
+    .avoch-top .slide-text {
+      font-size: 14px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .avoch-divider {
+      width: 100%;
+      height: 1px;
+      background-color: var(--black);
+      opacity: 0.25;
+      margin: 2px 0;
+    }
+
+    .avoch-app {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--black);
+      background-color: #f4f4f4;
+    }
+
+    .avoch-app-kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--black);
+      opacity: 0.65;
+    }
+
+    .avoch-app-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--black);
+      line-height: 1.2;
+    }
+
+    .avoch-app .slide-text {
+      font-size: 14px;
+      line-height: 1.45;
     }
 
     /* Indicadores inferiores (círculos pequeños) */
@@ -628,7 +718,7 @@
     }
 
     .modulo-card-frame {
-      background-color: rgba(255, 255, 255, 0.42);
+      background-color: var(--mod-border, rgba(255, 255, 255, 0.42));
       padding: 1px;
       clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     }
@@ -636,9 +726,11 @@
     .modulo-card-btn {
       appearance: none;
       border: none;
+      border-left: 4px solid var(--mod-accent, rgba(255, 255, 255, 0.5));
       width: 100%;
       text-align: left;
-      background-color: #141414;
+      background-color: var(--mod-base, #141414);
+      background-image: linear-gradient(135deg, var(--mod-tint, rgba(255, 255, 255, 0.04)), var(--mod-base, #141414) 75%);
       color: var(--white);
       padding: 16px;
       cursor: pointer;
@@ -646,10 +738,51 @@
       flex-direction: column;
       gap: 6px;
       clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+      transition: filter 0.14s ease;
     }
 
     .modulo-card-btn:active {
-      background-color: #242424;
+      filter: brightness(1.18);
+    }
+
+    .modulo-card--intervals {
+      --mod-accent: #b89b72;
+      --mod-border: rgba(184, 155, 114, 0.52);
+      --mod-tint: rgba(184, 155, 114, 0.2);
+      --mod-base: #15120d;
+      --mod-soft: #d6be9a;
+    }
+
+    .modulo-card--chords {
+      --mod-accent: #a6746b;
+      --mod-border: rgba(166, 116, 107, 0.52);
+      --mod-tint: rgba(166, 116, 107, 0.2);
+      --mod-base: #16100f;
+      --mod-soft: #d1a49b;
+    }
+
+    .modulo-card--scales {
+      --mod-accent: #87997e;
+      --mod-border: rgba(135, 153, 126, 0.52);
+      --mod-tint: rgba(135, 153, 126, 0.2);
+      --mod-base: #111511;
+      --mod-soft: #b7c7af;
+    }
+
+    .modulo-card--tuning {
+      --mod-accent: #7f93a1;
+      --mod-border: rgba(127, 147, 161, 0.52);
+      --mod-tint: rgba(127, 147, 161, 0.2);
+      --mod-base: #101417;
+      --mod-soft: #b4c5d1;
+    }
+
+    .modulo-card--singing {
+      --mod-accent: #9b859e;
+      --mod-border: rgba(155, 133, 158, 0.52);
+      --mod-tint: rgba(155, 133, 158, 0.2);
+      --mod-base: #151116;
+      --mod-soft: #cbb8ce;
     }
 
     .modulo-card-kicker {
@@ -658,7 +791,7 @@
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.65);
+      color: var(--mod-soft, rgba(255, 255, 255, 0.65));
     }
 
     .modulo-card-title {
@@ -674,8 +807,8 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       font-size: 12px;
-      line-height: 1.4;
-      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.84);
     }
 
     .modulo-card-meta {
@@ -685,7 +818,7 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--white);
+      color: var(--mod-soft, var(--white));
     }
 
     /* ==================== VISTA RECONOCER INTERVALOS ==================== */
@@ -736,6 +869,15 @@
       display: block;
     }
 
+    .iv-module-intro {
+      margin: 0;
+      padding: 12px 14px 2px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
     .iv-levels-list {
       padding: 12px 14px 20px 14px;
       display: flex;
@@ -751,33 +893,38 @@
     }
 
     .iv-block-0 {
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      border-left: 4px solid #10b981;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(135, 153, 126, 0.5);
+      border-left: 4px solid #87997e;
+      background-color: #111511;
+      background-image: linear-gradient(135deg, rgba(135, 153, 126, 0.2), #111511 78%);
     }
 
     .iv-block-1 {
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-left: 4px solid #38bdf8;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(127, 147, 161, 0.5);
+      border-left: 4px solid #7f93a1;
+      background-color: #101417;
+      background-image: linear-gradient(135deg, rgba(127, 147, 161, 0.2), #101417 78%);
     }
 
     .iv-block-2 {
-      border: 1px solid rgba(167, 139, 250, 0.35);
-      border-left: 4px solid #a78bfa;
-      background: linear-gradient(135deg, rgba(167, 139, 250, 0.15), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(155, 133, 158, 0.5);
+      border-left: 4px solid #9b859e;
+      background-color: #151116;
+      background-image: linear-gradient(135deg, rgba(155, 133, 158, 0.2), #151116 78%);
     }
 
     .iv-block-3 {
-      border: 1px solid rgba(251, 146, 60, 0.35);
-      border-left: 4px solid #f97316;
-      background: linear-gradient(135deg, rgba(251, 146, 60, 0.15), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(184, 155, 114, 0.5);
+      border-left: 4px solid #b89b72;
+      background-color: #15120d;
+      background-image: linear-gradient(135deg, rgba(184, 155, 114, 0.2), #15120d 78%);
     }
 
     .iv-block-4 {
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      border-left: 4px solid #f43f5e;
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(166, 116, 107, 0.5);
+      border-left: 4px solid #a6746b;
+      background-color: #16100f;
+      background-image: linear-gradient(135deg, rgba(166, 116, 107, 0.2), #16100f 78%);
     }
 
     .iv-level-card-main {
@@ -895,33 +1042,43 @@
 
     #iv-info-modal .piano-modal-frame,
     #ch-info-modal .piano-modal-frame,
-    #sc-info-modal .piano-modal-frame {
+    #sc-info-modal .piano-modal-frame,
+    #tn-info-modal .piano-modal-frame,
+    #sg-info-modal .piano-modal-frame {
       background-color: var(--iv-accent, var(--white));
     }
 
     #iv-info-modal .piano-modal,
     #ch-info-modal .piano-modal,
-    #sc-info-modal .piano-modal {
-      background-color: var(--black);
-      background-image: linear-gradient(135deg, var(--iv-tint, rgba(255, 255, 255, 0.06)), rgba(15, 23, 42, 0.78));
+    #sc-info-modal .piano-modal,
+    #tn-info-modal .piano-modal,
+    #sg-info-modal .piano-modal {
+      background-color: var(--iv-base, #141414);
+      background-image: linear-gradient(135deg, var(--iv-tint, rgba(255, 255, 255, 0.06)), var(--iv-base, #141414) 78%);
       border-left: 4px solid var(--iv-accent, var(--white));
     }
 
     #iv-info-modal .piano-modal-head,
     #ch-info-modal .piano-modal-head,
-    #sc-info-modal .piano-modal-head {
+    #sc-info-modal .piano-modal-head,
+    #tn-info-modal .piano-modal-head,
+    #sg-info-modal .piano-modal-head {
       border-bottom-color: var(--iv-border, var(--muted-line-inv));
     }
 
     #iv-info-modal .piano-modal-title,
     #ch-info-modal .piano-modal-title,
-    #sc-info-modal .piano-modal-title {
+    #sc-info-modal .piano-modal-title,
+    #tn-info-modal .piano-modal-title,
+    #sg-info-modal .piano-modal-title {
       color: var(--iv-accent, var(--white));
     }
 
     #iv-info-modal .piano-modal-close,
     #ch-info-modal .piano-modal-close,
-    #sc-info-modal .piano-modal-close {
+    #sc-info-modal .piano-modal-close,
+    #tn-info-modal .piano-modal-close,
+    #sg-info-modal .piano-modal-close {
       border-color: var(--iv-border, var(--white));
       color: var(--iv-accent, var(--white));
       background-color: rgba(0, 0, 0, 0.45);
@@ -929,20 +1086,26 @@
 
     #iv-info-modal .iv-info-block h3,
     #ch-info-modal .iv-info-block h3,
-    #sc-info-modal .iv-info-block h3 {
+    #sc-info-modal .iv-info-block h3,
+    #tn-info-modal .iv-info-block h3,
+    #sg-info-modal .iv-info-block h3 {
       color: var(--iv-accent, var(--white));
     }
 
     #iv-info-modal .iv-info-sub,
     #ch-info-modal .iv-info-sub,
-    #sc-info-modal .iv-info-sub {
+    #sc-info-modal .iv-info-sub,
+    #tn-info-modal .iv-info-sub,
+    #sg-info-modal .iv-info-sub {
       color: var(--iv-accent, rgba(255, 255, 255, 0.7));
       opacity: 0.9;
     }
 
     #iv-info-modal .iv-info-list li::marker,
     #ch-info-modal .iv-info-list li::marker,
-    #sc-info-modal .iv-info-list li::marker {
+    #sc-info-modal .iv-info-list li::marker,
+    #tn-info-modal .iv-info-list li::marker,
+    #sg-info-modal .iv-info-list li::marker {
       color: var(--iv-accent, var(--white));
     }
 
@@ -954,35 +1117,40 @@
       gap: 12px;
     }
 
-    /* Presencia del color del bloque dentro de la pantalla de ejercicios */
+    /* Presencia del color del bloque dentro de la pantalla de ejercicios (paleta sobria/ahumada) */
     .iv-theme-0 {
-      --iv-accent: #10b981;
-      --iv-tint: rgba(16, 185, 129, 0.18);
-      --iv-border: rgba(16, 185, 129, 0.45);
+      --iv-accent: #b7c7af;
+      --iv-tint: rgba(135, 153, 126, 0.2);
+      --iv-border: rgba(135, 153, 126, 0.5);
+      --iv-base: #111511;
     }
 
     .iv-theme-1 {
-      --iv-accent: #38bdf8;
-      --iv-tint: rgba(56, 189, 248, 0.14);
-      --iv-border: rgba(56, 189, 248, 0.38);
+      --iv-accent: #b4c5d1;
+      --iv-tint: rgba(127, 147, 161, 0.2);
+      --iv-border: rgba(127, 147, 161, 0.5);
+      --iv-base: #101417;
     }
 
     .iv-theme-2 {
-      --iv-accent: #a78bfa;
-      --iv-tint: rgba(167, 139, 250, 0.15);
-      --iv-border: rgba(167, 139, 250, 0.38);
+      --iv-accent: #cbb8ce;
+      --iv-tint: rgba(155, 133, 158, 0.2);
+      --iv-border: rgba(155, 133, 158, 0.5);
+      --iv-base: #151116;
     }
 
     .iv-theme-3 {
-      --iv-accent: #f97316;
-      --iv-tint: rgba(251, 146, 60, 0.15);
-      --iv-border: rgba(251, 146, 60, 0.38);
+      --iv-accent: #d6be9a;
+      --iv-tint: rgba(184, 155, 114, 0.2);
+      --iv-border: rgba(184, 155, 114, 0.5);
+      --iv-base: #15120d;
     }
 
     .iv-theme-4 {
-      --iv-accent: #f43f5e;
-      --iv-tint: rgba(244, 63, 94, 0.15);
-      --iv-border: rgba(244, 63, 94, 0.38);
+      --iv-accent: #d1a49b;
+      --iv-tint: rgba(166, 116, 107, 0.2);
+      --iv-border: rgba(166, 116, 107, 0.5);
+      --iv-base: #16100f;
     }
 
     .iv-status-row {
@@ -992,7 +1160,8 @@
       padding: 10px 12px;
       border: 1px solid var(--iv-border, var(--muted-line-inv));
       border-left: 4px solid var(--iv-accent, var(--white));
-      background: linear-gradient(135deg, var(--iv-tint, rgba(255, 255, 255, 0.06)), rgba(15, 23, 42, 0.55));
+      background-color: var(--iv-base, #141414);
+      background-image: linear-gradient(135deg, var(--iv-tint, rgba(255, 255, 255, 0.06)), var(--iv-base, #141414) 78%);
     }
 
     .iv-status-title {
@@ -1105,6 +1274,256 @@
       font-weight: 600;
       letter-spacing: 0.04em;
       opacity: 0.82;
+    }
+
+    /* Módulo Detectar Afinación */
+    .tn-grade-bar {
+      padding: 8px 14px 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tn-seq-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tn-seq-chip {
+      min-width: 42px;
+      padding: 6px 6px;
+      border: 1px solid var(--iv-border, rgba(255, 255, 255, 0.3));
+      background: linear-gradient(135deg, var(--iv-tint, rgba(255, 255, 255, 0.05)), #141414);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease, transform 0.1s ease;
+    }
+
+    .tn-seq-chip.is-ref {
+      border-style: dashed;
+      opacity: 0.82;
+    }
+
+    .tn-seq-chip.is-playing {
+      background: var(--iv-accent, var(--white));
+      border-color: var(--iv-accent, var(--white));
+      color: var(--black);
+      transform: scale(1.07);
+    }
+
+    .tn-seq-chip.is-detuned {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.18);
+    }
+
+    .tn-seq-chip.is-tuned {
+      border-color: rgba(86, 219, 108, 0.45);
+    }
+
+    .tn-seq-num {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .tn-seq-sub {
+      font-size: 9px;
+      font-weight: 600;
+      opacity: 0.86;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tn-answer-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tn-classify-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .tn-classify-card {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background-color: #141414;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .tn-classify-card.is-playing {
+      border-color: var(--iv-accent, var(--white));
+      background-color: #1f1f1f;
+    }
+
+    .tn-classify-card.is-card-ok {
+      border-color: #38b856;
+      background-color: rgba(56, 184, 86, 0.16);
+    }
+
+    .tn-classify-card.is-card-bad {
+      border-color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.16);
+    }
+
+    .tn-classify-label {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      text-align: center;
+    }
+
+    .tn-classify-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+    }
+
+    .tn-dir-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background-color: var(--black);
+      color: rgba(255, 255, 255, 0.78);
+      padding: 6px 0;
+      cursor: pointer;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .tn-dir-btn.is-selected {
+      background-color: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .tn-dir-btn:disabled {
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    .tn-check-btn {
+      width: 100%;
+    }
+
+    /* Módulo Cantar Notas */
+    .sg-phase-label {
+      text-align: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--iv-accent, var(--white));
+      min-height: 18px;
+    }
+
+    .sg-staff-wrap {
+      width: calc(100% + 28px);
+      margin-left: -14px;
+      margin-right: -14px;
+      background-color: var(--white);
+      padding: 4px 3px;
+      border-top: 1px solid var(--iv-border, rgba(255, 255, 255, 0.25));
+      border-bottom: 1px solid var(--iv-border, rgba(255, 255, 255, 0.25));
+    }
+
+    .sg-staff-wrap .staff-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .sg-grades-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      min-height: 28px;
+    }
+
+    .sg-grades-notes {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .sg-grade-chip,
+    .sg-grade-overall {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sg-grade-overall {
+      padding-left: 12px;
+      border-left: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .sg-grade-chip-lbl {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .sg-grade-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 50%;
+      color: #000000;
+    }
+
+    .sg-grade-badge--main {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border: 1.5px solid #ffffff;
+    }
+
+    .sg-grade-badge.is-light-text {
+      color: #ffffff;
+    }
+
+    .sg-grade-badge svg {
+      height: 11px;
+      width: auto;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    .sg-detail-line {
+      text-align: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
+      min-height: 15px;
+      font-variant-numeric: tabular-nums;
     }
 
     .iv-timer-wrap {
@@ -2623,7 +3042,7 @@
 
     <!-- CONTENIDO CENTRAL -->
     <main class="content" id="main-content" role="main">
-      <!-- VISTA: INICIO (CARRUSEL CIRCULAR DE 6 PÁGINAS) -->
+      <!-- VISTA: INICIO (CARRUSEL CIRCULAR DE 8 PÁGINAS) -->
       <section class="view view-inicio is-active" data-view="inicio" aria-label="Inicio">
         <div class="carousel" id="inicio-carousel" aria-roledescription="carrusel">
           <div class="carousel-track" id="carousel-track">
@@ -2632,41 +3051,133 @@
               <img class="cover-image" src="assets/portada.webp" alt="Academia Vocal de Chile" />
             </article>
 
-            <article class="carousel-slide" data-slide-index="1" aria-label="Página 2: Misión">
+            <article class="carousel-slide" data-slide-index="1" aria-label="Página 2: AVOCH y Aplicación">
+              <div class="slide-body slide-body--avoch">
+                <div class="slide-meta">
+                  <span>AVOCH</span>
+                  <span>02 / 08</span>
+                </div>
+
+                <div class="avoch-top">
+                  <svg class="avoch-seal" viewBox="14 14 172 172" role="img"
+                    aria-label="Academia Vocal de Chile — Versión circular">
+                    <defs>
+                      <path id="avoch-arc-top" d="M 39.86,121.89 A 64,64 0 1,1 160.14,121.89" />
+                      <path id="avoch-arc-bottom" d="M 20.23,114.07 A 81,81 0 0,0 179.77,114.07" />
+                    </defs>
+                    <text font-size="21" letter-spacing="1.8">
+                      <textPath href="#avoch-arc-top" startOffset="50%" text-anchor="middle">ACADEMIA VOCAL</textPath>
+                    </text>
+                    <text font-size="21" letter-spacing="2.2">
+                      <textPath href="#avoch-arc-bottom" startOffset="50%" text-anchor="middle">DE CHILE</textPath>
+                    </text>
+                    <!-- Isotipo oficial AV (Bodoni) -->
+                    <g fill="#000000">
+                      <!-- A: asta izquierda gruesa + pie con serif curvo -->
+                      <path d="M 94.5,52 L 99.5,63 L 76.5,127 C 75,131 76,133.2 84,133.8 L 84,135.5 L 55,135.5 L 55,133.8 C 63,133.2 65.5,131 67.8,125 Z" />
+                      <!-- A: asta derecha fina + pie derecho con serif curvo -->
+                      <path d="M 94.5,52 L 97.6,52 L 125.5,126 C 127.5,131 130,133.2 138,133.8 L 138,135.5 L 109,135.5 L 109,133.8 C 117,133.2 119.5,131.2 118,126.5 Z" />
+                      <!-- A: travesaño horizontal -->
+                      <rect x="75" y="91" width="38" height="2" />
+                      <!-- V: asta izquierda gruesa desde el travesaño -->
+                      <path d="M 94.5,91 L 101.8,91 L 113.8,126.5 L 110.2,131.5 L 94.5,91 Z" />
+                      <!-- V: asta derecha fina + remate superior -->
+                      <path d="M 124.5,91 L 127.8,91 L 112.4,131.5 L 109.8,128.5 Z" />
+                      <rect x="118.5" y="91" width="14.5" height="2" />
+                    </g>
+                  </svg>
+                  <p class="avoch-slogan">«Tu voz, tu pasión, tu carrera»</p>
+                  <p class="slide-text">
+                    Somos una institución dedicada a formar, nivelar y perfeccionar el canto y el uso profesional de la
+                    voz con metodología personalizada y un equipo multidisciplinario.
+                  </p>
+                </div>
+
+                <div class="avoch-divider" aria-hidden="true"></div>
+
+                <div class="avoch-app">
+                  <h2 class="avoch-app-title">Entrenamiento Auditivo y Práctica Vocal AVOCH</h2>
+                  <p class="slide-text">
+                    Esta aplicación ofrece una serie de módulos y ejercicios de práctica para acompañar tu rutina diaria
+                    de estudio. Entrena el oído con módulos de intervalos, acordes y escalas, practica afinación con el
+                    reconocimiento de frecuencias acorde a tu rango vocal y sigue tu avance sesión a sesión.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article class="carousel-slide" data-slide-index="2" aria-label="Página 3: Clases de Canto">
               <div class="slide-body">
                 <div class="slide-meta">
-                  <span>Academia Vocal de Chile</span>
-                  <span>02 / 06</span>
+                  <span>AVOCH · Formación</span>
+                  <span>03 / 08</span>
                 </div>
-                <h1 class="slide-title">Misión</h1>
+                <h2 class="slide-title">Clases de Canto</h2>
+                <blockquote class="slide-quote">
+                  «El canto evoluciona y la evolución está aquí»
+                </blockquote>
                 <p class="slide-text">
-                  La misión de la academia vocal es formar intérpretes de nivel mundial, maestros de la voz que tengan
-                  un dominio absoluto de su instrumento sin dejar de lado la interpretación, que es lo que hace especial
-                  y único a cada cantante.
+                  En Academia Vocal de Chile (AVOCH) formamos intérpretes con dominio técnico del instrumento vocal sin
+                  dejar de lado la expresividad y el sello propio de cada cantante, optimizando el tiempo de
+                  aprendizaje con un plan personalizado.
+                </p>
+                <ul class="slide-list">
+                  <li><strong>Aprender cantando:</strong> interpretando repertorio desde la primera clase.</li>
+                  <li><strong>Aprender conociendo:</strong> trabajando sobre canciones elegidas junto al alumno.</li>
+                  <li><strong>Aprender degustando:</strong> guiando la técnica a partir de tus gustos musicales.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="carousel-slide" data-slide-index="3" aria-label="Página 4: Fonoaudiología">
+              <div class="slide-body">
+                <div class="slide-meta">
+                  <span>AVOCH · Salud Vocal</span>
+                  <span>04 / 08</span>
+                </div>
+                <h2 class="slide-title">Fonoaudiología</h2>
+                <p class="slide-lead">
+                  Cuidado clínico, habilitación y rehabilitación de la voz integrados al estudio vocal.
                 </p>
                 <p class="slide-text">
-                  La Academia Vocal de Chile es una institución que nace con el fin de nivelar y optimizar conocimientos
-                  relacionados al canto y al estudio/aplicación de la voz ya sea en el ámbito artístico y en todo el
-                  espectro de uso profesional.
+                  AVOCH cuenta con un equipo multidisciplinario de fonoaudiólogos y vocólogos especializados en la
+                  fisiología aplicada al sonido, orientados tanto a cantantes como a profesionales que utilizan su voz
+                  como herramienta principal de trabajo.
                 </p>
                 <p class="slide-text">
-                  Contamos con una metodología de enseñanza única en el país, totalmente personalizada y perfeccionada
-                  en distintos lugares del mundo (Europa, Estados Unidos) teniendo como objetivo principal el desarrollo
-                  del estudiante, sus habilidades artísticas y profesionales.
-                </p>
-                <p class="slide-text">
-                  Potenciar el lenguaje de nuestros alumnos es nuestra misión, sacar lo mejor de ell@s en función de sus
-                  capacidades, aprender haciendo y relacionando nuevos conocimientos con experiencias vividas, para de
-                  esa forma, optimizar el tiempo de aprendizaje.
+                  Trabajamos en la prevención de patologías vocales y disfonías ocupacionales, el manejo del estrés y
+                  la fatiga vocal, y la recuperación segura para proyectar la voz de forma saludable y sostenible.
                 </p>
               </div>
             </article>
 
-            <article class="carousel-slide" data-slide-index="2" aria-label="Página 3: Coaching">
+            <article class="carousel-slide" data-slide-index="4" aria-label="Página 5: Cursos para Empresas">
+              <div class="slide-body">
+                <div class="slide-meta">
+                  <span>AVOCH · Empresas</span>
+                  <span>05 / 08</span>
+                </div>
+                <h2 class="slide-title">Cursos para Empresas</h2>
+                <ul class="slide-list">
+                  <li>«Lenguaje Discursivo y No Verbal»</li>
+                  <li>«Liderazgo Efectivo: La Importancia de Cómo Comunicar»</li>
+                </ul>
+                <p class="slide-text">
+                  Programas corporativos e institucionales de Comunicación Efectiva, charlas y capacitaciones para
+                  equipos, docentes y profesionales que enfrentan alta exigencia vocal en reuniones y presentaciones.
+                </p>
+                <p class="slide-text">
+                  Entregamos herramientas prácticas para prevenir el desgaste, la sequedad y el dolor vocal bajo
+                  presión, mejorando la modulación, la proyección y la claridad en el discurso.
+                </p>
+              </div>
+            </article>
+
+            <article class="carousel-slide" data-slide-index="5" aria-label="Página 6: Coaching">
               <div class="slide-body">
                 <div class="slide-meta">
                   <span>Programa</span>
-                  <span>03 / 06</span>
+                  <span>06 / 08</span>
                 </div>
                 <figure class="slide-media">
                   <img src="assets/portada3.webp" alt="Sesión de Coaching vocal" />
@@ -2681,11 +3192,11 @@
               </div>
             </article>
 
-            <article class="carousel-slide" data-slide-index="3" aria-label="Página 4: Curso Songwriting & Toplining">
+            <article class="carousel-slide" data-slide-index="6" aria-label="Página 7: Curso Songwriting & Toplining">
               <div class="slide-body">
                 <div class="slide-meta">
                   <span>Curso</span>
-                  <span>04 / 06</span>
+                  <span>07 / 08</span>
                 </div>
                 <figure class="slide-media">
                   <img src="assets/portada4.webp" alt="Curso Songwriting y Toplining" />
@@ -2704,32 +3215,11 @@
               </div>
             </article>
 
-            <article class="carousel-slide" data-slide-index="4" aria-label="Página 5: Curso Comunicación Efectiva">
+            <article class="carousel-slide" data-slide-index="7" aria-label="Página 8: Curso Pedagogía Vocal">
               <div class="slide-body">
                 <div class="slide-meta">
                   <span>Curso</span>
-                  <span>05 / 06</span>
-                </div>
-                <h2 class="slide-title">Curso Comunicación Efectiva</h2>
-                <ul class="slide-list">
-                  <li>«Lenguaje Discursivo y No Verbal»</li>
-                  <li>«Liderazgo Efectivo: La Importancia de Cómo Comunicar»</li>
-                </ul>
-                <p class="slide-text">
-                  Hablar en reuniones laborales, emitir discursos, o simplemente ejercer una profesión que conlleva
-                  desgaste vocal trae consigo en muchas oportunidades, un desgaste no menor. Sequedad, picor, falta de
-                  modulación y muchas veces dolor son sólo algunos síntomas que se manifiestan en circunstancias de
-                  presión. Todo esto, en muchas ocasiones deja en evidencia nervios y no permite que el profesional en
-                  cuestión pueda realizar su trabajo de forma plena, afectando lo fisiológico a lo conductual.
-                </p>
-              </div>
-            </article>
-
-            <article class="carousel-slide" data-slide-index="5" aria-label="Página 6: Curso Pedagogía Vocal">
-              <div class="slide-body">
-                <div class="slide-meta">
-                  <span>Curso</span>
-                  <span>06 / 06</span>
+                  <span>08 / 08</span>
                 </div>
                 <h2 class="slide-title">Curso Pedagogía Vocal</h2>
                 <blockquote class="slide-quote">
@@ -2759,39 +3249,43 @@
           <h1 class="config-title">Módulos</h1>
         </div>
         <div class="modulos-body">
-          <div class="modulo-card-frame">
+          <div class="modulo-card-frame modulo-card--intervals">
             <button type="button" class="modulo-card-btn" id="open-intervals-btn">
               <span class="modulo-card-kicker">Entrenamiento Auditivo</span>
               <h2 class="modulo-card-title">Reconocer Intervalos</h2>
-              <p class="modulo-card-desc">
-                Identifica el intervalo entre dos notas secuenciales con nivel progresivo automático o 14 niveles
-                directos.
-              </p>
               <span class="modulo-card-meta" id="mod-intervals-summary">Progresivo N1-S1 · ★ 0</span>
             </button>
           </div>
 
-          <div class="modulo-card-frame">
+          <div class="modulo-card-frame modulo-card--chords">
             <button type="button" class="modulo-card-btn" id="open-chords-btn">
               <span class="modulo-card-kicker">Entrenamiento Auditivo</span>
               <h2 class="modulo-card-title">Reconocer Acordes</h2>
-              <p class="modulo-card-desc">
-                Identifica tríadas y cuatríadas en posición fundamental con nivel progresivo automático o 9 niveles
-                directos.
-              </p>
               <span class="modulo-card-meta" id="mod-chords-summary">Progresivo N1-S1 · ★ 0</span>
             </button>
           </div>
 
-          <div class="modulo-card-frame">
+          <div class="modulo-card-frame modulo-card--scales">
             <button type="button" class="modulo-card-btn" id="open-scales-btn">
               <span class="modulo-card-kicker">Entrenamiento Auditivo</span>
               <h2 class="modulo-card-title">Reconocer Escalas</h2>
-              <p class="modulo-card-desc">
-                Identifica escalas mayores, menores, pentatónicas, blues y modos griegos con nivel progresivo o 14
-                niveles directos.
-              </p>
               <span class="modulo-card-meta" id="mod-scales-summary">Progresivo N1 · ★ 0</span>
+            </button>
+          </div>
+
+          <div class="modulo-card-frame modulo-card--tuning">
+            <button type="button" class="modulo-card-btn" id="open-tuning-btn">
+              <span class="modulo-card-kicker">Entrenamiento Auditivo</span>
+              <h2 class="modulo-card-title">Detectar Afinación</h2>
+              <span class="modulo-card-meta" id="mod-tuning-summary">G1 · ±22–28c · ★ 0</span>
+            </button>
+          </div>
+
+          <div class="modulo-card-frame modulo-card--singing">
+            <button type="button" class="modulo-card-btn" id="open-singing-btn">
+              <span class="modulo-card-kicker">Práctica Vocal</span>
+              <h2 class="modulo-card-title">Cantar Notas</h2>
+              <span class="modulo-card-meta" id="mod-singing-summary">72 BPM · ★ 0</span>
             </button>
           </div>
         </div>
@@ -2823,6 +3317,10 @@
 
         <!-- Pantalla 1: Selección de niveles -->
         <div class="iv-screen is-active" id="iv-levels-screen">
+          <p class="iv-module-intro">
+            Entrena tu oído para distinguir distancias entre dos notas desde el unísono hasta la 13ª mayor. Avanzando a
+            tu ritmo en modo progresivo o por niveles.
+          </p>
           <div class="iv-levels-list" id="iv-levels-list"></div>
         </div>
 
@@ -2831,7 +3329,7 @@
           <div class="iv-body">
           <div class="iv-status-row">
             <div class="iv-status-title" id="iv-status-title">Progresivo · N1-S1</div>
-            <div class="iv-status-meta" id="iv-status-meta">Racha 0/4 · Fallos 0 · Hoy 0/100</div>
+            <div class="iv-status-meta" id="iv-status-meta">Racha 0/4 · Fallos 0 · Hoy 0</div>
           </div>
 
           <div class="iv-notes-row">
@@ -2953,15 +3451,6 @@
                 </select>
               </div>
 
-              <div class="piano-setting-group">
-                <label class="piano-setting-label" for="iv-set-daily-goal">
-                  <span>Meta diaria</span>
-                  <span id="iv-set-daily-goal-val">100</span>
-                </label>
-                <input type="range" class="piano-slider" id="iv-set-daily-goal" min="10" max="200" step="10"
-                  value="100" />
-              </div>
-
               <div class="piano-modal-actions">
                 <button type="button" class="piano-modal-btn piano-modal-btn--primary"
                   id="iv-settings-done">Listo</button>
@@ -2997,6 +3486,10 @@
 
         <!-- Pantalla 1: Selección de niveles de acordes -->
         <div class="iv-screen is-active" id="ch-levels-screen">
+          <p class="iv-module-intro">
+            Aprende a reconocer acordes de tríadas (mayores, menores, suspendidas, aumentadas y disminuidas) y acordes
+            de séptima en posición fundamental.
+          </p>
           <div class="iv-levels-list" id="ch-levels-list"></div>
         </div>
 
@@ -3005,7 +3498,7 @@
           <div class="iv-body">
             <div class="iv-status-row">
               <div class="iv-status-title" id="ch-status-title">Progresivo · N1-S1</div>
-              <div class="iv-status-meta" id="ch-status-meta">Racha 0/4 · Fallos 0 · Hoy 0/100</div>
+              <div class="iv-status-meta" id="ch-status-meta">Racha 0/4 · Fallos 0 · Hoy 0</div>
             </div>
 
             <div class="iv-notes-row">
@@ -3138,15 +3631,6 @@
                 </select>
               </div>
 
-              <div class="piano-setting-group">
-                <label class="piano-setting-label" for="ch-set-daily-goal">
-                  <span>Meta diaria</span>
-                  <span id="ch-set-daily-goal-val">100</span>
-                </label>
-                <input type="range" class="piano-slider" id="ch-set-daily-goal" min="10" max="200" step="10"
-                  value="100" />
-              </div>
-
               <div class="piano-modal-actions">
                 <button type="button" class="piano-modal-btn piano-modal-btn--primary"
                   id="ch-settings-done">Listo</button>
@@ -3182,6 +3666,10 @@
 
         <!-- Pantalla 1: Selección de niveles de escalas -->
         <div class="iv-screen is-active" id="sc-levels-screen">
+          <p class="iv-module-intro">
+            Desarrolla tu oído identificando escalas mayores, menores, pentatónicas, blues y los siete modos griegos en
+            distintas tónicas.
+          </p>
           <div class="iv-levels-list" id="sc-levels-list"></div>
         </div>
 
@@ -3190,7 +3678,7 @@
           <div class="iv-body">
             <div class="iv-status-row">
               <div class="iv-status-title" id="sc-status-title">Progresivo · N1</div>
-              <div class="iv-status-meta" id="sc-status-meta">Racha 0/10 · Fallos 0/10 · Hoy 0/100</div>
+              <div class="iv-status-meta" id="sc-status-meta">Racha 0/10 · Fallos 0/10 · Hoy 0</div>
             </div>
 
             <div class="iv-notes-row">
@@ -3312,18 +3800,380 @@
                 </select>
               </div>
 
+              <div class="piano-modal-actions">
+                <button type="button" class="piano-modal-btn piano-modal-btn--primary"
+                  id="sc-settings-done">Listo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: MÓDULO DETECTAR AFINACIÓN -->
+      <section class="view view-intervals" id="tuning-module-root" data-view="tuning"
+        aria-label="Detectar Afinación">
+        <div class="piano-header">
+          <div class="iv-header-left">
+            <button type="button" class="iv-back-btn" id="tn-back-btn" aria-label="Volver">←</button>
+            <h1 class="piano-title" id="tn-header-title">Afinación</h1>
+          </div>
+          <div class="piano-header-actions">
+            <button type="button" class="piano-settings-btn piano-info-btn" id="tn-info-btn"
+              aria-label="Descripción del nivel" style="display: none;">
+              i
+            </button>
+            <button type="button" class="piano-settings-btn" id="tn-settings-btn"
+              aria-label="Configuración de Detectar Afinación">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.5" />
+                <path
+                  d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.4 7.4M16.6 16.6L18.7 18.7M18.7 5.3L16.6 7.4M7.4 16.6L5.3 18.7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pantalla 1: Selección de niveles de afinación -->
+        <div class="iv-screen is-active" id="tn-levels-screen">
+          <p class="iv-module-intro">
+            Entrena tu precisión auditiva detectando notas desafinadas en secuencias repetidas, arpegios, escalas y
+            frases melódicas. Cada nivel avanza progresivamente por subniveles y luego aumenta la precisión en cents.
+          </p>
+          <div class="tn-grade-bar">
+            <label class="config-sublabel" for="tn-grade-quick" style="display: block;">Precisión (cents)</label>
+            <select class="range-select range-select--full" id="tn-grade-quick" aria-label="Grado de precisión en cents">
+              <option value="1">G1 · Oído normal (±22–28 cents)</option>
+              <option value="2">G2 · Oído entrenado (±14–18 cents)</option>
+              <option value="3">G3 · Oído fino (±8–12 cents)</option>
+              <option value="4">G4 · Oído excelente (±4–7 cents · justos)</option>
+            </select>
+          </div>
+          <div class="iv-levels-list" id="tn-levels-list"></div>
+        </div>
+
+        <!-- Pantalla 2: Ejercicios de afinación -->
+        <div class="iv-screen" id="tn-play-screen">
+          <div class="iv-body">
+            <div class="iv-status-row">
+              <div class="iv-status-title" id="tn-status-title">G1 (±22–28c) · N1-S1</div>
+              <div class="iv-status-meta" id="tn-status-meta">Racha 0/2 · Hoy 0</div>
+            </div>
+
+            <div class="tn-seq-strip" id="tn-seq-strip" aria-label="Secuencia de notas"></div>
+
+            <div class="iv-timer-wrap" id="tn-timer-wrap" aria-hidden="true">
+              <div class="iv-timer-fill" id="tn-timer-fill"></div>
+            </div>
+
+            <div class="tn-answer-area" id="tn-answer-area"></div>
+
+            <div class="iv-actions-row">
+              <button type="button" class="iv-main-btn" id="tn-main-btn">Iniciar</button>
+              <button type="button" class="iv-repeat-btn" id="tn-repeat-btn" disabled>Repetir</button>
+            </div>
+
+            <div class="iv-inline-log" aria-label="Registro del día">
+              <div class="iv-inline-log-head">
+                <span>Registro de sesión</span>
+                <span id="tn-inline-logs-count">0 hoy</span>
+              </div>
+              <div class="iv-log-table-wrap">
+                <table class="iv-log-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Paso</th>
+                      <th>Cents</th>
+                      <th>Obj</th>
+                      <th>Resp</th>
+                      <th>Res</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tn-inline-logs-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popup Descripción de Nivel de Afinación -->
+        <div class="piano-modal-backdrop" id="tn-info-modal" role="dialog" aria-modal="true"
+          aria-labelledby="tn-info-title">
+          <div class="piano-modal-frame" style="max-width: 380px;">
+            <div class="piano-modal">
+              <div class="piano-modal-head">
+                <h2 class="piano-modal-title" id="tn-info-title">Nivel</h2>
+                <button type="button" class="piano-modal-close" id="tn-info-close" aria-label="Cerrar">×</button>
+              </div>
+              <div class="iv-info-scroll" id="tn-info-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popup Configuración de Detectar Afinación -->
+        <div class="piano-modal-backdrop" id="tn-settings-modal" role="dialog" aria-modal="true"
+          aria-labelledby="tn-settings-title">
+          <div class="piano-modal-frame">
+            <div class="piano-modal">
+              <div class="piano-modal-head">
+                <h2 class="piano-modal-title" id="tn-settings-title">Configuración</h2>
+                <button type="button" class="piano-modal-close" id="tn-settings-close" aria-label="Cerrar">×</button>
+              </div>
+
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="sc-set-daily-goal">
-                  <span>Meta diaria</span>
-                  <span id="sc-set-daily-goal-val">100</span>
+                <label class="piano-setting-label" for="tn-set-grade"><span>Precisión (cents)</span></label>
+                <select class="range-select" id="tn-set-grade">
+                  <option value="1">G1 · ±22–28 cents</option>
+                  <option value="2">G2 · ±14–18 cents</option>
+                  <option value="3">G3 · ±8–12 cents</option>
+                  <option value="4">G4 · ±4–7 cents (justos)</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="tn-set-timbre"><span>Timbre</span></label>
+                <select class="range-select" id="tn-set-timbre">
+                  <option value="piano">Piano Synth</option>
+                  <option value="electric">EP Synth</option>
+                  <option value="organ">Órgano</option>
+                  <option value="pure">Tono Puro</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="tn-set-volume">
+                  <span>Volumen</span>
+                  <span id="tn-set-volume-val">75%</span>
                 </label>
-                <input type="range" class="piano-slider" id="sc-set-daily-goal" min="10" max="200" step="10"
-                  value="100" />
+                <input type="range" class="piano-slider" id="tn-set-volume" min="0" max="100" step="1" value="75" />
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="tn-set-delay-ok"><span>Avance automático (acierto)</span></label>
+                <select class="range-select" id="tn-set-delay-ok">
+                  <option value="none">Manual</option>
+                  <option value="0">0 s</option>
+                  <option value="1">1 s</option>
+                  <option value="2">2 s</option>
+                  <option value="3">3 s</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="tn-set-delay-bad"><span>Avance automático (fallo)</span></label>
+                <select class="range-select" id="tn-set-delay-bad">
+                  <option value="none">Manual</option>
+                  <option value="0">0 s</option>
+                  <option value="1">1 s</option>
+                  <option value="2">2 s</option>
+                  <option value="3">3 s</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="tn-set-time-limit"><span>Límite de tiempo</span></label>
+                <select class="range-select" id="tn-set-time-limit">
+                  <option value="none">Ninguno</option>
+                  <option value="2">2 s</option>
+                  <option value="3">3 s</option>
+                  <option value="5">5 s</option>
+                  <option value="10">10 s</option>
+                  <option value="15">15 s</option>
+                </select>
               </div>
 
               <div class="piano-modal-actions">
                 <button type="button" class="piano-modal-btn piano-modal-btn--primary"
-                  id="sc-settings-done">Listo</button>
+                  id="tn-settings-done">Listo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: MÓDULO CANTAR NOTAS -->
+      <section class="view view-intervals" id="singing-module-root" data-view="singing"
+        aria-label="Cantar Notas">
+        <div class="piano-header">
+          <div class="iv-header-left">
+            <button type="button" class="iv-back-btn" id="sg-back-btn" aria-label="Volver">←</button>
+            <h1 class="piano-title" id="sg-header-title">Cantar Notas</h1>
+          </div>
+          <div class="piano-header-actions">
+            <button type="button" class="piano-settings-btn piano-info-btn" id="sg-info-btn"
+              aria-label="Descripción del nivel" style="display: none;">
+              i
+            </button>
+            <button type="button" class="piano-settings-btn" id="sg-settings-btn"
+              aria-label="Configuración de Cantar Notas">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.5" />
+                <path
+                  d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.3 5.3L7.4 7.4M16.6 16.6L18.7 18.7M18.7 5.3L16.6 7.4M7.4 16.6L5.3 18.7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pantalla 1: Selección de niveles de Cantar Notas -->
+        <div class="iv-screen is-active" id="sg-levels-screen">
+          <p class="iv-module-intro">
+            Escucha las notas en el primer compás y cántalas en el segundo siguiendo el pulso. La aplicación analiza tu
+            afinación nota por nota dentro de tu rango vocal configurado.
+          </p>
+          <div class="iv-levels-list" id="sg-levels-list"></div>
+        </div>
+
+        <!-- Pantalla 2: Ejercicios de Cantar Notas -->
+        <div class="iv-screen" id="sg-play-screen">
+          <div class="iv-body">
+            <div class="sg-phase-label" id="sg-phase-label" aria-live="polite">72 BPM · Pulsa Iniciar</div>
+
+            <div class="sg-staff-wrap">
+              <svg class="staff-svg" id="sg-grand-staff" viewBox="0 18 360 180" role="img"
+                aria-label="Gran pentagrama de dos compases para cantar notas">
+                <!-- Barras extremas y barra divisoria de compás -->
+                <line x1="0.8" y1="48" x2="0.8" y2="168" stroke="#000000" stroke-width="1.6" />
+                <line x1="200" y1="48" x2="200" y2="168" stroke="#000000" stroke-width="1.4" />
+                <line x1="354" y1="48" x2="354" y2="168" stroke="#000000" stroke-width="1.1" />
+                <line x1="358.2" y1="48" x2="358.2" y2="168" stroke="#000000" stroke-width="2.4" />
+
+                <!-- Pentagrama superior: Llave de Sol -->
+                <g stroke="#000000" stroke-width="1.05">
+                  <line x1="0" y1="48" x2="360" y2="48" />
+                  <line x1="0" y1="58" x2="360" y2="58" />
+                  <line x1="0" y1="68" x2="360" y2="68" />
+                  <line x1="0" y1="78" x2="360" y2="78" />
+                  <line x1="0" y1="88" x2="360" y2="88" />
+                </g>
+
+                <!-- Pentagrama inferior: Llave de Fa -->
+                <g stroke="#000000" stroke-width="1.05">
+                  <line x1="0" y1="128" x2="360" y2="128" />
+                  <line x1="0" y1="138" x2="360" y2="138" />
+                  <line x1="0" y1="148" x2="360" y2="148" />
+                  <line x1="0" y1="158" x2="360" y2="158" />
+                  <line x1="0" y1="168" x2="360" y2="168" />
+                </g>
+
+                <!-- Llave de Sol grabada -->
+                <path fill="#000000"
+                  d="M11.8 73.2 Q11.8 69.7 12.9 66.8 Q13.9 63.9 15.7 61.4 Q17.5 58.9 19.9 56.7 Q22.3 54.5 25.1 52.3 Q24.5 49.0 24.4 45.2 Q24.4 38.8 26.4 34.8 Q28.4 30.7 31.7 30.7 Q34.1 30.7 35.5 33.3 Q37.0 35.9 37.0 40.9 Q37.0 47.3 33.7 51.8 Q32.6 53.3 31.2 54.8 Q29.8 56.3 28.0 57.8 Q28.7 61.6 29.4 65.8 Q34.0 65.8 36.8 68.6 Q39.7 71.5 39.7 76.2 Q39.7 80.0 37.9 82.7 Q36.0 85.4 33.0 86.7 Q33.3 89.0 33.5 91.0 Q33.6 93.0 33.6 94.9 Q33.6 99.8 31.4 102.0 Q29.1 104.2 25.4 104.2 Q21.7 104.2 19.6 102.1 Q17.4 99.9 17.4 97.4 Q17.4 95.2 18.6 93.8 Q19.9 92.4 21.9 92.4 Q24.0 92.4 25.1 93.7 Q26.2 94.9 26.2 96.8 Q26.2 97.8 25.9 98.6 Q25.5 99.4 24.8 100.0 Q24.1 100.5 23.2 100.6 Q22.3 100.8 21.3 100.6 Q22.6 102.4 25.5 102.4 Q28.7 102.4 30.3 100.5 Q32.0 98.6 32.0 94.9 Q32.0 93.2 31.8 91.3 Q31.6 89.4 31.3 87.2 Q29.6 87.6 27.7 87.6 Q24.3 87.6 21.4 86.7 Q18.5 85.8 16.4 83.9 Q14.2 82.1 13.0 79.4 Q11.8 76.7 11.8 73.2 Z M30.0 78.6 Q29.4 75.0 28.8 71.5 Q26.5 71.5 25.0 72.8 Q23.6 74.2 23.6 76.6 Q23.6 78.1 24.3 79.3 Q25.1 80.4 26.4 81.1 Q26.2 81.7 26.1 82.0 Q23.9 81.5 22.3 79.6 Q20.7 77.7 20.7 74.5 Q20.7 70.9 23.2 68.3 Q25.2 66.5 27.8 65.9 Q26.9 61.1 26.4 59.1 Q24.4 60.7 22.5 62.4 Q20.7 64.2 19.2 66.1 Q17.7 68.0 16.8 70.1 Q16.0 72.3 16.0 74.8 Q16.0 77.6 16.9 79.6 Q17.8 81.7 19.5 83.0 Q21.1 84.3 23.3 84.9 Q25.5 85.6 28.1 85.6 Q29.7 85.6 31.0 85.2 Q30.5 81.9 30.0 78.6 Z M26.9 51.1 Q30.7 48.3 32.4 45.6 Q34.2 42.9 34.2 40.1 Q34.2 38.7 33.5 37.7 Q32.9 36.7 31.7 36.7 Q29.4 36.7 28.0 40.0 Q26.6 43.1 26.6 47.8 Q26.6 49.3 26.9 51.1 Z M36.4 77.8 Q36.4 76.4 35.9 75.2 Q35.4 74.1 34.5 73.2 Q33.7 72.4 32.6 71.9 Q31.5 71.5 30.4 71.5 Q30.9 73.8 31.4 77.2 Q31.9 80.3 32.5 84.5 Q34.6 83.4 35.5 81.5 Q36.4 79.6 36.4 77.8 Z" />
+
+                <!-- Llave de Fa grabada -->
+                <path fill="#000000"
+                  d="M21.7 127.2 Q24.2 127.2 26.3 128.2 Q28.3 129.1 29.8 130.7 Q31.3 132.3 32.0 134.5 Q32.8 136.8 32.8 139.4 Q32.8 141.3 32.5 143.0 Q32.2 144.8 31.5 146.4 Q30.9 148.0 30.0 149.5 Q29.1 151.0 28.1 152.4 Q27.1 153.6 25.8 154.7 Q24.6 155.8 23.2 156.8 Q21.9 157.7 20.5 158.5 Q19.1 159.3 17.8 159.8 Q16.5 160.4 15.5 160.7 Q14.4 161.0 13.7 161.0 Q13.1 161.0 13.1 160.5 Q13.1 160.3 13.3 160.1 Q13.6 160.0 13.9 159.8 Q17.5 158.3 20.3 156.0 Q23.2 153.6 25.1 150.5 Q26.4 148.2 27.2 145.6 Q27.9 143.0 27.9 140.0 Q27.9 137.9 27.4 136.0 Q26.9 134.1 26.0 132.6 Q25.0 131.2 23.6 130.3 Q22.2 129.5 20.4 129.5 Q19.5 129.5 18.6 129.8 Q17.7 130.0 17.0 130.6 Q16.2 131.1 15.7 131.9 Q15.2 132.7 15.2 133.7 Q15.6 133.5 16.2 133.4 Q16.7 133.3 17.5 133.3 Q18.4 133.3 19.1 133.6 Q19.9 133.9 20.5 134.5 Q21.1 135.0 21.4 135.9 Q21.7 136.7 21.7 137.8 Q21.7 140.0 20.4 141.2 Q19.1 142.4 16.9 142.4 Q15.8 142.4 14.9 142.1 Q13.9 141.7 13.2 141.0 Q12.5 140.3 12.1 139.2 Q11.6 138.0 11.6 136.6 Q11.6 134.7 12.4 133.0 Q13.1 131.3 14.5 130.0 Q15.8 128.7 17.7 128.0 Q19.5 127.2 21.7 127.2 Z M35.1 133.0 Q35.1 133.9 35.7 134.5 Q36.3 135.1 37.2 135.1 Q38.1 135.1 38.8 134.5 Q39.4 133.9 39.4 133.0 Q39.4 132.1 38.8 131.5 Q38.1 130.9 37.2 130.9 Q36.3 130.9 35.7 131.5 Q35.1 132.1 35.1 133.0 Z M35.1 143.0 Q35.1 143.9 35.7 144.5 Q36.3 145.1 37.2 145.1 Q38.1 145.1 38.8 144.5 Q39.4 143.9 39.4 143.0 Q39.4 142.1 38.8 141.5 Q38.1 140.9 37.2 140.9 Q36.3 140.9 35.7 141.5 Q35.1 142.1 35.1 143.0 Z" />
+
+                <!-- Etiquetas de compases -->
+                <text x="123" y="34" text-anchor="middle" fill="#666666" font-family="system-ui, sans-serif" font-size="9" font-weight="700" letter-spacing="0.8">ESCUCHA</text>
+                <text x="277" y="34" text-anchor="middle" fill="#666666" font-family="system-ui, sans-serif" font-size="9" font-weight="700" letter-spacing="0.8">CANTA</text>
+
+                <!-- Capas dinámicas: notas, voz grabada y cursor de tiempo -->
+                <g id="sg-staff-notes"></g>
+                <g id="sg-staff-voice"></g>
+                <line id="sg-playhead-line" x1="46" y1="38" x2="46" y2="178" stroke="#b91c1c" stroke-width="1.6" style="display: none;" />
+                <circle id="sg-playhead-dot" cx="46" cy="38" r="3.4" fill="#b91c1c" style="display: none;" />
+              </svg>
+            </div>
+
+            <div class="sg-grades-bar" id="sg-grades-bar" aria-live="polite"></div>
+            <div class="sg-detail-line" id="sg-detail-line" aria-live="polite"></div>
+
+            <div class="iv-actions-row">
+              <button type="button" class="iv-main-btn" id="sg-main-btn">Iniciar</button>
+              <button type="button" class="iv-repeat-btn" id="sg-repeat-btn">Repetir</button>
+            </div>
+
+            <div class="iv-inline-log" aria-label="Registro del día">
+              <div class="iv-inline-log-head">
+                <span>Registro de sesión</span>
+                <span id="sg-inline-logs-count">0 hoy</span>
+              </div>
+              <div class="iv-log-table-wrap">
+                <table class="iv-log-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Niv</th>
+                      <th>Notas</th>
+                      <th>Int</th>
+                      <th>BPM</th>
+                      <th>Res</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sg-inline-logs-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popup Descripción de Nivel de Cantar Notas -->
+        <div class="piano-modal-backdrop" id="sg-info-modal" role="dialog" aria-modal="true"
+          aria-labelledby="sg-info-title">
+          <div class="piano-modal-frame" style="max-width: 380px;">
+            <div class="piano-modal">
+              <div class="piano-modal-head">
+                <h2 class="piano-modal-title" id="sg-info-title">Nivel</h2>
+                <button type="button" class="piano-modal-close" id="sg-info-close" aria-label="Cerrar">×</button>
+              </div>
+              <div class="iv-info-scroll" id="sg-info-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popup Configuración de Cantar Notas -->
+        <div class="piano-modal-backdrop" id="sg-settings-modal" role="dialog" aria-modal="true"
+          aria-labelledby="sg-settings-title">
+          <div class="piano-modal-frame">
+            <div class="piano-modal">
+              <div class="piano-modal-head">
+                <h2 class="piano-modal-title" id="sg-settings-title">Configuración</h2>
+                <button type="button" class="piano-modal-close" id="sg-settings-close" aria-label="Cerrar">×</button>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="sg-set-bpm">
+                  <span>Velocidad (BPM)</span>
+                  <span id="sg-set-bpm-val">72 BPM</span>
+                </label>
+                <input type="range" class="piano-slider" id="sg-set-bpm" min="40" max="140" step="2" value="72" />
+              </div>
+
+              <label class="piano-toggle-row" for="sg-set-only-first">
+                <input type="checkbox" class="piano-checkbox" id="sg-set-only-first" />
+                <span>Solo tocar la primera nota</span>
+              </label>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="sg-set-timbre"><span>Timbre</span></label>
+                <select class="range-select" id="sg-set-timbre">
+                  <option value="piano">Piano Synth</option>
+                  <option value="electric">EP Synth</option>
+                  <option value="organ">Órgano</option>
+                  <option value="pure">Tono Puro</option>
+                </select>
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="sg-set-note-vol">
+                  <span>Volumen notas</span>
+                  <span id="sg-set-note-vol-val">75%</span>
+                </label>
+                <input type="range" class="piano-slider" id="sg-set-note-vol" min="0" max="100" step="1" value="75" />
+              </div>
+
+              <div class="piano-setting-group">
+                <label class="piano-setting-label" for="sg-set-click-vol">
+                  <span>Volumen metrónomo</span>
+                  <span id="sg-set-click-vol-val">90%</span>
+                </label>
+                <input type="range" class="piano-slider" id="sg-set-click-vol" min="0" max="100" step="1" value="90" />
+              </div>
+
+              <div class="piano-modal-actions">
+                <button type="button" class="piano-modal-btn piano-modal-btn--primary"
+                  id="sg-settings-done">Listo</button>
               </div>
             </div>
           </div>
@@ -3746,7 +4596,8 @@
         navButtons.forEach((btn) => {
           const active =
             btn.dataset.tab === tabName ||
-            ((tabName === "intervals" || tabName === "chords" || tabName === "scales") && btn.dataset.tab === "modulos");
+            ((tabName === "intervals" || tabName === "chords" || tabName === "scales" || tabName === "tuning" || tabName === "singing") &&
+              btn.dataset.tab === "modulos");
           btn.classList.toggle("is-active", active);
           if (active) {
             btn.setAttribute("aria-current", "page");
@@ -3779,6 +4630,18 @@
         }
         if (tabName === "scales" && window.TrinoScales) {
           window.TrinoScales.onEnter();
+        }
+        if (tabName !== "tuning" && window.TrinoTuning) {
+          window.TrinoTuning.onLeave();
+        }
+        if (tabName === "tuning" && window.TrinoTuning) {
+          window.TrinoTuning.onEnter();
+        }
+        if (tabName !== "singing" && window.TrinoSinging) {
+          window.TrinoSinging.onLeave();
+        }
+        if (tabName === "singing" && window.TrinoSinging) {
+          window.TrinoSinging.onEnter();
         }
         if (tabName === "estadisticas" && window.TrinoIntervals) {
           window.TrinoIntervals.renderStats();
@@ -3848,6 +4711,30 @@
       if (scBackBtn) {
         scBackBtn.addEventListener("click", () => {
           if (window.TrinoScales && window.TrinoScales.handleBack()) return;
+          setActiveTab("modulos");
+        });
+      }
+
+      const openTuningBtn = document.getElementById("open-tuning-btn");
+      const tnBackBtn = document.getElementById("tn-back-btn");
+      if (openTuningBtn) {
+        openTuningBtn.addEventListener("click", () => setActiveTab("tuning"));
+      }
+      if (tnBackBtn) {
+        tnBackBtn.addEventListener("click", () => {
+          if (window.TrinoTuning && window.TrinoTuning.handleBack()) return;
+          setActiveTab("modulos");
+        });
+      }
+
+      const openSingingBtn = document.getElementById("open-singing-btn");
+      const sgBackBtn = document.getElementById("sg-back-btn");
+      if (openSingingBtn) {
+        openSingingBtn.addEventListener("click", () => setActiveTab("singing"));
+      }
+      if (sgBackBtn) {
+        sgBackBtn.addEventListener("click", () => {
+          if (window.TrinoSinging && window.TrinoSinging.handleBack()) return;
           setActiveTab("modulos");
         });
       }
@@ -5853,11 +6740,21 @@
 
       // Sincronizar UI inicial con rango vocal guardado
       syncVocalRangeUI(false);
+
+      // Exponer motor compartido de afinación y rango vocal para el módulo Cantar Notas
+      window.TrinoPitchEngine = {
+        detectPitchYIN,
+        analyzeNotePitch,
+        GRADE_STYLE,
+        getVocalRange: () => ({ lowMidi: vocalRange.lowMidi, highMidi: vocalRange.highMidi }),
+      };
     })();
   </script>
   <script src="js/intervals.js"></script>
   <script src="js/chords.js"></script>
   <script src="js/scales.js"></script>
+  <script src="js/tuning.js"></script>
+  <script src="js/singing.js"></script>
 </body>
 
 </html>

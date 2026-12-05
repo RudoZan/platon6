@@ -179,7 +179,6 @@
     delayCorrect: 2,
     delayWrong: null,
     timeLimit: null,
-    dailyGoal: 100,
   };
 
   /* ==================== HELPERS DE NOTAS Y FECHAS ==================== */
@@ -902,7 +901,7 @@
       const pool = lvl.questionPool || lvl.options;
       const goal = pool.length * 2;
       dom.statusTitle.textContent = `Progresivo · ${lbl}`;
-      dom.statusMeta.textContent = `${lvl.title} · Racha ${progState.consecutiveGood}/${goal} · Fallos ${progState.badExercises.length} · Hoy ${todayCount}/${settings.dailyGoal}`;
+      dom.statusMeta.textContent = `${lvl.title} · Racha ${progState.consecutiveGood}/${goal} · Fallos ${progState.badExercises.length} · Hoy ${todayCount}`;
     } else {
       if (dom.statusRow) dom.statusRow.style.display = "none";
     }
@@ -1057,8 +1056,6 @@
     dom.setDelayOk.value = settings.delayCorrect === null ? "none" : String(settings.delayCorrect);
     dom.setDelayBad.value = settings.delayWrong === null ? "none" : String(settings.delayWrong);
     dom.setTimeLimit.value = settings.timeLimit === null ? "none" : String(settings.timeLimit);
-    dom.setDailyGoal.value = String(settings.dailyGoal);
-    dom.setDailyGoalVal.textContent = String(settings.dailyGoal);
   }
 
   function renderLogsTable() {
@@ -1145,8 +1142,6 @@
       setDelayOk: document.getElementById("ch-set-delay-ok"),
       setDelayBad: document.getElementById("ch-set-delay-bad"),
       setTimeLimit: document.getElementById("ch-set-time-limit"),
-      setDailyGoal: document.getElementById("ch-set-daily-goal"),
-      setDailyGoalVal: document.getElementById("ch-set-daily-goal-val"),
     };
 
     dom.mainBtn.addEventListener("click", () => startExercise());
@@ -1194,12 +1189,6 @@
     dom.setTimeLimit.addEventListener("change", () => {
       settings.timeLimit = dom.setTimeLimit.value === "none" ? null : Number(dom.setTimeLimit.value);
       saveAllState();
-    });
-    dom.setDailyGoal.addEventListener("input", () => {
-      settings.dailyGoal = Number(dom.setDailyGoal.value);
-      dom.setDailyGoalVal.textContent = String(settings.dailyGoal);
-      saveAllState();
-      renderHeaderStatus();
     });
 
     syncProgressiveDay();

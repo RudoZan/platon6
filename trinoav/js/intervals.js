@@ -170,7 +170,6 @@
     delayCorrect: 2, // 0, 1, 2, 3 o null
     delayWrong: null, // 0, 1, 2, 3 o null
     timeLimit: null, // null, 1, 2, 3, 5, 10
-    dailyGoal: 100, // 10–200 paso 10
   };
 
   /* ==================== UTILIDADES DE FECHA Y NOTAS ==================== */
@@ -854,7 +853,7 @@
   function updateStarsForLevel(levelId) {
     const today = getBusinessDayKey();
     const logsForLevel = dayLogs.filter((r) => r.dayKey === today && r.levelId === levelId);
-    if (logsForLevel.length < settings.dailyGoal) return;
+    if (logsForLevel.length < 10) return;
     const hits = logsForLevel.filter((r) => r.correct).length;
     const pct = hits / logsForLevel.length;
     let earned = 1;
@@ -1075,7 +1074,7 @@
       const lvl = LEVELS[progState.subLevelId];
       const goal = progState.subLevelId <= 11 ? lvl.options.length * 2 : 10;
       dom.statusTitle.textContent = `Progresivo · ${lbl}`;
-      dom.statusMeta.textContent = `${lvl.title} · Racha ${progState.consecutiveGood}/${goal} · Fallos ${progState.badExercises.length} · Hoy ${todayCount}/${settings.dailyGoal}`;
+      dom.statusMeta.textContent = `${lvl.title} · Racha ${progState.consecutiveGood}/${goal} · Fallos ${progState.badExercises.length} · Hoy ${todayCount}`;
     } else {
       if (dom.statusRow) dom.statusRow.style.display = "none";
     }
@@ -1242,8 +1241,6 @@
     dom.setDelayOk.value = settings.delayCorrect === null ? "none" : String(settings.delayCorrect);
     dom.setDelayBad.value = settings.delayWrong === null ? "none" : String(settings.delayWrong);
     dom.setTimeLimit.value = settings.timeLimit === null ? "none" : String(settings.timeLimit);
-    dom.setDailyGoal.value = String(settings.dailyGoal);
-    dom.setDailyGoalVal.textContent = String(settings.dailyGoal);
   }
 
   function renderLogsTable() {
@@ -1321,8 +1318,6 @@
       setDelayOk: document.getElementById("iv-set-delay-ok"),
       setDelayBad: document.getElementById("iv-set-delay-bad"),
       setTimeLimit: document.getElementById("iv-set-time-limit"),
-      setDailyGoal: document.getElementById("iv-set-daily-goal"),
-      setDailyGoalVal: document.getElementById("iv-set-daily-goal-val"),
     };
 
     // Info modal
@@ -1376,12 +1371,6 @@
     dom.setTimeLimit.addEventListener("change", () => {
       settings.timeLimit = dom.setTimeLimit.value === "none" ? null : Number(dom.setTimeLimit.value);
       saveAllState();
-    });
-    dom.setDailyGoal.addEventListener("input", () => {
-      settings.dailyGoal = Number(dom.setDailyGoal.value);
-      dom.setDailyGoalVal.textContent = String(settings.dailyGoal);
-      saveAllState();
-      renderHeaderStatus();
     });
 
     syncProgressiveDay();
