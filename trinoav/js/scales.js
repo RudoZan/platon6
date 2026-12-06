@@ -107,6 +107,29 @@
   }
 
   function buildTonics(pcs) {
+    const diffApi = window.TrinoDifficulty;
+    const bounds = diffApi
+      ? diffApi.getAudioRangeBounds(36, 83, 12)
+      : { mode: "wide", minMidi: 36, maxMidi: 83 };
+
+    if (bounds.mode === "vocal" || bounds.mode === "mobile") {
+      const pcSet = new Set(pcs);
+      const maxT = Math.max(bounds.minMidi, bounds.maxMidi - 12);
+      const out = [];
+      for (let m = bounds.minMidi; m <= maxT; m++) {
+        if (pcSet.has(((m % 12) + 12) % 12)) out.push(m);
+      }
+      if (!out.length) {
+        for (let m = bounds.minMidi; m <= bounds.maxMidi; m++) {
+          if (pcSet.has(((m % 12) + 12) % 12)) {
+            out.push(m);
+            break;
+          }
+        }
+      }
+      return out.length ? out : [bounds.minMidi];
+    }
+
     const out = [];
     if (pcs.includes(0)) out.push(36); // Do2
     pcs.forEach((pc) => out.push(48 + pc)); // Octava 3
@@ -276,6 +299,7 @@
     progress: "trino_scales_progress_v1",
     progressive: "trino_scales_progressive_state_v1",
     logs: "trino_scales_day_logs_v1",
+    diffArchive: "trino_scales_diff_archive_v1",
   };
 
   const MAX_LOG_RECORDS = 2000;
@@ -317,6 +341,8 @@
   }
 
   function getLevelBlock(levelId) {
+    if (levelId === -2) return 1;
+    if (levelId === -1) return 3;
     if (levelId === 0) return 0;
     if (levelId <= 3) return 1;
     if (levelId <= 8) return 2;
@@ -363,6 +389,11 @@
   let dayLogs = loadJSON(STORAGE_KEYS.logs, []);
   if (!Array.isArray(dayLogs)) dayLogs = [];
 
+  let diffArchive = loadJSON(STORAGE_KEYS.diffArchive, {});
+  if (!diffArchive || typeof diffArchive !== "object" || Array.isArray(diffArchive)) {
+    diffArchive = {};
+  }
+
   const progState = loadJSON(STORAGE_KEYS.progressive, {
     subLevelId: 1,
     consecutiveGood: 0,
@@ -377,12 +408,38 @@
 
   function saveAllState() {
     if (dayLogs.length > MAX_LOG_RECORDS) {
+      const overflow = dayLogs.slice(0, dayLogs.length - MAX_LOG_RECORDS);
+      if (window.TrinoDifficulty) {
+        window.TrinoDifficulty.archiveOverflowRecords(
+          diffArchive,
+          overflow,
+          (r) => {
+            if (!r || !r.scale || !SCALES[r.scale]) return [];
+            const keys = [`abs:${r.scale}`];
+            const tonicMidi = typeof r.tonicMidi === "number" && Number.isFinite(r.tonicMidi) ? r.tonicMidi : null;
+            const noteLabel =
+              tonicMidi !== null
+                ? midiToSolfeoWithOct(tonicMidi)
+                : typeof r.tonic === "string"
+                  ? r.tonic
+                  : "";
+            if (noteLabel) {
+              keys.push(`notes:${tonicMidi !== null ? tonicMidi : noteLabel}|${r.scale}`);
+            }
+            const effId = r.effectiveLevelId || r.levelId;
+            if (effId > 0) keys.push(`lvl:${effId}|${r.scale}`);
+            return keys;
+          },
+          (r) => window.TrinoDifficulty.normalizeDifficulty(r.difficulty, r.diffScale)
+        );
+      }
       dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
     }
     saveJSON(STORAGE_KEYS.settings, settings);
     saveJSON(STORAGE_KEYS.progress, progress);
     saveJSON(STORAGE_KEYS.progressive, progState);
     saveJSON(STORAGE_KEYS.logs, dayLogs);
+    saveJSON(STORAGE_KEYS.diffArchive, diffArchive);
   }
 
   function syncProgressiveDay() {
@@ -403,7 +460,11 @@
   let activeLevelId = 0;
   let prevSig1 = null;
   let prevSig2 = null;
+  let sessionBadExercises = [];
   let currentQuestion = null;
+  let reinforceAnalysis = null;
+  let reinforceSession = null;
+  let pendingCycleCompleteStats = null;
   let questionAnswered = false;
   let questionStartMs = 0;
   let playbackFinished = false;
@@ -414,32 +475,55 @@
   let limitRafId = null;
   let limitStartMs = 0;
 
-  function computeObservedDifficulty(isCorrect, repeats, seconds) {
-    if (!isCorrect) return 5;
-    if (repeats === 0 && seconds <= 2.5) return 1;
-    if (repeats <= 1 && seconds <= 4.5) return 2;
-    if (repeats <= 2 && seconds <= 7.5) return 3;
-    return 4;
+  function computeObservedDifficulty(params) {
+    if (window.TrinoDifficulty) {
+      return window.TrinoDifficulty.computeRecognitionDifficulty(params);
+    }
+    return params && params.correct ? 0 : 85;
   }
 
-  function chooseScaleForLevel(options, levelId) {
+  function getReinforceCfg() {
+    if (window.TrinoDifficulty && window.TrinoDifficulty.getReinforceConfig) {
+      return window.TrinoDifficulty.getReinforceConfig();
+    }
+    return { key: "moderate", cleanStartCount: 5, maxWeight: 3, retryRepeats: 1, extendCycle: false };
+  }
+
+  function getTodayCountForLevel(effectiveLevelId) {
     const today = getBusinessDayKey();
-    const todayRecs = dayLogs.filter((r) => r.dayKey === today && r.levelId === levelId);
+    let c = 0;
+    for (const r of dayLogs) {
+      if (r && r.dayKey === today && (r.effectiveLevelId || r.levelId) === effectiveLevelId) c += 1;
+    }
+    return c;
+  }
+
+  function chooseScaleForLevel(options, effectiveLevelId) {
+    const diffApi = window.TrinoDifficulty;
+    if (!diffApi || !diffApi.shouldApplyWeight(getTodayCountForLevel(effectiveLevelId))) {
+      return options[Math.floor(Math.random() * options.length)];
+    }
 
     const perOption = options.map((key) => {
-      const matching = todayRecs.filter((r) => r.scale === key && typeof r.difficulty === "number");
-      return { key, matching };
+      const buckets = new Map();
+      diffApi.mergeArchiveIntoDayBuckets(buckets, diffArchive[`lvl:${effectiveLevelId}|${key}`]);
+      for (const r of dayLogs) {
+        const effId = r.effectiveLevelId || r.levelId;
+        if (effId !== effectiveLevelId || r.scale !== key) continue;
+        const d = diffApi.normalizeDifficulty(r.difficulty, r.diffScale);
+        const dk = diffApi.extractDayKey(r);
+        if (d !== null && dk) diffApi.addToDayBuckets(buckets, dk, d);
+      }
+      const agg = diffApi.aggregateFromDayBuckets(buckets, { activeDays: 10, minExercises: 5 });
+      return { key, agg };
     });
 
-    const allHaveAtLeast5 = perOption.every((entry) => entry.matching.length >= 5);
+    const allHaveAtLeast5 = perOption.every((entry) => entry.agg.count >= 5);
     if (!allHaveAtLeast5) {
       return options[Math.floor(Math.random() * options.length)];
     }
 
-    const weights = perOption.map((entry) => {
-      const avg = entry.matching.reduce((acc, r) => acc + r.difficulty, 0) / entry.matching.length;
-      return Math.max(1, avg);
-    });
+    const weights = perOption.map((entry) => diffApi.computeSamplingWeight(entry.agg.sum, entry.agg.count));
     const total = weights.reduce((a, b) => a + b, 0);
     let r = Math.random() * total;
     for (let i = 0; i < options.length; i++) {
@@ -450,9 +534,59 @@
   }
 
   function generateNextQuestion() {
+    if (activeLevelId === -1 && reinforceSession) {
+      const spec = reinforceSession.nextQuestionSpec();
+      if (spec) {
+        const tonics = buildTonics([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+        let tonicMidi = tonics[0];
+        let sig = "";
+        for (let attempt = 0; attempt < 20; attempt++) {
+          tonicMidi = tonics[Math.floor(Math.random() * tonics.length)];
+          sig = `${tonicMidi}|${spec.targetKey}`;
+          if (!(sig === prevSig1 && sig === prevSig2)) break;
+        }
+        prevSig2 = prevSig1;
+        prevSig1 = sig;
+        return {
+          tonicMidi,
+          scaleKey: spec.targetKey,
+          ascMidis: getScaleAscMidis(tonicMidi, spec.targetKey),
+          seqMidis: getScalePlaybackSequence(tonicMidi, spec.targetKey),
+          levelId: -1,
+          effectiveLevelId: -1,
+          progressiveLabel: "Ref",
+          reinforceOptions: spec.options,
+          reinforceBadge: spec.stepBadge,
+        };
+      }
+    }
+
     const isProg = activeLevelId === 0;
     const effectiveId = isProg ? progState.subLevelId : activeLevelId;
     const lvl = LEVELS[effectiveId];
+    const cfg = getReinforceCfg();
+
+    if (cfg.retryRepeats > 0 && sessionBadExercises.length > 0) {
+      for (const item of sessionBadExercises) {
+        item.countdown -= 1;
+      }
+      const dueIdx = sessionBadExercises.findIndex((item) => item.countdown <= 0 && item.effectiveId === effectiveId);
+      if (dueIdx !== -1) {
+        const due = sessionBadExercises[dueIdx];
+        return {
+          tonicMidi: due.tonicMidi,
+          scaleKey: due.scaleKey,
+          ascMidis: getScaleAscMidis(due.tonicMidi, due.scaleKey),
+          seqMidis: getScalePlaybackSequence(due.tonicMidi, due.scaleKey),
+          levelId: activeLevelId,
+          effectiveLevelId: effectiveId,
+          progressiveLabel: isProg ? `N${progState.subLevelId}` : null,
+          fromRetryIdx: dueIdx,
+          priorSessionFails: due.failCount || 1,
+        };
+      }
+    }
+
     const tonics = buildTonics(lvl.tonicPcs);
 
     let scaleKey = lvl.options[0];
@@ -460,7 +594,7 @@
     let sig = "";
 
     for (let attempt = 0; attempt < 20; attempt++) {
-      scaleKey = chooseScaleForLevel(lvl.options, activeLevelId);
+      scaleKey = chooseScaleForLevel(lvl.options, effectiveId);
       tonicMidi = tonics[Math.floor(Math.random() * tonics.length)];
       sig = `${tonicMidi}|${scaleKey}`;
       // No repetir la misma escala y tónica 3 veces seguidas
@@ -478,20 +612,57 @@
       levelId: activeLevelId,
       effectiveLevelId: effectiveId,
       progressiveLabel: isProg ? `N${progState.subLevelId}` : null,
+      fromRetryIdx: -1,
+      priorSessionFails: 0,
     };
   }
 
+  function recordScaleRetryOutcome(question, isCorrect) {
+    const cfg = getReinforceCfg();
+    if (cfg.retryRepeats <= 0) return;
+
+    if (isCorrect) {
+      if (question.fromRetryIdx >= 0 && question.fromRetryIdx < sessionBadExercises.length) {
+        const item = sessionBadExercises[question.fromRetryIdx];
+        const rem = (item.remainingRetries || 1) - 1;
+        if (rem > 0) {
+          item.remainingRetries = rem;
+          item.countdown = 3;
+        } else {
+          sessionBadExercises.splice(question.fromRetryIdx, 1);
+        }
+      }
+    } else if (question.fromRetryIdx >= 0 && question.fromRetryIdx < sessionBadExercises.length) {
+      const item = sessionBadExercises[question.fromRetryIdx];
+      item.countdown = 3;
+      item.failCount = (item.failCount || 1) + 1;
+      item.remainingRetries = cfg.retryRepeats;
+    } else if (sessionBadExercises.length < 12) {
+      sessionBadExercises.push({
+        tonicMidi: question.tonicMidi,
+        scaleKey: question.scaleKey,
+        effectiveId: question.effectiveLevelId,
+        countdown: 3,
+        failCount: 1,
+        remainingRetries: cfg.retryRepeats,
+      });
+    }
+  }
+
   function recordProgressiveScaleAnswer(isCorrect) {
+    const cfg = getReinforceCfg();
     let direction = null;
     if (isCorrect) {
       progState.consecutiveGood += 1;
-      if (progState.consecutiveGood >= 10) {
+      const retriesCleared = !cfg.extendCycle || sessionBadExercises.length === 0;
+      if (progState.consecutiveGood >= 10 && retriesCleared) {
         if (progState.subLevelId < MAX_LEVEL) {
           progState.subLevelId += 1;
           direction = "up";
         }
         progState.consecutiveGood = 0;
         progState.failCount = 0;
+        sessionBadExercises = [];
       }
     } else {
       progState.consecutiveGood = 0;
@@ -502,6 +673,7 @@
           direction = "down";
         }
         progState.failCount = 0;
+        sessionBadExercises = [];
       }
     }
     progState.lastDayKey = getBusinessDayKey();
@@ -510,6 +682,7 @@
   }
 
   function updateStarsForLevel(levelId) {
+    if (levelId < 0) return;
     const recs = dayLogs.filter((r) => r.levelId === levelId);
     if (recs.length < 10) return;
     const recent = recs.slice(-20);
@@ -685,7 +858,7 @@
     if (!ctx) return;
 
     stopAllAudio();
-    if (isRepeat) repeatCount += 1;
+    if (isRepeat && !questionAnswered) repeatCount += 1;
 
     const seq = currentQuestion.seqMidis;
     const step = 0.32;
@@ -783,9 +956,33 @@
     el.textContent = `Progresivo N${progState.subLevelId} · ★ ${totalStars}`;
   }
 
+  function getReinforceAnalysis() {
+    if (!window.TrinoReinforcement) return null;
+    return window.TrinoReinforcement.analyzeModule({
+      moduleName: "Reconocer Escalas",
+      catalog: SCALE_CATALOG_LIST,
+      dayLogs,
+      diffArchive,
+      getItemKey: (r) => (r && r.scale && SCALES[r.scale] ? r.scale : null),
+      archivePrefix: "abs:",
+    });
+  }
+
   function renderLevelsList() {
     if (!dom) return;
     dom.levelsList.innerHTML = "";
+
+    const learnCard = document.createElement("div");
+    learnCard.className = "iv-level-card-row iv-block-learn";
+    learnCard.innerHTML = `
+      <button type="button" class="iv-level-card-main" data-open-learn="scales">
+        <span class="iv-level-card-kicker">Guía interactiva</span>
+        <strong>Lecciones de escalas</strong>
+        <span class="iv-level-card-sub">Aprende de escalas en forma interactiva.</span>
+      </button>
+      <button type="button" class="iv-level-card-info" data-sc-info-level="-2" aria-label="Información Lecciones de escalas">i</button>
+    `;
+    dom.levelsList.appendChild(learnCard);
 
     const progStars = progress.stars[0] || 0;
     const progCard = document.createElement("div");
@@ -793,12 +990,35 @@
     progCard.innerHTML = `
       <button type="button" class="iv-level-card-main" data-sc-open-level="0">
         <span class="iv-level-card-kicker">Modo automático · Actual N${progState.subLevelId}</span>
-        <strong>Nivel Progresivo</strong>
-        <span class="iv-level-card-sub">${LEVELS[progState.subLevelId].title}${progStars ? ` · ${"★".repeat(progStars)}` : ""}</span>
+        <strong>Práctica progresiva</strong>
+        <span class="iv-level-card-sub">Avanza del nivel 1 al 14 en una secuencia continua.${progStars ? ` · ${"★".repeat(progStars)}` : ""}</span>
       </button>
-      <button type="button" class="iv-level-card-info" data-sc-info-level="0" aria-label="Información Nivel Progresivo">i</button>
+      <button type="button" class="iv-level-card-info" data-sc-info-level="0" aria-label="Información Práctica progresiva">i</button>
     `;
     dom.levelsList.appendChild(progCard);
+
+    if (window.TrinoReinforcement) {
+      const rfCard = document.createElement("div");
+      rfCard.className = "iv-level-card-row iv-block-ref";
+      rfCard.innerHTML = `
+        <button type="button" class="iv-level-card-main" data-sc-open-level="-1">
+          <span class="iv-level-card-kicker">Práctica dirigida</span>
+          <strong>Refuerzo personalizado</strong>
+          <span class="iv-level-card-sub">Refuerza los ejercicios que más te cuesten.</span>
+        </button>
+        <button type="button" class="iv-level-card-info" data-sc-info-level="-1" aria-label="Información Refuerzo personalizado">i</button>
+      `;
+      dom.levelsList.appendChild(rfCard);
+    }
+
+    const sep = document.createElement("hr");
+    sep.className = "iv-levels-sep";
+    dom.levelsList.appendChild(sep);
+
+    const heading = document.createElement("h3");
+    heading.className = "iv-levels-section-title";
+    heading.textContent = "Niveles";
+    dom.levelsList.appendChild(heading);
 
     for (let id = 1; id <= MAX_LEVEL; id++) {
       const lvl = LEVELS[id];
@@ -821,9 +1041,14 @@
     dom.levelsList.querySelectorAll("[data-sc-info-level]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        openLevelInfoModal(Number(btn.dataset.scInfoLevel));
+        openLevelInfoModal(Number(btn.dataset.scInfoLevel), true);
       });
     });
+  }
+
+  function syncModuleIntroVisibility() {
+    const el = dom && dom.levelsScreen ? dom.levelsScreen.querySelector(".iv-module-intro") : null;
+    if (el) el.hidden = !settings.showInstructions;
   }
 
   function showLevelsScreen() {
@@ -836,8 +1061,9 @@
     dom.levelsScreen.classList.add("is-active");
     dom.playScreen.classList.remove("is-active");
     dom.infoBtn.style.display = "flex";
-    dom.headerTitle.textContent = "Escalas";
+    dom.headerTitle.textContent = "Reconocer Escalas";
     dom.root.scrollTop = 0;
+    syncModuleIntroVisibility();
     renderLevelsList();
     updateModuleLauncherSummary();
   }
@@ -854,8 +1080,75 @@
   function setIntroGateVisible(visible) {
     if (!dom || !dom.introGate || !dom.exerciseStage) return;
     dom.introGate.hidden = !visible;
+    if (dom.reinforceGate && visible) dom.reinforceGate.hidden = true;
     dom.exerciseStage.hidden = visible;
     if (visible && dom.introHide) dom.introHide.checked = false;
+  }
+
+  function setReinforceGateVisible(visible) {
+    if (!dom || !dom.reinforceGate || !dom.exerciseStage) return;
+    dom.reinforceGate.hidden = !visible;
+    if (visible && dom.introGate) dom.introGate.hidden = true;
+    dom.exerciseStage.hidden = visible;
+  }
+
+  function showReinforceSummary() {
+    if (!dom || !dom.reinforceGate || !window.TrinoReinforcement) return;
+    clearTimers();
+    stopAllAudio();
+    reinforceAnalysis = getReinforceAnalysis();
+    reinforceSession = null;
+    pendingCycleCompleteStats = null;
+    dom.reinforceGate.innerHTML = window.TrinoReinforcement.renderSummaryHTML(reinforceAnalysis);
+    setReinforceGateVisible(true);
+    renderHeaderStatus();
+
+    const startBtn = dom.reinforceGate.querySelector('[data-rf-action="start"]');
+    if (startBtn) {
+      startBtn.addEventListener("click", () => {
+        reinforceSession = window.TrinoReinforcement.createSession(reinforceAnalysis);
+        if (!reinforceSession) return;
+        setReinforceGateVisible(false);
+        ensureAudioCtx();
+        startExercise();
+      });
+    }
+    const goProgBtn = dom.reinforceGate.querySelector('[data-rf-action="go-progressive"]');
+    if (goProgBtn) {
+      goProgBtn.addEventListener("click", () => openPlayScreen(0));
+    }
+  }
+
+  function showReinforceCycleComplete(stats) {
+    if (!dom || !dom.reinforceGate || !window.TrinoReinforcement) return;
+    clearTimers();
+    stopAllAudio();
+    pendingCycleCompleteStats = null;
+    dom.reinforceGate.innerHTML = window.TrinoReinforcement.renderCycleCompleteHTML(stats);
+    setReinforceGateVisible(true);
+
+    const repeatBtn = dom.reinforceGate.querySelector('[data-rf-action="repeat-cycle"]');
+    if (repeatBtn) {
+      repeatBtn.addEventListener("click", () => {
+        if (!reinforceSession) return;
+        reinforceSession.repeatCurrentStage();
+        setReinforceGateVisible(false);
+        ensureAudioCtx();
+        startExercise();
+      });
+    }
+    const nextBtn = dom.reinforceGate.querySelector('[data-rf-action="next-cycle"]');
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (reinforceSession && reinforceSession.advanceStage()) {
+          setReinforceGateVisible(false);
+          ensureAudioCtx();
+          startExercise();
+        } else {
+          showReinforceSummary();
+        }
+      });
+    }
   }
 
   function openPlayScreen(levelId) {
@@ -867,6 +1160,11 @@
     dom.infoBtn.style.display = "flex";
     dom.root.scrollTop = 0;
     selectLevel(levelId);
+    if (levelId === -1) {
+      showReinforceSummary();
+      return;
+    }
+    setReinforceGateVisible(false);
     if (settings.showInstructions) {
       if (dom.introText) dom.introText.textContent = getLevelIntroText(levelId);
       setIntroGateVisible(true);
@@ -875,8 +1173,53 @@
     }
   }
 
-  function buildLevelInfoHTML(levelId) {
+  function buildLevelInfoHTML(levelId, fromList = false) {
+    if (levelId === -2) {
+      return `
+        <div class="iv-info-block">
+          <h3>Lecciones de escalas</h3>
+          <p>
+            Si no estás familiarizado con las escalas o tienes dudas, revisa estas lecciones para aprender paso a paso
+            cómo se forman las escalas mayores, menores, pentatónicas, blues y los modos griegos.
+          </p>
+          <p>
+            Podrás escuchar ejemplos directamente en un mini teclado interactivo, avanzar a tu ritmo por cada tema y
+            poner a prueba lo aprendido al final de las lecciones antes de pasar a la práctica.
+          </p>
+        </div>
+      `;
+    }
+    if (levelId === -1) {
+      return `
+        <div class="iv-info-block">
+          <h3>Refuerzo personalizado</h3>
+          <p>
+            Repasa los ejercicios que más te han costado en los últimos días. Practica siguiendo una secuencia
+            progresiva de ejercicios construida específicamente para ti, enfocada en las escalas que más te cuestan.
+          </p>
+        </div>
+      `;
+    }
     const isProg = levelId === 0;
+    if (fromList) {
+      if (isProg) {
+        return `
+          <div class="iv-info-block">
+            <h3>Práctica progresiva</h3>
+            <p>
+              Avanza del nivel 1 al 14 en una secuencia continua, realizando ejercicios de dificultad progresiva que se adaptarán según tu desempeño.
+            </p>
+          </div>
+        `;
+      }
+      const lvl = LEVELS[levelId];
+      return `
+        <div class="iv-info-block">
+          <h3>Nivel ${levelId} · ${lvl.title}</h3>
+          <p>${lvl.description}</p>
+        </div>
+      `;
+    }
     const effId = isProg ? progState.subLevelId : levelId;
     const lvl = LEVELS[effId];
     const parts = [];
@@ -884,10 +1227,9 @@
     if (isProg) {
       parts.push(`
         <div class="iv-info-block">
-          <h3>Nivel Progresivo (N${progState.subLevelId})</h3>
+          <h3>Práctica progresiva (N${progState.subLevelId})</h3>
           <p>
-            Recorre los 14 niveles de escalas adaptando la dificultad según tus aciertos diarios. A continuación se
-            detalla el nivel en el que te encuentras ahora.
+            Avanza del nivel 1 al 14 en una secuencia continua, realizando ejercicios de dificultad progresiva que se adaptarán según tu desempeño. A continuación se detalla el nivel en el que te encuentras ahora.
           </p>
         </div>
       `);
@@ -901,6 +1243,13 @@
       })
       .join("");
 
+    const activeTonics = buildTonics(lvl.tonicPcs);
+    const mode = window.TrinoDifficulty ? window.TrinoDifficulty.getAudioRangeMode() : "wide";
+    const dynamicTonicsText =
+      mode === "wide" || !activeTonics.length
+        ? lvl.tonicsText
+        : `Tónicas de ${midiToSolfeoWithOct(activeTonics[0])} a ${midiToSolfeoWithOct(activeTonics[activeTonics.length - 1])} (${mode === "mobile" ? "Parlante de celular" : "Mi rango vocal"}).`;
+
     parts.push(`
       <div class="iv-info-block">
         <h3>Nivel ${effId} · ${lvl.title}</h3>
@@ -912,7 +1261,7 @@
       </div>
       <div class="iv-info-block">
         <p class="iv-info-sub">Tónicas utilizadas</p>
-        <p>${lvl.tonicsText}</p>
+        <p>${dynamicTonicsText}</p>
       </div>
     `);
 
@@ -925,32 +1274,44 @@
     dom.infoBody.innerHTML = `
       <div class="iv-info-block">
         <h3>Entrenamiento de escalas y modos</h3>
-        <p>Identifica escalas mayores, menores (natural, armónica y melódica), pentatónicas, blues y los modos griegos.</p>
+        <p>Identifica de oído escalas mayores, menores (natural, armónica y melódica), pentatónicas, blues y los siete modos griegos en distintas tónicas.</p>
       </div>
       <div class="iv-info-block">
-        <p class="iv-info-sub">Progresivo y niveles directos</p>
-        <p>Practica en <strong>Progresivo</strong> para avanzar automáticamente al completar rachas de aciertos, o selecciona directamente cualquier nivel.</p>
+        <p class="iv-info-sub">Modos de práctica</p>
+        <p>Consulta <strong>Lecciones de escalas</strong> para aprender cómo suena cada una. Usa <strong>Práctica progresiva</strong> para avanzar del nivel 1 al 14 de forma continua, <strong>Refuerzo personalizado</strong> para repasar las escalas que más te cuestan, o elige cualquier nivel específico de la lista.</p>
       </div>
       <div class="iv-info-block">
         <p class="iv-info-sub">Configuración</p>
-        <p>Ajusta dirección (ascendente, descendente o ida y vuelta), velocidad, timbre y límite de tiempo desde el icono de configuración.</p>
+        <p>Ajusta el timbre, el volumen, el avance automático, el límite de tiempo por ejercicio y las instrucciones desde el botón de configuración superior.</p>
       </div>
     `;
     dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-1";
   }
 
-  function openLevelInfoModal(levelId) {
+  function openLevelInfoModal(levelId, fromList = false) {
     if (!dom) return;
-    const title = levelId === 0 ? "Nivel Progresivo" : `Nivel ${levelId}`;
+    const title =
+      levelId === -2
+        ? "Lecciones de escalas"
+        : levelId === -1
+          ? "Refuerzo personalizado"
+          : levelId === 0
+            ? "Práctica progresiva"
+            : `Nivel ${levelId}`;
     dom.infoTitle.textContent = title;
-    dom.infoBody.innerHTML = buildLevelInfoHTML(levelId);
+    dom.infoBody.innerHTML = buildLevelInfoHTML(levelId, fromList);
     dom.infoModal.className = `piano-modal-backdrop is-open iv-theme-${getLevelBlock(levelId)}`;
   }
 
   function renderHeaderStatus() {
     if (!dom) return;
     if (activeScreen === "play") {
-      if (activeLevelId === 0) {
+      if (activeLevelId === -1) {
+        dom.headerTitle.textContent =
+          currentQuestion && currentQuestion.reinforceBadge
+            ? `Refuerzo · ${currentQuestion.reinforceBadge}`
+            : "Escalas · Refuerzo";
+      } else if (activeLevelId === 0) {
         dom.headerTitle.textContent = `Escalas PR. N${progState.subLevelId}`;
       } else {
         dom.headerTitle.textContent = `Escalas N${activeLevelId}`;
@@ -962,7 +1323,10 @@
   function renderAnswerOptions() {
     if (!dom) return;
     const effectiveId = activeLevelId === 0 ? progState.subLevelId : activeLevelId;
-    const opts = LEVELS[effectiveId].options;
+    const opts =
+      activeLevelId === -1
+        ? (currentQuestion && currentQuestion.reinforceOptions) || []
+        : LEVELS[effectiveId].options;
     dom.optionsGrid.innerHTML = "";
     dom.optionsGrid.classList.toggle("is-compact", opts.length >= 10);
 
@@ -1020,7 +1384,22 @@
       ? Math.max(0.05, (performance.now() - questionStartMs) / 1000)
       : 0.05;
     const isCorrect = !isTimeout && selectedKey === currentQuestion.scaleKey;
-    const difficulty = computeObservedDifficulty(isCorrect, repeatCount, elapsedSec);
+    const optionCount =
+      activeLevelId === -1 && currentQuestion.reinforceOptions
+        ? currentQuestion.reinforceOptions.length
+        : LEVELS[currentQuestion.effectiveLevelId].options.length;
+    const priorSessionFails =
+      !isCorrect && currentQuestion.fromRetryIdx >= 0 ? currentQuestion.priorSessionFails || 1 : 0;
+    const difficulty = computeObservedDifficulty({
+      correct: isCorrect,
+      optionCount,
+      fullRepeats: repeatCount,
+      singleNoteRepeats: 0,
+      elapsedSec,
+      isTimeout: Boolean(isTimeout),
+      extraWrongClicks: 0,
+      priorSessionFails,
+    });
 
     if (clickedBtn) {
       clickedBtn.classList.add(isCorrect ? "is-correct" : "is-wrong");
@@ -1053,13 +1432,28 @@
       correct: isCorrect,
       seconds: Number(elapsedSec.toFixed(2)),
       repeats: repeatCount,
+      fullRepeats: repeatCount,
+      singleNoteRepeats: 0,
+      optionCount,
+      extraWrongClicks: 0,
+      priorSessionFails,
       difficulty,
+      diffScale: 100,
     });
 
     if (activeLevelId === 0) {
+      recordScaleRetryOutcome(currentQuestion, isCorrect);
       const dir = recordProgressiveScaleAnswer(isCorrect);
       flashTitle(dir);
+    } else if (activeLevelId === -1 && reinforceSession) {
+      const rfRes = reinforceSession.recordAnswer(currentQuestion.scaleKey, isCorrect);
+      if (rfRes.cycleComplete) {
+        pendingCycleCompleteStats = rfRes.stats;
+        dom.mainBtn.textContent = "Ver resumen del ciclo";
+      }
+      saveAllState();
     } else {
+      recordScaleRetryOutcome(currentQuestion, isCorrect);
       saveAllState();
     }
 
@@ -1071,7 +1465,11 @@
     if (delaySec !== null && delaySec !== undefined) {
       autoAdvanceTimer = window.setTimeout(() => {
         autoAdvanceTimer = null;
-        startExercise();
+        if (pendingCycleCompleteStats) {
+          showReinforceCycleComplete(pendingCycleCompleteStats);
+        } else {
+          startExercise();
+        }
       }, delaySec * 1000);
     }
   }
@@ -1082,9 +1480,11 @@
     activeLevelId = levelId;
     currentQuestion = null;
     questionAnswered = false;
+    pendingCycleCompleteStats = null;
     playbackFinished = false;
     prevSig1 = null;
     prevSig2 = null;
+    sessionBadExercises = [];
 
     if (levelId === 0) {
       syncProgressiveDay();
@@ -1170,6 +1570,7 @@
       introText: document.getElementById("sc-intro-text"),
       introHide: document.getElementById("sc-intro-hide"),
       introStart: document.getElementById("sc-intro-start"),
+      reinforceGate: document.getElementById("sc-reinforce-gate"),
       exerciseStage: document.getElementById("sc-exercise-stage"),
       scaleBox: document.getElementById("sc-scale-box"),
       scaleBoxMain: document.getElementById("sc-scale-box-main"),
@@ -1216,7 +1617,13 @@
       });
     }
 
-    dom.mainBtn.addEventListener("click", () => startExercise());
+    dom.mainBtn.addEventListener("click", () => {
+      if (pendingCycleCompleteStats) {
+        showReinforceCycleComplete(pendingCycleCompleteStats);
+      } else {
+        startExercise();
+      }
+    });
     dom.repeatBtn.addEventListener("click", () => playCurrentScale(true));
     dom.scaleBox.addEventListener("click", () => playCurrentScale(true));
 
@@ -1265,6 +1672,7 @@
       dom.setShowInstructions.addEventListener("change", () => {
         settings.showInstructions = dom.setShowInstructions.checked;
         saveAllState();
+        syncModuleIntroVisibility();
       });
     }
 
@@ -1312,10 +1720,14 @@
     return n > 0 ? `<span class="stats-val-bad">${n}</span>` : `<span class="stats-val-zero">-</span>`;
   }
 
-  function formatDifficultyCell(sum, count) {
-    if (count < 10) return `<span class="stats-val-zero">-</span>`;
-    const rounded = Math.max(1, Math.min(5, Math.round(sum / count)));
-    return DIFFICULTY_LABELS[rounded] || `<span class="stats-val-zero">-</span>`;
+  function formatDifficultyCell(diffByDay) {
+    if (window.TrinoDifficulty) {
+      return window.TrinoDifficulty.formatDifficultyCell(diffByDay, {
+        activeDays: 10,
+        minExercises: 10,
+      });
+    }
+    return `<span class="stats-val-zero">-</span>`;
   }
 
   function renderScaleStats() {
@@ -1353,6 +1765,10 @@
         const key = `${tonicMidi !== null ? tonicMidi : noteLabel}|${r.scale}`;
         let row = map.get(key);
         if (!row) {
+          const diffByDay = new Map();
+          if (window.TrinoDifficulty) {
+            window.TrinoDifficulty.mergeArchiveIntoDayBuckets(diffByDay, diffArchive[`notes:${key}`]);
+          }
           row = {
             tonicMidi: tonicMidi !== null ? tonicMidi : 999,
             noteLabel,
@@ -1360,17 +1776,18 @@
             label: SCALES[r.scale].label,
             good: 0,
             bad: 0,
-            diffSum: 0,
-            diffCount: 0,
+            diffByDay,
           };
           map.set(key, row);
         }
         if (r.correct) row.good += 1;
         else row.bad += 1;
-        const diff = Number(r.difficulty);
-        if (Number.isFinite(diff) && diff >= 1 && diff <= 5) {
-          row.diffSum += diff;
-          row.diffCount += 1;
+        if (window.TrinoDifficulty) {
+          const diff = window.TrinoDifficulty.normalizeDifficulty(r.difficulty, r.diffScale);
+          const dk = window.TrinoDifficulty.extractDayKey(r);
+          if (diff !== null && dk) {
+            window.TrinoDifficulty.addToDayBuckets(row.diffByDay, dk, diff);
+          }
         }
       }
 
@@ -1392,7 +1809,7 @@
               <td>${row.label}</td>
               <td>${formatGoodCell(row.good)}</td>
               <td>${formatBadCell(row.bad)}</td>
-              <td>${formatDifficultyCell(row.diffSum, row.diffCount)}</td>
+              <td>${formatDifficultyCell(row.diffByDay)}</td>
             </tr>`;
           })
           .join("");
@@ -1413,13 +1830,16 @@
     } else {
       const map = new Map();
       for (const sc of SCALE_CATALOG_LIST) {
+        const diffByDay = new Map();
+        if (window.TrinoDifficulty) {
+          window.TrinoDifficulty.mergeArchiveIntoDayBuckets(diffByDay, diffArchive[`abs:${sc.key}`]);
+        }
         map.set(sc.key, {
           key: sc.key,
           label: sc.label,
           good: 0,
           bad: 0,
-          diffSum: 0,
-          diffCount: 0,
+          diffByDay,
         });
       }
 
@@ -1427,10 +1847,12 @@
         const row = map.get(r.scale);
         if (r.correct) row.good += 1;
         else row.bad += 1;
-        const diff = Number(r.difficulty);
-        if (Number.isFinite(diff) && diff >= 1 && diff <= 5) {
-          row.diffSum += diff;
-          row.diffCount += 1;
+        if (window.TrinoDifficulty) {
+          const diff = window.TrinoDifficulty.normalizeDifficulty(r.difficulty, r.diffScale);
+          const dk = window.TrinoDifficulty.extractDayKey(r);
+          if (diff !== null && dk) {
+            window.TrinoDifficulty.addToDayBuckets(row.diffByDay, dk, diff);
+          }
         }
       }
 
@@ -1441,7 +1863,7 @@
           <td><strong>${row.label}</strong></td>
           <td>${formatGoodCell(row.good)}</td>
           <td>${formatBadCell(row.bad)}</td>
-          <td>${formatDifficultyCell(row.diffSum, row.diffCount)}</td>
+          <td>${formatDifficultyCell(row.diffByDay)}</td>
         </tr>`;
       }).join("");
 

@@ -1070,6 +1070,23 @@
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       font-size: 11px;
       line-height: 1.35;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ss-headphones-tip-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #bae6fd;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+      flex: 0 0 auto;
     }
 
     .ss-headphones-tip[hidden] {
@@ -2091,9 +2108,10 @@
 
     .learn-quiz-prompt {
       margin: 0;
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
-      font-size: 17px;
-      line-height: 1.3;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
       color: #0f172a;
     }
 
@@ -2279,12 +2297,21 @@
     }
 
     .iv-module-intro {
-      margin: 0;
-      padding: 12px 14px 2px 14px;
+      margin: 12px 14px 2px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-left: 4px solid var(--white);
+      background-color: #141414;
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.06), #141414 78%);
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 12px;
-      line-height: 1.45;
-      color: rgba(255, 255, 255, 0.82);
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.92);
+      text-align: justify;
+    }
+
+    .iv-module-intro[hidden] {
+      display: none;
     }
 
     .iv-levels-list {
@@ -2301,11 +2328,177 @@
       background-color: #141414;
     }
 
+    .iv-block-learn {
+      border: 1px solid rgba(107, 163, 190, 0.55);
+      border-left: 4px solid #6ba3be;
+      background-color: #0f1519;
+      background-image: linear-gradient(135deg, rgba(107, 163, 190, 0.22), #0f1519 78%);
+    }
+
+    .iv-levels-sep {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      margin: 10px 0 4px;
+      width: 100%;
+    }
+
+    .iv-levels-section-title {
+      margin: 0 0 2px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
     .iv-block-0 {
       border: 1px solid rgba(135, 153, 126, 0.5);
       border-left: 4px solid #87997e;
       background-color: #111511;
       background-image: linear-gradient(135deg, rgba(135, 153, 126, 0.2), #111511 78%);
+    }
+
+    .iv-block-ref {
+      border: 1px solid rgba(212, 165, 90, 0.55);
+      border-left: 4px solid #d4a55a;
+      background-color: #17140e;
+      background-image: linear-gradient(135deg, rgba(212, 165, 90, 0.22), #17140e 78%);
+    }
+
+    .rf-gate {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--iv-border, rgba(255, 255, 255, 0.28));
+      border-left: 4px solid var(--iv-accent, #d4a55a);
+      background-color: var(--iv-base, #141414);
+      background-image: linear-gradient(135deg, var(--iv-tint, rgba(212, 165, 90, 0.12)), var(--iv-base, #141414) 78%);
+      color: var(--white);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .rf-gate[hidden] {
+      display: none !important;
+    }
+
+    .rf-card {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 3px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .rf-card--activity {
+      border-color: rgba(127, 147, 161, 0.45);
+      border-left-color: #7f93a1;
+      background: rgba(127, 147, 161, 0.12);
+    }
+
+    .rf-card--good {
+      border-color: rgba(56, 184, 86, 0.45);
+      border-left-color: #38b856;
+      background: rgba(56, 184, 86, 0.12);
+    }
+
+    .rf-card--warn {
+      border-color: rgba(217, 119, 6, 0.55);
+      border-left-color: #d97706;
+      background: rgba(217, 119, 6, 0.15);
+    }
+
+    .rf-card-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: var(--white);
+    }
+
+    .rf-card-text {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .rf-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rf-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .rf-group-label--good {
+      color: #7ee29a;
+    }
+
+    .rf-group-label--mid {
+      color: #f4c675;
+    }
+
+    .rf-group-label--hard {
+      color: #f39595;
+    }
+
+    .rf-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rf-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--white);
+    }
+
+    .rf-chip--good {
+      border-color: rgba(56, 184, 86, 0.45);
+      background: rgba(56, 184, 86, 0.15);
+    }
+
+    .rf-chip--mid {
+      border-color: rgba(212, 165, 90, 0.45);
+      background: rgba(212, 165, 90, 0.15);
+    }
+
+    .rf-chip--hard {
+      border-color: rgba(220, 38, 38, 0.5);
+      background: rgba(220, 38, 38, 0.18);
+    }
+
+    .rf-plan-hint,
+    .rf-cycle-sub {
+      margin: 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.4;
+    }
+
+    .rf-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .rf-actions--stack {
+      flex-direction: column;
+    }
+
+    .rf-btn-primary,
+    .rf-btn-secondary {
+      width: 100%;
     }
 
     .iv-block-1 {
@@ -5032,7 +5225,7 @@
         aria-label="Reconocer Intervalos">
         <div class="piano-header">
           <div class="iv-header-left">
-            <h1 class="piano-title" id="iv-header-title">Intervalos</h1>
+            <h1 class="piano-title" id="iv-header-title">Reconocer Intervalos</h1>
           </div>
           <div class="piano-header-actions">
             <span class="module-usage-pill" data-usage-badge="intervals" hidden></span>
@@ -5054,9 +5247,9 @@
         <!-- Pantalla 1: Selección de niveles -->
         <div class="iv-screen is-active" id="iv-levels-screen">
           <p class="iv-module-intro">
-            Entrena tu oído para distinguir distancias entre dos notas desde el unísono hasta la 13ª mayor. Avanzando a
-            tu ritmo en modo progresivo o por niveles.
-            <button type="button" class="iv-learn-link" data-open-learn="intervals">Ingresa aquí para aprender acerca de los intervalos.</button>
+            Domina la distancia entre dos notas de oído, practicando en 14 niveles desde los intervalos más comunes y
+            fáciles de reconocer hasta los más desafiantes. Aprende en las lecciones, avanza en práctica progresiva o
+            refuerza justo lo que más te cuesta.
           </p>
           <div class="iv-levels-list" id="iv-levels-list"></div>
         </div>
@@ -5073,6 +5266,8 @@
             </label>
             <button type="button" class="iv-main-btn mod-intro-start" id="iv-intro-start">Comenzar</button>
           </div>
+
+          <div class="rf-gate" id="iv-reinforce-gate" hidden></div>
 
           <div class="mod-exercise-stage" id="iv-exercise-stage">
           <div class="iv-notes-row">
@@ -5162,24 +5357,28 @@
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="iv-set-delay-ok"><span>Retardo tras acierto</span></label>
+                <label class="piano-setting-label" for="iv-set-delay-ok"><span>Siguiente ejercicio luego de acierto</span></label>
                 <select class="range-select" id="iv-set-delay-ok">
-                  <option value="none">Ninguno</option>
-                  <option value="0">0 s</option>
-                  <option value="1">1 s</option>
-                  <option value="2">2 s</option>
-                  <option value="3">3 s</option>
+                  <option value="none">Esperar botón siguiente</option>
+                  <option value="0">Pasar de inmediato</option>
+                  <option value="1">Pasar luego de 1 segundo</option>
+                  <option value="2">Pasar luego de 2 segundos</option>
+                  <option value="3">Pasar luego de 3 segundos</option>
+                  <option value="4">Pasar luego de 4 segundos</option>
+                  <option value="5">Pasar luego de 5 segundos</option>
                 </select>
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="iv-set-delay-bad"><span>Retardo tras fallo</span></label>
+                <label class="piano-setting-label" for="iv-set-delay-bad"><span>Siguiente ejercicio luego de fallo</span></label>
                 <select class="range-select" id="iv-set-delay-bad">
-                  <option value="none">Ninguno</option>
-                  <option value="0">0 s</option>
-                  <option value="1">1 s</option>
-                  <option value="2">2 s</option>
-                  <option value="3">3 s</option>
+                  <option value="none">Esperar botón siguiente</option>
+                  <option value="0">Pasar de inmediato</option>
+                  <option value="1">Pasar luego de 1 segundo</option>
+                  <option value="2">Pasar luego de 2 segundos</option>
+                  <option value="3">Pasar luego de 3 segundos</option>
+                  <option value="4">Pasar luego de 4 segundos</option>
+                  <option value="5">Pasar luego de 5 segundos</option>
                 </select>
               </div>
 
@@ -5214,7 +5413,7 @@
         aria-label="Reconocer Acordes">
         <div class="piano-header">
           <div class="iv-header-left">
-            <h1 class="piano-title" id="ch-header-title">Acordes</h1>
+            <h1 class="piano-title" id="ch-header-title">Reconocer Acordes</h1>
           </div>
           <div class="piano-header-actions">
             <span class="module-usage-pill" data-usage-badge="chords" hidden></span>
@@ -5236,9 +5435,9 @@
         <!-- Pantalla 1: Selección de niveles de acordes -->
         <div class="iv-screen is-active" id="ch-levels-screen">
           <p class="iv-module-intro">
-            Aprende a reconocer acordes de tríadas (mayores, menores, suspendidas, aumentadas y disminuidas) y acordes
-            de séptima en posición fundamental.
-            <button type="button" class="iv-learn-link" data-open-learn="chords">Ingresa aquí para aprender acerca de los acordes.</button>
+            Reconoce de oído el color de cada acorde a lo largo de 9 niveles, desde las tríadas más básicas hasta
+            acordes aumentados, disminuidos y con séptima. Empieza por las lecciones, sigue la práctica progresiva o
+            trabaja tus retos en el refuerzo personalizado.
           </p>
           <div class="iv-levels-list" id="ch-levels-list"></div>
         </div>
@@ -5255,6 +5454,8 @@
               </label>
               <button type="button" class="iv-main-btn mod-intro-start" id="ch-intro-start">Comenzar</button>
             </div>
+
+            <div class="rf-gate" id="ch-reinforce-gate" hidden></div>
 
             <div class="mod-exercise-stage" id="ch-exercise-stage">
             <div class="iv-notes-row">
@@ -5353,26 +5554,28 @@
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="ch-set-delay-ok"><span>Avance automático (acierto)</span></label>
+                <label class="piano-setting-label" for="ch-set-delay-ok"><span>Siguiente ejercicio luego de acierto</span></label>
                 <select class="range-select" id="ch-set-delay-ok">
-                  <option value="none">Manual</option>
-                  <option value="0">0 s</option>
-                  <option value="0.5">0.5 s</option>
-                  <option value="1">1 s</option>
-                  <option value="2">2 s</option>
-                  <option value="3">3 s</option>
+                  <option value="none">Esperar botón siguiente</option>
+                  <option value="0">Pasar de inmediato</option>
+                  <option value="1">Pasar luego de 1 segundo</option>
+                  <option value="2">Pasar luego de 2 segundos</option>
+                  <option value="3">Pasar luego de 3 segundos</option>
+                  <option value="4">Pasar luego de 4 segundos</option>
+                  <option value="5">Pasar luego de 5 segundos</option>
                 </select>
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="ch-set-delay-bad"><span>Avance automático (fallo)</span></label>
+                <label class="piano-setting-label" for="ch-set-delay-bad"><span>Siguiente ejercicio luego de fallo</span></label>
                 <select class="range-select" id="ch-set-delay-bad">
-                  <option value="none">Manual</option>
-                  <option value="0">0 s</option>
-                  <option value="0.5">0.5 s</option>
-                  <option value="1">1 s</option>
-                  <option value="2">2 s</option>
-                  <option value="3">3 s</option>
+                  <option value="none">Esperar botón siguiente</option>
+                  <option value="0">Pasar de inmediato</option>
+                  <option value="1">Pasar luego de 1 segundo</option>
+                  <option value="2">Pasar luego de 2 segundos</option>
+                  <option value="3">Pasar luego de 3 segundos</option>
+                  <option value="4">Pasar luego de 4 segundos</option>
+                  <option value="5">Pasar luego de 5 segundos</option>
                 </select>
               </div>
 
@@ -5407,7 +5610,7 @@
         aria-label="Reconocer Escalas">
         <div class="piano-header">
           <div class="iv-header-left">
-            <h1 class="piano-title" id="sc-header-title">Escalas</h1>
+            <h1 class="piano-title" id="sc-header-title">Reconocer Escalas</h1>
           </div>
           <div class="piano-header-actions">
             <span class="module-usage-pill" data-usage-badge="scales" hidden></span>
@@ -5429,9 +5632,9 @@
         <!-- Pantalla 1: Selección de niveles de escalas -->
         <div class="iv-screen is-active" id="sc-levels-screen">
           <p class="iv-module-intro">
-            Desarrolla tu oído identificando escalas mayores, menores, pentatónicas, blues y los siete modos griegos en
-            distintas tónicas.
-            <button type="button" class="iv-learn-link" data-open-learn="scales">Ingresa aquí para aprender acerca de las escalas.</button>
+            Distingue de oído escalas y modos en 14 niveles, desde las escalas mayores y menores más conocidas hasta
+            pentatónicas, blues y los siete modos griegos. Explora las lecciones, avanza en práctica progresiva o
+            consolida lo que más te cuesta en el refuerzo personalizado.
           </p>
           <div class="iv-levels-list" id="sc-levels-list"></div>
         </div>
@@ -5448,6 +5651,8 @@
               </label>
               <button type="button" class="iv-main-btn mod-intro-start" id="sc-intro-start">Comenzar</button>
             </div>
+
+            <div class="rf-gate" id="sc-reinforce-gate" hidden></div>
 
             <div class="mod-exercise-stage" id="sc-exercise-stage">
             <div class="iv-notes-row">
@@ -5537,24 +5742,28 @@
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="sc-set-delay-ok"><span>Avance automático (acierto)</span></label>
+                <label class="piano-setting-label" for="sc-set-delay-ok"><span>Siguiente ejercicio luego de acierto</span></label>
                 <select class="range-select" id="sc-set-delay-ok">
-                  <option value="none">Manual</option>
-                  <option value="0">0 s</option>
-                  <option value="1">1 s</option>
-                  <option value="2">2 s</option>
-                  <option value="3">3 s</option>
+                  <option value="none">Esperar botón siguiente</option>
+                  <option value="0">Pasar de inmediato</option>
+                  <option value="1">Pasar luego de 1 segundo</option>
+                  <option value="2">Pasar luego de 2 segundos</option>
+                  <option value="3">Pasar luego de 3 segundos</option>
+                  <option value="4">Pasar luego de 4 segundos</option>
+                  <option value="5">Pasar luego de 5 segundos</option>
                 </select>
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="sc-set-delay-bad"><span>Avance automático (fallo)</span></label>
+                <label class="piano-setting-label" for="sc-set-delay-bad"><span>Siguiente ejercicio luego de fallo</span></label>
                 <select class="range-select" id="sc-set-delay-bad">
-                  <option value="none">Manual</option>
-                  <option value="0">0 s</option>
-                  <option value="1">1 s</option>
-                  <option value="2">2 s</option>
-                  <option value="3">3 s</option>
+                  <option value="none">Esperar botón siguiente</option>
+                  <option value="0">Pasar de inmediato</option>
+                  <option value="1">Pasar luego de 1 segundo</option>
+                  <option value="2">Pasar luego de 2 segundos</option>
+                  <option value="3">Pasar luego de 3 segundos</option>
+                  <option value="4">Pasar luego de 4 segundos</option>
+                  <option value="5">Pasar luego de 5 segundos</option>
                 </select>
               </div>
 
@@ -5589,7 +5798,7 @@
         aria-label="Detectar Afinación">
         <div class="piano-header">
           <div class="iv-header-left">
-            <h1 class="piano-title" id="tn-header-title">Afinación</h1>
+            <h1 class="piano-title" id="tn-header-title">Detectar Afinación</h1>
           </div>
           <div class="piano-header-actions">
             <span class="module-usage-pill" data-usage-badge="tuning" hidden></span>
@@ -5611,8 +5820,8 @@
         <!-- Pantalla 1: Selección de niveles de afinación -->
         <div class="iv-screen is-active" id="tn-levels-screen">
           <p class="iv-module-intro">
-            Entrena tu precisión auditiva detectando notas desafinadas en secuencias repetidas, arpegios, escalas y
-            frases melódicas. Cada nivel avanza progresivamente por subniveles y luego aumenta la precisión en cents.
+            Entrena tu precisión auditiva en 4 niveles que van desde notas repetidas hasta arpegios, escalas y frases
+            melódicas, con 5 grados de precisión cada vez más exigentes.
           </p>
           <div class="tn-levels-diff-bar">
             <div class="tn-diff-row" id="tn-levels-diff"></div>
@@ -5739,24 +5948,28 @@
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="tn-set-delay-ok"><span>Avance automático (acierto)</span></label>
+                <label class="piano-setting-label" for="tn-set-delay-ok"><span>Siguiente ejercicio luego de acierto</span></label>
                 <select class="range-select" id="tn-set-delay-ok">
-                  <option value="none">Manual</option>
-                  <option value="0">0 s</option>
-                  <option value="1">1 s</option>
-                  <option value="2">2 s</option>
-                  <option value="3">3 s</option>
+                  <option value="none">Esperar botón siguiente</option>
+                  <option value="0">Pasar de inmediato</option>
+                  <option value="1">Pasar luego de 1 segundo</option>
+                  <option value="2">Pasar luego de 2 segundos</option>
+                  <option value="3">Pasar luego de 3 segundos</option>
+                  <option value="4">Pasar luego de 4 segundos</option>
+                  <option value="5">Pasar luego de 5 segundos</option>
                 </select>
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="tn-set-delay-bad"><span>Avance automático (fallo)</span></label>
+                <label class="piano-setting-label" for="tn-set-delay-bad"><span>Siguiente ejercicio luego de fallo</span></label>
                 <select class="range-select" id="tn-set-delay-bad">
-                  <option value="none">Manual</option>
-                  <option value="0">0 s</option>
-                  <option value="1">1 s</option>
-                  <option value="2">2 s</option>
-                  <option value="3">3 s</option>
+                  <option value="none">Esperar botón siguiente</option>
+                  <option value="0">Pasar de inmediato</option>
+                  <option value="1">Pasar luego de 1 segundo</option>
+                  <option value="2">Pasar luego de 2 segundos</option>
+                  <option value="3">Pasar luego de 3 segundos</option>
+                  <option value="4">Pasar luego de 4 segundos</option>
+                  <option value="5">Pasar luego de 5 segundos</option>
                 </select>
               </div>
 
@@ -5819,8 +6032,9 @@
         <!-- Pantalla 1: Selección de niveles de Cantar Notas -->
         <div class="iv-screen is-active" id="sg-levels-screen">
           <p class="iv-module-intro">
-            Escucha las notas en el primer compás y cántalas en el segundo siguiendo el pulso. La aplicación analiza tu
-            afinación nota por nota dentro de tu rango vocal configurado.
+            Afina tu voz cantando secuencias en 3 niveles progresivos, desde pares de notas sencillas hasta
+            combinaciones de tres alturas con saltos más desafiantes, analizando tu afinación nota por nota dentro de tu
+            rango vocal.
           </p>
           <div class="iv-levels-list" id="sg-levels-list"></div>
         </div>
@@ -5991,8 +6205,8 @@
         <!-- Pantalla 1: Selección de niveles de Cantar Escalas -->
         <div class="iv-screen is-active" id="ss-levels-screen">
           <p class="iv-module-intro">
-            Vocaliza escalas, arpegios y patrones guiados dentro de tu rango vocal al ritmo del metrónomo. Con detección
-            de voz activa, cada nota cambia de color en el pentagrama según tu afinación.
+            Vocaliza en 8 niveles guiados de arpegios, escalas y patrones melódicos dentro de tu rango vocal al ritmo
+            del metrónomo, viendo tu afinación en vivo sobre el pentagrama.
           </p>
           <div class="iv-levels-list" id="ss-levels-list"></div>
         </div>
@@ -6012,8 +6226,11 @@
 
             <div class="mod-exercise-stage" id="ss-exercise-stage">
               <div class="ss-headphones-tip" id="ss-headphones-tip">
-                Usa audífonos para mayor precisión al detectar tu voz. Si usas parlantes, activa «Cancelación de eco» o
-                «Solo tónica de referencia» en Configuración.
+                <span>
+                  Usa audífonos para mayor precisión al detectar tu voz. Si usas parlantes, activa «Cancelación de eco» o
+                  «Solo tónica de referencia» en Configuración.
+                </span>
+                <button type="button" class="ss-headphones-tip-close" id="ss-headphones-tip-close" aria-label="Cerrar aviso">×</button>
               </div>
 
               <div class="ss-meta-bar">
@@ -6171,8 +6388,8 @@
         <!-- Pantalla 1: Selección de sonidos -->
         <div class="iv-screen is-active" id="air-levels-screen">
           <p class="iv-module-intro">
-            Sostén cada sonido («m», «z», «f», «sh», «s», «r») a una intensidad cómoda y constante. La curva avanza en
-            continuo de derecha a izquierda: solo importa mantener constancia sin cortes hasta llenar la barra.
+            Fortalece el control del aire sosteniendo 6 sonidos continuos («m», «z», «f», «sh», «s», «r») con 5 niveles
+            de exigencia en estabilidad, manteniendo una intensidad pareja sin cortes hasta completar tu meta.
           </p>
 
           <div class="air-dur-pill">
@@ -6346,7 +6563,7 @@
         aria-label="Práctica de Altura e Intensidad">
         <div class="piano-header">
           <div class="iv-header-left">
-            <h1 class="piano-title" id="av-header-title">Altura e Intensidad</h1>
+            <h1 class="piano-title" id="av-header-title">Práctica de Altura e Intensidad</h1>
           </div>
           <div class="piano-header-actions">
             <span class="module-usage-pill" data-usage-badge="airvol" hidden></span>
@@ -6373,8 +6590,9 @@
         <!-- Pantalla 1: Selección de intensidades -->
         <div class="iv-screen is-active" id="av-levels-screen">
           <p class="iv-module-intro">
-            Mantén una nota de tu rango vocal central con la vocal «a» en intensidad libre o calibrada (Libre, pp, p, mp, mf, f).
-            Ambas gráficas avanzan en continuo de derecha a izquierda: el indicador verde y la barra muestran tu avance.
+            Entrena afinación y volumen al mismo tiempo cantando una nota de tu rango vocal en 6 dinámicas distintas
+            (Libre, pp, p, mp, mf y f) con 5 niveles de exigencia, buscando mantener ambas curvas estables hasta llenar
+            la barra.
           </p>
 
           <div class="air-dur-pill">
@@ -6950,6 +7168,48 @@
             Se mantiene al menos una octava entre la nota más grave y la más aguda. «Detectar» mide la nota predominante
             durante 2,5 s como referencia (requiere micrófono). Los cambios se guardan automáticamente.
           </p>
+
+          <hr class="iv-levels-sep" style="margin: 16px 0 12px;" />
+
+          <div class="config-section-head">
+            <h2 class="config-section-title">Reforzar lo que más me cuesta</h2>
+            <span class="config-range-summary" id="reinforce-mode-summary">Reforzar moderadamente</span>
+          </div>
+
+          <p class="config-desc">
+            Define con qué intensidad toda la aplicación refuerza los ejercicios que más te cuestan en cada módulo.
+          </p>
+
+          <div>
+            <label class="config-sublabel" for="reinforce-mode-select" style="display: block;">Nivel de refuerzo</label>
+            <select class="range-select range-select--full" id="reinforce-mode-select" aria-label="Reforzar lo que más me cuesta">
+              <option value="none">No reforzar</option>
+              <option value="light">Reforzar levemente</option>
+              <option value="moderate" selected>Reforzar moderadamente</option>
+              <option value="strong">Reforzar bastante</option>
+              <option value="extreme">Reforzar en extremo</option>
+            </select>
+          </div>
+
+          <hr class="iv-levels-sep" style="margin: 16px 0 12px;" />
+
+          <div class="config-section-head">
+            <h2 class="config-section-title">Rango auditivo</h2>
+            <span class="config-range-summary" id="audio-range-mode-summary">Do2 a Do5</span>
+          </div>
+
+          <p class="config-desc">
+            Define el rango de alturas para los módulos de reconocimiento auditivo que no dependen del rango vocal.
+          </p>
+
+          <div>
+            <label class="config-sublabel" for="audio-range-mode-select" style="display: block;">Rango de sonido</label>
+            <select class="range-select range-select--full" id="audio-range-mode-select" aria-label="Rango auditivo">
+              <option value="wide" selected>Amplio · Do2 a Do5 (computador o audífonos)</option>
+              <option value="mobile">Parlante de celular · La2 a La4</option>
+              <option value="vocal">Mi rango vocal · Do3 a Do5</option>
+            </select>
+          </div>
         </div>
       </section>
 
@@ -6957,7 +7217,6 @@
       <section class="view view-learn" id="learn-guide-view" data-view="learn" aria-label="Guía educativa">
         <div class="learn-topbar">
           <h2 class="learn-topbar-title" id="learn-topbar-title">Guía</h2>
-          <button type="button" class="learn-exit-btn" id="learn-exit-btn">Salir</button>
         </div>
         <div class="learn-carousel" id="learn-carousel" aria-roledescription="carrusel">
           <div class="learn-track" id="learn-track"></div>
@@ -7033,7 +7292,7 @@
             <p class="about-app-name">Entrenamiento Auditivo y Práctica Vocal AVOCH</p>
             <div class="about-meta-row">
               <span>Versión de software</span>
-              <strong id="about-app-version">2.7.15</strong>
+              <strong id="about-app-version">2.7.16</strong>
             </div>
             <p class="about-credit">Desarrollado por Astutosoft 2026</p>
           </div>
@@ -7048,7 +7307,7 @@
   <script>
     (() => {
       /** Versión de la aplicación — incrementar el último número con cada cambio. */
-      const APP_VERSION = "2.7.15";
+      const APP_VERSION = "2.7.16";
 
       /* ==================== MENÚ SUPERIOR ==================== */
       const menuBtn = document.getElementById("menu-toggle");
@@ -7125,6 +7384,7 @@
         singscales: () => window.TrinoSingScales,
         air: () => window.TrinoAir,
         airvol: () => window.TrinoAirVol,
+        learn: () => window.TrinoLearn,
       };
       let activePlayModule = null;
 
@@ -9357,6 +9617,9 @@
         } catch (_) {
           // Ignorar error de almacenamiento
         }
+        if (window.TrinoDifficulty && window.TrinoDifficulty.syncAudioRangeUI) {
+          window.TrinoDifficulty.syncAudioRangeUI();
+        }
         if (showFlash) {
           configSaveBadge.textContent = "Guardado ✓";
           if (saveBadgeTimer) window.clearTimeout(saveBadgeTimer);
@@ -9579,6 +9842,8 @@
       };
     })();
   </script>
+  <script src="js/difficulty.js"></script>
+  <script src="js/reinforcement.js"></script>
   <script src="js/intervals.js"></script>
   <script src="js/chords.js"></script>
   <script src="js/scales.js"></script>

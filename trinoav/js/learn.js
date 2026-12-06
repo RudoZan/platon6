@@ -296,7 +296,7 @@
           title: "¿Qué es un intervalo?",
           quote: "«Un intervalo es la distancia en altura entre dos notas musicales.»",
           paragraphs: [
-            "Cuando las dos notas suenan una después de otra hablamos de intervalo melódico; cuando suenan al mismo tiempo, de intervalo armónico.",
+            "Cuando las dos notas suenan una después de otra hablamos de intervalo melódico. Cuando suenan al mismo tiempo, de intervalo armónico.",
             "En el piano cada tecla contigua (blanca o negra) representa 1 semitono, y 2 semitonos forman 1 tono. Las teclas sombreadas en su base muestran las notas del ejemplo (con un punto en la nota de partida). Pulsa «Escuchar» o toca una tecla para oírla y verla destacarse.",
           ],
           examples: [
@@ -405,7 +405,7 @@
         {
           title: "Séptimas e intervalos compuestos",
           paragraphs: [
-            "La 7ª menor (10 st) suena blues/dominante; la 7ª mayor (11 st) está a solo un semitono de la octava y genera fuerte atracción hacia ella.",
+            "La 7ª menor (10 st) suena blues o dominante. La 7ª mayor (11 st) está a solo un semitono de la octava y genera fuerte atracción hacia ella.",
             "Los intervalos compuestos (9ª, 10ª, 11ª, 13ª) superan la octava: puedes oírlos como una octava más su intervalo simple equivalente (por ej., 9ª = 8ª + 2ª).",
           ],
           examples: [
@@ -581,7 +581,7 @@
           title: "Menor Armónica y Melódica",
           paragraphs: [
             "Menor Armónica: eleva solo la 7ª (Si natural), creando un característico salto de 3 semitonos entre Lab y Si (sonido exótico/clásico).",
-            "Menor Melódica: eleva tanto la 6ª (La) como la 7ª (Si); suena menor en la primera mitad y mayor en la segunda.",
+            "Menor Melódica: eleva tanto la 6ª (La) como la 7ª (Si). Suena menor en la primera mitad y mayor en la segunda.",
           ],
           examples: [
             { label: "Do Menor Armónica (Lab → Si)", midis: [60, 62, 63, 65, 67, 68, 71, 72], startMidi: 60, endMidi: 72, playMode: "scale" },
@@ -643,8 +643,8 @@
         {
           title: "Modos Griegos II: Mixolidio y Locrio",
           paragraphs: [
-            "Mixolidio: como escala mayor pero con 7ª menor (Sib); muy usado en rock, folk y funk.",
-            "Locrio: escala menor con 2ª menor (Reb) y 5ª disminuida (Fa#); el modo más oscuro e inestable.",
+            "Mixolidio: como escala mayor pero con 7ª menor (Sib), muy usado en rock, folk y funk.",
+            "Locrio: escala menor con 2ª menor (Reb) y 5ª disminuida (Fa#), el modo más oscuro e inestable.",
           ],
           examples: [
             { label: "Do Mixolidio (con Sib)", midis: [60, 62, 64, 65, 67, 69, 70, 72], startMidi: 60, endMidi: 72, playMode: "scale" },
@@ -1131,6 +1131,9 @@
 
     if (window.TrinoNav && window.TrinoNav.setActiveTab) {
       window.TrinoNav.setActiveTab("learn");
+      if (window.TrinoNav.setModulePlayMode) {
+        window.TrinoNav.setModulePlayMode("learn");
+      }
     } else {
       dom.view.classList.add("is-active");
     }
@@ -1159,7 +1162,6 @@
     dom = {
       view,
       title: document.getElementById("learn-topbar-title"),
-      exitBtn: document.getElementById("learn-exit-btn"),
       carousel: document.getElementById("learn-carousel"),
       track: document.getElementById("learn-track"),
       dots: document.getElementById("learn-dots"),
@@ -1167,13 +1169,13 @@
       nextBtn: document.getElementById("learn-next-btn"),
     };
 
-    dom.exitBtn.addEventListener("click", closeGuide);
     dom.prevBtn.addEventListener("click", () => goToPage(currentIndex - 1, true));
     dom.nextBtn.addEventListener("click", () => goToPage(currentIndex + 1, true));
 
-    // Enlaces en los textos introductorios de Intervalos, Acordes y Escalas
-    document.querySelectorAll("[data-open-learn]").forEach((btn) => {
-      btn.addEventListener("click", () => openGuide(btn.getAttribute("data-open-learn")));
+    // Enlaces y tarjetas de lecciones en Intervalos, Acordes y Escalas (delegado para soportar re-render)
+    document.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest("[data-open-learn]") : null;
+      if (btn) openGuide(btn.getAttribute("data-open-learn"));
     });
 
     // Deslizamiento táctil y con ratón
@@ -1251,6 +1253,10 @@
     init,
     open: openGuide,
     close: closeGuide,
+    handleBack() {
+      closeGuide();
+      return true;
+    },
     onLeave,
     _test: { GUIDES, QUIZ_POOLS, drawQuizChallenge, renderMiniPianoSVG, playExample, playSingleKey },
   };

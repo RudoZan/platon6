@@ -1510,6 +1510,8 @@
       dom.playScreen.classList.remove("is-active");
       dom.infoBtn.style.display = "flex";
       dom.headerTitle.textContent = "Práctica de Sonidos Sostenidos";
+      const introEl = dom.levelsScreen.querySelector(".iv-module-intro");
+      if (introEl) introEl.hidden = !settings.showInstructions;
       dom.root.scrollTop = 0;
       renderLevelsList();
       updateSummary();
@@ -1745,6 +1747,8 @@
       dom.setShowInstructions.addEventListener("change", () => {
         settings.showInstructions = dom.setShowInstructions.checked;
         saveAll();
+        const introEl = dom && dom.levelsScreen ? dom.levelsScreen.querySelector(".iv-module-intro") : null;
+        if (introEl) introEl.hidden = !settings.showInstructions;
       });
 
       const statsSelect = document.getElementById("stats-report-select");
@@ -1907,7 +1911,37 @@
     function pickNextNote() {
       const pool = getCentralNaturalNotes();
       const filtered = pool.length > 1 ? pool.filter((m) => m !== prevTargetMidi) : pool;
-      const chosen = filtered[Math.floor(Math.random() * filtered.length)];
+      const diffApi = window.TrinoDifficulty;
+      const today = getBusinessDayKey();
+      const todayCount = dayLogs.filter(
+        (r) => r && r.dayKey === today && (!currentDyn || r.dynId === currentDyn.id)
+      ).length;
+
+      let chosen;
+      if (filtered.length > 1 && diffApi && diffApi.shouldApplyWeight(todayCount)) {
+        const weights = filtered.map((midi) => {
+          const noteLabel = midiToSolfeoWithOct(midi);
+          const recent = [];
+          for (let i = dayLogs.length - 1; i >= 0 && recent.length < 20; i--) {
+            const r = dayLogs[i];
+            if (r && (r.targetMidi === midi || r.note === noteLabel)) recent.push(r);
+          }
+          const fails = recent.filter((r) => !r.correct).length;
+          return diffApi.computeFailRateWeight(fails, recent.length);
+        });
+        const total = weights.reduce((a, b) => a + b, 0);
+        let r = Math.random() * total;
+        chosen = filtered[filtered.length - 1];
+        for (let i = 0; i < filtered.length; i++) {
+          r -= weights[i];
+          if (r <= 0) {
+            chosen = filtered[i];
+            break;
+          }
+        }
+      } else {
+        chosen = filtered[Math.floor(Math.random() * filtered.length)];
+      }
       prevTargetMidi = chosen;
       return chosen;
     }
@@ -2244,6 +2278,7 @@
         exerciseId: result.dyn.id,
         dynId: result.dyn.id,
         label: `${result.dyn.symbol} ${targetDur}s`,
+        targetMidi: result.targetMidi,
         note: midiToSolfeoWithOct(result.targetMidi),
         targetDur,
         achievedDur: Number(result.achievedDur.toFixed(2)),
@@ -2712,7 +2747,9 @@
       dom.levelsScreen.classList.add("is-active");
       dom.playScreen.classList.remove("is-active");
       dom.infoBtn.style.display = "flex";
-      dom.headerTitle.textContent = "Altura e Intensidad";
+      dom.headerTitle.textContent = "Práctica de Altura e Intensidad";
+      const introEl = dom.levelsScreen.querySelector(".iv-module-intro");
+      if (introEl) introEl.hidden = !settings.showInstructions;
       dom.root.scrollTop = 0;
       renderLevelsList();
       updateSummary();
@@ -3031,6 +3068,8 @@
       dom.setShowInstructions.addEventListener("change", () => {
         settings.showInstructions = dom.setShowInstructions.checked;
         saveAll();
+        const introEl = dom && dom.levelsScreen ? dom.levelsScreen.querySelector(".iv-module-intro") : null;
+        if (introEl) introEl.hidden = !settings.showInstructions;
       });
 
       dom.openCalBtn.addEventListener("click", openCalModal);

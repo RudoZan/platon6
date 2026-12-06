@@ -163,6 +163,7 @@
     settings: "trino_tuning_settings_v1",
     progress: "trino_tuning_progress_v1",
     logs: "trino_tuning_day_logs_v1",
+    diffArchive: "trino_tuning_diff_archive_v1",
   };
 
   const MAX_LOG_RECORDS = 2000;
@@ -280,13 +281,40 @@
   let dayLogs = loadJSON(STORAGE_KEYS.logs, []);
   if (!Array.isArray(dayLogs)) dayLogs = [];
 
+  let diffArchive = loadJSON(STORAGE_KEYS.diffArchive, {});
+  if (!diffArchive || typeof diffArchive !== "object" || Array.isArray(diffArchive)) {
+    diffArchive = {};
+  }
+
   function saveAllState() {
     if (dayLogs.length > MAX_LOG_RECORDS) {
+      const overflow = dayLogs.slice(0, dayLogs.length - MAX_LOG_RECORDS);
+      if (window.TrinoDifficulty) {
+        window.TrinoDifficulty.archiveOverflowRecords(
+          diffArchive,
+          overflow,
+          (r) => {
+            if (!r || typeof r !== "object") return [];
+            const keys = [];
+            if (Number(r.gradeId)) keys.push(`grade:${Number(r.gradeId)}`);
+            if (Number(r.levelId)) keys.push(`level:${Number(r.levelId)}`);
+            if (r.kind && r.patternKey && Number(r.gradeId)) {
+              keys.push(`pat:${Number(r.gradeId)}|${r.kind}|${r.patternKey}`);
+            }
+            if (Number(r.gradeId) && Number(r.levelId) && (r.detuneSign === "flat" || r.detuneSign === "sharp")) {
+              keys.push(`sign:${Number(r.gradeId)}|${Number(r.levelId)}|${r.detuneSign}`);
+            }
+            return keys;
+          },
+          (r) => window.TrinoDifficulty.normalizeDifficulty(r.difficulty, r.diffScale)
+        );
+      }
       dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
     }
     saveJSON(STORAGE_KEYS.settings, settings);
     saveJSON(STORAGE_KEYS.progress, progress);
     saveJSON(STORAGE_KEYS.logs, dayLogs);
+    saveJSON(STORAGE_KEYS.diffArchive, diffArchive);
   }
 
   /* ==================== GENERACIÓN DE SECUENCIAS ==================== */
@@ -330,94 +358,191 @@
     ],
   };
 
-  function buildPitchSequence(kind, gradeId) {
+  function getTodayCountForLevel(levelId) {
+    const today = getBusinessDayKey();
+    let c = 0;
+    for (const r of dayLogs) {
+      if (r && r.dayKey === today && Number(r.levelId) === levelId) c += 1;
+    }
+    return c;
+  }
+
+  function getWeightedOption(items, getArchiveKey, matchesLog, levelId) {
+    if (!items || !items.length) return null;
+    const diffApi = window.TrinoDifficulty;
+    if (items.length === 1 || !diffApi || !diffApi.shouldApplyWeight(getTodayCountForLevel(levelId))) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    const neutral = diffApi.getNeutralWeight();
+    const weights = items.map((item) => {
+      const buckets = new Map();
+      diffApi.mergeArchiveIntoDayBuckets(buckets, diffArchive[getArchiveKey(item)]);
+      for (const r of dayLogs) {
+        if (!matchesLog(r, item)) continue;
+        const d = diffApi.normalizeDifficulty(r.difficulty, r.diffScale);
+        const dk = diffApi.extractDayKey(r);
+        if (d !== null && dk) diffApi.addToDayBuckets(buckets, dk, d);
+      }
+      const agg = diffApi.aggregateFromDayBuckets(buckets, { activeDays: 10, minExercises: 5 });
+      if (agg.count < 5) return neutral;
+      return diffApi.computeSamplingWeight(agg.sum, agg.count);
+    });
+
+    const total = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < items.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return items[i];
+    }
+    return items[items.length - 1];
+  }
+
+  function pickWeightedPattern(kind, gradeId, levelId, patterns) {
+    const wrapped = patterns.map((offsets) => ({
+      key: offsets.join(","),
+      offsets,
+    }));
+    const chosen = getWeightedOption(
+      wrapped,
+      (it) => `pat:${gradeId}|${kind}|${it.key}`,
+      (r, it) => Number(r.gradeId) === gradeId && r.kind === kind && r.patternKey === it.key,
+      levelId
+    );
+    return chosen || wrapped[0];
+  }
+
+  function pickWeightedDetuneSign(gradeId, levelId) {
+    const signs = [
+      { key: "flat", val: -1 },
+      { key: "sharp", val: 1 },
+    ];
+    const chosen = getWeightedOption(
+      signs,
+      (it) => `sign:${gradeId}|${levelId}|${it.key}`,
+      (r, it) =>
+        Number(r.gradeId) === gradeId &&
+        Number(r.levelId) === levelId &&
+        r.detuneSign === it.key,
+      levelId
+    );
+    return chosen ? chosen.val : Math.random() < 0.5 ? -1 : 1;
+  }
+
+  function buildPitchSequence(kind, gradeId, levelId) {
     const isG4 = gradeId === MAX_GRADE;
     const root = pickRootMidi(12);
     let offsets = [0, 0, 0, 0, 0];
+    let patternKey = "0,0,0,0,0";
+
+    const chooseOffsets = (list) => {
+      const picked = pickWeightedPattern(kind, gradeId, levelId, list);
+      offsets = picked.offsets;
+      patternKey = picked.key;
+    };
 
     if (kind === "same_note" || kind === "same_note_multi") {
       offsets = [0, 0, 0, 0, 0];
+      patternKey = "same";
     } else if (kind === "triad_mm_oct") {
-      offsets = isG4
-        ? randChoice(JUST_PATTERNS.triad_mm_oct)
-        : randChoice([
-            [0, 4, 7, 12],
-            [0, 3, 7, 12],
-          ]);
+      chooseOffsets(
+        isG4
+          ? JUST_PATTERNS.triad_mm_oct
+          : [
+              [0, 4, 7, 12],
+              [0, 3, 7, 12],
+            ]
+      );
     } else if (kind === "triad_ad_oct") {
-      offsets = isG4
-        ? randChoice(JUST_PATTERNS.triad_ad_oct)
-        : randChoice([
-            [0, 4, 8, 12],
-            [0, 3, 6, 12],
-          ]);
+      chooseOffsets(
+        isG4
+          ? JUST_PATTERNS.triad_ad_oct
+          : [
+              [0, 4, 8, 12],
+              [0, 3, 6, 12],
+            ]
+      );
     } else if (kind === "seventh_arp") {
-      offsets = isG4
-        ? randChoice(JUST_PATTERNS.seventh_arp)
-        : randChoice([
-            [0, 4, 7, 10],
-            [0, 4, 7, 11],
-            [0, 3, 7, 10],
-            [0, 3, 6, 9],
-            [0, 3, 6, 10],
-            [0, 4, 7, 10, 12],
-            [0, 3, 7, 10, 12],
-          ]);
+      chooseOffsets(
+        isG4
+          ? JUST_PATTERNS.seventh_arp
+          : [
+              [0, 4, 7, 10],
+              [0, 4, 7, 11],
+              [0, 3, 7, 10],
+              [0, 3, 6, 9],
+              [0, 3, 6, 10],
+              [0, 4, 7, 10, 12],
+              [0, 3, 7, 10, 12],
+            ]
+      );
     } else if (kind === "arpeggio_multi") {
-      offsets = isG4
-        ? randChoice(JUST_PATTERNS.seventh_arp.concat(JUST_PATTERNS.triad_mm_oct))
-        : randChoice([
-            [0, 4, 7, 12],
-            [0, 3, 7, 12],
-            [0, 4, 8, 12],
-            [0, 3, 6, 12],
-            [0, 4, 7, 10, 12],
-            [0, 4, 7, 11, 12],
-            [0, 3, 7, 10, 12],
-          ]);
+      chooseOffsets(
+        isG4
+          ? JUST_PATTERNS.seventh_arp.concat(JUST_PATTERNS.triad_mm_oct)
+          : [
+              [0, 4, 7, 12],
+              [0, 3, 7, 12],
+              [0, 4, 8, 12],
+              [0, 3, 6, 12],
+              [0, 4, 7, 10, 12],
+              [0, 4, 7, 11, 12],
+              [0, 3, 7, 10, 12],
+            ]
+      );
     } else if (kind === "pentachord") {
-      offsets = isG4
-        ? randChoice(JUST_PATTERNS.pentachord)
-        : randChoice([
-            [0, 2, 4, 5, 7],
-            [0, 2, 3, 5, 7],
-          ]);
+      chooseOffsets(
+        isG4
+          ? JUST_PATTERNS.pentachord
+          : [
+              [0, 2, 4, 5, 7],
+              [0, 2, 3, 5, 7],
+            ]
+      );
     } else if (kind === "scale_mm") {
-      offsets = isG4
-        ? randChoice(JUST_PATTERNS.scale_mm)
-        : randChoice([
-            [0, 2, 4, 5, 7, 9, 11, 12],
-            [0, 2, 3, 5, 7, 8, 10, 12],
-          ]);
+      chooseOffsets(
+        isG4
+          ? JUST_PATTERNS.scale_mm
+          : [
+              [0, 2, 4, 5, 7, 9, 11, 12],
+              [0, 2, 3, 5, 7, 8, 10, 12],
+            ]
+      );
     } else if (kind === "scale_modes") {
-      offsets = isG4
-        ? randChoice(JUST_PATTERNS.scale_modes)
-        : randChoice([
-            [0, 2, 4, 7, 9, 12], // Pentatónica M
-            [0, 3, 5, 7, 10, 12], // Pentatónica m
-            [0, 3, 5, 6, 7, 10, 12], // Blues
-            [0, 2, 3, 5, 7, 9, 10, 12], // Dórica
-            [0, 1, 3, 5, 7, 8, 10, 12], // Frigia
-            [0, 2, 4, 6, 7, 9, 11, 12], // Lidia
-            [0, 2, 4, 5, 7, 9, 10, 12], // Mixolidia
-          ]);
+      chooseOffsets(
+        isG4
+          ? JUST_PATTERNS.scale_modes
+          : [
+              [0, 2, 4, 7, 9, 12], // Pentatónica M
+              [0, 3, 5, 7, 10, 12], // Pentatónica m
+              [0, 3, 5, 6, 7, 10, 12], // Blues
+              [0, 2, 3, 5, 7, 9, 10, 12], // Dórica
+              [0, 1, 3, 5, 7, 8, 10, 12], // Frigia
+              [0, 2, 4, 6, 7, 9, 11, 12], // Lidia
+              [0, 2, 4, 5, 7, 9, 10, 12], // Mixolidia
+            ]
+      );
     } else if (kind === "scale_multi") {
-      offsets = isG4
-        ? randChoice(JUST_PATTERNS.scale_mm)
-        : randChoice([
-            [0, 2, 4, 5, 7, 9, 11, 12],
-            [0, 2, 3, 5, 7, 8, 10, 12],
-            [0, 2, 3, 5, 7, 9, 10, 12],
-            [0, 2, 4, 5, 7, 9, 10, 12],
-          ]);
+      chooseOffsets(
+        isG4
+          ? JUST_PATTERNS.scale_mm
+          : [
+              [0, 2, 4, 5, 7, 9, 11, 12],
+              [0, 2, 3, 5, 7, 8, 10, 12],
+              [0, 2, 3, 5, 7, 9, 10, 12],
+              [0, 2, 4, 5, 7, 9, 10, 12],
+            ]
+      );
     } else if (kind === "melody_id") {
       if (isG4) {
-        offsets = randChoice(JUST_PATTERNS.melody_6);
+        chooseOffsets(JUST_PATTERNS.melody_6);
       } else {
-        const pool = randChoice([
+        const picked = pickWeightedPattern(kind, gradeId, levelId, [
           [0, 2, 4, 5, 7, 9, 11, 12],
           [0, 2, 3, 5, 7, 8, 10, 12],
         ]);
+        const pool = picked.offsets;
+        patternKey = picked.key;
         offsets = [0];
         for (let i = 1; i < 6; i++) {
           let next = randChoice(pool);
@@ -427,12 +552,14 @@
       }
     } else if (kind === "melody_multi") {
       if (isG4) {
-        offsets = randChoice(JUST_PATTERNS.melody_6.concat(JUST_PATTERNS.melody_8));
+        chooseOffsets(JUST_PATTERNS.melody_6.concat(JUST_PATTERNS.melody_8));
       } else {
-        const pool = randChoice([
+        const picked = pickWeightedPattern(kind, gradeId, levelId, [
           [0, 2, 4, 5, 7, 9, 11, 12],
           [0, 2, 3, 5, 7, 8, 10, 12],
         ]);
+        const pool = picked.offsets;
+        patternKey = picked.key;
         const len = randChoice([6, 7, 8]);
         offsets = [0];
         for (let i = 1; i < len; i++) {
@@ -443,7 +570,10 @@
       }
     }
 
-    return offsets.map((off) => root + off);
+    return {
+      midis: offsets.map((off) => root + off),
+      patternKey,
+    };
   }
 
   /* ==================== ESTADO DE SESIÓN SIEMPRE PROGRESIVA ==================== */
@@ -472,17 +602,23 @@
   function generateNewQuestion() {
     const lvl = LEVELS[curLevelId];
     const sub = lvl.sublevels[curSubIdx];
-    const midis = buildPitchSequence(sub.kind, curGrade);
+    const built = buildPitchSequence(sub.kind, curGrade, curLevelId);
+    const midis = built.midis;
+    const patternKey = built.patternKey;
     const cents = midis.map(() => 0);
 
     if (sub.mode === "identify") {
       const minIdx = sub.refFirst ? 1 : 0;
       const targetIdx = randInt(minIdx, midis.length - 1);
-      cents[targetIdx] = randomCentOffset(curGrade);
+      const forcedSign = pickWeightedDetuneSign(curGrade, curLevelId);
+      cents[targetIdx] = randomCentOffset(curGrade, forcedSign);
       return {
         gradeId: curGrade,
         levelId: curLevelId,
         subIdx: curSubIdx,
+        kind: sub.kind,
+        patternKey,
+        detuneSign: cents[targetIdx] < 0 ? "flat" : "sharp",
         stepCode: stepLabel(curGrade, curLevelId, curSubIdx),
         mode: "identify",
         refFirst: sub.refFirst,
@@ -509,14 +645,32 @@
       maxBad = Math.min(3, available.length);
     }
     const badCount = randInt(minBad, maxBad);
+    let flatCount = 0;
+    let sharpCount = 0;
     for (let k = 0; k < badCount; k++) {
-      cents[available[k]] = randomCentOffset(curGrade);
+      const forcedSign = pickWeightedDetuneSign(curGrade, curLevelId);
+      const offset = randomCentOffset(curGrade, forcedSign);
+      cents[available[k]] = offset;
+      if (offset < 0) flatCount += 1;
+      else sharpCount += 1;
     }
+
+    const detuneSign =
+      flatCount > 0 && sharpCount === 0
+        ? "flat"
+        : sharpCount > 0 && flatCount === 0
+          ? "sharp"
+          : badCount === 0
+            ? "none"
+            : "mixed";
 
     return {
       gradeId: curGrade,
       levelId: curLevelId,
       subIdx: curSubIdx,
+      kind: sub.kind,
+      patternKey,
+      detuneSign,
       stepCode: stepLabel(curGrade, curLevelId, curSubIdx),
       mode: "classify",
       refFirst: true,
@@ -724,7 +878,7 @@
     if (!ctx) return;
 
     stopAllAudio();
-    if (isRepeat) repeatCount += 1;
+    if (isRepeat && !questionAnswered) repeatCount += 1;
 
     const { midis, cents } = currentQuestion;
     const step = 60 / settings.bpm;
@@ -888,7 +1042,9 @@
     dom.levelsScreen.classList.add("is-active");
     dom.playScreen.classList.remove("is-active");
     dom.infoBtn.style.display = "flex";
-    dom.headerTitle.textContent = "Afinación";
+    dom.headerTitle.textContent = "Detectar Afinación";
+    const introEl = dom.levelsScreen.querySelector(".iv-module-intro");
+    if (introEl) introEl.hidden = !settings.showInstructions;
     dom.root.scrollTop = 0;
     renderLevelsList();
     updateModuleLauncherSummary();
@@ -1290,6 +1446,9 @@
 
     let isCorrect = false;
     let respSummary = isTimeout ? "⏱" : "";
+    let missedDetuned = 0;
+    let falsePositives = 0;
+    let wrongDirection = 0;
 
     if (currentQuestion.mode === "identify") {
       let chosenIdx = null;
@@ -1306,11 +1465,16 @@
         isCorrect = true;
         let wrongCount = 0;
         for (let i = 1; i < expected.length; i++) {
-          const ok = payload.classifications[i] === expected[i];
+          const userVal = payload.classifications[i];
+          const expVal = expected[i];
+          const ok = userVal === expVal;
           perNoteOk[i] = ok;
           if (!ok) {
             isCorrect = false;
             wrongCount += 1;
+            if (expVal !== 0 && userVal === 0) missedDetuned += 1;
+            else if (expVal === 0 && userVal !== 0) falsePositives += 1;
+            else if (expVal !== 0 && userVal !== 0) wrongDirection += 1;
           }
         }
         respSummary = isCorrect ? "Exacto" : `${wrongCount} err`;
@@ -1321,10 +1485,35 @@
       });
     }
 
+    const evaluableCount = currentQuestion.refFirst
+      ? currentQuestion.midis.length - 1
+      : currentQuestion.midis.length;
+    const detunedCount = currentQuestion.cents.filter((c) => c !== 0).length;
+    const effectiveK =
+      currentQuestion.mode === "classify" ? evaluableCount + detunedCount : evaluableCount;
+    const priorSessionFails = !isCorrect ? sameExerciseFails : 0;
+    const difficulty = window.TrinoDifficulty
+      ? window.TrinoDifficulty.computeTuningDifficulty({
+          correct: isCorrect,
+          mode: currentQuestion.mode,
+          evaluableCount,
+          detunedCount,
+          missedDetuned,
+          falsePositives,
+          wrongDirection,
+          fullRepeats: repeatCount,
+          elapsedSec,
+          isTimeout: Boolean(isTimeout),
+          priorSessionFails,
+        })
+      : isCorrect
+        ? 0
+        : 75;
+
     const expectedSummary =
       currentQuestion.mode === "identify"
         ? `#${currentQuestion.targetIdx + 1} (${currentQuestion.cents[currentQuestion.targetIdx] > 0 ? "+" : ""}${currentQuestion.cents[currentQuestion.targetIdx]}c)`
-        : `${currentQuestion.cents.filter((c) => c !== 0).length} des.`;
+        : `${detunedCount} des.`;
 
     const today = getBusinessDayKey();
     dayLogs.push({
@@ -1333,6 +1522,9 @@
       gradeId: currentQuestion.gradeId,
       levelId: currentQuestion.levelId,
       subIdx: currentQuestion.subIdx,
+      kind: currentQuestion.kind,
+      patternKey: currentQuestion.patternKey,
+      detuneSign: currentQuestion.detuneSign,
       mode: currentQuestion.mode,
       centsRange: `±${GRADES[currentQuestion.gradeId].minCents}–${GRADES[currentQuestion.gradeId].maxCents}c`,
       expected: expectedSummary,
@@ -1340,14 +1532,29 @@
       correct: isCorrect,
       seconds: Number(elapsedSec.toFixed(2)),
       repeats: repeatCount,
+      evaluableCount,
+      detunedCount,
+      effectiveK,
+      missedDetuned,
+      falsePositives,
+      wrongDirection,
+      priorSessionFails,
+      difficulty,
+      diffScale: 100,
     });
+
+    const reinforceCfg = window.TrinoDifficulty
+      ? window.TrinoDifficulty.getReinforceConfig()
+      : { retryRepeats: 1, extendCycle: false };
+    const streakGoal = reinforceCfg.extendCycle ? 3 : 2;
+    const maxFailsBeforeReveal = reinforceCfg.retryRepeats + 1;
 
     if (isCorrect) {
       pendingRetryQuestion = null;
       sameExerciseFails = 0;
       renderSequenceStrip(true);
       streak += 1;
-      if (streak >= 2) {
+      if (streak >= streakGoal) {
         streak = 0;
         const adv = advanceProgression();
         if (adv === "sub" || adv === "level" || adv === "grade") {
@@ -1357,13 +1564,13 @@
     } else {
       streak = 0;
       sameExerciseFails += 1;
-      if (sameExerciseFails < 3) {
+      if (sameExerciseFails < maxFailsBeforeReveal) {
         // Repetir el mismo ejercicio sin revelar todavía (manteniendo marca visual de respuesta)
         pendingRetryQuestion = currentQuestion;
         renderSequenceStrip(false);
         dom.mainBtn.textContent = "Reintentar";
       } else {
-        // 3.er fallo seguido en el mismo ejercicio: revelar y continuar a uno nuevo
+        // Revelar y continuar a uno nuevo
         pendingRetryQuestion = null;
         sameExerciseFails = 0;
         renderSequenceStrip(true);
@@ -1567,6 +1774,8 @@
       dom.setShowInstructions.addEventListener("change", () => {
         settings.showInstructions = dom.setShowInstructions.checked;
         saveAllState();
+        const introEl = dom && dom.levelsScreen ? dom.levelsScreen.querySelector(".iv-module-intro") : null;
+        if (introEl) introEl.hidden = !settings.showInstructions;
       });
     }
 
@@ -1610,6 +1819,16 @@
     return `${Math.round((good / total) * 100)}%`;
   }
 
+  function formatDifficultyCell(diffByDay) {
+    if (window.TrinoDifficulty) {
+      return window.TrinoDifficulty.formatDifficultyCell(diffByDay, {
+        activeDays: 10,
+        minExercises: 10,
+      });
+    }
+    return `<span class="stats-val-zero">-</span>`;
+  }
+
   function renderTuningStats() {
     const selectEl = document.getElementById("stats-report-select");
     const containerEl = document.getElementById("stats-table-container");
@@ -1638,10 +1857,21 @@
         const g = GRADES[gid];
         let good = 0;
         let bad = 0;
+        const diffByDay = new Map();
+        if (window.TrinoDifficulty) {
+          window.TrinoDifficulty.mergeArchiveIntoDayBuckets(diffByDay, diffArchive[`grade:${gid}`]);
+        }
         for (const r of dayLogs) {
           if (!r || Number(r.gradeId) !== gid) continue;
           if (r.correct) good += 1;
           else bad += 1;
+          if (window.TrinoDifficulty) {
+            const diff = window.TrinoDifficulty.normalizeDifficulty(r.difficulty, r.diffScale);
+            const dk = window.TrinoDifficulty.extractDayKey(r);
+            if (diff !== null && dk) {
+              window.TrinoDifficulty.addToDayBuckets(diffByDay, dk, diff);
+            }
+          }
         }
         const cls = getStatsRowClass(good, bad);
         rowsHtml.push(`<tr${cls ? ` class="${cls}"` : ""}>
@@ -1649,6 +1879,7 @@
           <td>${formatGoodCell(good)}</td>
           <td>${formatBadCell(bad)}</td>
           <td>${formatAccCell(good, bad)}</td>
+          <td>${formatDifficultyCell(diffByDay)}</td>
         </tr>`);
       }
 
@@ -1659,6 +1890,7 @@
             <th>Buenas</th>
             <th>Fallidas</th>
             <th>Acierto</th>
+            <th>Dificultad<br>observada</th>
           </tr>
         </thead>
         <tbody>${rowsHtml.join("")}</tbody>
@@ -1670,6 +1902,10 @@
         let good = 0;
         let bad = 0;
         let bestOkGrade = 0;
+        const diffByDay = new Map();
+        if (window.TrinoDifficulty) {
+          window.TrinoDifficulty.mergeArchiveIntoDayBuckets(diffByDay, diffArchive[`level:${lid}`]);
+        }
         for (const r of dayLogs) {
           if (!r || Number(r.levelId) !== lid) continue;
           if (r.correct) {
@@ -1678,6 +1914,13 @@
             if (gId > bestOkGrade) bestOkGrade = gId;
           } else {
             bad += 1;
+          }
+          if (window.TrinoDifficulty) {
+            const diff = window.TrinoDifficulty.normalizeDifficulty(r.difficulty, r.diffScale);
+            const dk = window.TrinoDifficulty.extractDayKey(r);
+            if (diff !== null && dk) {
+              window.TrinoDifficulty.addToDayBuckets(diffByDay, dk, diff);
+            }
           }
         }
         const cls = getStatsRowClass(good, bad);
@@ -1688,6 +1931,7 @@
           <td>${formatBadCell(bad)}</td>
           <td>${formatAccCell(good, bad)}</td>
           <td>${bestLabel}</td>
+          <td>${formatDifficultyCell(diffByDay)}</td>
         </tr>`);
       }
 
@@ -1699,6 +1943,7 @@
             <th>Fallidas</th>
             <th>Acierto</th>
             <th>Mejor<br>dificultad</th>
+            <th>Dificultad<br>observada</th>
           </tr>
         </thead>
         <tbody>${rowsHtml.join("")}</tbody>

@@ -269,6 +269,43 @@
     return { lvl, sub: lvl.sublevels[safeIdx], subIdx: safeIdx };
   }
 
+  function getTodayCountForLevel(levelId) {
+    const today = getBusinessDayKey();
+    let c = 0;
+    for (const r of dayLogs) {
+      if (r && r.dayKey === today && Number(r.levelId) === levelId) c += 1;
+    }
+    return c;
+  }
+
+  function getIntervalFailWeight(intervalKey) {
+    const diffApi = window.TrinoDifficulty;
+    if (!diffApi) return 1;
+    const matching = [];
+    for (let i = dayLogs.length - 1; i >= 0 && matching.length < 20; i--) {
+      const r = dayLogs[i];
+      if (r && r.intervalKey === intervalKey) matching.push(r);
+    }
+    const fails = matching.filter((r) => !r.correct).length;
+    return diffApi.computeFailRateWeight(fails, matching.length);
+  }
+
+  function pickWeightedSingingItem(items, levelId, weightFn) {
+    if (!items || !items.length) return null;
+    const diffApi = window.TrinoDifficulty;
+    if (items.length === 1 || !diffApi || !diffApi.shouldApplyWeight(getTodayCountForLevel(levelId))) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+    const weights = items.map(weightFn);
+    const total = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < items.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return items[i];
+    }
+    return items[items.length - 1];
+  }
+
   function generateExercise(levelId, subIdx = activeSubIdx) {
     const { sub, subIdx: safeSubIdx } = getActiveSublevel(levelId, subIdx);
     const { lowMidi, highMidi } = getVocalRange();
@@ -294,7 +331,9 @@
               }
             }
           }
-          const [k1, k2] = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : [pool[0], pool[pool.length - 1]];
+          const [k1, k2] = pairs.length
+            ? pickWeightedSingingItem(pairs, levelId, ([a, b]) => (getIntervalFailWeight(a) + getIntervalFailWeight(b)) / 2)
+            : [pool[0], pool[pool.length - 1]];
           const s1 = INTERVAL_META[k1].semi;
           const s2 = Math.min(span, Math.max(s1 + 1, INTERVAL_META[k2].semi));
           let tonic, v1, v2;
@@ -319,7 +358,9 @@
               }
             }
           }
-          const [k1, k2] = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : [pool[pool.length - 1], pool[0]];
+          const [k1, k2] = pairs.length
+            ? pickWeightedSingingItem(pairs, levelId, ([a, b]) => (getIntervalFailWeight(a) + getIntervalFailWeight(b)) / 2)
+            : [pool[pool.length - 1], pool[0]];
           const s1 = Math.min(span, Math.max(2, INTERVAL_META[k1].semi));
           const s2 = Math.min(s1 - 1, INTERVAL_META[k2].semi);
           let tonic, v1, v2;
@@ -345,7 +386,9 @@
               }
             }
           }
-          const [k1, k2] = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : [pool[0], pool[0]];
+          const [k1, k2] = pairs.length
+            ? pickWeightedSingingItem(pairs, levelId, ([a, b]) => (getIntervalFailWeight(a) + getIntervalFailWeight(b)) / 2)
+            : [pool[0], pool[0]];
           let s1 = INTERVAL_META[k1].semi;
           let s2 = INTERVAL_META[k2].semi;
           if (s1 + s2 > span) {
@@ -368,7 +411,7 @@
         }
       } else {
         // Nivel 1 (2 notas) y Nivel 2 (3 notas con 1 variante)
-        const key = pool[Math.floor(Math.random() * pool.length)];
+        const key = pickWeightedSingingItem(pool, levelId, getIntervalFailWeight);
         const semi = INTERVAL_META[key].semi;
         let tonic, variant;
         if (sub.direction === "up") {
@@ -1553,6 +1596,8 @@
     dom.playScreen.classList.remove("is-active");
     dom.infoBtn.style.display = "flex";
     dom.headerTitle.textContent = "Cantar Notas";
+    const introEl = dom.levelsScreen.querySelector(".iv-module-intro");
+    if (introEl) introEl.hidden = !settings.showInstructions;
     dom.root.scrollTop = 0;
     renderLevelsList();
     updateModuleLauncherSummary();
@@ -1853,6 +1898,8 @@
       dom.setShowInstructions.addEventListener("change", () => {
         settings.showInstructions = dom.setShowInstructions.checked;
         saveAllState();
+        const introEl = dom && dom.levelsScreen ? dom.levelsScreen.querySelector(".iv-module-intro") : null;
+        if (introEl) introEl.hidden = !settings.showInstructions;
       });
     }
 

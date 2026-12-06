@@ -1169,6 +1169,8 @@
     });
   }
 
+  let headphonesTipDismissed = false;
+
   function renderPassUi() {
     if (!dom) return;
     const range = getVocalRange();
@@ -1206,7 +1208,7 @@
       dom.nextBtn.disabled = passIdx >= Math.max(0, passes.length - 1);
     }
     if (dom.headphonesTip) {
-      dom.headphonesTip.hidden = !settings.detectVoice;
+      dom.headphonesTip.hidden = !settings.detectVoice || headphonesTipDismissed;
     }
     if (dom.detailLine) {
       if (lastPassSummary) {
@@ -1320,6 +1322,8 @@
       dom.playScreen.classList.remove("is-active");
       dom.levelsScreen.classList.add("is-active");
       dom.headerTitle.textContent = "Cantar Escalas";
+      const introEl = dom.levelsScreen.querySelector(".iv-module-intro");
+      if (introEl) introEl.hidden = !settings.showInstructions;
     }
     if (window.TrinoNav) window.TrinoNav.setModulePlayMode(null);
     renderLevelsList();
@@ -1499,6 +1503,7 @@
       introStart: document.getElementById("ss-intro-start"),
       exerciseStage: document.getElementById("ss-exercise-stage"),
       headphonesTip: document.getElementById("ss-headphones-tip"),
+      headphonesTipClose: document.getElementById("ss-headphones-tip-close"),
       stepLabel: document.getElementById("ss-step-label"),
       rangeBadge: document.getElementById("ss-range-badge"),
       staffCanvas: document.getElementById("ss-staff-canvas"),
@@ -1538,6 +1543,13 @@
         openLevel(Number(cardBtn.getAttribute("data-ss-level")));
       }
     });
+
+    if (dom.headphonesTipClose && dom.headphonesTip) {
+      dom.headphonesTipClose.addEventListener("click", () => {
+        headphonesTipDismissed = true;
+        dom.headphonesTip.hidden = true;
+      });
+    }
 
     if (dom.introStart) {
       dom.introStart.addEventListener("click", () => {
@@ -1630,6 +1642,8 @@
       dom.setShowInstructions.addEventListener("change", () => {
         settings.showInstructions = Boolean(dom.setShowInstructions.checked);
         saveAllState();
+        const introEl = dom && dom.levelsScreen ? dom.levelsScreen.querySelector(".iv-module-intro") : null;
+        if (introEl) introEl.hidden = !settings.showInstructions;
       });
     }
 
@@ -1638,6 +1652,8 @@
       statsSelect.addEventListener("change", renderStats);
     }
 
+    const initIntroEl = dom && dom.levelsScreen ? dom.levelsScreen.querySelector(".iv-module-intro") : null;
+    if (initIntroEl) initIntroEl.hidden = !settings.showInstructions;
     renderLevelsList();
     updateModulosSummary();
   }
