@@ -33,14 +33,15 @@
       title: "2 notas",
       description: "Escucha y canta 2 notas con intervalos comunes y menos comunes, continuas o separadas por un silencio.",
       sublevels: [
-        { code: "S1", title: "Comunes ascendentes · ♩ ♩ 𝄽 𝄽", pattern: "n2_adj", direction: "up", intervals: COMMON_INTERVALS },
-        { code: "S2", title: "Comunes ascendentes · ♩ 𝄽 ♩ 𝄽", pattern: "n2_gap", direction: "up", intervals: COMMON_INTERVALS },
-        { code: "S3", title: "Comunes descendentes · ♩ ♩ 𝄽 𝄽", pattern: "n2_adj", direction: "down", intervals: COMMON_INTERVALS },
-        { code: "S4", title: "Comunes descendentes · ♩ 𝄽 ♩ 𝄽", pattern: "n2_gap", direction: "down", intervals: COMMON_INTERVALS },
-        { code: "S5", title: "Menos comunes ascendentes · ♩ ♩ 𝄽 𝄽", pattern: "n2_adj", direction: "up", intervals: UNCOMMON_INTERVALS },
-        { code: "S6", title: "Menos comunes ascendentes · ♩ 𝄽 ♩ 𝄽", pattern: "n2_gap", direction: "up", intervals: UNCOMMON_INTERVALS },
-        { code: "S7", title: "Menos comunes descendentes · ♩ ♩ 𝄽 𝄽", pattern: "n2_adj", direction: "down", intervals: UNCOMMON_INTERVALS },
-        { code: "S8", title: "Menos comunes descendentes · ♩ 𝄽 ♩ 𝄽", pattern: "n2_gap", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S1", title: "Comunes ascendentes · ♩ ♩ - -", pattern: "n2_adj", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S2", title: "Comunes ascendentes · ♩ - ♩ -", pattern: "n2_gap", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S3", title: "Comunes descendentes · ♩ ♩ - -", pattern: "n2_adj", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S4", title: "Comunes descendentes · ♩ - ♩ -", pattern: "n2_gap", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S5", title: "Menos comunes ascendentes · ♩ ♩ - -", pattern: "n2_adj", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S6", title: "Menos comunes ascendentes · ♩ - ♩ -", pattern: "n2_gap", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S7", title: "Menos comunes descendentes · ♩ ♩ - -", pattern: "n2_adj", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S8", title: "Menos comunes descendentes · ♩ - ♩ -", pattern: "n2_gap", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S9", title: "Mix completo · Todos los subniveles", pattern: "mix", isMix: true, intervals: [...COMMON_INTERVALS, ...UNCOMMON_INTERVALS] },
       ],
     },
     2: {
@@ -50,18 +51,19 @@
       title: "3 notas · 1 variante",
       description: "Canta 3 notas combinando una tónica y una variante (repitiendo la tónica o la variante) seguidas de un silencio.",
       sublevels: [
-        { code: "S1", title: "Comunes ascendentes · T – T – V – 𝄽", pattern: "n3_ttv", direction: "up", intervals: COMMON_INTERVALS },
-        { code: "S2", title: "Comunes ascendentes · T – V – T – 𝄽", pattern: "n3_tvt", direction: "up", intervals: COMMON_INTERVALS },
-        { code: "S3", title: "Comunes ascendentes · T – V – V – 𝄽", pattern: "n3_tvv", direction: "up", intervals: COMMON_INTERVALS },
-        { code: "S4", title: "Comunes descendentes · T – T – V – 𝄽", pattern: "n3_ttv", direction: "down", intervals: COMMON_INTERVALS },
-        { code: "S5", title: "Comunes descendentes · T – V – T – 𝄽", pattern: "n3_tvt", direction: "down", intervals: COMMON_INTERVALS },
-        { code: "S6", title: "Comunes descendentes · T – V – V – 𝄽", pattern: "n3_tvv", direction: "down", intervals: COMMON_INTERVALS },
-        { code: "S7", title: "Menos comunes ascendentes · T – T – V – 𝄽", pattern: "n3_ttv", direction: "up", intervals: UNCOMMON_INTERVALS },
-        { code: "S8", title: "Menos comunes ascendentes · T – V – T – 𝄽", pattern: "n3_tvt", direction: "up", intervals: UNCOMMON_INTERVALS },
-        { code: "S9", title: "Menos comunes ascendentes · T – V – V – 𝄽", pattern: "n3_tvv", direction: "up", intervals: UNCOMMON_INTERVALS },
-        { code: "S10", title: "Menos comunes descendentes · T – T – V – 𝄽", pattern: "n3_ttv", direction: "down", intervals: UNCOMMON_INTERVALS },
-        { code: "S11", title: "Menos comunes descendentes · T – V – T – 𝄽", pattern: "n3_tvt", direction: "down", intervals: UNCOMMON_INTERVALS },
-        { code: "S12", title: "Menos comunes descendentes · T – V – V – 𝄽", pattern: "n3_tvv", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S1", title: "Comunes ascendentes · T T V -", pattern: "n3_ttv", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S2", title: "Comunes ascendentes · T V T -", pattern: "n3_tvt", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S3", title: "Comunes ascendentes · T V V -", pattern: "n3_tvv", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S4", title: "Comunes descendentes · T T V -", pattern: "n3_ttv", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S5", title: "Comunes descendentes · T V T -", pattern: "n3_tvt", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S6", title: "Comunes descendentes · T V V -", pattern: "n3_tvv", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S7", title: "Menos comunes ascendentes · T T V -", pattern: "n3_ttv", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S8", title: "Menos comunes ascendentes · T V T -", pattern: "n3_tvt", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S9", title: "Menos comunes ascendentes · T V V -", pattern: "n3_tvv", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S10", title: "Menos comunes descendentes · T T V -", pattern: "n3_ttv", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S11", title: "Menos comunes descendentes · T V T -", pattern: "n3_tvt", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S12", title: "Menos comunes descendentes · T V V -", pattern: "n3_tvv", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S13", title: "Mix completo · Todos los subniveles", pattern: "mix", isMix: true, intervals: [...COMMON_INTERVALS, ...UNCOMMON_INTERVALS] },
       ],
     },
     3: {
@@ -71,18 +73,19 @@
       title: "3 notas · 2 variantes",
       description: "Canta una tónica seguida de dos variantes distintas (en la misma dirección, intermedia o en dirección contraria) más silencio.",
       sublevels: [
-        { code: "S1", title: "Comunes ascendentes · T – V1↑ – V2↑ – 𝄽", pattern: "v2_asc_asc", direction: "up", intervals: COMMON_INTERVALS },
-        { code: "S2", title: "Comunes descendentes · T – V1↓ – V2↓ – 𝄽", pattern: "v2_desc_desc", direction: "down", intervals: COMMON_INTERVALS },
-        { code: "S3", title: "Comunes ascendentes · T – V1↑ – V2 (entre T y V1) – 𝄽", pattern: "v2_asc_between", direction: "up", intervals: COMMON_INTERVALS },
-        { code: "S4", title: "Comunes descendentes · T – V1↓ – V2 (entre T y V1) – 𝄽", pattern: "v2_desc_between", direction: "down", intervals: COMMON_INTERVALS },
-        { code: "S5", title: "Comunes ascendentes · T – V1↑ – V2↓ (bajo T) – 𝄽", pattern: "v2_asc_below", direction: "up", intervals: COMMON_INTERVALS },
-        { code: "S6", title: "Comunes descendentes · T – V1↓ – V2↑ (sobre T) – 𝄽", pattern: "v2_desc_above", direction: "down", intervals: COMMON_INTERVALS },
-        { code: "S7", title: "Menos comunes ascendentes · T – V1↑ – V2↑ – 𝄽", pattern: "v2_asc_asc", direction: "up", intervals: UNCOMMON_INTERVALS },
-        { code: "S8", title: "Menos comunes descendentes · T – V1↓ – V2↓ – 𝄽", pattern: "v2_desc_desc", direction: "down", intervals: UNCOMMON_INTERVALS },
-        { code: "S9", title: "Menos comunes ascendentes · T – V1↑ – V2 (entre T y V1) – 𝄽", pattern: "v2_asc_between", direction: "up", intervals: UNCOMMON_INTERVALS },
-        { code: "S10", title: "Menos comunes descendentes · T – V1↓ – V2 (entre T y V1) – 𝄽", pattern: "v2_desc_between", direction: "down", intervals: UNCOMMON_INTERVALS },
-        { code: "S11", title: "Menos comunes ascendentes · T – V1↑ – V2↓ (bajo T) – 𝄽", pattern: "v2_asc_below", direction: "up", intervals: UNCOMMON_INTERVALS },
-        { code: "S12", title: "Menos comunes descendentes · T – V1↓ – V2↑ (sobre T) – 𝄽", pattern: "v2_desc_above", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S1", title: "Comunes ascendentes · T V1↑ V2↑ -", pattern: "v2_asc_asc", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S2", title: "Comunes descendentes · T V1↓ V2↓ -", pattern: "v2_desc_desc", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S3", title: "Comunes ascendentes · T V1↑ V2 (entre T y V1) -", pattern: "v2_asc_between", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S4", title: "Comunes descendentes · T V1↓ V2 (entre T y V1) -", pattern: "v2_desc_between", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S5", title: "Comunes ascendentes · T V1↑ V2↓ (bajo T) -", pattern: "v2_asc_below", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S6", title: "Comunes descendentes · T V1↓ V2↑ (sobre T) -", pattern: "v2_desc_above", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S7", title: "Menos comunes ascendentes · T V1↑ V2↑ -", pattern: "v2_asc_asc", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S8", title: "Menos comunes descendentes · T V1↓ V2↓ -", pattern: "v2_desc_desc", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S9", title: "Menos comunes ascendentes · T V1↑ V2 (entre T y V1) -", pattern: "v2_asc_between", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S10", title: "Menos comunes descendentes · T V1↓ V2 (entre T y V1) -", pattern: "v2_desc_between", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S11", title: "Menos comunes ascendentes · T V1↑ V2↓ (bajo T) -", pattern: "v2_asc_below", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S12", title: "Menos comunes descendentes · T V1↓ V2↑ (sobre T) -", pattern: "v2_desc_above", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S13", title: "Mix completo · Todos los subniveles", pattern: "mix", isMix: true, intervals: [...COMMON_INTERVALS, ...UNCOMMON_INTERVALS] },
       ],
     },
   };
@@ -247,6 +250,10 @@
   let activeLevelId = 1;
   let activeSubIdx = 0;
   let subStreak = 0;
+  let subGoodOrRegCount = 0;
+  let subAttempts = 0;
+  let nextLevelBackdrop = null;
+  let nextLevelBox = null;
   let prevSig1 = null;
   let prevSig2 = null;
   let currentExercise = null;
@@ -311,7 +318,12 @@
   }
 
   function generateExercise(levelId, subIdx = activeSubIdx) {
-    const { sub, subIdx: safeSubIdx } = getActiveSublevel(levelId, subIdx);
+    const { lvl, sub: outerSub, subIdx: safeSubIdx } = getActiveSublevel(levelId, subIdx);
+    const baseSubs = lvl.sublevels.filter((s) => !s.isMix);
+    const sub =
+      outerSub.isMix && baseSubs.length
+        ? baseSubs[Math.floor(Math.random() * baseSubs.length)]
+        : outerSub;
     const { lowMidi, highMidi } = getVocalRange();
     const span = Math.max(2, highMidi - lowMidi);
 
@@ -443,11 +455,11 @@
         if (midi !== null) sungNotes.push({ idx: sungNotes.length, beatIdx, midi });
       });
       const notes = sungNotes.map((n) => n.midi);
-      const sig = `${sub.code}|${intervalDisplay}|${slots.map((s) => (s === null ? "_" : s)).join(",")}`;
+      const sig = `${outerSub.code}|${sub.code}|${intervalDisplay}|${slots.map((s) => (s === null ? "_" : s)).join(",")}`;
       chosen = {
         levelId,
         subIdx: safeSubIdx,
-        subCode: sub.code,
+        subCode: outerSub.code,
         intervalKey,
         intervalDisplay,
         slots,
@@ -1259,8 +1271,8 @@
         drawEvaluationIcon(ctx, cx, NOTE_ICON_Y, 9, nr.grade);
       });
 
-      // Icono del ejercicio (radio 11 px, sobre la barra de compás, entre ambos pentagramas)
-      drawEvaluationIcon(ctx, BAR_MID_X, Y_C4, 11, lastResult.overallGrade);
+      // Icono del ejercicio (radio 11 px, centrado entre ambos compases y pegado al borde inferior del pentagrama)
+      drawEvaluationIcon(ctx, BAR_MID_X, REF_H - 16, 11, lastResult.overallGrade);
     }
 
     // 7) BPM en esquina inferior izquierda, 4 px sobre el borde inferior
@@ -1278,11 +1290,41 @@
   }
 
   function handleCanvasClick(e) {
-    if (!dom || !dom.staffCanvas || !currentExercise || isRunning) return;
+    if (!dom || !dom.staffCanvas || isRunning) return;
     const rect = dom.staffCanvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const x = ((e.clientX - rect.left) / rect.width) * REF_W;
     const y = ((e.clientY - rect.top) / rect.height) * REF_H;
+
+    // Clic en la zona de BPM (esquina inferior izquierda) abre ventana rápida de BPM
+    if (x <= 120 && y >= REF_H - 28) {
+      stopRecordingPlayback();
+      if (window.TrinoBpmModal) {
+        window.TrinoBpmModal.open({
+          title: "Cantar Notas",
+          value: settings.bpm,
+          min: 40,
+          max: 140,
+          step: 2,
+          onChange: (val) => {
+            settings.bpm = val;
+            if (dom.setBpm) dom.setBpm.value = String(val);
+            if (dom.setBpmVal) dom.setBpmVal.textContent = `${val} BPM`;
+            saveAllState();
+            updateModuleLauncherSummary();
+            if (activeScreen === "play") {
+              if (!isRunning && !lastResult) {
+                dom.phaseLabel.textContent = `${settings.bpm} BPM · Toca una nota o pulsa Iniciar`;
+              }
+              drawStaffCanvas();
+            }
+          },
+        });
+      }
+      return;
+    }
+
+    if (!currentExercise) return;
 
     for (const barX0 of [BAR1_X0, BAR2_X0]) {
       for (const sn of currentExercise.sungNotes || []) {
@@ -1517,6 +1559,67 @@
     }, finishDelayMs);
   }
 
+  function closeNextLevelPrompt() {
+    if (!nextLevelBackdrop) return;
+    nextLevelBackdrop.classList.remove("is-open");
+    nextLevelBackdrop.setAttribute("aria-hidden", "true");
+  }
+
+  function openNextLevelPrompt(nextLevelId) {
+    const nextLvl = LEVELS[nextLevelId];
+    if (!nextLvl || typeof document === "undefined") return;
+    if (!nextLevelBackdrop) {
+      nextLevelBackdrop = document.createElement("div");
+      nextLevelBackdrop.id = "sg-next-level-modal";
+      nextLevelBackdrop.className = "piano-modal-backdrop";
+      nextLevelBackdrop.setAttribute("aria-hidden", "true");
+      nextLevelBox = document.createElement("div");
+      nextLevelBox.className = "piano-modal challenge-modal";
+      nextLevelBox.setAttribute("role", "dialog");
+      nextLevelBox.setAttribute("aria-modal", "true");
+      nextLevelBackdrop.appendChild(nextLevelBox);
+      nextLevelBackdrop.addEventListener("click", (e) => {
+        if (e.target === nextLevelBackdrop) closeNextLevelPrompt();
+      });
+      document.body.appendChild(nextLevelBackdrop);
+    }
+
+    nextLevelBox.innerHTML = `
+      <div class="piano-modal-head">
+        <h2 class="piano-modal-title">Nivel ${activeLevelId} dominado</h2>
+        <button type="button" class="piano-modal-close" data-sg-stay aria-label="Cerrar">×</button>
+      </div>
+      <div class="challenge-modal-body">
+        <p class="challenge-modal-copy">Parece que ya dominas este nivel. ¿Quieres pasar al siguiente?</p>
+        <div class="challenge-modal-sub">Nivel ${nextLvl.id} · ${nextLvl.title}</div>
+        <div class="challenge-modal-actions">
+          <button type="button" class="challenge-btn" data-sg-stay>Quedarme</button>
+          <button type="button" class="challenge-btn challenge-btn--primary" data-sg-go-next>Pasar al siguiente</button>
+        </div>
+      </div>
+    `;
+
+    nextLevelBox.querySelectorAll("[data-sg-stay]").forEach((btn) => {
+      btn.addEventListener("click", closeNextLevelPrompt);
+    });
+    const goBtn = nextLevelBox.querySelector("[data-sg-go-next]");
+    if (goBtn) {
+      goBtn.addEventListener("click", () => {
+        closeNextLevelPrompt();
+        openPlayScreen(nextLevelId);
+      });
+    }
+
+    nextLevelBackdrop.classList.add("is-open");
+    nextLevelBackdrop.setAttribute("aria-hidden", "false");
+  }
+
+  function resetSubCounters() {
+    subStreak = 0;
+    subGoodOrRegCount = 0;
+    subAttempts = 0;
+  }
+
   function finishAndEvaluate(tBar2, beatDur) {
     captureActive = false;
     isRunning = false;
@@ -1565,8 +1668,9 @@
     drawStaffCanvas();
     renderEvaluationSummary(result);
 
-    // Guardar en registro diario y progresión de subniveles (2 aprobados seguidos avanza subnivel)
+    // Guardar en registro diario y progresión de subniveles
     const isPass = GRADE_ORDER.indexOf(result.overallGrade) <= 2; // admirable, bueno, aceptable
+    const isRegular = result.overallGrade === "casi";
     const today = getBusinessDayKey();
     dayLogs.push({
       dayKey: today,
@@ -1580,21 +1684,32 @@
       correct: isPass,
     });
 
+    subAttempts += 1;
     if (isPass) {
       subStreak += 1;
-      const { lvl } = getActiveSublevel(activeLevelId, activeSubIdx);
-      if (subStreak >= 2 && activeSubIdx + 1 < lvl.sublevels.length) {
-        subStreak = 0;
+      subGoodOrRegCount += 1;
+    } else {
+      subStreak = 0;
+      if (isRegular) subGoodOrRegCount += 1;
+    }
+
+    const { lvl } = getActiveSublevel(activeLevelId, activeSubIdx);
+    const isLastSub = activeSubIdx >= lvl.sublevels.length - 1;
+
+    if (!isLastSub) {
+      if (subStreak >= 2 || subGoodOrRegCount >= 4 || subAttempts >= 10) {
+        resetSubCounters();
         activeSubIdx += 1;
         progress.subIdx[activeLevelId] = activeSubIdx;
         syncSublevelSelectorUI();
         if (dom.phaseLabel) {
           const nextSub = lvl.sublevels[activeSubIdx];
-          dom.phaseLabel.textContent = `Resultado: ${GRADE_LABEL[result.overallGrade] || result.overallGrade} · ¡Avanzas a ${nextSub.code}!`;
+          dom.phaseLabel.textContent = `¡Avanzas a ${nextSub.code}!`;
         }
       }
-    } else {
+    } else if (activeLevelId < MAX_LEVEL && subStreak >= 10) {
       subStreak = 0;
+      openNextLevelPrompt(activeLevelId + 1);
     }
 
     saveAllState();
@@ -1609,7 +1724,7 @@
       dom.gradesBar.style.display = "none";
     }
 
-    dom.phaseLabel.textContent = `Resultado: ${GRADE_LABEL[result.overallGrade] || result.overallGrade}`;
+    dom.phaseLabel.textContent = "";
 
     const summaryParts = result.noteResults.map((nr) => {
       const a = nr.analysis;
@@ -1695,7 +1810,7 @@
     const { lvl } = getActiveSublevel(activeLevelId, newIdx);
     activeSubIdx = Math.max(0, Math.min(lvl.sublevels.length - 1, Number(newIdx) || 0));
     progress.subIdx[activeLevelId] = activeSubIdx;
-    subStreak = 0;
+    resetSubCounters();
     saveAllState();
     stopAllAudio();
     prevSig1 = null;
@@ -1717,6 +1832,7 @@
   }
 
   function showLevelsScreen() {
+    closeNextLevelPrompt();
     activeScreen = "levels";
     if (window.TrinoNav) window.TrinoNav.setModulePlayMode(null);
     stopAllAudio();
@@ -1752,7 +1868,7 @@
     activeLevelId = LEVELS[levelId] ? levelId : 1;
     const savedSub = Number(progress.subIdx[activeLevelId]) || 0;
     activeSubIdx = Math.max(0, Math.min(LEVELS[activeLevelId].sublevels.length - 1, savedSub));
-    subStreak = 0;
+    resetSubCounters();
     stopAllAudio();
     prevSig1 = null;
     prevSig2 = null;
@@ -1853,10 +1969,9 @@
   function renderGradeIconHTML(grade) {
     const g = grade === "regular" ? "casi" : grade === "fallido" ? "malo" : grade;
     const styleMap = window.TrinoPitchEngine ? window.TrinoPitchEngine.GRADE_STYLE : null;
-    const st = styleMap && styleMap[g] ? styleMap[g] : { svg: "✕", color: "#dc2626", lightText: true };
-    const lightCls = st.lightText ? " is-light-text" : "";
+    const st = styleMap && styleMap[g] ? styleMap[g] : { svg: "✕", color: "#dc2626" };
     const label = GRADE_LABEL[g] || g || "";
-    return `<span class="air-grade-icon${lightCls}" style="background-color:${st.color};" title="${label}" aria-label="${label}">${st.svg}</span>`;
+    return `<span class="log-grade-icon" style="color:${st.color};" title="${label}" aria-label="${label}">${st.svg}</span>`;
   }
 
   function renderLogsTable() {

@@ -1755,6 +1755,24 @@
       stroke-linejoin: round;
     }
 
+    .log-grade-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    .log-grade-icon svg {
+      height: 12px;
+      width: auto;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .air-fb-subgrades {
       display: flex;
       flex-wrap: wrap;
@@ -2765,6 +2783,41 @@
       opacity: 0.8;
     }
 
+    .bpm-quick-modal {
+      max-width: 310px;
+    }
+
+    .bpm-quick-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .bpm-quick-val {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 10px;
+      background: var(--white);
+      color: var(--black);
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .bpm-quick-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .bpm-quick-done {
+      width: 100%;
+    }
+
     .challenge-rules-list {
       margin: 0;
       padding: 10px 12px 10px 24px;
@@ -3407,6 +3460,15 @@
       width: 100%;
     }
 
+    .sg-feedback-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 20px;
+    }
+
     .sg-phase-label {
       text-align: center;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -3415,7 +3477,13 @@
       letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--iv-accent, var(--white));
-      min-height: 18px;
+      line-height: 1.3;
+    }
+
+    .sg-phase-label:empty,
+    .sg-detail-line:empty,
+    .sg-grades-bar:empty {
+      display: none;
     }
 
     .sg-staff-wrap {
@@ -3526,7 +3594,7 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 11px;
       color: rgba(255, 255, 255, 0.72);
-      min-height: 15px;
+      line-height: 1.3;
       font-variant-numeric: tabular-nums;
     }
 
@@ -6672,7 +6740,6 @@
             <div class="sg-sublevel-bar">
               <select class="range-select range-select--full" id="sg-sublevel-select" aria-label="Seleccionar subnivel"></select>
             </div>
-            <div class="sg-phase-label" id="sg-phase-label" aria-live="polite">72 BPM · Pulsa Iniciar</div>
 
             <div class="sg-staff-wrap">
               <button type="button" class="staff-play-rec-btn" id="sg-play-rec-btn" hidden aria-label="Reproducir grabación" title="Reproducir grabación">
@@ -6688,7 +6755,10 @@
             </div>
 
             <div class="sg-grades-bar" id="sg-grades-bar" aria-live="polite"></div>
-            <div class="sg-detail-line" id="sg-detail-line" aria-live="polite"></div>
+            <div class="sg-feedback-slot">
+              <div class="sg-phase-label" id="sg-phase-label" aria-live="polite">72 BPM · Pulsa Iniciar</div>
+              <div class="sg-detail-line" id="sg-detail-line" aria-live="polite"></div>
+            </div>
 
             <div class="iv-actions-row">
               <button type="button" class="iv-main-btn" id="sg-main-btn">Iniciar</button>
@@ -10878,6 +10948,97 @@
         GRADE_STYLE,
         getVocalRange: () => ({ lowMidi: vocalRange.lowMidi, highMidi: vocalRange.highMidi }),
       };
+
+      // Ventana rápida compartida para cambiar BPM desde el pentagrama
+      window.TrinoBpmModal = (() => {
+        let backdrop = null;
+        let box = null;
+
+        function close() {
+          if (!backdrop) return;
+          backdrop.classList.remove("is-open");
+          backdrop.setAttribute("aria-hidden", "true");
+        }
+
+        function ensure() {
+          if (backdrop && box) return { backdrop, box };
+          backdrop = document.createElement("div");
+          backdrop.id = "trino-bpm-modal";
+          backdrop.className = "piano-modal-backdrop";
+          backdrop.setAttribute("aria-hidden", "true");
+          box = document.createElement("div");
+          box.className = "piano-modal bpm-quick-modal";
+          box.setAttribute("role", "dialog");
+          box.setAttribute("aria-modal", "true");
+          backdrop.appendChild(box);
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) close();
+          });
+          document.body.appendChild(backdrop);
+          return { backdrop, box };
+        }
+
+        function open({ title = "Velocidad", value = 90, min = 40, max = 200, step = 2, onChange } = {}) {
+          const ui = ensure();
+          let cur = Math.max(min, Math.min(max, Math.round(Number(value) || min)));
+
+          ui.box.innerHTML = `
+            <div class="piano-modal-head">
+              <h2 class="piano-modal-title">Velocidad · ${String(title)}</h2>
+              <button type="button" class="piano-modal-close" data-bpm-close aria-label="Cerrar">×</button>
+            </div>
+            <div class="bpm-quick-body">
+              <div class="bpm-quick-val" id="trino-bpm-val">${cur} BPM</div>
+              <input type="range" class="piano-slider" id="trino-bpm-slider" min="${min}" max="${max}" step="${step}" value="${cur}" aria-label="Velocidad en BPM" />
+              <div class="bpm-quick-steps">
+                <button type="button" class="goal-step-btn" data-bpm-delta="-10" aria-label="Restar 10 BPM">-10</button>
+                <button type="button" class="goal-step-btn" data-bpm-delta="-2" aria-label="Restar 2 BPM">-2</button>
+                <button type="button" class="goal-step-btn" data-bpm-delta="2" aria-label="Sumar 2 BPM">+2</button>
+                <button type="button" class="goal-step-btn" data-bpm-delta="10" aria-label="Sumar 10 BPM">+10</button>
+              </div>
+              <button type="button" class="challenge-btn challenge-btn--primary bpm-quick-done" data-bpm-close>Listo</button>
+            </div>
+          `;
+
+          const valEl = ui.box.querySelector("#trino-bpm-val");
+          const sliderEl = ui.box.querySelector("#trino-bpm-slider");
+          const stepBtns = ui.box.querySelectorAll("[data-bpm-delta]");
+
+          const applyVal = (next) => {
+            const clamped = Math.max(min, Math.min(max, Math.round(Number(next) / step) * step));
+            cur = clamped;
+            if (valEl) valEl.textContent = `${cur} BPM`;
+            if (sliderEl) sliderEl.value = String(cur);
+            stepBtns.forEach((b) => {
+              const d = Number(b.getAttribute("data-bpm-delta") || 0);
+              b.disabled = (d < 0 && cur <= min) || (d > 0 && cur >= max);
+            });
+            if (typeof onChange === "function") onChange(cur);
+          };
+
+          if (sliderEl) {
+            sliderEl.addEventListener("input", () => applyVal(sliderEl.value));
+          }
+          stepBtns.forEach((b) => {
+            b.addEventListener("click", () => {
+              applyVal(cur + Number(b.getAttribute("data-bpm-delta") || 0));
+            });
+          });
+          ui.box.querySelectorAll("[data-bpm-close]").forEach((b) => {
+            b.addEventListener("click", close);
+          });
+
+          stepBtns.forEach((b) => {
+            const d = Number(b.getAttribute("data-bpm-delta") || 0);
+            b.disabled = (d < 0 && cur <= min) || (d > 0 && cur >= max);
+          });
+
+          ui.backdrop.classList.add("is-open");
+          ui.backdrop.setAttribute("aria-hidden", "false");
+        }
+
+        return { open, close };
+      })();
     })();
   </script>
   <script src="js/difficulty.js"></script>

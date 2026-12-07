@@ -589,9 +589,6 @@
               noteColors[i] = liveEval.color;
               renderPassUi();
             }
-            if (liveEval.grade === "admirable" || liveEval.grade === "bueno") {
-              triggerGradeRipple(i, liveEval.grade);
-            }
           }
         }
       }
@@ -857,39 +854,41 @@
           colorHex = NOTE_COLOR_HEX.green;
         }
 
-        // Destello expansivo en verde solo para notas "bueno" (tenue) y "admirable" (notorio)
-        for (let rIdx = 0; rIdx < noteRipples.length; rIdx++) {
-          const rp = noteRipples[rIdx];
-          if (rp.idx !== idx) continue;
-          const t = Math.min(1, Math.max(0, (nowMs - rp.startMs) / rp.durMs));
-          if (t >= 1) continue;
-          const easeOut = 1 - (1 - t) * (1 - t);
-          const pos = midiToStaffPos(midi);
-          ctx.save();
-          if (rp.tier === "admirable") {
-            const sc = 1 + 1.75 * easeOut;
-            const alpha = 0.68 * Math.pow(1 - t, 1.35);
-            ctx.globalAlpha = 0.45 * (1 - t);
-            ctx.strokeStyle = NOTE_COLOR_HEX.green;
-            ctx.lineWidth = 1.8 * (1 - t * 0.5);
-            ctx.beginPath();
-            ctx.arc(cx, pos.y, rx * (1.15 + 2.3 * easeOut), 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.globalAlpha = alpha;
-            ctx.translate(cx, pos.y);
-            ctx.scale(sc, sc);
-            ctx.translate(-cx, -pos.y);
-            drawQuarterNote(ctx, cx, midi, rx, ry, NOTE_COLOR_HEX.green, false);
-          } else {
-            const sc = 1 + 0.85 * easeOut;
-            const alpha = 0.42 * (1 - t);
-            ctx.globalAlpha = alpha;
-            ctx.translate(cx, pos.y);
-            ctx.scale(sc, sc);
-            ctx.translate(-cx, -pos.y);
-            drawQuarterNote(ctx, cx, midi, rx, ry, NOTE_COLOR_HEX.green, false);
+        // Destello expansivo en verde solo para notas cerradas en verde ("bueno" tenue y "admirable" notorio)
+        if (evalColorKey === "green") {
+          for (let rIdx = 0; rIdx < noteRipples.length; rIdx++) {
+            const rp = noteRipples[rIdx];
+            if (rp.idx !== idx) continue;
+            const t = Math.min(1, Math.max(0, (nowMs - rp.startMs) / rp.durMs));
+            if (t >= 1) continue;
+            const easeOut = 1 - (1 - t) * (1 - t);
+            const pos = midiToStaffPos(midi);
+            ctx.save();
+            if (rp.tier === "admirable") {
+              const sc = 1 + 1.75 * easeOut;
+              const alpha = 0.68 * Math.pow(1 - t, 1.35);
+              ctx.globalAlpha = 0.45 * (1 - t);
+              ctx.strokeStyle = NOTE_COLOR_HEX.green;
+              ctx.lineWidth = 1.8 * (1 - t * 0.5);
+              ctx.beginPath();
+              ctx.arc(cx, pos.y, rx * (1.15 + 2.3 * easeOut), 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.globalAlpha = alpha;
+              ctx.translate(cx, pos.y);
+              ctx.scale(sc, sc);
+              ctx.translate(-cx, -pos.y);
+              drawQuarterNote(ctx, cx, midi, rx, ry, NOTE_COLOR_HEX.green, false);
+            } else {
+              const sc = 1 + 0.85 * easeOut;
+              const alpha = 0.42 * (1 - t);
+              ctx.globalAlpha = alpha;
+              ctx.translate(cx, pos.y);
+              ctx.scale(sc, sc);
+              ctx.translate(-cx, -pos.y);
+              drawQuarterNote(ctx, cx, midi, rx, ry, NOTE_COLOR_HEX.green, false);
+            }
+            ctx.restore();
           }
-          ctx.restore();
         }
 
         drawQuarterNote(ctx, cx, midi, rx, ry, colorHex, isActive);
@@ -943,9 +942,28 @@
     const x = ((e.clientX - rect.left) / rect.width) * REF_W;
     const y = ((e.clientY - rect.top) / rect.height) * REF_H;
 
-    // Clic en la zona de BPM (esquina inferior izquierda) abre configuración
-    if (x <= 115 && y >= REF_H - 28) {
-      openSettingsModal();
+    // Clic en la zona de BPM (esquina inferior izquierda) abre ventana rápida de BPM
+    if (x <= 120 && y >= REF_H - 28) {
+      if (isPlaying) stopPlayback(true);
+      if (window.TrinoBpmModal) {
+        window.TrinoBpmModal.open({
+          title: "Cantar Escalas",
+          value: settings.bpm,
+          min: 40,
+          max: 220,
+          step: 2,
+          onChange: (val) => {
+            settings.bpm = val;
+            if (dom.setBpm) dom.setBpm.value = String(val);
+            if (dom.setBpmVal) dom.setBpmVal.textContent = `${val} BPM`;
+            saveAllState();
+            updateModulosSummary();
+            renderPassUi();
+          },
+        });
+      } else {
+        openSettingsModal();
+      }
       return;
     }
 
@@ -1319,10 +1337,9 @@
           ? "casi"
           : "malo";
     const styleMap = window.TrinoPitchEngine ? window.TrinoPitchEngine.GRADE_STYLE : null;
-    const st = styleMap && styleMap[grade] ? styleMap[grade] : { svg: "✕", color: "#dc2626", lightText: true };
-    const lightCls = st.lightText ? " is-light-text" : "";
+    const st = styleMap && styleMap[grade] ? styleMap[grade] : { svg: "✕", color: "#dc2626" };
     const label = `${pct}%`;
-    return `<span class="air-grade-icon${lightCls}" style="background-color:${st.color};" title="${label}" aria-label="${label}">${st.svg}</span>`;
+    return `<span class="log-grade-icon" style="color:${st.color};" title="${label}" aria-label="${label}">${st.svg}</span>`;
   }
 
   function renderInlineLogs() {

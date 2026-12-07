@@ -200,6 +200,12 @@
     return `<span class="air-grade-icon${lightCls}" style="background-color:${st.color};">${st.svg}</span>`;
   }
 
+  function renderLogGradeIconHTML(grade) {
+    const styleMap = window.TrinoPitchEngine ? window.TrinoPitchEngine.GRADE_STYLE : null;
+    const st = styleMap && styleMap[grade] ? styleMap[grade] : { svg: "✕", color: "#dc2626" };
+    return `<span class="log-grade-icon" style="color:${st.color};">${st.svg}</span>`;
+  }
+
   /* ==================== DSP COMPARTIDO ==================== */
   const FFT_SIZE = 1024;
   const HANN_WIN = new Float32Array(FFT_SIZE);
@@ -1583,7 +1589,7 @@
             <td>${fmtNum(r.achievedDur, 1)}s</td>
             <td>±${fmtNum(r.stabilityDb, 1)}</td>
             <td>${sign}${fmtNum(r.driftDbPerSec, 1)}</td>
-            <td class="${cls}">${renderGradeIconHTML(r.grade)}</td>
+            <td class="${cls}">${renderLogGradeIconHTML(r.grade)}</td>
           </tr>`;
         })
         .join("");
@@ -2842,7 +2848,7 @@
             <td>${r.note || "—"}</td>
             <td>${fmtNum(r.achievedDur, 1)}s</td>
             <td>±${fmtNum(r.stabilityDb, 1)}</td>
-            <td class="${cls}">${renderGradeIconHTML(r.grade)}</td>
+            <td class="${cls}">${renderLogGradeIconHTML(r.grade)}</td>
           </tr>`;
         })
         .join("");

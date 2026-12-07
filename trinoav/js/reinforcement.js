@@ -575,23 +575,12 @@
           <button type="button" class="iv-main-btn rf-btn-primary" data-rf-action="go-progressive">Ir a Práctica progresiva</button>
         </div>
       `);
-    } else if (status === "low_volume") {
+    } else if (status === "low_volume" || status === "not_enough_types") {
       parts.push(`
         <div class="rf-card">
-          <strong class="rf-card-title">Sigue sumando práctica</strong>
+          <strong class="rf-card-title">Sigue practicando</strong>
           <p class="rf-card-text">
-            En los últimos 14 días llevas ${activity.exercisesLast14} ejercicios en ${escapeHtml(analysis.moduleName)}. Completa al menos ${MIN_EXERCISES_LAST_14} ejercicios en las últimas 2 semanas para activar tu refuerzo personalizado.
-          </p>
-        </div>
-        <div class="rf-actions">
-          <button type="button" class="iv-main-btn rf-btn-primary" data-rf-action="go-progressive">Ir a Práctica progresiva</button>
-        </div>
-      `);
-    } else if (status === "not_enough_types") {
-      parts.push(`
-        <div class="rf-card">
-          <p class="rf-card-text">
-            Aún estamos conociendo tu oído en ${escapeHtml(analysis.moduleName)}. Practica más ejercicios para tener datos suficientes para diseñar un plan de refuerzo adecuado.
+            Practica más en ${escapeHtml(analysis.moduleName)} para que podamos reunir más información y generar una secuencia progresiva de ejercicios construida específicamente para ti, enfocada en los ejercicios que más te cuestan.
           </p>
         </div>
         <div class="rf-actions">
