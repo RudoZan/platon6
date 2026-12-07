@@ -4747,6 +4747,31 @@ body {
   white-space: nowrap;
 }
 
+.pf-zone-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid currentColor;
+  padding: 2px 4px;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.12s ease, background-color 0.12s ease, transform 0.1s ease;
+}
+
+.pf-zone-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.pf-zone-btn:disabled {
+  border-bottom-color: transparent;
+  cursor: default;
+  opacity: 0.45;
+}
+
+.pf-zone-btn.is-playing {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
 .pf-zone-icon {
   display: inline-flex;
   align-items: center;
@@ -4781,11 +4806,11 @@ body {
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
-  padding: 6px 10px 8px 10px;
+  padding: 6px 3px 8px 3px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   background-color: var(--black);
 }
 

@@ -3,7 +3,7 @@
    ========================================================================== */
 (() => {
   /** Versión de la aplicación — incrementar el último número con cada cambio. */
-  const APP_VERSION = "2.10.12";
+  const APP_VERSION = "2.10.13";
 
   /* ==================== MENÚ SUPERIOR ==================== */
   const menuBtn = document.getElementById("menu-toggle");
@@ -856,6 +856,8 @@
 
   let lastRecordingPcm = null;
   let lastRecordingSampleRate = 44100;
+  let lastRecordingAnalysis = null;
+  let activePlaybackZone = null;
   let lastRecordingXStart = 92;
   let lastRecordingXEnd = 350;
   let recordingPlaybackSource = null;
@@ -884,6 +886,13 @@
     }
   }
 
+  function clearZonePlayingUI() {
+    if (!pitchFeedbackEl) return;
+    pitchFeedbackEl.querySelectorAll(".pf-zone-btn.is-playing").forEach((b) => {
+      b.classList.remove("is-playing");
+    });
+  }
+
   function stopRecordingPlayback() {
     hideRecordingPlayhead();
     if (recordingPlaybackSource) {
@@ -893,6 +902,8 @@
       } catch (_) {}
       recordingPlaybackSource = null;
     }
+    activePlaybackZone = null;
+    clearZonePlayingUI();
     if (staffPlayRecBtn) {
       staffPlayRecBtn.classList.remove("is-playing");
       staffPlayRecBtn.setAttribute("aria-label", "Reproducir grabación");
@@ -902,15 +913,57 @@
   function clearLastRecording() {
     stopRecordingPlayback();
     lastRecordingPcm = null;
+    lastRecordingAnalysis = null;
     if (staffPlayRecBtn) {
       staffPlayRecBtn.hidden = true;
     }
   }
 
-  function toggleRecordingPlayback() {
+  function buildZoneMask(totalSamples, sampleRate, centsArr, zoneKey) {
+    const rawMask = new Float32Array(totalSamples);
+    const totalFrames = centsArr.length;
+    if (!totalFrames) return rawMask;
+    let anyMatch = false;
+    for (let f = 0; f < totalFrames; f++) {
+      const c = centsArr[f];
+      if (c === null) continue;
+      const absC = Math.abs(c);
+      const hit =
+        zoneKey === "ok"
+          ? absC <= 40
+          : zoneKey === "regular"
+            ? absC > 40 && absC <= 80
+            : absC > 80;
+      if (!hit) continue;
+      anyMatch = true;
+      const s0 = Math.max(0, Math.floor((f / totalFrames) * totalSamples));
+      const s1 = Math.min(totalSamples, Math.ceil(((f + 1) / totalFrames) * totalSamples));
+      for (let s = s0; s < s1; s++) rawMask[s] = 1;
+    }
+    if (!anyMatch) return rawMask;
+
+    // Suavizado ~10 ms con media móvil para eliminar clics en bordes de cada tramo
+    const halfWin = Math.max(1, Math.round(sampleRate * 0.005));
+    const winLen = halfWin * 2 + 1;
+    const smooth = new Float32Array(totalSamples);
+    let acc = 0;
+    for (let i = 0; i < Math.min(halfWin, totalSamples); i++) acc += rawMask[i];
+    for (let i = 0; i < totalSamples; i++) {
+      const addIdx = i + halfWin;
+      if (addIdx < totalSamples) acc += rawMask[addIdx];
+      const remIdx = i - halfWin - 1;
+      if (remIdx >= 0) acc -= rawMask[remIdx];
+      smooth[i] = Math.min(1, acc / winLen);
+    }
+    return smooth;
+  }
+
+  function toggleRecordingPlayback(zoneFilter = null) {
+    const requestedZone = typeof zoneFilter === "string" ? zoneFilter : null;
     if (recordingPlaybackSource) {
+      const wasSame = activePlaybackZone === requestedZone;
       stopRecordingPlayback();
-      return;
+      if (wasSame) return;
     }
     if (!lastRecordingPcm || !lastRecordingPcm.length || micRecording) return;
     const ctx = ensureAudioContext();
@@ -926,10 +979,17 @@
     }
     const normGain = peak > 0.005 ? Math.min(4.0, 0.85 / peak) : 1.0;
 
-    const buf = ctx.createBuffer(1, lastRecordingPcm.length, lastRecordingSampleRate || ctx.sampleRate);
+    const sr = lastRecordingSampleRate || ctx.sampleRate;
+    const mask =
+      requestedZone && lastRecordingAnalysis && Array.isArray(lastRecordingAnalysis.rectifiedCents)
+        ? buildZoneMask(lastRecordingPcm.length, sr, lastRecordingAnalysis.rectifiedCents, requestedZone)
+        : null;
+
+    const buf = ctx.createBuffer(1, lastRecordingPcm.length, sr);
     const ch = buf.getChannelData(0);
     for (let i = 0; i < lastRecordingPcm.length; i++) {
-      ch[i] = Math.max(-1, Math.min(1, lastRecordingPcm[i] * normGain));
+      const m = mask ? mask[i] : 1;
+      ch[i] = Math.max(-1, Math.min(1, lastRecordingPcm[i] * normGain * m));
     }
 
     const src = ctx.createBufferSource();
@@ -939,15 +999,21 @@
     src.connect(gainNode);
     gainNode.connect(ctx.destination);
     recordingPlaybackSource = src;
+    activePlaybackZone = requestedZone;
 
-    if (staffPlayRecBtn) {
+    if (!requestedZone && staffPlayRecBtn) {
       staffPlayRecBtn.classList.add("is-playing");
       staffPlayRecBtn.setAttribute("aria-label", "Detener grabación");
+    } else if (requestedZone && pitchFeedbackEl) {
+      const btn = pitchFeedbackEl.querySelector(`.pf-zone-btn[data-zone="${requestedZone}"]`);
+      if (btn) btn.classList.add("is-playing");
     }
     src.onended = () => {
       if (recordingPlaybackSource === src) {
         hideRecordingPlayhead();
         recordingPlaybackSource = null;
+        activePlaybackZone = null;
+        clearZonePlayingUI();
         if (staffPlayRecBtn) {
           staffPlayRecBtn.classList.remove("is-playing");
           staffPlayRecBtn.setAttribute("aria-label", "Reproducir grabación");
@@ -1609,15 +1675,21 @@
       return;
     }
 
-    // Fila 1: Nota a cantar XX · Voz: Estable / Vibrato / Irregular
-    const row1 = document.createElement("div");
-    row1.className = "pf-row";
+    // Fila 1: Nota a cantar XX
+    const rowNote = document.createElement("div");
+    rowNote.className = "pf-row";
+    rowNote.innerHTML = `<span>Nota a cantar <strong>${targetNoteObj.label}</strong></span>`;
+    pitchFeedbackEl.appendChild(rowNote);
+
+    // Fila 2: Voz: Estable / Vibrato / Irregular
+    const rowVoice = document.createElement("div");
+    rowVoice.className = "pf-row pf-row--voice";
     let voiceText = "Voz: Análisis insuficiente";
     if (analysis.voiceType === "plana") voiceText = "Voz: Estable";
     else if (analysis.voiceType === "vibrato") voiceText = `Voz: Vibrato (${analysis.vibratoHz.toFixed(1)} Hz)`;
     else if (analysis.voiceType === "inestable") voiceText = "Voz: Irregular";
-    row1.innerHTML = `<span>Nota a cantar <strong>${targetNoteObj.label}</strong> · ${voiceText}</span>`;
-    pitchFeedbackEl.appendChild(row1);
+    rowVoice.textContent = voiceText;
+    pitchFeedbackEl.appendChild(rowVoice);
 
     // Línea separada debajo si se detectó glisando
     if (analysis.glissando) {
@@ -1653,16 +1725,24 @@
         ? analysis.zonePcts.ok
         : (analysis.zonePcts.admirable || 0) + (analysis.zonePcts.bueno || 0) + (analysis.zonePcts.aceptable || 0);
     const zonesOrder = [
-      { key: "ok", pct: okPct, style: okStyle },
-      { key: "regular", pct: analysis.zonePcts.regular, style: GRADE_STYLE.casi },
-      { key: "fallido", pct: analysis.zonePcts.fallido, style: GRADE_STYLE.malo },
+      { key: "ok", pct: okPct, style: okStyle, aria: "Reproducir solo tramo verde" },
+      { key: "regular", pct: analysis.zonePcts.regular, style: GRADE_STYLE.casi, aria: "Reproducir solo tramo naranja" },
+      { key: "fallido", pct: analysis.zonePcts.fallido, style: GRADE_STYLE.malo, aria: "Reproducir solo tramo rojo" },
     ];
     zonesOrder.forEach((z) => {
-      const item = document.createElement("span");
-      item.className = "pf-zone-item";
-      item.style.color = z.style.color;
-      item.innerHTML = `<span class="pf-zone-icon">${z.style.svg}</span><span>${z.pct}%</span>`;
-      row3.appendChild(item);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pf-zone-item pf-zone-btn";
+      btn.dataset.zone = z.key;
+      btn.style.color = z.style.color;
+      btn.disabled = z.pct <= 0;
+      btn.setAttribute("aria-label", `${z.aria} (${z.pct}%)`);
+      if (z.pct > 0) btn.title = z.aria;
+      btn.innerHTML = `<span class="pf-zone-icon">${z.style.svg}</span><span>${z.pct}%</span>`;
+      btn.addEventListener("click", () => {
+        if (z.pct > 0) toggleRecordingPlayback(z.key);
+      });
+      row3.appendChild(btn);
     });
     pitchFeedbackEl.appendChild(row3);
   }
@@ -1709,7 +1789,10 @@
 
     if (hadTarget) {
       const analysis = analyzeNotePitch(framesMidi, targetMidi);
+      lastRecordingAnalysis = analysis;
       renderPitchFeedbackUI(analysis, targetNoteObj);
+    } else {
+      lastRecordingAnalysis = null;
     }
 
     if (voiced.length < MIN_EVAL_VOICED_FRAMES) {
