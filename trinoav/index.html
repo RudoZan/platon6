@@ -7,18 +7,14 @@
   <meta name="theme-color" content="#000000" />
   <title>Trino AV — Academia Vocal de Chile</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&display=swap"
-    rel="stylesheet" />
-
   <style>
     :root {
       --black: #000000;
       --white: #ffffff;
       --muted-line: rgba(0, 0, 0, 0.22);
       --muted-line-inv: rgba(255, 255, 255, 0.24);
-      --font-brand: "Bodoni 72 Smallcaps", "Bodoni 72", "Bodoni Moda", "Didot", Georgia, serif;
+      --font-brand: "Times New Roman", Times, Georgia, serif;
+      --font-heading: "Times New Roman", Times, Georgia, serif;
       --font-text: "Times New Roman", Times, Georgia, serif;
       --app-max-width: 430px;
       --topbar-height: 64px;
@@ -355,7 +351,7 @@
       justify-content: space-between;
       border-bottom: 1px solid var(--black);
       padding-bottom: 8px;
-      font-family: "Bodoni Moda", "Times New Roman", serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-weight: 700;
       font-size: 11px;
       letter-spacing: 0.16em;
@@ -363,7 +359,7 @@
     }
 
     .slide-title {
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 24px;
       line-height: 1.12;
       letter-spacing: 0.04em;
@@ -489,7 +485,7 @@
     }
 
     .avoch-seal text {
-      font-family: "Bodoni Moda", "Bodoni 72", "Didot", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-weight: 400;
       fill: #000000;
     }
@@ -775,7 +771,7 @@
     }
 
     .usage-cal-title {
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 16px;
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -1379,7 +1375,7 @@
 
     .air-block-title {
       margin: 0;
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -1480,7 +1476,7 @@
     }
 
     .air-target-symbol {
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 28px;
       font-weight: 700;
       line-height: 1;
@@ -1675,7 +1671,7 @@
 
     .air-goal-title {
       margin: 0;
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 20px;
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -1935,7 +1931,7 @@
 
     .learn-topbar-title {
       margin: 0;
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 16px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -2284,7 +2280,7 @@
     }
 
     .modulo-card-title {
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 16px;
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -2418,12 +2414,12 @@
 
     .iv-levels-section-title {
       margin: 0 0 2px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.72);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: "Times New Roman", Times, Georgia, serif;
     }
 
     .iv-block-0 {
@@ -3716,7 +3712,7 @@
 
     .mod-intro-title {
       margin: 0;
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 16px;
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -3875,6 +3871,107 @@
       color: rgba(255, 255, 255, 0.65);
     }
 
+    .slog-day-row td {
+      padding: 7px 10px !important;
+      background-color: rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      white-space: normal !important;
+    }
+
+    .slog-day-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slog-day-info {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+
+    .slog-day-date {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .slog-day-stats {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .slog-stat-good {
+      color: #56db6c;
+      font-weight: 700;
+    }
+
+    .slog-stat-reg {
+      color: #f59e0b;
+      font-weight: 700;
+    }
+
+    .slog-stat-bad {
+      color: #ef4444;
+      font-weight: 700;
+    }
+
+    .slog-day-btn {
+      appearance: none;
+      padding: 3px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .slog-day-btn:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .slog-more-row td {
+      padding: 0 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      white-space: normal !important;
+    }
+
+    .slog-more-btn {
+      appearance: none;
+      display: block;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      background-color: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.92);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .slog-more-btn:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
     /* ==================== VISTA CONFIGURACIÓN (RANGO VOCAL) ==================== */
     .view-config {
       background-color: var(--black);
@@ -4016,8 +4113,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: 0.01em;
       color: var(--white);
     }
 
@@ -4077,7 +4173,7 @@
     }
 
     .config-title {
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 16px;
       line-height: 1;
       letter-spacing: 0.08em;
@@ -4089,10 +4185,9 @@
 
     .config-save-badge {
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
       color: rgba(255, 255, 255, 0.72);
     }
 
@@ -4176,10 +4271,10 @@
     }
 
     .config-section-title {
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 13px;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       margin: 0;
       color: var(--white);
@@ -4187,9 +4282,9 @@
 
     .config-range-summary {
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11.5px;
-      font-weight: 500;
-      letter-spacing: 0.03em;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
       color: rgba(255, 255, 255, 0.72);
     }
 
@@ -4197,18 +4292,18 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       font-size: 12px;
+      font-weight: 400;
       line-height: 1.45;
       color: rgba(255, 255, 255, 0.78);
     }
 
     .config-sublabel {
-      margin: 0 0 8px 0;
+      margin: 0 0 6px 0;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.9);
     }
 
     .range-select--full {
@@ -4234,10 +4329,9 @@
 
     .range-limit-label {
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       color: var(--white);
     }
 
@@ -4250,7 +4344,7 @@
       padding: 7px 26px 7px 10px;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       background-image: linear-gradient(45deg, transparent 50%, #ffffff 50%),
         linear-gradient(135deg, #ffffff 50%, transparent 50%);
@@ -4277,10 +4371,9 @@
       justify-content: center;
       gap: 7px;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
     }
 
     .range-action-btn:active {
@@ -4333,10 +4426,9 @@
       position: relative;
       z-index: 2;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
       color: var(--white);
     }
 
@@ -4345,7 +4437,7 @@
       padding-top: 10px;
       border-top: 1px solid var(--muted-line-inv);
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1.45;
       color: rgba(255, 255, 255, 0.68);
     }
@@ -4380,7 +4472,7 @@
     }
 
     .piano-title {
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 16px;
       line-height: 1;
       letter-spacing: 0.08em;
@@ -4450,12 +4542,12 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Zona de feedback/progreso sobre el botón Nota al azar, a la izquierda del micrófono */
+    /* Zona central de feedback/progreso entre el botón Azar (izq) y el micrófono (der) */
     .mic-center-slot {
-      width: 100%;
       flex: 1 1 auto;
-      min-height: 0;
-      padding: 2px 0;
+      min-width: 0;
+      align-self: stretch;
+      padding: 2px 2px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -4522,7 +4614,7 @@
 
     .piano-info-title {
       margin: 0;
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.14em;
@@ -4694,71 +4786,69 @@
       opacity: 0.35;
     }
 
-    /* Zona inferior de controles en Teclado: feedback/grabación sobre Nota al azar a la izq y micrófono a la der */
+    /* Zona inferior de controles en Teclado: Azar (izq), feedback/grabación (centro) y micrófono (der) */
     .mic-bar {
       width: 100%;
       flex: 1 1 auto;
       min-height: 0;
       padding: 6px 10px 8px 10px;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       background-color: var(--black);
     }
 
-    .mic-left-col {
-      flex: 1 1 auto;
-      min-width: 0;
-      align-self: stretch;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .random-note-slot {
-      flex: 0 0 auto;
-      width: 100%;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .random-note-frame {
-      background-color: rgba(255, 255, 255, 0.38);
-      padding: 1px;
-      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    .random-note-wrap {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
     }
 
     .random-note-btn {
       appearance: none;
       border: none;
-      display: inline-flex;
+      position: relative;
+      z-index: 2;
+      width: 62px;
+      height: 62px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 184px;
-      padding: 9px 24px;
+      gap: 3px;
       background-color: #161616;
       color: var(--white);
       cursor: pointer;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 11px;
+      font-size: 9px;
       font-weight: 700;
       line-height: 1;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       white-space: nowrap;
-      clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
       transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+    }
+
+    .random-note-btn svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
     }
 
     .random-note-btn:active,
     .random-note-btn.is-running {
       background-color: var(--white);
       color: var(--black);
-      transform: scale(0.97);
+      transform: scale(0.95);
     }
 
       .mic-btn-wrap {
@@ -4972,7 +5062,7 @@
 
       .about-app-name {
         margin: 0;
-        font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+        font-family: "Times New Roman", Times, Georgia, serif;
         font-size: 18px;
         font-weight: 700;
         line-height: 1.25;
@@ -5047,10 +5137,10 @@
       }
 
       .piano-modal-title {
-        font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
+        font-family: "Times New Roman", Times, Georgia, serif;
         font-size: 16px;
         font-weight: 700;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         margin: 0;
       }
@@ -5079,10 +5169,9 @@
         display: flex;
         justify-content: space-between;
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
       }
 
       .piano-timbre-grid {
@@ -5099,10 +5188,9 @@
         padding: 8px 6px;
         cursor: pointer;
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.01em;
       }
 
       .piano-timbre-btn.is-active {
@@ -5118,16 +5206,17 @@
         margin: 0;
       }
 
-      .piano-check-row {
+      .piano-check-row,
+      .piano-toggle-row {
         display: flex;
         align-items: center;
         gap: 10px;
         padding-top: 4px;
         cursor: pointer;
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
-        line-height: 1.3;
+        line-height: 1.35;
         color: var(--white);
         user-select: none;
       }
@@ -5165,10 +5254,9 @@
         padding: 9px 8px;
         cursor: pointer;
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
       }
 
       .piano-modal-btn--primary {
@@ -5338,9 +5426,9 @@
       }
 
       .piano-key-white.is-out-of-range {
-        background: linear-gradient(180deg, #e2e5ea 0%, #e9ecef 74%, #d6dbe2 100%);
-        color: #64748b;
-        border-bottom-color: #b8c0cc;
+        background: linear-gradient(180deg, #5b6778 0%, #8593a6 44%, #b2bdc9 80%, #cbd3dd 100%);
+        color: #1e293b;
+        border-bottom-color: #8391a3;
       }
 
       .piano-key-white.is-pressed {
@@ -5351,10 +5439,10 @@
       }
 
       .piano-key-white.is-out-of-range.is-pressed {
-        background: linear-gradient(180deg, #dde3ec 0%, #cbd5e1 48%, #7c8aa0 84%, #475569 100%);
+        background: linear-gradient(180deg, #4b5666 0%, #64748b 44%, #475569 82%, #334155 100%);
         border-bottom-width: 1px;
-        border-bottom-color: #334155;
-        box-shadow: inset 0 5px 9px rgba(15, 23, 42, 0.34), inset 2px 0 4px rgba(15, 23, 42, 0.16), inset -2px 0 4px rgba(15, 23, 42, 0.16);
+        border-bottom-color: #1e293b;
+        box-shadow: inset 0 5px 9px rgba(15, 23, 42, 0.42), inset 2px 0 4px rgba(15, 23, 42, 0.2), inset -2px 0 4px rgba(15, 23, 42, 0.2);
       }
 
       .piano-key-white .key-label {
@@ -5395,9 +5483,10 @@
       }
 
       .piano-key-black.is-out-of-range {
-        background: linear-gradient(180deg, #3a3f4a 0%, #2b2f38 68%, #1f232b 100%);
-        color: rgba(255, 255, 255, 0.58);
-        border-bottom-color: #161920;
+        background: linear-gradient(180deg, #5a6678 0%, #3e4857 52%, #252c37 100%);
+        color: rgba(255, 255, 255, 0.68);
+        border-left-color: #6f7c90;
+        border-bottom-color: #171c24;
       }
 
       .piano-key-black.is-pressed {
@@ -5525,7 +5614,7 @@
         justify-content: center;
         gap: 5px;
         padding: 10px 2px;
-        font-family: "Bodoni Moda", "Times New Roman", Times, Georgia, serif;
+        font-family: "Times New Roman", Times, Georgia, serif;
         font-optical-sizing: auto;
         font-weight: 700;
         font-size: 10px;
@@ -7082,8 +7171,8 @@
         <!-- Pantalla 1: Selección de sonidos -->
         <div class="iv-screen is-active" id="air-levels-screen">
           <p class="iv-module-intro">
-            Fortalece el control del aire sosteniendo 6 sonidos continuos («m», «z», «f», «sh», «s», «r») con 5 niveles
-            de exigencia en estabilidad, manteniendo una intensidad pareja sin cortes hasta completar tu meta.
+            Fortalece el control del aire con distintos niveles de exigencia, manteniendo una intensidad constante
+            durante un tiempo determinado.
           </p>
 
           <div class="air-dur-pill">
@@ -7284,9 +7373,8 @@
         <!-- Pantalla 1: Selección de intensidades -->
         <div class="iv-screen is-active" id="av-levels-screen">
           <p class="iv-module-intro">
-            Entrena afinación y volumen al mismo tiempo cantando una nota de tu rango vocal en 6 dinámicas distintas
-            (Libre, pp, p, mp, mf y f) con 5 niveles de exigencia, buscando mantener ambas curvas estables hasta llenar
-            la barra.
+            Entrena afinación y volumen al mismo tiempo cantando una nota de tu rango vocal en distintas dinámicas y
+            niveles de exigencia, buscando mantener la nota en altura e intensidad por un tiempo determinado.
           </p>
 
           <div class="air-dur-pill">
@@ -7481,7 +7569,7 @@
               </div>
 
               <div class="piano-setting-group">
-                <button type="button" class="air-cal-btn" id="av-settings-cal-btn" style="width: 100%;">
+                <button type="button" class="piano-modal-btn" id="av-settings-cal-btn" style="width: 100%;">
                   Calibrar intensidades (pp / mf / f)
                 </button>
               </div>
@@ -7629,20 +7717,31 @@
           </div>
 
           <div class="mic-bar" id="mic-bar">
-            <div class="mic-left-col">
-              <div class="mic-center-slot">
-                <div class="rec-progress-bar" id="rec-progress-bar" aria-live="polite">
-                  <div class="rec-progress-fill" id="rec-progress-fill"></div>
-                  <span class="rec-progress-label" id="rec-progress-label">Grabando 0.0</span>
-                </div>
-                <div class="pitch-feedback" id="pitch-feedback" aria-live="polite"></div>
-              </div>
+            <div class="random-note-wrap">
+              <button type="button" class="random-note-btn" id="random-note-btn"
+                aria-label="Nota al azar: reproduce una nota aleatoria de tu rango vocal y graba 3 segundos">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3.5" y="3.5" width="17" height="17" />
+                  <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" />
+                  <circle cx="16" cy="8" r="1.2" fill="currentColor" stroke="none" />
+                  <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+                  <circle cx="8" cy="16" r="1.2" fill="currentColor" stroke="none" />
+                  <circle cx="16" cy="16" r="1.2" fill="currentColor" stroke="none" />
+                </svg>
+                <span>Azar</span>
+              </button>
+              <svg class="mic-progress-svg" viewBox="0 0 62 62" aria-hidden="true">
+                <polygon class="mic-progress-track"
+                  points="12.5,1 49.5,1 61,12.5 61,49.5 49.5,61 12.5,61 1,49.5 1,12.5" />
+              </svg>
+            </div>
 
-              <div class="random-note-slot">
-                <div class="random-note-frame">
-                  <button type="button" class="random-note-btn" id="random-note-btn">Nota al azar</button>
-                </div>
+            <div class="mic-center-slot">
+              <div class="rec-progress-bar" id="rec-progress-bar" aria-live="polite">
+                <div class="rec-progress-fill" id="rec-progress-fill"></div>
+                <span class="rec-progress-label" id="rec-progress-label">Grabando 0.0</span>
               </div>
+              <div class="pitch-feedback" id="pitch-feedback" aria-live="polite"></div>
             </div>
 
             <div class="mic-btn-wrap">
@@ -7861,7 +7960,7 @@
           <div class="config-acc-item">
             <button type="button" class="config-acc-head" aria-expanded="false">
               <div class="config-acc-head-main">
-                <h2 class="config-section-title">Rango Vocal</h2>
+                <h2 class="config-section-title">Rango vocal</h2>
                 <span class="config-range-summary" id="vocal-range-summary">Do3 — Do5</span>
               </div>
               <span class="config-acc-chevron" aria-hidden="true">▾</span>
@@ -8102,7 +8201,7 @@
             <p class="about-app-name">Entrenamiento Auditivo y Práctica Vocal AVOCH</p>
             <div class="about-meta-row">
               <span>Versión de software</span>
-              <strong id="about-app-version">2.10.01</strong>
+              <strong id="about-app-version">2.10.03</strong>
             </div>
             <p class="about-credit">Desarrollado por Astutosoft 2026</p>
           </div>
@@ -8117,7 +8216,7 @@
   <script>
     (() => {
       /** Versión de la aplicación — incrementar el último número con cada cambio. */
-      const APP_VERSION = "2.10.01";
+      const APP_VERSION = "2.10.03";
 
       /* ==================== MENÚ SUPERIOR ==================== */
       const menuBtn = document.getElementById("menu-toggle");
@@ -11096,6 +11195,191 @@
         }
 
         return { open, close };
+      })();
+
+      // Motor compartido de Registro de sesión (últimos 5 días con actividad, paginado de a 50)
+      window.TrinoSessionLog = (() => {
+        const PAGE_SIZE = 50;
+        const MAX_DAYS = 5;
+        const stateByTbody = new WeakMap();
+
+        function getYesterdayKey(todayKey) {
+          const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(todayKey || ""));
+          if (!m) return "";
+          const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) - 1);
+          const y = d.getFullYear();
+          const mo = String(d.getMonth() + 1).padStart(2, "0");
+          const da = String(d.getDate()).padStart(2, "0");
+          return `${y}-${mo}-${da}`;
+        }
+
+        function formatDayLabel(dayKey, todayKey, yesterdayKey) {
+          if (dayKey === todayKey) return "Hoy";
+          if (dayKey === yesterdayKey) return "Ayer";
+          const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey || ""));
+          if (!m) return String(dayKey || "");
+          const todayYear = String(todayKey || "").slice(0, 4);
+          return m[1] === todayYear ? `${m[3]}/${m[2]}` : `${m[3]}/${m[2]}/${m[1]}`;
+        }
+
+        function classifyGrade(grade, fallbackCorrect) {
+          const g = String(grade || "").toLowerCase();
+          if (g === "admirable" || g === "bueno" || g === "aceptable") return "good";
+          if (g === "casi" || g === "regular") return "regular";
+          if (g === "malo" || g === "fallido") return "bad";
+          return fallbackCorrect ? "good" : "bad";
+        }
+
+        function ensureState(tbody) {
+          let st = stateByTbody.get(tbody);
+          if (!st) {
+            st = { expandedByDay: {}, latestDayKey: "", lastOpts: null };
+            stateByTbody.set(tbody, st);
+            tbody.addEventListener("click", (ev) => {
+              const moreBtn = ev.target.closest("[data-slog-more]");
+              if (moreBtn) {
+                const dk = moreBtn.getAttribute("data-slog-more");
+                const cur =
+                  typeof st.expandedByDay[dk] === "number"
+                    ? st.expandedByDay[dk]
+                    : dk === st.latestDayKey
+                      ? PAGE_SIZE
+                      : 0;
+                st.expandedByDay[dk] = cur + PAGE_SIZE;
+                if (st.lastOpts) render(st.lastOpts);
+                return;
+              }
+              const hideBtn = ev.target.closest("[data-slog-hide]");
+              if (hideBtn) {
+                const dk = hideBtn.getAttribute("data-slog-hide");
+                st.expandedByDay[dk] = 0;
+                if (st.lastOpts) render(st.lastOpts);
+              }
+            });
+          }
+          return st;
+        }
+
+        function buildSummaryHTML(counts, hasRegular) {
+          const parts = [
+            `<span>${counts.total} ${counts.total === 1 ? "hecho" : "hechos"}</span>`,
+            `<span class="slog-stat-good">${counts.good} ${counts.good === 1 ? "bueno" : "buenos"}</span>`,
+          ];
+          if (hasRegular || counts.regular > 0) {
+            parts.push(
+              `<span class="slog-stat-reg">${counts.regular} ${counts.regular === 1 ? "regular" : "regulares"}</span>`
+            );
+          }
+          parts.push(
+            `<span class="slog-stat-bad">${counts.bad} ${counts.bad === 1 ? "malo" : "malos"}</span>`
+          );
+          return parts.join(" · ");
+        }
+
+        function render(opts) {
+          if (!opts || !opts.tbody) return;
+          const {
+            tbody,
+            countEl,
+            logs = [],
+            todayKey = "",
+            colspan = 6,
+            emptyText = "Sin ejercicios registrados.",
+            hasRegular = false,
+            classify,
+            renderRow,
+          } = opts;
+
+          const st = ensureState(tbody);
+          st.lastOpts = opts;
+
+          const byDay = new Map();
+          for (let i = 0; i < logs.length; i++) {
+            const rec = logs[i];
+            if (!rec || !rec.dayKey) continue;
+            let list = byDay.get(rec.dayKey);
+            if (!list) {
+              list = [];
+              byDay.set(rec.dayKey, list);
+            }
+            list.push(rec);
+          }
+
+          const todayCount = byDay.has(todayKey) ? byDay.get(todayKey).length : 0;
+          if (countEl) {
+            countEl.textContent = `${todayCount} hoy`;
+          }
+
+          const dayKeys = Array.from(byDay.keys())
+            .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
+            .slice(0, MAX_DAYS);
+
+          if (!dayKeys.length) {
+            st.latestDayKey = "";
+            tbody.innerHTML = `<tr><td colspan="${colspan}" class="iv-log-empty">${emptyText}</td></tr>`;
+            return;
+          }
+
+          const latestDayKey = dayKeys[0];
+          st.latestDayKey = latestDayKey;
+          const yesterdayKey = getYesterdayKey(todayKey);
+          const htmlParts = [];
+
+          dayKeys.forEach((dk, dayIdx) => {
+            const isLatest = dayIdx === 0;
+            const dayRecords = byDay.get(dk) || [];
+            const total = dayRecords.length;
+
+            const counts = { total, good: 0, regular: 0, bad: 0 };
+            for (let i = 0; i < total; i++) {
+              const cls = typeof classify === "function" ? classify(dayRecords[i]) : dayRecords[i].correct ? "good" : "bad";
+              if (cls === "good") counts.good++;
+              else if (cls === "regular") counts.regular++;
+              else counts.bad++;
+            }
+
+            const shownCount =
+              typeof st.expandedByDay[dk] === "number"
+                ? st.expandedByDay[dk]
+                : isLatest
+                  ? PAGE_SIZE
+                  : 0;
+
+            const dateLabel = formatDayLabel(dk, todayKey, yesterdayKey);
+            const summaryHtml = buildSummaryHTML(counts, hasRegular);
+            let actionHtml = "";
+            if (!isLatest) {
+              actionHtml =
+                shownCount > 0
+                  ? `<button type="button" class="slog-day-btn" data-slog-hide="${dk}">Ocultar</button>`
+                  : `<button type="button" class="slog-day-btn" data-slog-more="${dk}">Mostrar más</button>`;
+            }
+
+            htmlParts.push(
+              `<tr class="slog-day-row"><td colspan="${colspan}"><div class="slog-day-bar"><div class="slog-day-info"><span class="slog-day-date">${dateLabel}</span><span class="slog-day-stats">${summaryHtml}</span></div>${actionHtml}</div></td></tr>`
+            );
+
+            if (shownCount > 0) {
+              const rev = dayRecords.slice().reverse();
+              const visible = rev.slice(0, shownCount);
+              for (let i = 0; i < visible.length; i++) {
+                const idxInDay = total - i;
+                htmlParts.push(renderRow(visible[i], idxInDay, total));
+              }
+              if (shownCount < total) {
+                const remaining = total - shownCount;
+                const nextBatch = Math.min(PAGE_SIZE, remaining);
+                htmlParts.push(
+                  `<tr class="slog-more-row"><td colspan="${colspan}"><button type="button" class="slog-more-btn" data-slog-more="${dk}">Mostrar más (+${nextBatch} · quedan ${remaining})</button></td></tr>`
+                );
+              }
+            }
+          });
+
+          tbody.innerHTML = htmlParts.join("");
+        }
+
+        return { render, classifyGrade, PAGE_SIZE, MAX_DAYS };
       })();
     })();
   </script>

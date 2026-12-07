@@ -1349,21 +1349,16 @@
   }
 
   function renderInlineLogs() {
-    if (!dom || !dom.inlineLogsBody || !dom.inlineLogsCount) return;
-    const todayKey = getBusinessDayKey();
-    const todayLogs = dayLogs.filter((r) => r.dayKey === todayKey);
-    dom.inlineLogsCount.textContent = `${todayLogs.length} hoy`;
-
-    if (!todayLogs.length) {
-      dom.inlineLogsBody.innerHTML = `<tr><td colspan="6" style="text-align:center;opacity:0.65;">Sin pasadas evaluadas hoy</td></tr>`;
-      return;
-    }
-
-    const rows = todayLogs
-      .slice(-20)
-      .reverse()
-      .map((rec, i) => {
-        const num = todayLogs.length - i;
+    if (!dom || !dom.inlineLogsBody || !window.TrinoSessionLog) return;
+    window.TrinoSessionLog.render({
+      tbody: dom.inlineLogsBody,
+      countEl: dom.inlineLogsCount,
+      logs: dayLogs,
+      todayKey: getBusinessDayKey(),
+      emptyText: "Sin pasadas evaluadas.",
+      hasRegular: true,
+      classify: (rec) => (rec.overallColor === "green" ? "good" : rec.overallColor === "orange" ? "regular" : "bad"),
+      renderRow: (rec, num) => {
         const dir = rec.direction === "up" ? "↑" : "↓";
         const cls = rec.overallColor === "green" ? "iv-log-ok" : "iv-log-bad";
         return `<tr>
@@ -1374,9 +1369,8 @@
           <td>${rec.greenCount}/${rec.totalNotes}</td>
           <td class="${cls}">${renderScaleGradeIconHTML(rec.overallColor, rec.pct)}</td>
         </tr>`;
-      })
-      .join("");
-    dom.inlineLogsBody.innerHTML = rows;
+      },
+    });
   }
 
   function updateModulosSummary() {

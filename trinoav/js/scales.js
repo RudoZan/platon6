@@ -1801,30 +1801,21 @@
   }
 
   function renderLogsTable() {
-    if (!dom || !dom.inlineLogsBody) return;
-    const today = getBusinessDayKey();
-    const todayLogs = dayLogs.filter((r) => r.dayKey === today);
-
-    if (dom.inlineLogsCount) {
-      dom.inlineLogsCount.textContent = `${todayLogs.length} hoy`;
-    }
-
-    if (todayLogs.length === 0) {
-      dom.inlineLogsBody.innerHTML = '<tr><td colspan="6" class="iv-log-empty">Sin ejercicios registrados hoy.</td></tr>';
-      return;
-    }
-
-    const rowsHtml = todayLogs
-      .slice()
-      .reverse()
-      .map((r, i) => {
-        const idx = todayLogs.length - i;
+    if (!dom || !dom.inlineLogsBody || !window.TrinoSessionLog) return;
+    window.TrinoSessionLog.render({
+      tbody: dom.inlineLogsBody,
+      countEl: dom.inlineLogsCount,
+      logs: dayLogs,
+      todayKey: getBusinessDayKey(),
+      emptyText: "Sin ejercicios registrados.",
+      hasRegular: false,
+      classify: (r) => (r.correct ? "good" : "bad"),
+      renderRow: (r, idx) => {
         const lvlTxt = r.levelId === 0 ? r.progressiveLabel || "Prog" : `N${r.levelId}`;
         const effId = r.effectiveLevelId || r.levelId || 1;
-        const tonicTxt = typeof r.tonicMidi === "number" ? midiToSolfeoWithOct(r.tonicMidi) : r.tonic || "—";
+        const tonicTxt = typeof r.tonicMidi === "number" ? midiToSolfeoWithOct(r.tonicMidi) : r.tonic || "-";
         const scaleTxt = getScaleShort(r.scale, effId);
-        const ansTxt =
-          r.answer === "Tiempo agotado" ? "⏱" : getScaleShort(r.answer, effId);
+        const ansTxt = r.answer === "Tiempo agotado" ? "⏱" : getScaleShort(r.answer, effId);
         const resCls = r.correct ? "iv-log-ok" : "iv-log-bad";
         const resTxt = r.correct ? "✓" : "✕";
         return `<tr>
@@ -1835,10 +1826,8 @@
           <td>${ansTxt}</td>
           <td class="${resCls}">${resTxt}</td>
         </tr>`;
-      })
-      .join("");
-
-    dom.inlineLogsBody.innerHTML = rowsHtml;
+      },
+    });
   }
 
   /* ==================== INICIALIZACIÓN ==================== */

@@ -2131,32 +2131,29 @@
   }
 
   function renderLogsTable() {
-    if (!dom || !dom.inlineLogsBody) return;
-    const today = getBusinessDayKey();
-    const todayRows = dayLogs.filter((r) => r.dayKey === today).slice().reverse();
-    const countTxt = `${todayRows.length} hoy`;
-    if (dom.inlineLogsCount) dom.inlineLogsCount.textContent = countTxt;
-
-    const rowsHtml = !todayRows.length
-      ? '<tr><td colspan="6" class="iv-log-empty">Sin ejercicios hoy</td></tr>'
-      : todayRows
-          .slice(0, 120)
-          .map((r) => {
-            const lvlTxt = r.progressiveLabel || `N${r.levelId}`;
-            const ansTxt = INTERVALS[r.answer] ? INTERVALS[r.answer].key : r.answer;
-            const okCls = r.correct ? "iv-log-ok" : "iv-log-bad";
-            return `<tr>
-              <td>${r.index}</td>
-              <td>${lvlTxt}</td>
-              <td>${r.notes}</td>
-              <td>${r.interval}</td>
-              <td>${ansTxt}</td>
-              <td class="${okCls}">${r.correct ? "✓" : "✕"}</td>
-            </tr>`;
-          })
-          .join("");
-
-    dom.inlineLogsBody.innerHTML = rowsHtml;
+    if (!dom || !dom.inlineLogsBody || !window.TrinoSessionLog) return;
+    window.TrinoSessionLog.render({
+      tbody: dom.inlineLogsBody,
+      countEl: dom.inlineLogsCount,
+      logs: dayLogs,
+      todayKey: getBusinessDayKey(),
+      emptyText: "Sin ejercicios registrados.",
+      hasRegular: false,
+      classify: (r) => (r.correct ? "good" : "bad"),
+      renderRow: (r, idx) => {
+        const lvlTxt = r.progressiveLabel || `N${r.levelId}`;
+        const ansTxt = INTERVALS[r.answer] ? INTERVALS[r.answer].key : r.answer;
+        const okCls = r.correct ? "iv-log-ok" : "iv-log-bad";
+        return `<tr>
+          <td>${r.index || idx}</td>
+          <td>${lvlTxt}</td>
+          <td>${r.notes}</td>
+          <td>${r.interval}</td>
+          <td>${ansTxt}</td>
+          <td class="${okCls}">${r.correct ? "✓" : "✕"}</td>
+        </tr>`;
+      },
+    });
   }
 
   function updateModuleLauncherSummary() {

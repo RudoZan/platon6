@@ -24,7 +24,7 @@
   ];
 
   const B2_DYNAMICS = [
-    { id: "free", symbol: "Libre", title: "Intensidad libre (constante)", desc: "Canta la nota objetivo a una intensidad cómoda y constante, sin un nivel calibrado fijo.", freeVol: true },
+    { id: "free", symbol: "Libre", title: "Intensidad libre", desc: "Canta la nota objetivo a una intensidad cómoda y constante, sin un nivel calibrado fijo.", freeVol: true },
     { id: "pp", symbol: "pp", title: "Pianissimo (pp)", desc: "Muy suave, casi susurro, manteniendo el apoyo del aire." },
     { id: "p", symbol: "p", title: "Piano (p)", desc: "Suave e íntimo, como hablar en voz baja." },
     { id: "mp", symbol: "mp", title: "Mezzo piano (mp)", desc: "Moderadamente suave, tranquilo y relajado." },
@@ -1430,6 +1430,15 @@
       `;
       dom.b1List.appendChild(progRow);
 
+      const sep = document.createElement("hr");
+      sep.className = "iv-levels-sep";
+      dom.b1List.appendChild(sep);
+
+      const heading = document.createElement("h3");
+      heading.className = "iv-levels-section-title";
+      heading.textContent = "Niveles";
+      dom.b1List.appendChild(heading);
+
       B1_SOUNDS.forEach((s, idx) => {
         const count = progress.completed[`${s.id}_${settings.duration}`] || 0;
         const row = document.createElement("div");
@@ -1568,19 +1577,16 @@
     }
 
     function renderLogsTable() {
-      if (!dom || !dom.inlineLogsBody) return;
-      const today = getBusinessDayKey();
-      const rows = dayLogs.filter((r) => r.dayKey === today);
-      if (dom.inlineLogsCount) dom.inlineLogsCount.textContent = `${rows.length} hoy`;
-      if (!rows.length) {
-        dom.inlineLogsBody.innerHTML = '<tr><td colspan="6" class="iv-log-empty">Sin ejercicios registrados hoy.</td></tr>';
-        return;
-      }
-      dom.inlineLogsBody.innerHTML = rows
-        .slice()
-        .reverse()
-        .map((r, i) => {
-          const idx = rows.length - i;
+      if (!dom || !dom.inlineLogsBody || !window.TrinoSessionLog) return;
+      window.TrinoSessionLog.render({
+        tbody: dom.inlineLogsBody,
+        countEl: dom.inlineLogsCount,
+        logs: dayLogs,
+        todayKey: getBusinessDayKey(),
+        emptyText: "Sin ejercicios registrados.",
+        hasRegular: true,
+        classify: (r) => window.TrinoSessionLog.classifyGrade(r.grade, r.correct),
+        renderRow: (r, idx) => {
           const cls = r.correct ? "iv-log-ok" : "iv-log-bad";
           const sign = r.driftDbPerSec > 0 ? "+" : "";
           return `<tr>
@@ -1591,8 +1597,8 @@
             <td>${sign}${fmtNum(r.driftDbPerSec, 1)}</td>
             <td class="${cls}">${renderLogGradeIconHTML(r.grade)}</td>
           </tr>`;
-        })
-        .join("");
+        },
+      });
     }
 
     function renderStats() {
@@ -2668,6 +2674,15 @@
       `;
       dom.b2List.appendChild(progRow);
 
+      const sep = document.createElement("hr");
+      sep.className = "iv-levels-sep";
+      dom.b2List.appendChild(sep);
+
+      const heading = document.createElement("h3");
+      heading.className = "iv-levels-section-title";
+      heading.textContent = "Niveles";
+      dom.b2List.appendChild(heading);
+
       B2_DYNAMICS.forEach((d, idx) => {
         const count = progress.completed[`${d.id}_${settings.duration}`] || 0;
         const row = document.createElement("div");
@@ -2828,30 +2843,27 @@
     }
 
     function renderLogsTable() {
-      if (!dom || !dom.inlineLogsBody) return;
-      const today = getBusinessDayKey();
-      const rows = dayLogs.filter((r) => r.dayKey === today);
-      if (dom.inlineLogsCount) dom.inlineLogsCount.textContent = `${rows.length} hoy`;
-      if (!rows.length) {
-        dom.inlineLogsBody.innerHTML = '<tr><td colspan="6" class="iv-log-empty">Sin ejercicios registrados hoy.</td></tr>';
-        return;
-      }
-      dom.inlineLogsBody.innerHTML = rows
-        .slice()
-        .reverse()
-        .map((r, i) => {
-          const idx = rows.length - i;
+      if (!dom || !dom.inlineLogsBody || !window.TrinoSessionLog) return;
+      window.TrinoSessionLog.render({
+        tbody: dom.inlineLogsBody,
+        countEl: dom.inlineLogsCount,
+        logs: dayLogs,
+        todayKey: getBusinessDayKey(),
+        emptyText: "Sin ejercicios registrados.",
+        hasRegular: true,
+        classify: (r) => window.TrinoSessionLog.classifyGrade(r.grade, r.correct),
+        renderRow: (r, idx) => {
           const cls = r.correct ? "iv-log-ok" : "iv-log-bad";
           return `<tr>
             <td>${idx}</td>
             <td>${r.label}</td>
-            <td>${r.note || "—"}</td>
+            <td>${r.note || "-"}</td>
             <td>${fmtNum(r.achievedDur, 1)}s</td>
             <td>±${fmtNum(r.stabilityDb, 1)}</td>
             <td class="${cls}">${renderLogGradeIconHTML(r.grade)}</td>
           </tr>`;
-        })
-        .join("");
+        },
+      });
     }
 
     function renderStats() {
