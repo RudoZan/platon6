@@ -1121,7 +1121,7 @@
       ? window.TrinoStars.getModuleMinStars(levelIds, progress.challengeStars)
       : 0;
     const starSuffix = window.TrinoStars ? window.TrinoStars.formatModuleStarsSuffix(minStars) : "";
-    el.textContent = `Progresivo N${progState.subLevelId}${starSuffix}`;
+    el.textContent = `Escalas mayores, menores y modos (${levelIds.length} niveles)${starSuffix}`;
   }
 
   function getReinforceAnalysis() {

@@ -1036,6 +1036,8 @@ body {
   appearance: none;
   border: none;
   border-left: 4px solid var(--mod-accent, rgba(255, 255, 255, 0.5));
+  position: relative;
+  overflow: hidden;
   width: 100%;
   text-align: left;
   background-color: var(--mod-base, #141414);
@@ -1050,56 +1052,80 @@ body {
   transition: filter 0.14s ease;
 }
 
+.modulo-card-btn > :not(.modulo-card-watermark) {
+  position: relative;
+  z-index: 1;
+}
+
+.modulo-card-watermark {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  width: 24px;
+  height: 24px;
+  color: var(--mod-accent, #ffffff);
+  opacity: 0.55;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .modulo-card-btn:active {
   filter: brightness(1.18);
 }
 
+/* Entrenamiento Auditivo (4 tonos fríos) */
 .modulo-card--intervals {
-  --mod-accent: #b89b72;
-  --mod-border: rgba(184, 155, 114, 0.52);
-  --mod-tint: rgba(184, 155, 114, 0.2);
-  --mod-base: #15120d;
-  --mod-soft: #d6be9a;
+  --mod-accent: #7ba38b;
+  --mod-border: rgba(123, 163, 139, 0.52);
+  --mod-tint: rgba(123, 163, 139, 0.22);
+  --mod-base: #0f1612;
+  --mod-soft: #b2d1be;
 }
 
 .modulo-card--chords {
-  --mod-accent: #a6746b;
-  --mod-border: rgba(166, 116, 107, 0.52);
-  --mod-tint: rgba(166, 116, 107, 0.2);
-  --mod-base: #16100f;
-  --mod-soft: #d1a49b;
+  --mod-accent: #6a9ea3;
+  --mod-border: rgba(106, 158, 163, 0.52);
+  --mod-tint: rgba(106, 158, 163, 0.22);
+  --mod-base: #0e1617;
+  --mod-soft: #a6cfd3;
 }
 
 .modulo-card--scales {
-  --mod-accent: #87997e;
-  --mod-border: rgba(135, 153, 126, 0.52);
-  --mod-tint: rgba(135, 153, 126, 0.2);
-  --mod-base: #111511;
-  --mod-soft: #b7c7af;
+  --mod-accent: #6f8fb3;
+  --mod-border: rgba(111, 143, 179, 0.52);
+  --mod-tint: rgba(111, 143, 179, 0.22);
+  --mod-base: #0f1318;
+  --mod-soft: #acc4de;
 }
 
 .modulo-card--tuning {
-  --mod-accent: #7f93a1;
-  --mod-border: rgba(127, 147, 161, 0.52);
-  --mod-tint: rgba(127, 147, 161, 0.2);
-  --mod-base: #101417;
-  --mod-soft: #b4c5d1;
+  --mod-accent: #867fb3;
+  --mod-border: rgba(134, 127, 179, 0.52);
+  --mod-tint: rgba(134, 127, 179, 0.22);
+  --mod-base: #121118;
+  --mod-soft: #bdb8de;
 }
 
+/* Práctica Vocal (4 tonos cálidos) */
 .modulo-card--singing {
-  --mod-accent: #9b859e;
-  --mod-border: rgba(155, 133, 158, 0.52);
-  --mod-tint: rgba(155, 133, 158, 0.2);
-  --mod-base: #151116;
-  --mod-soft: #cbb8ce;
+  --mod-accent: #c4a265;
+  --mod-border: rgba(196, 162, 101, 0.52);
+  --mod-tint: rgba(196, 162, 101, 0.22);
+  --mod-base: #16130d;
+  --mod-soft: #dfc79a;
 }
 
 .modulo-card--singscales {
-  --mod-accent: #b58b6b;
-  --mod-border: rgba(181, 139, 107, 0.52);
-  --mod-tint: rgba(181, 139, 107, 0.2);
-  --mod-base: #17120e;
-  --mod-soft: #d9bda6;
+  --mod-accent: #c4865a;
+  --mod-border: rgba(196, 134, 90, 0.52);
+  --mod-tint: rgba(196, 134, 90, 0.22);
+  --mod-base: #17110d;
+  --mod-soft: #e0b392;
 }
 
 .ss-headphones-tip {
@@ -1247,19 +1273,19 @@ body {
 }
 
 .modulo-card--air {
-  --mod-accent: #7aa39b;
-  --mod-border: rgba(122, 163, 155, 0.52);
-  --mod-tint: rgba(122, 163, 155, 0.2);
-  --mod-base: #0f1615;
-  --mod-soft: #b2d1cb;
+  --mod-accent: #b86d62;
+  --mod-border: rgba(184, 109, 98, 0.52);
+  --mod-tint: rgba(184, 109, 98, 0.22);
+  --mod-base: #17100f;
+  --mod-soft: #d9a198;
 }
 
 .modulo-card--airvol {
-  --mod-accent: #7890a8;
-  --mod-border: rgba(120, 144, 168, 0.52);
-  --mod-tint: rgba(120, 144, 168, 0.2);
-  --mod-base: #0f1318;
-  --mod-soft: #b2c5d8;
+  --mod-accent: #a8647c;
+  --mod-border: rgba(168, 100, 124, 0.52);
+  --mod-tint: rgba(168, 100, 124, 0.22);
+  --mod-base: #160f12;
+  --mod-soft: #d19bad;
 }
 
 /* === MODULOS 3D STACK START === */
@@ -2288,19 +2314,17 @@ body {
 .modulo-card-footer {
   margin-top: 4px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .modulo-card-meta {
   margin-top: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--mod-soft, var(--white));
 }
 

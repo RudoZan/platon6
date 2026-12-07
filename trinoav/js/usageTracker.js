@@ -88,14 +88,14 @@
   ];
 
   const VIEW_META = {
-    intervals: { label: "Reconocer Intervalos", color: "#b89b72" },
-    chords: { label: "Reconocer Acordes", color: "#a6746b" },
-    scales: { label: "Reconocer Escalas", color: "#87997e" },
-    tuning: { label: "Detectar Afinación", color: "#7f93a1" },
-    singing: { label: "Cantar Notas", color: "#9b859e" },
-    singscales: { label: "Cantar Escalas", color: "#b58b6b" },
-    air: { label: "Práctica de Sonidos Sostenidos", color: "#7aa39b" },
-    airvol: { label: "Práctica de Altura e Intensidad", color: "#7890a8" },
+    intervals: { label: "Reconocer Intervalos", color: "#7ba38b" },
+    chords: { label: "Reconocer Acordes", color: "#6a9ea3" },
+    scales: { label: "Reconocer Escalas", color: "#6f8fb3" },
+    tuning: { label: "Detectar Afinación", color: "#867fb3" },
+    singing: { label: "Cantar Notas", color: "#c4a265" },
+    singscales: { label: "Cantar Escalas", color: "#c4865a" },
+    air: { label: "Práctica de Sonidos Sostenidos", color: "#b86d62" },
+    airvol: { label: "Práctica de Altura e Intensidad", color: "#a8647c" },
     piano: { label: "Teclado", color: "#d4d4d4" },
   };
 
@@ -421,10 +421,31 @@
     return true;
   }
 
-  function getTodayViewSeconds(viewName) {
-    const rec = store.days[getTodayKey()];
+  function getViewSecondsForOffset(viewName, daysAgo) {
+    const d = new Date();
+    if (daysAgo) d.setDate(d.getDate() - daysAgo);
+    const rec = store.days[toDayKey(d)];
     if (!rec || !rec.views) return 0;
     return Math.floor(rec.views[viewName] || 0);
+  }
+
+  function getTodayViewSeconds(viewName) {
+    return getViewSecondsForOffset(viewName, 0);
+  }
+
+  function getRecentCardUsage(viewName) {
+    const candidates = [
+      { daysAgo: 0, label: "Hoy" },
+      { daysAgo: 1, label: "Ayer" },
+      { daysAgo: 2, label: "Antes de ayer" },
+    ];
+    for (const c of candidates) {
+      const sec = getViewSecondsForOffset(viewName, c.daysAgo);
+      if (sec > MODULE_BADGE_THRESHOLD_SEC) {
+        return { label: c.label, sec };
+      }
+    }
+    return null;
   }
 
   function getTodayTotalSeconds() {
@@ -486,13 +507,13 @@
       }
     });
 
-    // 2. Badges en el listado de módulos (solo si > 10s)
+    // 2. Badges en el listado de módulos (hoy, ayer o antes de ayer; solo si > 10s)
     const cardBadges = document.querySelectorAll("[data-usage-card]");
     cardBadges.forEach((el) => {
       const viewName = el.getAttribute("data-usage-card");
-      const sec = getTodayViewSeconds(viewName);
-      if (sec > MODULE_BADGE_THRESHOLD_SEC) {
-        el.textContent = `Hoy · ${formatDurationFull(sec)}`;
+      const recent = getRecentCardUsage(viewName);
+      if (recent) {
+        el.textContent = `${recent.label} · ${formatDurationFull(recent.sec)}`;
         el.hidden = false;
       } else {
         el.textContent = "";

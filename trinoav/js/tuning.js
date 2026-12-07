@@ -1117,7 +1117,7 @@
       ? window.TrinoStars.getModuleMinStars(levelIds, progress.challengeStars)
       : 0;
     const starSuffix = window.TrinoStars ? window.TrinoStars.formatModuleStarsSuffix(minStars) : "";
-    el.textContent = `${g.name}${starSuffix}`;
+    el.textContent = `Precisión auditiva en notas y frases (${levelIds.length} niveles)${starSuffix}`;
   }
 
   function renderDifficultyBarsHTML(gradeId, showLabel = true) {

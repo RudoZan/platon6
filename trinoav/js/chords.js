@@ -1151,7 +1151,7 @@
       ? window.TrinoStars.getModuleMinStars(levelIds, progress.challengeStars)
       : 0;
     const starSuffix = window.TrinoStars ? window.TrinoStars.formatModuleStarsSuffix(minStars) : "";
-    el.textContent = `Progresivo ${lbl}${starSuffix}`;
+    el.textContent = `Tríadas y acordes con séptima (${levelIds.length} niveles)${starSuffix}`;
   }
 
   function getReinforceAnalysis() {

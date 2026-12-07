@@ -1768,7 +1768,7 @@
   function updateModuleLauncherSummary() {
     const el = document.getElementById("mod-singing-summary");
     if (!el) return;
-    el.textContent = `${settings.bpm} BPM`;
+    el.textContent = `Entonación de secuencias al pulso (${MAX_LEVEL} niveles)`;
   }
 
   function renderLevelsList() {

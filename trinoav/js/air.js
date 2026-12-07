@@ -1389,9 +1389,7 @@
     function updateSummary() {
       const el = document.getElementById("mod-air-summary");
       if (!el) return;
-      const cur = B1_SOUNDS[Math.min(progress.progIndex, B1_SOUNDS.length - 1)];
-      const done = Object.keys(progress.completed).length;
-      el.textContent = `${settings.duration} segundos · «${cur.symbol}»`;
+      el.textContent = `Control y estabilidad del aire (${B1_SOUNDS.length} niveles)`;
     }
 
     function updateHeaderTitle() {
@@ -2632,9 +2630,7 @@
     function updateSummary() {
       const el = document.getElementById("mod-airvol-summary");
       if (!el) return;
-      const cur = B2_DYNAMICS[Math.min(progress.progIndex, B2_DYNAMICS.length - 1)];
-      const done = Object.keys(progress.completed).length;
-      el.textContent = `${settings.duration} segundos · ${cur.symbol}`;
+      el.textContent = `Afinación y volumen simultáneos (${B2_DYNAMICS.length} niveles)`;
     }
 
     function updateHeaderTitle() {

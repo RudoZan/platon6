@@ -1427,7 +1427,7 @@
   function updateModulosSummary() {
     const el = document.getElementById("mod-singscales-summary");
     if (!el) return;
-    el.textContent = `${settings.bpm} BPM`;
+    el.textContent = `Vocalización de arpegios y escalas (${SING_SCALE_LEVELS.length} niveles)`;
   }
 
   function openLevel(levelId) {

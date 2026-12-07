@@ -2174,7 +2174,7 @@
       ? window.TrinoStars.getModuleMinStars(levelIds, progress.challengeStars)
       : 0;
     const starSuffix = window.TrinoStars ? window.TrinoStars.formatModuleStarsSuffix(minStars) : "";
-    el.textContent = `Progresivo ${lbl}${starSuffix}`;
+    el.textContent = `Distancias entre notas (${levelIds.length} niveles)${starSuffix}`;
   }
 
   function init() {
