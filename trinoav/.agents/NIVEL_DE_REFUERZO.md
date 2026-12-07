@@ -13,7 +13,15 @@ Al entrar a **Refuerzo personalizado** del módulo muestra:
 * Resumen de desempeño según dificultad observada (últimos 10 días activos, mín. `10` ejercicios): qué domina muy bien (*Muy fácil / Fácil*), qué le complica (*Regular / Difícil*) y qué le resulta más difícil (*Muy difícil*).
 * Análisis motivador de actividad y constancia reciente.
 * **Aviso de equilibrio (`≥ 5` días):** si en los últimos 5 o más días activos del módulo solo practicó Refuerzo personalizado (sin niveles directos ni Práctica progresiva), recomienda combinar con niveles directos o Práctica progresiva para no olvidar lo que ya le resultaba fácil.
-* Botón **Comenzar mi refuerzo** (o acceso rápido a Práctica progresiva si aún no hay ítems por reforzar).
+* **Requisitos de habilitación:**
+  * Haber practicado el módulo en los últimos **5 días** (`< 5` días de inactividad).
+  * Tener al menos **100 ejercicios** en los últimos **14 días**.
+  * Contar con al menos **6 tipos distintos** con dificultad observada evaluada.
+* **Orientación cuando no hay ítems débiles:**
+  * Si quedan tipos sin explorar: felicita lo dominado y orienta a avanzar en niveles nuevos.
+  * Si domina el 100% del módulo en rango restringido: sugiere ampliar el **Rango auditivo** en Configuración General.
+  * Si domina el 100% del módulo en rango amplio: felicita e invita a mantener el nivel.
+* Botón **Comenzar mi refuerzo** (o acceso rápido a Práctica progresiva / Configuración según estado).
 
 ## 3. Estructura progresiva (sin arranque limpio)
 Entra directo con ponderación, organizado en vueltas crecientes de opciones:

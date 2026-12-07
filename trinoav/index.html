@@ -831,6 +831,7 @@
     }
 
     .usage-cal-day {
+      position: relative;
       appearance: none;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: #121212;
@@ -868,6 +869,57 @@
     .usage-cal-day.lvl-4 {
       background: rgba(86, 219, 108, 0.28);
       border-color: rgba(86, 219, 108, 0.68);
+    }
+
+    .usage-cal-day.is-goal-met {
+      background: rgba(56, 184, 86, 0.28);
+      border-color: rgba(56, 184, 86, 0.68);
+      box-shadow: inset 0 -2px 0 #38b856;
+    }
+
+    .usage-cal-day.is-goal-met .usage-cal-time {
+      color: #ffffff;
+    }
+
+    .usage-cal-star {
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      font-size: 9px;
+      line-height: 1;
+      color: #f5c542;
+      text-shadow: 0 0 4px rgba(245, 197, 66, 0.55);
+      pointer-events: none;
+    }
+
+    .usage-detail-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 2px 0 4px;
+    }
+
+    .usage-detail-kpi {
+      padding: 6px 7px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .usage-detail-kpi-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .usage-detail-kpi-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--white);
     }
 
     .usage-cal-day.is-today {
@@ -944,6 +996,10 @@
       gap: 8px;
       font-size: 11.5px;
       color: rgba(255, 255, 255, 0.86);
+    }
+
+    .usage-detail-row.is-empty {
+      opacity: 0.45;
     }
 
     .usage-detail-name {
@@ -2589,6 +2645,201 @@
       color: var(--black);
     }
 
+    .lvl-stars-btn {
+      appearance: none;
+      border: none;
+      border-left: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(245, 197, 66, 0.06);
+      color: #f5c542;
+      padding: 0 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .lvl-stars-btn:active {
+      background: rgba(245, 197, 66, 0.22);
+    }
+
+    .lvl-star {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .lvl-star.is-solid {
+      color: #f5c542;
+      text-shadow: 0 0 6px rgba(245, 197, 66, 0.45);
+    }
+
+    .lvl-star.is-outline {
+      color: rgba(245, 197, 66, 0.85);
+    }
+
+    .lvl-star-lg {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .lvl-star-lg.is-solid {
+      color: #f5c542;
+      text-shadow: 0 0 10px rgba(245, 197, 66, 0.5);
+    }
+
+    .lvl-star-lg.is-outline {
+      color: rgba(245, 197, 66, 0.65);
+    }
+
+    .challenge-modal {
+      max-width: 340px;
+    }
+
+    .challenge-modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .challenge-modal-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .challenge-modal-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .challenge-modal-copy {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .challenge-modal-score {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .challenge-modal-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .challenge-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: #141414;
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 11px 8px;
+      cursor: pointer;
+    }
+
+    .challenge-btn--primary {
+      border-color: var(--white);
+      background: var(--white);
+      color: var(--black);
+    }
+
+    .challenge-btn:active {
+      opacity: 0.8;
+    }
+
+    .challenge-rules-list {
+      margin: 0;
+      padding: 10px 12px 10px 24px;
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 3px solid #f5c542;
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .challenge-result-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .challenge-result-stat {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .challenge-result-stat.is-good {
+      border-left: 3px solid #38b856;
+    }
+
+    .challenge-result-stat.is-bad {
+      border-left: 3px solid #dc2626;
+    }
+
+    .challenge-result-stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .challenge-result-stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .iv-opt-btn.is-selected-neutral {
+      border-color: var(--white) !important;
+      background-color: rgba(255, 255, 255, 0.24) !important;
+      color: var(--white) !important;
+      opacity: 1 !important;
+    }
+
+    .tn-seq-chip.is-selected-neutral {
+      border-color: var(--white) !important;
+      background-color: rgba(255, 255, 255, 0.24) !important;
+      color: var(--white) !important;
+      opacity: 1 !important;
+    }
+
+    .iv-repeat-btn[hidden] {
+      display: none !important;
+    }
+
     .iv-info-scroll {
       max-height: 60vh;
       overflow-y: auto;
@@ -3467,6 +3718,11 @@
       opacity: 0.78;
     }
 
+    .iv-main-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
     .iv-main-btn.is-next {
       background-color: var(--white);
       color: var(--black);
@@ -3553,6 +3809,187 @@
       background-color: #161616;
       border-top: 1px solid var(--white);
       border-bottom: 1px solid var(--muted-line-inv);
+    }
+
+    .goal-star-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      color: #f5c542;
+      transition: opacity 0.25s ease;
+      user-select: none;
+    }
+
+    .goal-star-badge[hidden] {
+      display: none !important;
+    }
+
+    .goal-star-badge.is-stage-0 {
+      opacity: 1;
+      text-shadow: 0 0 8px rgba(245, 197, 66, 0.65);
+    }
+
+    .goal-star-badge.is-stage-1 {
+      opacity: 0.52;
+    }
+
+    .goal-star-badge.is-stage-2 {
+      opacity: 0.22;
+    }
+
+    .goals-strip {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 8px 14px;
+      background-color: #121212;
+      border-bottom: 1px solid var(--muted-line-inv);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .goals-strip.is-single {
+      grid-template-columns: 1fr;
+    }
+
+    .goals-strip[hidden] {
+      display: none !important;
+    }
+
+    .goal-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px 8px;
+      background: #181818;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 3px solid #b89b72;
+    }
+
+    .goal-pill.is-done {
+      border-color: rgba(56, 184, 86, 0.48);
+      border-left-color: #38b856;
+      background: rgba(56, 184, 86, 0.08);
+    }
+
+    .goal-pill-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .goal-pill-name {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .goal-pill-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .goal-pill.is-done .goal-pill-val {
+      color: #7ee29a;
+    }
+
+    .goal-pill-bar {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .goal-pill-fill {
+      display: block;
+      height: 100%;
+      background: #d4a55a;
+      transition: width 0.25s ease;
+    }
+
+    .goal-pill.is-done .goal-pill-fill {
+      background: #38b856;
+    }
+
+    .goal-config-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #171717;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 3px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .goal-config-card-title {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .goal-config-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .goal-config-row[hidden] {
+      display: none !important;
+    }
+
+    .goal-stepper {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr) minmax(64px, 1.2fr) repeat(2, 1fr);
+      gap: 4px;
+      align-items: stretch;
+    }
+
+    .goal-step-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: #141414;
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 4px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .goal-step-btn:active:not(:disabled) {
+      background: #2a2a2a;
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .goal-step-btn:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    .goal-step-val {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--white);
+      background: var(--white);
+      color: var(--black);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 6px 4px;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
     }
 
     .config-title {
@@ -5128,14 +5565,16 @@
       <section class="view view-modulos is-stack-3d" id="view-modulos" data-view="modulos" aria-label="Módulos">
         <div class="config-header">
           <h1 class="config-title">Módulos</h1>
+          <span class="goal-star-badge" data-goal-star hidden aria-label="Estrella diaria">★</span>
         </div>
+        <div class="goals-strip" data-goals-strip hidden></div>
         <div class="modulos-body">
           <div class="modulo-card-frame modulo-card--intervals">
             <button type="button" class="modulo-card-btn" id="open-intervals-btn">
               <span class="modulo-card-kicker">Entrenamiento Auditivo</span>
               <h2 class="modulo-card-title">Reconocer Intervalos</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-intervals-summary">Progresivo N1-S1 · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-intervals-summary">Progresivo N1-S1</span>
                 <span class="modulo-card-usage" data-usage-card="intervals" hidden></span>
               </div>
             </button>
@@ -5146,7 +5585,7 @@
               <span class="modulo-card-kicker">Entrenamiento Auditivo</span>
               <h2 class="modulo-card-title">Reconocer Acordes</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-chords-summary">Progresivo N1-S1 · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-chords-summary">Progresivo N1-S1</span>
                 <span class="modulo-card-usage" data-usage-card="chords" hidden></span>
               </div>
             </button>
@@ -5157,7 +5596,7 @@
               <span class="modulo-card-kicker">Entrenamiento Auditivo</span>
               <h2 class="modulo-card-title">Reconocer Escalas</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-scales-summary">Progresivo N1 · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-scales-summary">Progresivo N1</span>
                 <span class="modulo-card-usage" data-usage-card="scales" hidden></span>
               </div>
             </button>
@@ -5168,7 +5607,7 @@
               <span class="modulo-card-kicker">Entrenamiento Auditivo</span>
               <h2 class="modulo-card-title">Detectar Afinación</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-tuning-summary">Muy fácil · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-tuning-summary">Muy fácil</span>
                 <span class="modulo-card-usage" data-usage-card="tuning" hidden></span>
               </div>
             </button>
@@ -5179,7 +5618,7 @@
               <span class="modulo-card-kicker">Práctica Vocal</span>
               <h2 class="modulo-card-title">Cantar Notas</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-singing-summary">72 BPM · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-singing-summary">72 BPM</span>
                 <span class="modulo-card-usage" data-usage-card="singing" hidden></span>
               </div>
             </button>
@@ -5190,7 +5629,7 @@
               <span class="modulo-card-kicker">Práctica Vocal</span>
               <h2 class="modulo-card-title">Cantar Escalas</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-singscales-summary">110 BPM · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-singscales-summary">110 BPM</span>
                 <span class="modulo-card-usage" data-usage-card="singscales" hidden></span>
               </div>
             </button>
@@ -5201,7 +5640,7 @@
               <span class="modulo-card-kicker">Práctica Vocal</span>
               <h2 class="modulo-card-title">Práctica de Sonidos Sostenidos</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-air-summary">5 segundos · m · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-air-summary">5 segundos · m</span>
                 <span class="modulo-card-usage" data-usage-card="air" hidden></span>
               </div>
             </button>
@@ -5212,7 +5651,7 @@
               <span class="modulo-card-kicker">Práctica Vocal</span>
               <h2 class="modulo-card-title">Práctica de Altura e Intensidad</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-airvol-summary">5 segundos · Libre · ★ 0</span>
+                <span class="modulo-card-meta" id="mod-airvol-summary">5 segundos · Libre</span>
                 <span class="modulo-card-usage" data-usage-card="airvol" hidden></span>
               </div>
             </button>
@@ -7051,12 +7490,15 @@
       <section class="view view-estadisticas" data-view="estadisticas" aria-label="Progreso">
         <div class="config-header">
           <h1 class="config-title">Progreso</h1>
+          <span class="goal-star-badge" data-goal-star hidden aria-label="Estrella diaria">★</span>
         </div>
+        <div class="goals-strip" data-goals-strip hidden></div>
         <div class="stats-body">
           <div class="stats-selector-wrap">
             <select class="range-select range-select--full" id="stats-report-select" aria-label="Seleccionar informe de progreso">
               <option value="usage_calendar" selected>Tiempo de uso · Calendario</option>
-              <option value="exercises_calendar">Ejercicios hechos · Calendario</option>
+              <option value="exercises_ear_calendar">Ejercicios de oído · Calendario</option>
+              <option value="exercises_vocal_calendar">Ejercicios de canto · Calendario</option>
               <option value="intervals_abs">Módulo - Reconocer intervalos · Absolutos</option>
               <option value="intervals_notes">Módulo - Reconocer intervalos · Por notas</option>
               <option value="chords_abs">Módulo - Reconocer acordes · Absolutos</option>
@@ -7086,6 +7528,67 @@
         </div>
 
         <div class="config-body">
+          <div class="config-section-head">
+            <h2 class="config-section-title">Metas de ejercicios</h2>
+            <span class="config-range-summary" id="goals-config-summary">Oído 100 · Canto 50</span>
+          </div>
+
+          <p class="config-desc">
+            Define tus metas periódicas de práctica para ejercicios de oído y ejercicios de canto. Superar 100 ejercicios en un día enciende tu estrella diaria.
+          </p>
+
+          <div class="goal-config-card">
+            <h3 class="goal-config-card-title">Ejercicios de oído</h3>
+            <div class="goal-config-row">
+              <label class="config-sublabel" for="goal-ear-period">Frecuencia</label>
+              <select class="range-select range-select--full" id="goal-ear-period" aria-label="Frecuencia de meta de oído">
+                <option value="none">Sin meta</option>
+                <option value="daily">Diaria</option>
+                <option value="every2days" selected>Cada 2 días (hoy y ayer)</option>
+                <option value="weekly_mon">Semanal (desde lunes)</option>
+                <option value="weekly_sun">Semanal (desde domingo)</option>
+                <option value="monthly">Mensual (no recomendada)</option>
+              </select>
+            </div>
+            <div class="goal-config-row" id="goal-ear-target-row">
+              <span class="config-sublabel">Cantidad objetivo</span>
+              <div class="goal-stepper" role="group" aria-label="Meta de ejercicios de oído">
+                <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="-100" aria-label="Restar 100 ejercicios de oído">-100</button>
+                <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="-10" aria-label="Restar 10 ejercicios de oído">-10</button>
+                <span class="goal-step-val" id="goal-ear-target" aria-live="polite">100</span>
+                <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="10" aria-label="Sumar 10 ejercicios de oído">+10</button>
+                <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="100" aria-label="Sumar 100 ejercicios de oído">+100</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="goal-config-card">
+            <h3 class="goal-config-card-title">Ejercicios de canto</h3>
+            <div class="goal-config-row">
+              <label class="config-sublabel" for="goal-vocal-period">Frecuencia</label>
+              <select class="range-select range-select--full" id="goal-vocal-period" aria-label="Frecuencia de meta de canto">
+                <option value="none">Sin meta</option>
+                <option value="daily">Diaria</option>
+                <option value="every2days" selected>Cada 2 días (hoy y ayer)</option>
+                <option value="weekly_mon">Semanal (desde lunes)</option>
+                <option value="weekly_sun">Semanal (desde domingo)</option>
+                <option value="monthly">Mensual (no recomendada)</option>
+              </select>
+            </div>
+            <div class="goal-config-row" id="goal-vocal-target-row">
+              <span class="config-sublabel">Cantidad objetivo</span>
+              <div class="goal-stepper" role="group" aria-label="Meta de ejercicios de canto">
+                <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="-100" aria-label="Restar 100 ejercicios de canto">-100</button>
+                <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="-10" aria-label="Restar 10 ejercicios de canto">-10</button>
+                <span class="goal-step-val" id="goal-vocal-target" aria-live="polite">50</span>
+                <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="10" aria-label="Sumar 10 ejercicios de canto">+10</button>
+                <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="100" aria-label="Sumar 100 ejercicios de canto">+100</button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="iv-levels-sep" style="margin: 16px 0 12px;" />
+
           <div class="config-section-head">
             <h2 class="config-section-title">Rango Vocal</h2>
             <span class="config-range-summary" id="vocal-range-summary">Do3 — Do5</span>
@@ -7408,16 +7911,27 @@
             const relY = (e.clientY - rect.top) / rect.height;
             if (relY < 0.3) return;
           }
-          if (activePlayModule && MODULE_BACK_MAP[activePlayModule]) {
-            const api = MODULE_BACK_MAP[activePlayModule]();
-            if (api && api.handleBack && api.handleBack()) return;
+          const doBack = () => {
+            if (activePlayModule && MODULE_BACK_MAP[activePlayModule]) {
+              const api = MODULE_BACK_MAP[activePlayModule]();
+              if (api && api.handleBack && api.handleBack()) return;
+            }
+            setModulePlayMode(null);
+            setActiveTab("modulos");
+          };
+          if (window.TrinoStars && window.TrinoStars.hasActiveChallenge()) {
+            window.TrinoStars.requestExitIfChallenge(doBack);
+          } else {
+            doBack();
           }
-          setModulePlayMode(null);
-          setActiveTab("modulos");
         });
       }
 
       function setActiveTab(tabName) {
+        if (window.TrinoStars && window.TrinoStars.hasActiveChallenge()) {
+          window.TrinoStars.requestExitIfChallenge(() => setActiveTab(tabName));
+          return;
+        }
         closeMenu();
         setModulePlayMode(null);
         const wasInicio = document.querySelector('.view[data-view="inicio"]').classList.contains("is-active");
@@ -9844,6 +10358,7 @@
   </script>
   <script src="js/difficulty.js"></script>
   <script src="js/reinforcement.js"></script>
+  <script src="js/stars.js"></script>
   <script src="js/intervals.js"></script>
   <script src="js/chords.js"></script>
   <script src="js/scales.js"></script>

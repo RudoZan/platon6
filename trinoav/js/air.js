@@ -1363,7 +1363,7 @@
       if (!el) return;
       const cur = B1_SOUNDS[Math.min(progress.progIndex, B1_SOUNDS.length - 1)];
       const done = Object.keys(progress.completed).length;
-      el.textContent = `${settings.duration} segundos · «${cur.symbol}» · ★ ${done}`;
+      el.textContent = `${settings.duration} segundos · «${cur.symbol}»`;
     }
 
     function updateHeaderTitle() {
@@ -2596,7 +2596,7 @@
       if (!el) return;
       const cur = B2_DYNAMICS[Math.min(progress.progIndex, B2_DYNAMICS.length - 1)];
       const done = Object.keys(progress.completed).length;
-      el.textContent = `${settings.duration} segundos · ${cur.symbol} · ★ ${done}`;
+      el.textContent = `${settings.duration} segundos · ${cur.symbol}`;
     }
 
     function updateHeaderTitle() {

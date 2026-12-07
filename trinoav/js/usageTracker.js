@@ -7,6 +7,20 @@
   "use strict";
 
   const STORAGE_KEY = "trinoav_usage_v1";
+  const GOALS_STORAGE_KEY = "trinoav_goals_v1";
+  const STAR_DAILY_THRESHOLD = 100; // llegar a 100 o más ejercicios en un día (>= 100)
+  const GOAL_PERIODS = {
+    none: { key: "none", label: "Sin meta", short: "Sin meta" },
+    daily: { key: "daily", label: "Diaria", short: "Hoy" },
+    every2days: { key: "every2days", label: "Cada 2 días (hoy y ayer)", short: "2 días" },
+    weekly_mon: { key: "weekly_mon", label: "Semanal (desde lunes)", short: "Semana" },
+    weekly_sun: { key: "weekly_sun", label: "Semanal (desde domingo)", short: "Semana" },
+    monthly: { key: "monthly", label: "Mensual (no recomendada)", short: "Mes" },
+  };
+  const DEFAULT_GOALS = {
+    ear: { period: "every2days", target: 100 },
+    vocal: { period: "every2days", target: 50 },
+  };
   const IDLE_TIMEOUT_MS = 75 * 1000; // 75s sin interacción ni audio/mic activo
   const MAX_TICK_DELTA_MS = 5000; // evita saltos por suspensión del dispositivo
   const FLUSH_INTERVAL_SEC = 10;
@@ -62,14 +76,14 @@
   const VOCAL_VIEW_KEYS = ["singing", "singscales", "air", "airvol", "piano"];
 
   const EXERCISE_LOG_SOURCES = [
-    { key: "intervals", storageKey: "trino_day_logs_v1" },
-    { key: "chords", storageKey: "trino_chords_day_logs_v1" },
-    { key: "scales", storageKey: "trino_scales_day_logs_v1" },
-    { key: "tuning", storageKey: "trino_tuning_day_logs_v1" },
-    { key: "singing", storageKey: "trino_singing_day_logs_v1" },
-    { key: "singscales", storageKey: "trino_singscales_day_logs_v1" },
-    { key: "air", storageKey: "trino_air_logs_v1" },
-    { key: "airvol", storageKey: "trino_airvol_logs_v1" },
+    { key: "intervals", storageKey: "trino_day_logs_v1", group: "ear" },
+    { key: "chords", storageKey: "trino_chords_day_logs_v1", group: "ear" },
+    { key: "scales", storageKey: "trino_scales_day_logs_v1", group: "ear" },
+    { key: "tuning", storageKey: "trino_tuning_day_logs_v1", group: "ear" },
+    { key: "singing", storageKey: "trino_singing_day_logs_v1", group: "vocal" },
+    { key: "singscales", storageKey: "trino_singscales_day_logs_v1", group: "vocal" },
+    { key: "air", storageKey: "trino_air_logs_v1", group: "vocal" },
+    { key: "airvol", storageKey: "trino_airvol_logs_v1", group: "vocal" },
   ];
 
   const VIEW_META = {
@@ -100,6 +114,66 @@
   function getTodayKey() {
     return toDayKey(new Date());
   }
+
+  function getBusinessTodayKey(dateObj) {
+    const base = dateObj instanceof Date ? dateObj : new Date();
+    const shifted = new Date(base.getTime() - 2 * 3600 * 1000);
+    return toDayKey(shifted);
+  }
+
+  function diffDayKeys(dayKeyA, dayKeyB) {
+    if (!dayKeyA || !dayKeyB) return 0;
+    const [ya, ma, da] = dayKeyA.split("-").map(Number);
+    const [yb, mb, db] = dayKeyB.split("-").map(Number);
+    return Math.round((Date.UTC(ya, ma - 1, da) - Date.UTC(yb, mb - 1, db)) / 86400000);
+  }
+
+  function shiftDayKey(dayKey, deltaDays) {
+    const [y, m, d] = dayKey.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + deltaDays);
+    return toDayKey(dt);
+  }
+
+  function clampGoalTarget(val, fallback) {
+    const n = Math.round(Number(val) / 10) * 10;
+    if (!Number.isFinite(n) || n < 10) return fallback;
+    return Math.min(1000, Math.max(10, n));
+  }
+
+  function loadGoals() {
+    const fallback = {
+      ear: { ...DEFAULT_GOALS.ear },
+      vocal: { ...DEFAULT_GOALS.vocal },
+    };
+    try {
+      const raw = window.localStorage.getItem(GOALS_STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return fallback;
+      const earP = parsed.ear && GOAL_PERIODS[parsed.ear.period] ? parsed.ear.period : DEFAULT_GOALS.ear.period;
+      const vocP = parsed.vocal && GOAL_PERIODS[parsed.vocal.period] ? parsed.vocal.period : DEFAULT_GOALS.vocal.period;
+      return {
+        ear: {
+          period: earP,
+          target: clampGoalTarget(parsed.ear && parsed.ear.target, DEFAULT_GOALS.ear.target),
+        },
+        vocal: {
+          period: vocP,
+          target: clampGoalTarget(parsed.vocal && parsed.vocal.target, DEFAULT_GOALS.vocal.target),
+        },
+      };
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveGoals(g) {
+    try {
+      window.localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(g));
+    } catch (_) {}
+  }
+
+  let goalsConfig = loadGoals();
 
   function formatDurationFull(totalSec) {
     const sec = Math.max(0, Math.floor(totalSec || 0));
@@ -377,6 +451,9 @@
         el.hidden = true;
       }
     });
+
+    // 3. Metas y estrella de premio en cabeceras de Módulos y Progreso
+    updateGoalsAndStarUI();
   }
 
   /* -------------------- Calendario mensual en Progreso -------------------- */
@@ -396,9 +473,10 @@
     return 4;
   }
 
-  function loadExercisesByDay() {
+  function loadExercisesByDay(filterGroup = null) {
     const byDay = {};
     for (const src of EXERCISE_LOG_SOURCES) {
+      if (filterGroup && src.group !== filterGroup) continue;
       let arr = null;
       try {
         const raw = window.localStorage.getItem(src.storageKey);
@@ -425,6 +503,348 @@
       }
     }
     return byDay;
+  }
+
+  function getPeriodStartKey(period, todayKey) {
+    const d = parseDayKey(todayKey);
+    if (period === "daily") return todayKey;
+    if (period === "every2days") return shiftDayKey(todayKey, -1);
+    if (period === "weekly_mon") {
+      const offset = (d.getDay() + 6) % 7; // Lun = 0 .. Dom = 6
+      return shiftDayKey(todayKey, -offset);
+    }
+    if (period === "weekly_sun") {
+      const offset = d.getDay(); // Dom = 0 .. Sáb = 6
+      return shiftDayKey(todayKey, -offset);
+    }
+    if (period === "monthly") {
+      return toDayKey(new Date(d.getFullYear(), d.getMonth(), 1));
+    }
+    return todayKey;
+  }
+
+  function countExercisesInPeriod(byDay, period, todayKey) {
+    if (!byDay || period === "none") return 0;
+    const startKey = getPeriodStartKey(period, todayKey);
+    let total = 0;
+    for (const [dk, rec] of Object.entries(byDay)) {
+      if (dk >= startKey && dk <= todayKey && rec && rec.total > 0) {
+        total += rec.total;
+      }
+    }
+    return total;
+  }
+
+  function computeStarState(allByDay, todayKey) {
+    const keys = Object.keys(allByDay || {})
+      .filter((dk) => dk <= todayKey && allByDay[dk] && allByDay[dk].total >= STAR_DAILY_THRESHOLD)
+      .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+
+    if (!keys.length) {
+      return { visible: false, stage: 3, daysAgo: null, lastDayKey: null, count: 0 };
+    }
+    const lastDayKey = keys[0];
+    const daysAgo = Math.max(0, diffDayKeys(todayKey, lastDayKey));
+    if (daysAgo >= 3) {
+      return { visible: false, stage: 3, daysAgo, lastDayKey, count: allByDay[lastDayKey].total };
+    }
+    return {
+      visible: true,
+      stage: daysAgo, // 0 = brillante, 1 = desvanecida, 2 = muy desvanecida
+      daysAgo,
+      lastDayKey,
+      count: allByDay[lastDayKey].total,
+    };
+  }
+
+  function isGoalMetOnDay(dayKey, byDay, goal, todayKey) {
+    if (!goal || goal.period === "none" || !byDay) return false;
+    if (dayKey > todayKey) return false;
+    const p = goal.period;
+    const target = goal.target;
+    if (p === "daily") {
+      return (byDay[dayKey] ? byDay[dayKey].total : 0) >= target;
+    }
+    if (p === "every2days") {
+      const curr = byDay[dayKey] ? byDay[dayKey].total : 0;
+      const prevKey = shiftDayKey(dayKey, -1);
+      const prev = byDay[prevKey] ? byDay[prevKey].total : 0;
+      if (curr + prev < target) return false;
+      return curr > 0 || dayKey === todayKey;
+    }
+    if (p === "weekly_mon" || p === "weekly_sun") {
+      const startKey = getPeriodStartKey(p, dayKey);
+      const endKey = shiftDayKey(startKey, 6);
+      let sum = 0;
+      for (const [dk, rec] of Object.entries(byDay)) {
+        if (dk >= startKey && dk <= endKey && rec && rec.total > 0) sum += rec.total;
+      }
+      return sum >= target;
+    }
+    if (p === "monthly") {
+      const startKey = getPeriodStartKey("monthly", dayKey);
+      const d = parseDayKey(dayKey);
+      const endKey = toDayKey(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+      let sum = 0;
+      for (const [dk, rec] of Object.entries(byDay)) {
+        if (dk >= startKey && dk <= endKey && rec && rec.total > 0) sum += rec.total;
+      }
+      return sum >= target;
+    }
+    return false;
+  }
+
+  function isCalendarDayGoalMet(dayKey, mode, earByDay, vocalByDay, todayKey) {
+    if (mode === "exercises_ear_calendar") {
+      return isGoalMetOnDay(dayKey, earByDay, goalsConfig.ear, todayKey);
+    }
+    if (mode === "exercises_vocal_calendar") {
+      return isGoalMetOnDay(dayKey, vocalByDay, goalsConfig.vocal, todayKey);
+    }
+    // En calendario de tiempo de uso: marcar si se cumplieron las metas activas
+    const earActive = goalsConfig.ear.period !== "none";
+    const vocalActive = goalsConfig.vocal.period !== "none";
+    if (!earActive && !vocalActive) return false;
+    const earOk = !earActive || isGoalMetOnDay(dayKey, earByDay, goalsConfig.ear, todayKey);
+    const vocalOk = !vocalActive || isGoalMetOnDay(dayKey, vocalByDay, goalsConfig.vocal, todayKey);
+    return earOk && vocalOk;
+  }
+
+  function renderUnifiedDayDetail(dayKey, earByDay, vocalByDay, allByDay) {
+    const daySec = getDayPracticeTotal(store.days[dayKey]);
+    const earCount = earByDay[dayKey] ? earByDay[dayKey].total : 0;
+    const vocalCount = vocalByDay[dayKey] ? vocalByDay[dayKey].total : 0;
+    const totalEx = allByDay[dayKey] ? allByDay[dayKey].total : 0;
+    const hasStar = totalEx >= STAR_DAILY_THRESHOLD;
+
+    const kpisHtml = `<div class="usage-detail-kpis">
+      <div class="usage-detail-kpi">
+        <span class="usage-detail-kpi-label">Tiempo</span>
+        <span class="usage-detail-kpi-val" data-detail-kpi="time">${daySec > 0 ? formatDurationFull(daySec) : "0s"}</span>
+      </div>
+      <div class="usage-detail-kpi">
+        <span class="usage-detail-kpi-label">Oído</span>
+        <span class="usage-detail-kpi-val">${earCount} ej.</span>
+      </div>
+      <div class="usage-detail-kpi">
+        <span class="usage-detail-kpi-label">Canto</span>
+        <span class="usage-detail-kpi-val">${vocalCount} ej.</span>
+      </div>
+    </div>`;
+
+    const secViews = (store.days[dayKey] && store.days[dayKey].views) || {};
+    const exModules = (allByDay[dayKey] && allByDay[dayKey].modules) || {};
+    const rows = PRACTICE_VIEW_KEYS.map((viewKey) => {
+      const sec = Math.floor(secViews[viewKey] || 0);
+      const count = exModules[viewKey] || 0;
+      const meta = VIEW_META[viewKey] || { label: viewKey, color: "#888888" };
+      return {
+        key: viewKey,
+        label: meta.label,
+        color: meta.color,
+        sec,
+        count,
+      };
+    });
+
+    const listHtml = `<div class="usage-detail-list">${rows
+      .map((item) => {
+        const isEmpty = item.sec <= 0 && item.count <= 0;
+        const valText =
+          item.key === "piano"
+            ? formatDurationFull(item.sec)
+            : `${formatDurationFull(item.sec)} · ${item.count} ej.`;
+        return `<div class="usage-detail-row${isEmpty ? " is-empty" : ""}">
+          <span class="usage-detail-name">
+            <span class="usage-detail-dot" style="background-color: ${item.color};"></span>
+            ${item.label}
+          </span>
+          <span class="usage-detail-val">${valText}</span>
+        </div>`;
+      })
+      .join("")}</div>`;
+
+    const headerTotal = hasStar
+      ? `★ ${totalEx} ej.`
+      : totalEx > 0
+        ? `${totalEx} ${totalEx === 1 ? "ejercicio" : "ejercicios"}`
+        : daySec > 0
+          ? formatDurationFull(daySec)
+          : "Sin actividad";
+
+    return { headerTotal, bodyHtml: `${kpisHtml}${listHtml}` };
+  }
+
+  function getGoalsStatus(dateObj) {
+    const todayKey = getBusinessTodayKey(dateObj);
+    const earByDay = loadExercisesByDay("ear");
+    const vocalByDay = loadExercisesByDay("vocal");
+    const allByDay = loadExercisesByDay(null);
+
+    const earCount = countExercisesInPeriod(earByDay, goalsConfig.ear.period, todayKey);
+    const vocalCount = countExercisesInPeriod(vocalByDay, goalsConfig.vocal.period, todayKey);
+    const star = computeStarState(allByDay, todayKey);
+
+    return {
+      todayKey,
+      ear: {
+        ...goalsConfig.ear,
+        active: goalsConfig.ear.period !== "none",
+        count: earCount,
+        pct: goalsConfig.ear.target > 0 ? Math.min(100, Math.round((earCount / goalsConfig.ear.target) * 100)) : 0,
+        done: goalsConfig.ear.period !== "none" && earCount >= goalsConfig.ear.target,
+        periodShort: (GOAL_PERIODS[goalsConfig.ear.period] || GOAL_PERIODS.every2days).short,
+      },
+      vocal: {
+        ...goalsConfig.vocal,
+        active: goalsConfig.vocal.period !== "none",
+        count: vocalCount,
+        pct: goalsConfig.vocal.target > 0 ? Math.min(100, Math.round((vocalCount / goalsConfig.vocal.target) * 100)) : 0,
+        done: goalsConfig.vocal.period !== "none" && vocalCount >= goalsConfig.vocal.target,
+        periodShort: (GOAL_PERIODS[goalsConfig.vocal.period] || GOAL_PERIODS.every2days).short,
+      },
+      star,
+    };
+  }
+
+  function updateGoalsAndStarUI() {
+    if (typeof document === "undefined") return;
+    const status = getGoalsStatus();
+
+    // 1. Estrella en barra superior (Módulos y Progreso)
+    const starEls = document.querySelectorAll("[data-goal-star]");
+    starEls.forEach((el) => {
+      el.classList.remove("is-stage-0", "is-stage-1", "is-stage-2");
+      if (!status.star.visible) {
+        el.hidden = true;
+        return;
+      }
+      el.hidden = false;
+      el.classList.add(`is-stage-${status.star.stage}`);
+      const titleTxt =
+        status.star.stage === 0
+          ? `¡Estrella activa! Alcanzaste 100 ejercicios hoy (${status.star.count})`
+          : status.star.stage === 1
+            ? "Tu estrella empieza a desvanecerse. Llega a 100 ejercicios hoy para mantenerla brillante."
+            : "Tu estrella está por desaparecer. Llega a 100 ejercicios hoy para renovarla.";
+      el.setAttribute("title", titleTxt);
+      el.setAttribute("aria-label", titleTxt);
+    });
+
+    // 2. Franja de metas en Módulos y Progreso
+    const strips = document.querySelectorAll("[data-goals-strip]");
+    const items = [];
+    if (status.ear.active) items.push({ title: "Oído", data: status.ear });
+    if (status.vocal.active) items.push({ title: "Canto", data: status.vocal });
+
+    strips.forEach((strip) => {
+      if (!items.length) {
+        strip.hidden = true;
+        strip.innerHTML = "";
+        return;
+      }
+      strip.hidden = false;
+      strip.classList.toggle("is-single", items.length === 1);
+      strip.innerHTML = items
+        .map(
+          ({ title, data }) => `<div class="goal-pill${data.done ? " is-done" : ""}">
+            <div class="goal-pill-top">
+              <span class="goal-pill-name">${title} · ${data.periodShort}</span>
+              <strong class="goal-pill-val">${data.count}/${data.target}${data.done ? " ✓" : ""}</strong>
+            </div>
+            <div class="goal-pill-bar"><span class="goal-pill-fill" style="width:${data.pct}%"></span></div>
+          </div>`
+        )
+        .join("");
+    });
+  }
+
+  function initGoalsConfigUI() {
+    if (typeof document === "undefined") return;
+    const earPeriodEl = document.getElementById("goal-ear-period");
+    const earTargetEl = document.getElementById("goal-ear-target");
+    const earTargetRow = document.getElementById("goal-ear-target-row");
+    const vocalPeriodEl = document.getElementById("goal-vocal-period");
+    const vocalTargetEl = document.getElementById("goal-vocal-target");
+    const vocalTargetRow = document.getElementById("goal-vocal-target-row");
+    const summaryEl = document.getElementById("goals-config-summary");
+    const badgeEl = document.getElementById("config-save-badge");
+    if (!earPeriodEl || !earTargetEl || !vocalPeriodEl || !vocalTargetEl) return;
+
+    const stepBtns = document.querySelectorAll("[data-goal-step]");
+
+    let badgeTimer = null;
+    const flashSaved = () => {
+      if (!badgeEl) return;
+      badgeEl.textContent = "Guardado ✓";
+      if (badgeTimer) window.clearTimeout(badgeTimer);
+      badgeTimer = window.setTimeout(() => {
+        badgeEl.textContent = "Guardado";
+      }, 1400);
+    };
+
+    const syncForm = () => {
+      earPeriodEl.value = goalsConfig.ear.period;
+      earTargetEl.textContent = String(goalsConfig.ear.target);
+      if (earTargetRow) earTargetRow.hidden = goalsConfig.ear.period === "none";
+
+      vocalPeriodEl.value = goalsConfig.vocal.period;
+      vocalTargetEl.textContent = String(goalsConfig.vocal.target);
+      if (vocalTargetRow) vocalTargetRow.hidden = goalsConfig.vocal.period === "none";
+
+      stepBtns.forEach((btn) => {
+        const group = btn.getAttribute("data-goal-step");
+        const delta = Number(btn.getAttribute("data-delta") || 0);
+        const cur = group === "vocal" ? goalsConfig.vocal.target : goalsConfig.ear.target;
+        btn.disabled = (delta < 0 && cur <= 10) || (delta > 0 && cur >= 1000);
+      });
+
+      if (summaryEl) {
+        const parts = [];
+        if (goalsConfig.ear.period !== "none") parts.push(`Oído ${goalsConfig.ear.target}`);
+        if (goalsConfig.vocal.period !== "none") parts.push(`Canto ${goalsConfig.vocal.target}`);
+        summaryEl.textContent = parts.length ? parts.join(" · ") : "Sin metas";
+      }
+    };
+
+    const persistAndSync = () => {
+      saveGoals(goalsConfig);
+      syncForm();
+      updateGoalsAndStarUI();
+      flashSaved();
+    };
+
+    const onPeriodChange = () => {
+      goalsConfig = {
+        ear: {
+          period: GOAL_PERIODS[earPeriodEl.value] ? earPeriodEl.value : DEFAULT_GOALS.ear.period,
+          target: goalsConfig.ear.target,
+        },
+        vocal: {
+          period: GOAL_PERIODS[vocalPeriodEl.value] ? vocalPeriodEl.value : DEFAULT_GOALS.vocal.period,
+          target: goalsConfig.vocal.target,
+        },
+      };
+      persistAndSync();
+    };
+
+    stepBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const group = btn.getAttribute("data-goal-step");
+        if (group !== "ear" && group !== "vocal") return;
+        const delta = Number(btn.getAttribute("data-delta") || 0);
+        if (!Number.isFinite(delta) || delta === 0) return;
+        const cur = goalsConfig[group].target;
+        const nextVal = Math.min(1000, Math.max(10, Math.round((cur + delta) / 10) * 10));
+        if (nextVal === cur) return;
+        goalsConfig[group].target = nextVal;
+        persistAndSync();
+      });
+    });
+
+    syncForm();
+    earPeriodEl.addEventListener("change", onPeriodChange);
+    vocalPeriodEl.addEventListener("change", onPeriodChange);
   }
 
   function buildFullWeeksGrid(year, month) {
@@ -479,12 +899,18 @@
     if (!containerEl || !footerEl) return;
 
     const mode = selectEl ? selectEl.value : "usage_calendar";
-    if (mode !== "usage_calendar" && mode !== "exercises_calendar") return;
-    const isExMode = mode === "exercises_calendar";
-    const exByDay = isExMode ? loadExercisesByDay() : null;
+    const isEarCal = mode === "exercises_ear_calendar";
+    const isVocalCal = mode === "exercises_vocal_calendar";
+    const isExMode = isEarCal || isVocalCal || mode === "exercises_calendar";
+    if (mode !== "usage_calendar" && !isExMode) return;
+    const earByDay = loadExercisesByDay("ear");
+    const vocalByDay = loadExercisesByDay("vocal");
+    const allByDay = loadExercisesByDay(null);
+    const exByDay = isEarCal ? earByDay : isVocalCal ? vocalByDay : allByDay;
 
     const today = new Date();
     const todayKey = toDayKey(today);
+    const todayBizKey = getBusinessTodayKey(today);
     const isCurrentMonth = calYear === today.getFullYear() && calMonth === today.getMonth();
 
     const cells = buildFullWeeksGrid(calYear, calMonth);
@@ -519,74 +945,32 @@
           : getDayPracticeTotal(store.days[cell.dayKey]);
         const level = isExMode ? getExerciseIntensityLevel(val) : getIntensityLevel(val);
         const valStr = isExMode ? (val > 0 ? String(val) : "") : formatDurationCompact(val);
+        const totalAllEx = allByDay[cell.dayKey] ? allByDay[cell.dayKey].total : 0;
+        const hasStar = totalAllEx >= STAR_DAILY_THRESHOLD;
+        const goalMet = isCalendarDayGoalMet(cell.dayKey, mode, earByDay, vocalByDay, todayBizKey);
         const classes = ["usage-cal-day"];
         if (!cell.inMonth) classes.push("is-outside");
         if (cell.dayKey === todayKey) classes.push("is-today");
         if (cell.dayKey === selectedDayKey) classes.push("is-selected");
         if (level > 0) classes.push(`lvl-${level}`);
+        if (goalMet) classes.push("is-goal-met");
         const ariaVal = isExMode
           ? (val > 0 ? `${val} ejercicio${val === 1 ? "" : "s"}` : "sin ejercicios")
           : (val > 0 ? formatDurationFull(val) : "sin actividad");
-        const ariaLabel = `${formatDayTitle(cell.dayKey)}: ${ariaVal}`;
+        const ariaLabel = `${formatDayTitle(cell.dayKey)}: ${ariaVal}${goalMet ? ", meta cumplida" : ""}${hasStar ? ", estrella de 100 ejercicios" : ""}`;
 
         return `<button type="button" class="${classes.join(" ")}" data-cal-day="${cell.dayKey}" aria-label="${ariaLabel}">
+          ${hasStar ? '<span class="usage-cal-star" aria-hidden="true">★</span>' : ""}
           <span class="usage-cal-num">${cell.dayNum}</span>
           <span class="usage-cal-time">${valStr}</span>
         </button>`;
       })
       .join("");
 
-    // Detalle del día seleccionado
-    let selTotalStr = "0s";
-    let detailBodyHtml = "";
-
-    if (isExMode) {
-      const dayRec = exByDay[selectedDayKey];
-      const selCount = dayRec ? dayRec.total : 0;
-      selTotalStr = `${selCount} ${selCount === 1 ? "ejercicio" : "ejercicios"}`;
-      if (selCount <= 0) {
-        detailBodyHtml = `<div class="usage-detail-empty">Sin ejercicios registrados este día.</div>`;
-      } else {
-        const rows = Object.entries(dayRec.modules)
-          .filter(([, n]) => n > 0)
-          .map(([k, n]) => ({
-            label: VIEW_META[k] ? VIEW_META[k].label : k,
-            color: VIEW_META[k] ? VIEW_META[k].color : "#888888",
-            count: n,
-          }))
-          .sort((a, b) => b.count - a.count);
-        detailBodyHtml = `<div class="usage-detail-list">${rows
-          .map(
-            (item) => `<div class="usage-detail-row">
-              <span class="usage-detail-name">
-                <span class="usage-detail-dot" style="background-color: ${item.color};"></span>
-                ${item.label}
-              </span>
-              <span class="usage-detail-val">${item.count}</span>
-            </div>`
-          )
-          .join("")}</div>`;
-      }
-    } else {
-      const selTotal = getDayPracticeTotal(store.days[selectedDayKey]);
-      selTotalStr = selTotal > 0 ? formatDurationFull(selTotal) : "0s";
-      const breakdown = getDayBreakdown(selectedDayKey);
-      if (selTotal <= 0) {
-        detailBodyHtml = `<div class="usage-detail-empty">Sin actividad registrada este día.</div>`;
-      } else {
-        detailBodyHtml = `<div class="usage-detail-list">${breakdown
-          .map(
-            (item) => `<div class="usage-detail-row">
-              <span class="usage-detail-name">
-                <span class="usage-detail-dot" style="background-color: ${item.color};"></span>
-                ${item.label}
-              </span>
-              <span class="usage-detail-val">${formatDurationFull(item.sec)}</span>
-            </div>`
-          )
-          .join("")}</div>`;
-      }
-    }
+    // Detalle unificado del día seleccionado (igual en los 3 calendarios)
+    const unifiedDetail = renderUnifiedDayDetail(selectedDayKey, earByDay, vocalByDay, allByDay);
+    const selTotalStr = unifiedDetail.headerTotal;
+    const detailBodyHtml = unifiedDetail.bodyHtml;
 
     const canGoNext =
       calYear < today.getFullYear() ||
@@ -664,8 +1048,10 @@
     // Footer resumen
     const daysLabel = monthActiveDays === 1 ? "1 día activo" : `${monthActiveDays} días activos`;
     if (isExMode) {
-      const todayCount = exByDay[todayKey] ? exByDay[todayKey].total : 0;
-      footerEl.innerHTML = `Total de ${MONTH_NAMES[calMonth]}: <strong>${monthTotal} ${monthTotal === 1 ? "ejercicio" : "ejercicios"}</strong> · ${daysLabel}<br>Ejercicios hoy: <strong>${todayCount}</strong>`;
+      const todayBizKey = getBusinessTodayKey();
+      const todayCount = exByDay[todayBizKey] ? exByDay[todayBizKey].total : 0;
+      const scopeLabel = isEarCal ? "de oído " : isVocalCal ? "de canto " : "";
+      footerEl.innerHTML = `Total de ${MONTH_NAMES[calMonth]} (${isEarCal ? "oído" : isVocalCal ? "canto" : "todos"}): <strong>${monthTotal} ${monthTotal === 1 ? "ejercicio" : "ejercicios"}</strong> · ${daysLabel}<br>Ejercicios ${scopeLabel}hoy: <strong>${todayCount}</strong>`;
     } else {
       const todayTotal = getTodayTotalSeconds();
       const monthStr = monthTotal > 0 ? formatDurationFull(monthTotal) : "0s";
@@ -740,31 +1126,8 @@
     }
 
     if (selectedDayKey === todayKey) {
-      const totalEl = containerEl.querySelector(".usage-detail-total");
-      if (totalEl) totalEl.textContent = todaySec > 0 ? formatDurationFull(todaySec) : "0s";
-      const boxEl = containerEl.querySelector(".usage-detail-box");
-      if (boxEl) {
-        const listWrap = boxEl.querySelector(".usage-detail-list, .usage-detail-empty");
-        const breakdown = getDayBreakdown(todayKey);
-        if (listWrap && todaySec > 0) {
-          const html = breakdown
-            .map(
-              (item) => `<div class="usage-detail-row">
-                <span class="usage-detail-name">
-                  <span class="usage-detail-dot" style="background-color: ${item.color};"></span>
-                  ${item.label}
-                </span>
-                <span class="usage-detail-val">${formatDurationFull(item.sec)}</span>
-              </div>`
-            )
-            .join("");
-          if (listWrap.classList.contains("usage-detail-list")) {
-            listWrap.innerHTML = html;
-          } else {
-            listWrap.outerHTML = `<div class="usage-detail-list">${html}</div>`;
-          }
-        }
-      }
+      const timeKpiEl = containerEl.querySelector('[data-detail-kpi="time"]');
+      if (timeKpiEl) timeKpiEl.textContent = todaySec > 0 ? formatDurationFull(todaySec) : "0s";
     }
 
     const cells = buildFullWeeksGrid(calYear, calMonth);
@@ -815,7 +1178,12 @@
     const statsSelect = document.getElementById("stats-report-select");
     if (statsSelect) {
       statsSelect.addEventListener("change", () => {
-        if (statsSelect.value === "usage_calendar" || statsSelect.value === "exercises_calendar") {
+        if (
+          statsSelect.value === "usage_calendar" ||
+          statsSelect.value === "exercises_ear_calendar" ||
+          statsSelect.value === "exercises_vocal_calendar" ||
+          statsSelect.value === "exercises_calendar"
+        ) {
           renderCalendarReport();
         }
       });
@@ -832,6 +1200,7 @@
     lastActivityAt = Date.now();
     tickTimer = window.setInterval(onTick, 1000);
 
+    initGoalsConfigUI();
     updateBadges();
     updateVocalHealthBanners();
     renderCalendarReport();
@@ -845,6 +1214,23 @@
     flush: () => accumulateElapsed(true),
     renderCalendar: renderCalendarReport,
     updateBadges,
+    updateGoalsAndStarUI,
+    getGoalsStatus,
+    getGoalsConfig: () => goalsConfig,
+    setGoalsConfig: (next) => {
+      goalsConfig = {
+        ear: {
+          period: next && next.ear && GOAL_PERIODS[next.ear.period] ? next.ear.period : DEFAULT_GOALS.ear.period,
+          target: clampGoalTarget(next && next.ear && next.ear.target, DEFAULT_GOALS.ear.target),
+        },
+        vocal: {
+          period: next && next.vocal && GOAL_PERIODS[next.vocal.period] ? next.vocal.period : DEFAULT_GOALS.vocal.period,
+          target: clampGoalTarget(next && next.vocal && next.vocal.target, DEFAULT_GOALS.vocal.target),
+        },
+      };
+      saveGoals(goalsConfig);
+      updateGoalsAndStarUI();
+    },
     updateVocalHealthBanners,
     getTodayViewSeconds,
     getTodayTotalSeconds,

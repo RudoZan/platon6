@@ -70,9 +70,22 @@
     return { lowMidi: 48, highMidi: 72 };
   }
 
+  let forcedWideRange = false;
+
+  function setForcedWideRange(active) {
+    forcedWideRange = Boolean(active);
+  }
+
+  function isForcedWideRange() {
+    return forcedWideRange;
+  }
+
   function getAudioRangeBounds(defaultMin = 36, defaultMax = 72, requiredSpan = 0, modeKey) {
-    const mode = modeKey && AUDIO_RANGE_MODES[modeKey] ? modeKey : getAudioRangeMode();
     const span = Math.max(0, Number(requiredSpan) || 0);
+    if (forcedWideRange && !modeKey) {
+      return { mode: "wide", minMidi: defaultMin, maxMidi: Math.max(defaultMin + span, defaultMax) };
+    }
+    const mode = modeKey && AUDIO_RANGE_MODES[modeKey] ? modeKey : getAudioRangeMode();
     if (mode === "mobile") {
       const minMidi = 45; // La2
       const maxMidi = Math.max(minMidi + span, 69); // La4
@@ -526,6 +539,8 @@
     DEFAULT_AUDIO_RANGE_MODE,
     getAudioRangeMode,
     setAudioRangeMode,
+    setForcedWideRange,
+    isForcedWideRange,
     getAudioRangeBounds,
     filterTonicsByAudioRange,
     syncAudioRangeUI: () => {

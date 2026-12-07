@@ -1511,8 +1511,7 @@
   function updateModuleLauncherSummary() {
     const el = document.getElementById("mod-singing-summary");
     if (!el) return;
-    const totalStars = Object.values(progress.stars).reduce((a, b) => a + b, 0);
-    el.textContent = `${settings.bpm} BPM · ★ ${totalStars}`;
+    el.textContent = `${settings.bpm} BPM`;
   }
 
   function renderLevelsList() {
@@ -1520,14 +1519,13 @@
     dom.levelsList.innerHTML = "";
     for (let id = 1; id <= MAX_LEVEL; id++) {
       const lvl = LEVELS[id];
-      const stars = progress.stars[id] || 0;
       const savedSub = Math.max(0, Math.min(lvl.sublevels.length - 1, Number(progress.subIdx[id]) || 0));
       const curSub = lvl.sublevels[savedSub];
       const row = document.createElement("div");
       row.className = `iv-level-card-row iv-block-${lvl.block}`;
       row.innerHTML = `
         <button type="button" class="iv-level-card-main" data-sg-open-level="${id}">
-          <span class="iv-level-card-kicker">Nivel ${id} · ${lvl.sublevels.length} subniveles (${curSub.code})${stars ? ` · ${"★".repeat(stars)}` : ""}</span>
+          <span class="iv-level-card-kicker">Nivel ${id} · ${lvl.sublevels.length} subniveles (${curSub.code})</span>
           <strong>${lvl.title}</strong>
           <span class="iv-level-card-sub">${lvl.description}</span>
         </button>

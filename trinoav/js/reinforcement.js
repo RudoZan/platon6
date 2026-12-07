@@ -8,6 +8,9 @@
   "use strict";
 
   const TARGET_REPS_PER_CYCLE = 3;
+  const MAX_INACTIVE_DAYS = 5;
+  const MIN_EXERCISES_LAST_14 = 100;
+  const MIN_EVALUATED_TYPES = 6;
 
   function parseDayKeyUtc(dayKey) {
     if (!dayKey || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return null;
@@ -192,6 +195,30 @@
       buckets.regular.length + buckets.dificil.length + buckets.muy_dificil.length;
     const totalEvaluated =
       buckets.muy_facil.length + buckets.facil.length + weakCount;
+    const unexploredCount = buckets.sin_datos.length;
+
+    const daysSinceLastPractice =
+      sortedDays.length > 0 ? Math.max(0, diffDays(today, sortedDays[0])) : null;
+    const inactiveTooLong =
+      daysSinceLastPractice === null || daysSinceLastPractice >= MAX_INACTIVE_DAYS;
+    const lowRecentVolume = exercisesLast14 < MIN_EXERCISES_LAST_14;
+    const minTypesRequired = Math.min(MIN_EVALUATED_TYPES, catalog.length);
+    const notEnoughTypes = totalEvaluated < minTypesRequired;
+    const audioRangeMode =
+      diffApi && typeof diffApi.getAudioRangeMode === "function"
+        ? diffApi.getAudioRangeMode()
+        : "wide";
+
+    let status = "ready";
+    if (inactiveTooLong) status = "inactive";
+    else if (lowRecentVolume) status = "low_volume";
+    else if (notEnoughTypes) status = "not_enough_types";
+    else if (weakCount > 0) status = "ready";
+    else if (unexploredCount > 0) status = "all_easy_more_levels";
+    else if (audioRangeMode !== "wide") status = "mastered_expand_range";
+    else status = "mastered_complete";
+
+    const canStart = status === "ready";
 
     return {
       moduleName,
@@ -202,6 +229,17 @@
       weakCount,
       hasWeakItems: weakCount > 0,
       totalEvaluated,
+      unexploredCount,
+      canStart,
+      status,
+      eligibility: {
+        daysSinceLastPractice,
+        inactiveTooLong,
+        lowRecentVolume,
+        notEnoughTypes,
+        minTypesRequired,
+        audioRangeMode,
+      },
       activity: {
         daysLast14,
         exercisesLast7,
@@ -218,7 +256,7 @@
   }
 
   function buildPlan(analysis) {
-    if (!analysis || !analysis.hasWeakItems) return [];
+    if (!analysis || !analysis.canStart || !analysis.hasWeakItems) return [];
     const { buckets } = analysis;
     const stages = [];
 
@@ -450,7 +488,14 @@
   }
 
   function renderSummaryHTML(analysis) {
-    const { buckets, activity, onlyReinforcementWarning, hasWeakItems, totalEvaluated } = analysis;
+    const {
+      buckets,
+      activity,
+      onlyReinforcementWarning,
+      status,
+      unexploredCount,
+      eligibility,
+    } = analysis;
     const mastered = [...buckets.muy_facil, ...buckets.facil];
     const inProgress = [...buckets.regular, ...buckets.dificil];
     const hardest = buckets.muy_dificil;
@@ -505,7 +550,7 @@
       `);
     }
 
-    if (hasWeakItems) {
+    if (status === "ready") {
       parts.push(`
         <p class="rf-plan-hint">
           Avanza a tu ritmo reforzando de forma gradual los ejercicios que más te cuestan.
@@ -514,7 +559,35 @@
           <button type="button" class="iv-main-btn rf-btn-primary" data-rf-action="start">Comenzar mi refuerzo</button>
         </div>
       `);
-    } else if (totalEvaluated === 0) {
+    } else if (status === "inactive") {
+      const inactiveTxt =
+        eligibility.daysSinceLastPractice !== null
+          ? `Llevas ${eligibility.daysSinceLastPractice} días sin practicar en ${escapeHtml(analysis.moduleName)}.`
+          : `Aún no registras práctica reciente en ${escapeHtml(analysis.moduleName)}.`;
+      parts.push(`
+        <div class="rf-card rf-card--warn">
+          <strong class="rf-card-title">Retoma el ritmo primero</strong>
+          <p class="rf-card-text">
+            ${inactiveTxt} El refuerzo personalizado se activa para quienes practican con constancia. Retoma en Práctica progresiva para activarlo.
+          </p>
+        </div>
+        <div class="rf-actions">
+          <button type="button" class="iv-main-btn rf-btn-primary" data-rf-action="go-progressive">Ir a Práctica progresiva</button>
+        </div>
+      `);
+    } else if (status === "low_volume") {
+      parts.push(`
+        <div class="rf-card">
+          <strong class="rf-card-title">Sigue sumando práctica</strong>
+          <p class="rf-card-text">
+            En los últimos 14 días llevas ${activity.exercisesLast14} ejercicios en ${escapeHtml(analysis.moduleName)}. Completa al menos ${MIN_EXERCISES_LAST_14} ejercicios en las últimas 2 semanas para activar tu refuerzo personalizado.
+          </p>
+        </div>
+        <div class="rf-actions">
+          <button type="button" class="iv-main-btn rf-btn-primary" data-rf-action="go-progressive">Ir a Práctica progresiva</button>
+        </div>
+      `);
+    } else if (status === "not_enough_types") {
       parts.push(`
         <div class="rf-card">
           <p class="rf-card-text">
@@ -525,12 +598,37 @@
           <button type="button" class="iv-main-btn rf-btn-primary" data-rf-action="go-progressive">Ir a Práctica progresiva</button>
         </div>
       `);
+    } else if (status === "all_easy_more_levels") {
+      parts.push(`
+        <div class="rf-card rf-card--good">
+          <strong class="rf-card-title">¡Dominas todo lo que has practicado!</strong>
+          <p class="rf-card-text">
+            Todos tus ejercicios evaluados están en Fácil o Muy fácil, pero aún quedan ${unexploredCount} tipos por descubrir en niveles más avanzados. Sigue avanzando en Práctica progresiva o explora nuevos niveles.
+          </p>
+        </div>
+        <div class="rf-actions">
+          <button type="button" class="iv-main-btn rf-btn-primary" data-rf-action="go-progressive">Ir a Práctica progresiva</button>
+        </div>
+      `);
+    } else if (status === "mastered_expand_range") {
+      parts.push(`
+        <div class="rf-card rf-card--good">
+          <strong class="rf-card-title">¡Dominas todo el módulo!</strong>
+          <p class="rf-card-text">
+            Has superado todos los ejercicios de ${escapeHtml(analysis.moduleName)} con facilidad en tu rango actual. Te recomendamos ampliar el Rango auditivo en Configuración para llevar tu oído al siguiente nivel.
+          </p>
+        </div>
+        <div class="rf-actions rf-actions--stack">
+          <button type="button" class="iv-main-btn rf-btn-primary" data-rf-action="go-config">Ir a Configuración</button>
+          <button type="button" class="iv-repeat-btn rf-btn-secondary" data-rf-action="go-progressive">Ir a Práctica progresiva</button>
+        </div>
+      `);
     } else {
       parts.push(`
         <div class="rf-card rf-card--good">
-          <strong class="rf-card-title">¡Todo bajo control!</strong>
+          <strong class="rf-card-title">¡Dominio total del módulo!</strong>
           <p class="rf-card-text">
-            Todos los ejercicios evaluados en los últimos 10 días activos están en Fácil o Muy fácil. Sigue avanzando en Práctica progresiva para descubrir nuevos retos.
+            ¡Felicitaciones! Dominas todos los ejercicios de ${escapeHtml(analysis.moduleName)} en rango amplio. Te invitamos a practicar de forma periódica para mantener tu oído siempre afilado.
           </p>
         </div>
         <div class="rf-actions">

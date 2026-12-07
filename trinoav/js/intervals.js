@@ -301,8 +301,9 @@
   if (settings.delayCorrect === 1 && !settings.customDelayOk) {
     settings.delayCorrect = 2;
   }
-  let progress = safeLoad(STORAGE_KEYS.progress, { stars: {} });
+  let progress = safeLoad(STORAGE_KEYS.progress, { stars: {}, challengeStars: {} });
   if (!progress.stars) progress.stars = {};
+  if (!progress.challengeStars) progress.challengeStars = {};
 
   let dayLogs = safeLoad(STORAGE_KEYS.logs, []);
   if (!Array.isArray(dayLogs)) dayLogs = [];
@@ -330,6 +331,9 @@
   let reinforceAnalysis = null;
   let reinforceSession = null;
   let pendingCycleCompleteStats = null;
+  let challengeState = null;
+  let pendingChallengeResult = null;
+  let challengeTimer = null;
   let questionAnswered = false;
   let initialAnswerCorrect = false;
   let answerStartMs = null;
@@ -594,6 +598,9 @@
   }
 
   function generateNextQuestion() {
+    if (challengeState && challengeState.active && challengeState.deck && challengeState.deck[challengeState.current]) {
+      return challengeState.deck[challengeState.current];
+    }
     if (activeLevelId === -1 && reinforceSession) {
       const spec = reinforceSession.nextQuestionSpec();
       if (spec) {
@@ -1019,9 +1026,13 @@
     activeNodes.push(osc1, osc2, osc3);
   }
 
-  function playCurrentInterval(isInitialPlay = false) {
+  function playCurrentInterval(isInitialPlay = false, onFinished = null) {
     if (!currentQuestion) return;
     stopAllAudio();
+    if (playbackEndTimer) {
+      window.clearTimeout(playbackEndTimer);
+      playbackEndTimer = null;
+    }
     // Nota 1: 0 a 0.55s; Nota 2: 0.65s a 1.30s (duración 0.65s)
     scheduleTone(currentQuestion.midi1, 0, 0.55);
     scheduleTone(currentQuestion.midi2, 0.65, 0.65);
@@ -1035,10 +1046,14 @@
       );
     }
 
-    if (isInitialPlay) {
-      answerStartMs = null;
+    if (isInitialPlay || typeof onFinished === "function") {
+      if (isInitialPlay) answerStartMs = null;
       playbackEndTimer = window.setTimeout(() => {
         playbackEndTimer = null;
+        if (typeof onFinished === "function") {
+          onFinished();
+          return;
+        }
         answerStartMs = performance.now();
         startLimitTimer();
       }, 1300);
@@ -1046,6 +1061,7 @@
   }
 
   function playSingleHiddenNote(which) {
+    if (challengeState && challengeState.active) return;
     if (!currentQuestion || !sessionStarted) return;
     stopAllAudio();
     const midi = which === 1 ? currentQuestion.midi1 : currentQuestion.midi2;
@@ -1078,6 +1094,10 @@
       cancelAnimationFrame(limitRafId);
       limitRafId = null;
     }
+    if (challengeTimer) {
+      challengeTimer.stop();
+      challengeTimer = null;
+    }
   }
 
   function computeObservedDifficulty(params) {
@@ -1087,21 +1107,156 @@
     return params && params.correct ? 0 : 85;
   }
 
-  function updateStarsForLevel(levelId) {
-    if (levelId < 0) return;
-    const today = getBusinessDayKey();
-    const logsForLevel = dayLogs.filter((r) => r.dayKey === today && r.levelId === levelId);
-    if (logsForLevel.length < 10) return;
-    const hits = logsForLevel.filter((r) => r.correct).length;
-    const pct = hits / logsForLevel.length;
-    let earned = 1;
-    if (pct >= 0.85) earned = 3;
-    else if (pct >= 0.65) earned = 2;
-    const prev = progress.stars[levelId] || 0;
-    if (earned > prev) {
-      progress.stars[levelId] = earned;
-      saveAllState();
+  function getMatchingLogsForLevel(levelId) {
+    const lvl = LEVELS[levelId];
+    if (!lvl) return [];
+    const optSet = new Set(lvl.options);
+    return dayLogs.filter(
+      (r) => r && (r.levelId === levelId || r.effectiveLevelId === levelId || (r.interval && optSet.has(r.interval)))
+    );
+  }
+
+  function isLevelChallengeUnlocked(levelId) {
+    return window.TrinoStars ? window.TrinoStars.isLevelUnlocked(getMatchingLogsForLevel(levelId)) : false;
+  }
+
+  function getLevelChallengeStars(levelId) {
+    return Math.max(0, Math.min(3, Math.floor(Number((progress.challengeStars && progress.challengeStars[levelId]) || 0))));
+  }
+
+  function buildChallengeDeck(levelId, total) {
+    const lvl = LEVELS[levelId];
+    if (!lvl) return [];
+    const pool = [];
+    lvl.options.forEach((opt) => {
+      const semi = INTERVALS[opt].semitones;
+      const tonics = getValidTonicsFor(levelId, opt, null);
+      tonics.forEach((t) => {
+        pool.push({
+          midi1: t,
+          midi2: t + semi,
+          interval: opt,
+          levelId,
+          effectiveLevelId: levelId,
+          progressiveLabel: null,
+          isRetry: false,
+        });
+      });
+    });
+    return window.TrinoStars
+      ? window.TrinoStars.buildDistinctDeck(pool, total, (q) => `${q.midi1}|${q.interval}`)
+      : pool.slice(0, total);
+  }
+
+  function syncChallengeRepeatBtn() {
+    if (!dom || !dom.repeatBtn) return;
+    if (!(challengeState && challengeState.active)) {
+      dom.repeatBtn.hidden = false;
+      dom.repeatBtn.textContent = "Repetir";
+      return;
     }
+    if (challengeState.repeatsLeft <= 0) {
+      dom.repeatBtn.hidden = true;
+      dom.repeatBtn.disabled = true;
+      return;
+    }
+    dom.repeatBtn.hidden = false;
+    dom.repeatBtn.textContent = `Repetir ${challengeState.repeatsLeft}`;
+    dom.repeatBtn.disabled = Boolean(questionAnswered || challengeState.isReplaying || !challengeState.audioReady);
+  }
+
+  function clearChallengeMode() {
+    if (challengeTimer) {
+      challengeTimer.stop();
+      challengeTimer = null;
+    }
+    challengeState = null;
+    pendingChallengeResult = null;
+    if (window.TrinoDifficulty && window.TrinoDifficulty.setForcedWideRange) {
+      window.TrinoDifficulty.setForcedWideRange(false);
+    }
+    if (window.TrinoStars && window.TrinoStars.setActiveChallenge) {
+      window.TrinoStars.setActiveChallenge(null);
+    }
+    if (dom) {
+      dom.repeatBtn.hidden = false;
+      dom.repeatBtn.textContent = "Repetir";
+      dom.mainBtn.disabled = false;
+    }
+  }
+
+  function startChallengeCountdown() {
+    if (!dom || !window.TrinoStars || !(challengeState && challengeState.active) || questionAnswered) return;
+    const durMs = window.TrinoStars.CHALLENGE_TIME_LIMIT_MS || 5000;
+    dom.timerWrap.classList.add("is-visible");
+    dom.timerFill.style.width = "0%";
+    dom.timerFill.style.backgroundColor = "#38b856";
+    if (challengeTimer) challengeTimer.stop();
+    challengeTimer = window.TrinoStars.createCountdown({
+      durationMs: durMs,
+      onTick: (ratio) => {
+        if (!dom) return;
+        dom.timerFill.style.width = `${(ratio * 100).toFixed(1)}%`;
+        if (ratio < 0.5) dom.timerFill.style.backgroundColor = "#38b856";
+        else if (ratio < 0.8) dom.timerFill.style.backgroundColor = "#d97706";
+        else dom.timerFill.style.backgroundColor = "#dc2626";
+      },
+      onExpire: () => handleAnswer("Tiempo agotado", null, true),
+    });
+    challengeTimer.start();
+  }
+
+  function startLevelChallenge(levelId) {
+    const total = window.TrinoStars ? window.TrinoStars.CHALLENGE_TOTAL : 20;
+    const maxRepeats = window.TrinoStars ? window.TrinoStars.CHALLENGE_MAX_REPEATS : 3;
+    if (window.TrinoDifficulty && window.TrinoDifficulty.setForcedWideRange) {
+      window.TrinoDifficulty.setForcedWideRange(true);
+    }
+    const deck = buildChallengeDeck(levelId, total);
+    challengeState = {
+      active: true,
+      levelId,
+      total,
+      current: 0,
+      hits: 0,
+      repeatsLeft: maxRepeats,
+      isReplaying: false,
+      audioReady: false,
+      deck,
+    };
+    pendingChallengeResult = null;
+    if (window.TrinoStars && window.TrinoStars.setActiveChallenge) {
+      window.TrinoStars.setActiveChallenge(() => clearChallengeMode());
+    }
+    openPlayScreen(levelId, true);
+    ensureAudioCtx();
+    startExercise();
+  }
+
+  function showPendingChallengeResult() {
+    const res = pendingChallengeResult;
+    if (!res) return;
+    clearTimers();
+    stopAllAudio();
+    clearChallengeMode();
+    updateModuleLauncherSummary();
+    if (window.TrinoStars) {
+      window.TrinoStars.openChallengeResult({
+        levelLabel: `Nivel ${res.levelId}`,
+        levelTitle: res.levelTitle,
+        hits: res.hits,
+        total: res.total,
+        earnedStars: res.earnedStars,
+        onRetry: () => startLevelChallenge(res.levelId),
+        onBack: () => showLevelsScreen(),
+      });
+    } else {
+      showLevelsScreen();
+    }
+  }
+
+  function updateStarsForLevel() {
+    // Las estrellas por nivel se obtienen mediante el desafío de nivel
   }
 
   /* ==================== MONTAJE DE INTERFAZ ==================== */
@@ -1188,14 +1343,13 @@
 
     // Bloque 0: Práctica progresiva
     const progLbl = progressiveLabel(progState.subLevelId, progState.tonicSubLevelId);
-    const progStars = progress.stars[0] || 0;
     const progCard = document.createElement("div");
     progCard.className = "iv-level-card-row iv-block-0";
     progCard.innerHTML = `
       <button type="button" class="iv-level-card-main" data-open-level="0">
         <span class="iv-level-card-kicker">Modo automático · Actual ${progLbl}</span>
         <strong>Práctica progresiva</strong>
-        <span class="iv-level-card-sub">Avanza del nivel 1 al 14 en una secuencia continua.${progStars ? ` · ${"★".repeat(progStars)}` : ""}</span>
+        <span class="iv-level-card-sub">Avanza del nivel 1 al 14 en una secuencia continua.</span>
       </button>
       <button type="button" class="iv-level-card-info" data-info-level="0" aria-label="Información Práctica progresiva">i</button>
     `;
@@ -1228,14 +1382,24 @@
     // Niveles directos 1 a 14
     for (let id = 1; id <= 14; id++) {
       const lvl = LEVELS[id];
-      const stars = progress.stars[id] || 0;
+      const solidStars = getLevelChallengeStars(id);
+      const unlocked = isLevelChallengeUnlocked(id);
+      const starsBtnHtml = window.TrinoStars
+        ? window.TrinoStars.renderLevelStarsButton({
+            levelId: id,
+            unlocked,
+            solidStars,
+            dataAttr: "data-iv-challenge-level",
+          })
+        : "";
       const row = document.createElement("div");
       row.className = `iv-level-card-row iv-block-${getLevelBlock(id)}`;
       row.innerHTML = `
         <button type="button" class="iv-level-card-main" data-open-level="${id}">
-          <span class="iv-level-card-kicker">Nivel ${id} · ${lvl.options.length} intervalos${stars ? ` · ${"★".repeat(stars)}` : ""}</span>
+          <span class="iv-level-card-kicker">Nivel ${id} · ${lvl.options.length} intervalos</span>
           <strong>${lvl.title}</strong>
         </button>
+        ${starsBtnHtml}
         <button type="button" class="iv-level-card-info" data-info-level="${id}" aria-label="Información Nivel ${id}">i</button>
       `;
       dom.levelsList.appendChild(row);
@@ -1245,6 +1409,21 @@
       btn.addEventListener("click", () => {
         const id = Number(btn.dataset.openLevel);
         openPlayScreen(id);
+      });
+    });
+
+    dom.levelsList.querySelectorAll("[data-iv-challenge-level]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = Number(btn.dataset.ivChallengeLevel);
+        const lvl = LEVELS[id];
+        if (!lvl || !window.TrinoStars) return;
+        window.TrinoStars.openChallengePrompt({
+          levelLabel: `Nivel ${id}`,
+          levelTitle: lvl.title,
+          solidStars: getLevelChallengeStars(id),
+          onStart: () => startLevelChallenge(id),
+        });
       });
     });
 
@@ -1264,9 +1443,11 @@
   function showLevelsScreen() {
     clearTimers();
     stopAllAudio();
+    clearChallengeMode();
     activeScreen = "levels";
     if (window.TrinoNav) window.TrinoNav.setModulePlayMode(null);
     if (!dom) return;
+    dom.mainBtn.disabled = false;
     dom.levelsScreen.classList.add("is-active");
     dom.playScreen.classList.remove("is-active");
     dom.headerTitle.textContent = "Reconocer Intervalos";
@@ -1274,6 +1455,7 @@
     dom.root.scrollTop = 0;
     syncModuleIntroVisibility();
     renderLevelsList();
+    updateModuleLauncherSummary();
   }
 
   function getLevelIntroText(levelId) {
@@ -1326,6 +1508,14 @@
     if (goProgBtn) {
       goProgBtn.addEventListener("click", () => openPlayScreen(0));
     }
+    const goConfigBtn = dom.reinforceGate.querySelector('[data-rf-action="go-config"]');
+    if (goConfigBtn) {
+      goConfigBtn.addEventListener("click", () => {
+        if (window.TrinoNav && window.TrinoNav.setActiveTab) {
+          window.TrinoNav.setActiveTab("config");
+        }
+      });
+    }
   }
 
   function showReinforceCycleComplete(stats) {
@@ -1360,21 +1550,24 @@
     }
   }
 
-  function openPlayScreen(levelId) {
+  function openPlayScreen(levelId, isChallenge = false) {
     activeScreen = "play";
     if (window.TrinoNav) window.TrinoNav.setModulePlayMode("intervals");
     if (!dom) return;
+    if (!isChallenge) {
+      clearChallengeMode();
+    }
     dom.levelsScreen.classList.remove("is-active");
     dom.playScreen.className = `iv-screen is-active iv-theme-${getLevelBlock(levelId)}`;
     dom.infoBtn.style.display = "flex";
     dom.root.scrollTop = 0;
-    selectLevel(levelId);
+    selectLevel(levelId, isChallenge);
     if (levelId === -1) {
       showReinforceSummary();
       return;
     }
     setReinforceGateVisible(false);
-    if (settings.showInstructions) {
+    if (!isChallenge && settings.showInstructions) {
       if (dom.introText) dom.introText.textContent = getLevelIntroText(levelId);
       setIntroGateVisible(true);
     } else {
@@ -1563,7 +1756,10 @@
   function renderHeaderStatus() {
     if (!dom) return;
     if (activeScreen === "play") {
-      if (activeLevelId === -1) {
+      if (challengeState && challengeState.active) {
+        const qNum = Math.min(challengeState.total, challengeState.current + (questionAnswered ? 0 : 1));
+        dom.headerTitle.textContent = `Desafío N${challengeState.levelId} · ${Math.max(1, qNum)}/${challengeState.total}`;
+      } else if (activeLevelId === -1) {
         dom.headerTitle.textContent =
           currentQuestion && currentQuestion.reinforceBadge
             ? `Refuerzo · ${currentQuestion.reinforceBadge}`
@@ -1605,15 +1801,20 @@
 
   function resetNoteBoxes() {
     if (!dom) return;
+    const isChallenge = Boolean(challengeState && challengeState.active);
     dom.noteBox1.textContent = "?";
     dom.noteBox2.textContent = "?";
     dom.noteBox1.classList.remove("is-revealed");
     dom.noteBox2.classList.remove("is-revealed");
-    dom.noteBox1.disabled = !sessionStarted;
-    dom.noteBox2.disabled = !sessionStarted;
+    dom.noteBox1.disabled = !sessionStarted || isChallenge;
+    dom.noteBox2.disabled = !sessionStarted || isChallenge;
   }
 
   function startExercise() {
+    if (pendingChallengeResult) {
+      showPendingChallengeResult();
+      return;
+    }
     clearTimers();
     stopAllAudio();
     sessionStarted = true;
@@ -1627,20 +1828,81 @@
 
     currentQuestion = generateNextQuestion();
 
+    const isChallenge = Boolean(challengeState && challengeState.active);
     dom.mainBtn.textContent = "Siguiente";
     dom.mainBtn.classList.add("is-next");
-    dom.repeatBtn.disabled = false;
-    dom.timerWrap.classList.toggle("is-visible", Boolean(settings.timeLimit));
+    dom.mainBtn.disabled = isChallenge;
+    dom.timerWrap.classList.toggle("is-visible", isChallenge || Boolean(settings.timeLimit));
     dom.timerFill.style.width = "0%";
+    dom.timerFill.style.backgroundColor = "#38b856";
+
+    if (isChallenge) {
+      challengeState.isReplaying = true;
+      challengeState.audioReady = false;
+      syncChallengeRepeatBtn();
+    } else {
+      dom.repeatBtn.hidden = false;
+      dom.repeatBtn.textContent = "Repetir";
+      dom.repeatBtn.disabled = false;
+    }
 
     renderHeaderStatus();
     renderAnswerOptions();
     resetNoteBoxes();
-    playCurrentInterval(true);
+    if (isChallenge) {
+      playCurrentInterval(true, () => {
+        if (!(challengeState && challengeState.active) || questionAnswered) return;
+        challengeState.isReplaying = false;
+        challengeState.audioReady = true;
+        syncChallengeRepeatBtn();
+        startChallengeCountdown();
+      });
+    } else {
+      playCurrentInterval(true);
+    }
   }
 
   function handleAnswer(selectedKey, clickedBtn, isTimeout) {
     if (!currentQuestion || !sessionStarted) return;
+
+    if (challengeState && challengeState.active) {
+      if (questionAnswered) return;
+      questionAnswered = true;
+      clearTimers();
+      stopAllAudio();
+      dom.optionsGrid.querySelectorAll(".iv-opt-btn").forEach((b) => {
+        b.disabled = true;
+      });
+      if (clickedBtn) {
+        clickedBtn.classList.add("is-selected-neutral");
+      }
+      const isCorrect = !isTimeout && selectedKey === currentQuestion.interval;
+      challengeState.current += 1;
+      if (isCorrect) challengeState.hits += 1;
+      challengeState.isReplaying = false;
+      syncChallengeRepeatBtn();
+      dom.mainBtn.disabled = false;
+      if (challengeState.current >= challengeState.total) {
+        const earned = window.TrinoStars ? window.TrinoStars.computeChallengeStars(challengeState.hits) : 0;
+        if (earned > getLevelChallengeStars(challengeState.levelId)) {
+          progress.challengeStars[challengeState.levelId] = earned;
+        }
+        saveAllState();
+        if (window.TrinoStars && window.TrinoStars.setActiveChallenge) {
+          window.TrinoStars.setActiveChallenge(null);
+        }
+        pendingChallengeResult = {
+          levelId: challengeState.levelId,
+          levelTitle: LEVELS[challengeState.levelId].title,
+          hits: challengeState.hits,
+          total: challengeState.total,
+          earnedStars: earned,
+        };
+        dom.mainBtn.textContent = "Ver resultado";
+      }
+      renderHeaderStatus();
+      return;
+    }
 
     // Después de responder: clics extra pintan su botón 1s; si acierta tras fallo revela notas 1s; si falla suma dificultad
     if (questionAnswered) {
@@ -1752,7 +2014,26 @@
     dayLogs.push(newEntry);
     currentLogEntry = newEntry;
 
-    if (activeLevelId === 0) {
+    if (challengeState && challengeState.active) {
+      challengeState.current += 1;
+      if (isCorrect) challengeState.hits += 1;
+      dom.mainBtn.disabled = false;
+      if (challengeState.current >= challengeState.total) {
+        const earned = window.TrinoStars ? window.TrinoStars.computeChallengeStars(challengeState.hits) : 0;
+        if (earned > getLevelChallengeStars(challengeState.levelId)) {
+          progress.challengeStars[challengeState.levelId] = earned;
+        }
+        pendingChallengeResult = {
+          levelId: challengeState.levelId,
+          levelTitle: LEVELS[challengeState.levelId].title,
+          hits: challengeState.hits,
+          total: challengeState.total,
+          earnedStars: earned,
+        };
+        dom.mainBtn.textContent = "Ver resultado";
+      }
+      saveAllState();
+    } else if (activeLevelId === 0) {
       const dir = recordProgressiveIntervalAnswer(currentQuestion, isCorrect);
       flashTitle(dir);
     } else if (activeLevelId === -1 && reinforceSession) {
@@ -1767,7 +2048,6 @@
       saveAllState();
     }
 
-    updateStarsForLevel(activeLevelId);
     renderHeaderStatus();
     renderLogsTable();
 
@@ -1775,7 +2055,9 @@
     if (delaySec !== null && delaySec !== undefined) {
       autoAdvanceTimer = window.setTimeout(() => {
         autoAdvanceTimer = null;
-        if (pendingCycleCompleteStats) {
+        if (pendingChallengeResult) {
+          showPendingChallengeResult();
+        } else if (pendingCycleCompleteStats) {
           showReinforceCycleComplete(pendingCycleCompleteStats);
         } else {
           startExercise();
@@ -1784,9 +2066,12 @@
     }
   }
 
-  function selectLevel(levelId) {
+  function selectLevel(levelId, keepChallenge = false) {
     clearTimers();
     stopAllAudio();
+    if (!keepChallenge) {
+      clearChallengeMode();
+    }
     activeLevelId = levelId;
     sessionStarted = false;
     currentQuestion = null;
@@ -1805,6 +2090,7 @@
 
     dom.mainBtn.textContent = "Iniciar";
     dom.mainBtn.classList.remove("is-next");
+    dom.mainBtn.disabled = false;
     dom.repeatBtn.disabled = true;
     dom.timerWrap.classList.remove("is-visible");
 
@@ -1862,8 +2148,12 @@
     if (!el) return;
     syncProgressiveDay();
     const lbl = progressiveLabel(progState.subLevelId, progState.tonicSubLevelId);
-    const totalStars = Object.values(progress.stars).reduce((a, b) => a + b, 0);
-    el.textContent = `Progresivo ${lbl} · ★ ${totalStars}`;
+    const levelIds = Object.keys(LEVELS).map(Number);
+    const minStars = window.TrinoStars
+      ? window.TrinoStars.getModuleMinStars(levelIds, progress.challengeStars)
+      : 0;
+    const starSuffix = window.TrinoStars ? window.TrinoStars.formatModuleStarsSuffix(minStars) : "";
+    el.textContent = `Progresivo ${lbl}${starSuffix}`;
   }
 
   function init() {
@@ -1941,7 +2231,9 @@
     dom.noteBox2.addEventListener("click", () => playSingleHiddenNote(2));
 
     dom.mainBtn.addEventListener("click", () => {
-      if (pendingCycleCompleteStats) {
+      if (pendingChallengeResult) {
+        showPendingChallengeResult();
+      } else if (pendingCycleCompleteStats) {
         showReinforceCycleComplete(pendingCycleCompleteStats);
       } else {
         startExercise();
@@ -1949,6 +2241,22 @@
     });
     dom.repeatBtn.addEventListener("click", () => {
       if (!currentQuestion || !sessionStarted) return;
+      if (challengeState && challengeState.active) {
+        if (questionAnswered || challengeState.isReplaying || !challengeState.audioReady || challengeState.repeatsLeft <= 0) {
+          return;
+        }
+        challengeState.repeatsLeft -= 1;
+        challengeState.isReplaying = true;
+        if (challengeTimer) challengeTimer.pause();
+        syncChallengeRepeatBtn();
+        playCurrentInterval(false, () => {
+          if (!(challengeState && challengeState.active)) return;
+          challengeState.isReplaying = false;
+          syncChallengeRepeatBtn();
+          if (!questionAnswered && challengeTimer) challengeTimer.resume();
+        });
+        return;
+      }
       if (!questionAnswered) fullRepeatCount++;
       playCurrentInterval(false);
     });

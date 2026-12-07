@@ -1152,14 +1152,13 @@
     dom.levelsList.innerHTML = "";
 
     SING_SCALE_LEVELS.forEach((lvl) => {
-      const stars = progress.stars[lvl.id] || 0;
       const cleanTitle = lvl.title.replace(/^\d+\s*·\s*/, "");
 
       const row = document.createElement("div");
       row.className = `iv-level-card-row iv-block-${lvl.block}`;
       row.innerHTML = `
         <button type="button" class="iv-level-card-main" data-ss-level="${lvl.id}">
-          <span class="iv-level-card-kicker">Nivel ${lvl.id}${stars ? ` · ${"★".repeat(stars)}` : ""}</span>
+          <span class="iv-level-card-kicker">Nivel ${lvl.id}</span>
           <strong>${cleanTitle}</strong>
           <span class="iv-level-card-sub">${lvl.desc}</span>
         </button>
@@ -1277,8 +1276,7 @@
   function updateModulosSummary() {
     const el = document.getElementById("mod-singscales-summary");
     if (!el) return;
-    const totalStars = SING_SCALE_LEVELS.reduce((acc, lvl) => acc + (progress.stars[lvl.id] || 0), 0);
-    el.textContent = `${settings.bpm} BPM · ★ ${totalStars}`;
+    el.textContent = `${settings.bpm} BPM`;
   }
 
   function openLevel(levelId) {
