@@ -3,7 +3,7 @@
    ========================================================================== */
 (() => {
   /** Versión de la aplicación — incrementar el último número con cada cambio. */
-  const APP_VERSION = "2.11.2";
+  const APP_VERSION = "2.11.3";
 
   /* ==================== MENÚ SUPERIOR ==================== */
   const menuBtn = document.getElementById("menu-toggle");
@@ -338,7 +338,7 @@
       openCoverWithShine(wasInicio);
     } else if (tabName === "piano") {
       layoutPiano(true);
-      if (!wasPiano) {
+      if (!wasPiano && !pianoSoundConfig.hideInstructions) {
         setPianoInfoOpen(true);
       }
     } else {
@@ -771,12 +771,42 @@
   const pianoVolSlider = document.getElementById("piano-vol-slider");
   const pianoVolValue = document.getElementById("piano-vol-value");
   const pianoAutoRecCheck = document.getElementById("piano-autorec-check");
+  const pianoIntroHideCheck = document.getElementById("piano-intro-hide");
+  const pianoSetHideCheck = document.getElementById("piano-set-hide-instructions");
+  const PIANO_HIDE_INTRO_KEY = "trinoav_piano_hide_intro_v1";
+
+  let savedHidePianoIntro = false;
+  try {
+    savedHidePianoIntro = window.localStorage.getItem(PIANO_HIDE_INTRO_KEY) === "1";
+  } catch (_) {}
 
   const pianoSoundConfig = {
     timbre: "piano",
     volume: 0.8,
     autoRecordOnRelease: false,
+    hideInstructions: savedHidePianoIntro,
   };
+
+  function syncPianoHideIntroUI() {
+    if (pianoIntroHideCheck) pianoIntroHideCheck.checked = pianoSoundConfig.hideInstructions;
+    if (pianoSetHideCheck) pianoSetHideCheck.checked = pianoSoundConfig.hideInstructions;
+  }
+
+  function setPianoHideInstructions(hide) {
+    pianoSoundConfig.hideInstructions = Boolean(hide);
+    try {
+      window.localStorage.setItem(PIANO_HIDE_INTRO_KEY, pianoSoundConfig.hideInstructions ? "1" : "0");
+    } catch (_) {}
+    syncPianoHideIntroUI();
+  }
+
+  syncPianoHideIntroUI();
+  if (pianoIntroHideCheck) {
+    pianoIntroHideCheck.addEventListener("change", () => setPianoHideInstructions(pianoIntroHideCheck.checked));
+  }
+  if (pianoSetHideCheck) {
+    pianoSetHideCheck.addEventListener("change", () => setPianoHideInstructions(pianoSetHideCheck.checked));
+  }
 
   function setPianoInfoOpen(open) {
     if (open) {
