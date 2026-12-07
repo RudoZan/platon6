@@ -1287,21 +1287,42 @@
   function renderIdlePreview() {
     if (!dom) return;
     const sub = LEVELS[curLevelId].sublevels[curSubIdx];
-    const count = curLevelId === 1 ? 5 : curLevelId === 2 ? 4 : curLevelId === 3 ? 5 : 6;
+    const count =
+      curLevelId === 1
+        ? 5
+        : curLevelId === 2
+          ? 4
+          : curLevelId === 3
+            ? sub.id === 1
+              ? 5
+              : 8
+            : 6;
     dom.seqStrip.classList.toggle("is-classify", sub.mode === "classify");
-    const chips = [];
-    for (let i = 0; i < count; i++) {
+    const splitTwoRows = count >= 7;
+    dom.seqStrip.classList.toggle("is-two-rows-4", splitTwoRows);
+    const makeChip = (i) => {
       const isRef = sub.refFirst && i === 0;
-      chips.push(`
+      return `
         <div class="tn-seq-slot">
           <div class="tn-seq-chip${isRef ? " is-ref" : ""}">
             <span class="tn-seq-num">${i + 1}</span>
             <span class="tn-seq-sub">${isRef ? "Ref" : ""}</span>
           </div>
         </div>
-      `);
+      `;
+    };
+    if (splitTwoRows) {
+      const top = [];
+      const bot = [];
+      for (let i = 0; i < count; i++) {
+        (i < 4 ? top : bot).push(makeChip(i));
+      }
+      dom.seqStrip.innerHTML = `<div class="tn-seq-row">${top.join("")}</div><div class="tn-seq-row">${bot.join("")}</div>`;
+    } else {
+      const chips = [];
+      for (let i = 0; i < count; i++) chips.push(makeChip(i));
+      dom.seqStrip.innerHTML = chips.join("");
     }
-    dom.seqStrip.innerHTML = chips.join("");
   }
 
   function buildLevelInfoHTML(levelId) {
@@ -1465,8 +1486,21 @@
   function renderSequenceStrip(reveal = false) {
     if (!dom || !currentQuestion) return;
     const { mode, midis, cents, refFirst } = currentQuestion;
+    const splitTwoRows = midis.length >= 7;
     dom.seqStrip.classList.toggle("is-classify", mode === "classify");
+    dom.seqStrip.classList.toggle("is-two-rows-4", splitTwoRows);
     dom.seqStrip.innerHTML = "";
+
+    let rowTop = null;
+    let rowBot = null;
+    if (splitTwoRows) {
+      rowTop = document.createElement("div");
+      rowTop.className = "tn-seq-row";
+      rowBot = document.createElement("div");
+      rowBot.className = "tn-seq-row";
+      dom.seqStrip.appendChild(rowTop);
+      dom.seqStrip.appendChild(rowBot);
+    }
 
     midis.forEach((m, i) => {
       const slot = document.createElement("div");
@@ -1550,7 +1584,11 @@
       }
 
       slot.appendChild(chip);
-      dom.seqStrip.appendChild(slot);
+      if (splitTwoRows) {
+        (i < 4 ? rowTop : rowBot).appendChild(slot);
+      } else {
+        dom.seqStrip.appendChild(slot);
+      }
     });
 
     if (lastAnswerState && !lastAnswerState.neutral) {

@@ -1448,16 +1448,20 @@
         {
           title: "Relación entre BPM y figuras musicales",
           paragraphs: [
-            "Los BPM marcan cuánto dura 1 pulso, y ese pulso corresponde a 1 negra.",
-            "Una corchea dura la mitad de una negra, por lo que caben 2 corcheas dentro de cada pulso. Los silencios siguen la misma regla: 1 silencio de negra dura 1 pulso y 1 silencio de corchea dura medio pulso.",
+            "Qué figura equivale a 1 pulso depende del compás. En los compases más comunes como 4/4 o 3/4 (que son los que usamos en esta aplicación), cada pulso de BPM corresponde a 1 negra.",
+            "Dentro de 4/4 o 3/4, una corchea dura la mitad de una negra, por lo que caben 2 corcheas en cada pulso. Los silencios siguen la misma regla: 1 silencio de negra dura 1 pulso y 1 silencio de corchea dura medio pulso.",
             "Si bajas los BPM, tanto las negras como las corcheas y sus silencios se vuelven proporcionalmente más largos, dándote más tiempo para afinar.",
           ],
           visualHtml: `<div class="learn-diagram-box">
             <div class="learn-bpm-compare">
-              <div class="learn-bpm-row"><strong>1 pulso = 1 negra</strong><span>Si estás en 60 BPM, cada negra dura 1 segundo</span></div>
-              <div class="learn-bpm-row"><strong>1 pulso = 2 corcheas</strong><span>En 60 BPM, cada corchea dura medio segundo (0,5 s)</span></div>
+              <div class="learn-bpm-row"><strong>En 4/4 o 3/4: 1 pulso = 1 negra</strong><span>Si estás en 60 BPM, cada negra dura 1 segundo</span></div>
+              <div class="learn-bpm-row"><strong>En 4/4 o 3/4: 1 pulso = 2 corcheas</strong><span>En 60 BPM, cada corchea dura medio segundo (0,5 s)</span></div>
               <div class="learn-bpm-row"><strong>Silencios</strong><span>Misma duración que su figura, pero en pausa sin sonido</span></div>
             </div>
+          </div>
+          <div class="learn-note-callout">
+            <strong>Aclaración importante (compás de 6/8)</strong>
+            <p>Que la negra valga 1 pulso solo aplica en compases con denominador 4 (como 4/4 o 3/4). En compases como 6/8 esto cambia: allí la figura que vale 1 pulso es la corchea (y una negra equivale a 2 pulsos).</p>
           </div>`,
         },
         {

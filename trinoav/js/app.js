@@ -3,7 +3,7 @@
    ========================================================================== */
 (() => {
   /** Versión de la aplicación — incrementar el último número con cada cambio. */
-  const APP_VERSION = "2.11.0";
+  const APP_VERSION = "2.11.1";
 
   /* ==================== MENÚ SUPERIOR ==================== */
   const menuBtn = document.getElementById("menu-toggle");
@@ -303,6 +303,20 @@
     }
     if (tabName === "modulos" && window.TrinoTutor) {
       window.TrinoTutor.refreshModulosBanner(true);
+    }
+    if (
+      window.TrinoTutor &&
+      window.TrinoTutor.syncModuleLevelBadge &&
+      (tabName === "intervals" ||
+        tabName === "chords" ||
+        tabName === "scales" ||
+        tabName === "tuning" ||
+        tabName === "singing" ||
+        tabName === "singscales" ||
+        tabName === "air" ||
+        tabName === "airvol")
+    ) {
+      requestAnimationFrame(() => window.TrinoTutor.syncModuleLevelBadge(tabName));
     }
     if (tabName === "tutor" && window.TrinoTutor) {
       window.TrinoTutor.onEnterTutor();

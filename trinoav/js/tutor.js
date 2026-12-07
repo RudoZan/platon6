@@ -332,6 +332,7 @@
   let bannerRotationOffset = 0;
   let perfilEditingMode = false;
   let forceEditNextPerfilOpen = false;
+  let activeRecommended = []; // array de { moduleId, level } (al menos 1 de oído y 1 vocal si aplica)
 
   /* -------------------- Ilustraciones SVG -------------------- */
   function getTutorAvatarSvg(sizeClass) {
@@ -1471,6 +1472,126 @@
     }
   }
 
+  /* -------------------- Etiqueta "Recomendado" en módulos y niveles -------------------- */
+  function computeRecommendedList(prof, analysis, plan, advice) {
+    if (!prof.completed) return [];
+    const list = [];
+    const addUnique = (mod) => {
+      if (!mod || list.some((x) => x.moduleId === mod.id)) return;
+      list.push({ moduleId: mod.id, level: mod.suggestedLevel || 1 });
+    };
+
+    // 1. Módulo destacado en el consejo actual
+    const advisedMod =
+      advice && advice.actionType === "module" && advice.targetId
+        ? analysis.modules.find((m) => m.id === advice.targetId)
+        : plan.primary;
+    addUnique(advisedMod || plan.primary);
+
+    // 2. Asegurar al menos 1 de oído y 1 vocal cuando el enfoque incluye ambos
+    const wantEar = prof.focus !== "vocal";
+    const wantVocal = prof.focus !== "ear";
+
+    if (wantEar && !list.some((x) => analysis.modules.find((m) => m.id === x.moduleId && m.category === "ear"))) {
+      const bestEar = plan.scored.find((x) => x.mod.category === "ear");
+      if (bestEar) addUnique(bestEar.mod);
+    }
+
+    if (wantVocal && !list.some((x) => analysis.modules.find((m) => m.id === x.moduleId && m.category === "vocal"))) {
+      const bestVocal = plan.scored.find((x) => x.mod.category === "vocal");
+      if (bestVocal) {
+        addUnique(bestVocal.mod);
+      } else {
+        // Si horario fuerte está cerrado, recomendar el mejor vocal de menor volumen
+        const softVocals = analysis.modules
+          .filter((m) => m.category === "vocal" && !m.loudVocal)
+          .sort((a, b) => (b.daysAgo ?? 999) - (a.daysAgo ?? 999));
+        if (softVocals[0]) addUnique(softVocals[0]);
+      }
+    }
+
+    return list;
+  }
+
+  function syncModuleCardRecommendedBadge() {
+    document.querySelectorAll(".modulo-card-frame.is-tutor-recommended").forEach((el) => {
+      el.classList.remove("is-tutor-recommended");
+    });
+    document.querySelectorAll(".tutor-rec-badge--card").forEach((el) => el.remove());
+
+    if (!profile.completed || !Array.isArray(activeRecommended) || !activeRecommended.length) return;
+    activeRecommended.forEach((rec) => {
+      const frame = document.querySelector(`.modulo-card--${rec.moduleId}`);
+      if (!frame) return;
+      frame.classList.add("is-tutor-recommended");
+      const btn = frame.querySelector(".modulo-card-btn");
+      if (btn) {
+        const badge = document.createElement("span");
+        badge.className = "tutor-rec-badge tutor-rec-badge--card";
+        badge.textContent = "Recomendado";
+        btn.appendChild(badge);
+      }
+    });
+  }
+
+  function findModuleLevelBtn(moduleId, levelNum) {
+    const lv = Math.max(1, Number(levelNum) || 1);
+    if (moduleId === "intervals") return document.querySelector(`#intervals-module-root [data-open-level="${lv}"]`);
+    if (moduleId === "chords") return document.querySelector(`#chords-module-root [data-ch-open-level="${lv}"]`);
+    if (moduleId === "scales") return document.querySelector(`#scales-module-root [data-sc-open-level="${lv}"]`);
+    if (moduleId === "tuning") return document.querySelector(`#tuning-module-root [data-tn-open-level="${lv}"]`);
+    if (moduleId === "singing") return document.querySelector(`#singing-module-root [data-sg-open-level="${lv}"]`);
+    if (moduleId === "singscales") return document.querySelector(`#singscales-module-root [data-ss-level="${lv}"]`);
+    if (moduleId === "air") {
+      const list = document.querySelectorAll("#air-module-root [data-air-sound]");
+      return list[lv - 1] || null;
+    }
+    if (moduleId === "airvol") {
+      const list = document.querySelectorAll("#airvol-module-root [data-av-dyn]");
+      return list[lv - 1] || null;
+    }
+    return null;
+  }
+
+  function syncModuleLevelRecommendedBadge(moduleId) {
+    const rootIds = {
+      intervals: "intervals-module-root",
+      chords: "chords-module-root",
+      scales: "scales-module-root",
+      tuning: "tuning-module-root",
+      singing: "singing-module-root",
+      singscales: "singscales-module-root",
+      air: "air-module-root",
+      airvol: "airvol-module-root",
+    };
+    const rootId = rootIds[moduleId];
+    if (!rootId) return;
+    const rootEl = document.getElementById(rootId);
+    if (!rootEl) return;
+
+    rootEl.querySelectorAll(".is-tutor-recommended").forEach((el) => el.classList.remove("is-tutor-recommended"));
+    rootEl.querySelectorAll(".tutor-rec-badge--level").forEach((el) => el.remove());
+
+    if (!profile.completed) return;
+    if (!Array.isArray(activeRecommended) || !activeRecommended.length) {
+      const an = analyzeUserState(profile, new Date());
+      const pl = buildSessionPlan(profile, an);
+      activeRecommended = computeRecommendedList(profile, an, pl, null);
+    }
+
+    const match = activeRecommended.find((x) => x.moduleId === moduleId);
+    if (!match) return;
+
+    const btn = findModuleLevelBtn(moduleId, match.level);
+    if (!btn) return;
+    const row = btn.closest(".iv-level-card-row");
+    if (row) row.classList.add("is-tutor-recommended");
+    const badge = document.createElement("span");
+    badge.className = "tutor-rec-badge tutor-rec-badge--level";
+    badge.textContent = "Recomendado";
+    btn.appendChild(badge);
+  }
+
   /* -------------------- Render: Franja de consejo en Módulos -------------------- */
   function renderModulosBanner(rotate) {
     const box = document.getElementById("modulos-tutor-banner");
@@ -1481,13 +1602,8 @@
     const plan = buildSessionPlan(profile, analysis);
     const advice = buildHeroAdvice(profile, analysis, plan, bannerRotationOffset);
 
-    // Sin perfil: solo texto orientador, sin enlaces a Mi perfil ni a Tutor
-    const actionsHtml =
-      profile.completed && advice.actionType && advice.actionLabel
-        ? `<div class="tutor-strip-actions">
-            <button type="button" class="tutor-strip-btn" data-tutor-act="${escapeHtml(advice.actionType)}" data-tutor-target="${escapeHtml(advice.targetId || "")}">${escapeHtml(advice.actionLabel)}</button>
-          </div>`
-        : "";
+    activeRecommended = computeRecommendedList(profile, analysis, plan, advice);
+    syncModuleCardRecommendedBadge();
 
     box.innerHTML = `
       <div class="tutor-strip-body">
@@ -1497,14 +1613,7 @@
           <p class="tutor-strip-text">${escapeHtml(advice.text)}</p>
         </div>
       </div>
-      ${actionsHtml}
     `;
-
-    box.querySelectorAll("[data-tutor-act]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        executeAction(btn.getAttribute("data-tutor-act"), btn.getAttribute("data-tutor-target"));
-      });
-    });
   }
 
   /* -------------------- Render: Vista Tutor -------------------- */
@@ -2367,6 +2476,9 @@
     },
     refreshModulosBanner(rotate) {
       renderModulosBanner(Boolean(rotate));
+    },
+    syncModuleLevelBadge(moduleId) {
+      syncModuleLevelRecommendedBadge(moduleId);
     },
     getProfile: () => ({ ...profile }),
     _test: {
