@@ -103,7 +103,7 @@
     logs: "trino_singscales_day_logs_v1",
   };
 
-  const MAX_LOG_RECORDS = 2000;
+  const MAX_LOG_RECORDS = 500;
   const VALID_TIMBRES = new Set(["piano", "electric", "organ", "pure"]);
 
   const DEFAULT_SETTINGS = {
@@ -229,12 +229,51 @@
 
   const progress = loadJSON(STORAGE_KEYS.progress, { stars: {} });
   if (!progress.stars) progress.stars = {};
+  if (!Array.isArray(progress.pcStats) || progress.pcStats.length !== 12) {
+    progress.pcStats = Array.from({ length: 12 }, () => [0, 0, 0]);
+  }
 
   let dayLogs = loadJSON(STORAGE_KEYS.logs, []);
   if (!Array.isArray(dayLogs)) dayLogs = [];
 
+  // Migración única: resumir noteDetails heredados en progress.pcStats y compactar dayLogs
+  (function migrateLegacyNoteDetails() {
+    let migrated = false;
+    for (const r of dayLogs) {
+      if (!r || typeof r !== "object") continue;
+      if (typeof r.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.dayKey)) {
+        if (!progress.pcStatsFirstDay || r.dayKey < progress.pcStatsFirstDay) progress.pcStatsFirstDay = r.dayKey;
+        if (!progress.pcStatsLastDay || r.dayKey > progress.pcStatsLastDay) progress.pcStatsLastDay = r.dayKey;
+      }
+      if (Array.isArray(r.noteDetails)) {
+        for (const nd of r.noteDetails) {
+          if (!nd || typeof nd.midi !== "number") continue;
+          const pc = ((nd.midi % 12) + 12) % 12;
+          const bucket = progress.pcStats[pc];
+          if (nd.color === "green") bucket[0] += 1;
+          else if (nd.color === "orange") bucket[1] += 1;
+          else bucket[2] += 1;
+        }
+        delete r.noteDetails;
+        migrated = true;
+      }
+      if ("ts" in r) {
+        delete r.ts;
+        migrated = true;
+      }
+    }
+    if (migrated) {
+      saveJSON(STORAGE_KEYS.progress, progress);
+      saveJSON(STORAGE_KEYS.logs, dayLogs);
+    }
+  })();
+
   function saveAllState() {
     if (dayLogs.length > MAX_LOG_RECORDS) {
+      const overflow = dayLogs.slice(0, dayLogs.length - MAX_LOG_RECORDS);
+      if (window.TrinoUsageTracker && window.TrinoUsageTracker.recordExerciseOverflow) {
+        window.TrinoUsageTracker.recordExerciseOverflow("singscales", overflow);
+      }
       dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
     }
     saveJSON(STORAGE_KEYS.settings, settings);
@@ -1030,7 +1069,6 @@
     let orangeCount = 0;
     let redCount = 0;
     let insufficientCount = 0;
-    const noteDetails = [];
 
     for (let i = 0; i < pass.midis.length; i++) {
       const win = noteWindows[i];
@@ -1038,14 +1076,18 @@
       noteColors[i] = res.color;
       triggerGradeRipple(i, res.grade);
       if (res.insufficientData) insufficientCount++;
-      if (res.color === "green") greenCount++;
-      else if (res.color === "orange") orangeCount++;
-      else redCount++;
-      noteDetails.push({
-        midi: pass.midis[i],
-        color: res.color,
-        meanCents: res.meanCents,
-      });
+      const pc = ((pass.midis[i] % 12) + 12) % 12;
+      const pcBucket = progress.pcStats[pc];
+      if (res.color === "green") {
+        greenCount++;
+        if (pcBucket) pcBucket[0] += 1;
+      } else if (res.color === "orange") {
+        orangeCount++;
+        if (pcBucket) pcBucket[1] += 1;
+      } else {
+        redCount++;
+        if (pcBucket) pcBucket[2] += 1;
+      }
     }
 
     const total = pass.midis.length;
@@ -1057,11 +1099,13 @@
         ? "Silencio o poca información en esta pasada."
         : `Bien: ${greenCount}/${total} (${pct}%) · Regular: ${orangeCount} · Fallida: ${redCount}`;
 
+    const passDayKey = getBusinessDayKey();
+    if (!progress.pcStatsFirstDay || passDayKey < progress.pcStatsFirstDay) progress.pcStatsFirstDay = passDayKey;
+    if (!progress.pcStatsLastDay || passDayKey > progress.pcStatsLastDay) progress.pcStatsLastDay = passDayKey;
+
     const entry = {
-      dayKey: getBusinessDayKey(),
-      ts: Date.now(),
+      dayKey: passDayKey,
       levelId: activeLevel.id,
-      levelTitle: activeLevel.shortTitle,
       rootMidi: pass.rootMidi,
       rootLabel: midiToSolfeoWithOct(pass.rootMidi),
       direction: pass.direction,
@@ -1072,7 +1116,6 @@
       redCount,
       pct,
       overallColor,
-      noteDetails,
     };
     dayLogs.push(entry);
 
@@ -1257,6 +1300,15 @@
   function renderLevelsList() {
     if (!dom || !dom.levelsList) return;
     dom.levelsList.innerHTML = "";
+
+    const sep = document.createElement("hr");
+    sep.className = "iv-levels-sep";
+    dom.levelsList.appendChild(sep);
+
+    const heading = document.createElement("h3");
+    heading.className = "iv-levels-section-title";
+    heading.textContent = "Niveles";
+    dom.levelsList.appendChild(heading);
 
     SING_SCALE_LEVELS.forEach((lvl) => {
       const cleanTitle = lvl.title.replace(/^\d+\s*·\s*/, "");
@@ -1486,6 +1538,24 @@
   }
 
   /* ==================== ESTADÍSTICAS EN PROGRESO ==================== */
+  function formatDayKeyDMY(dayKey) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey || ""));
+    if (!m) return String(dayKey || "");
+    return `${m[3]}/${m[2]}/${m[1]}`;
+  }
+
+  function getMinMaxDay(records) {
+    let minDay = null;
+    let maxDay = null;
+    for (const r of records) {
+      const dk = r && typeof r.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.dayKey) ? r.dayKey : null;
+      if (!dk) continue;
+      if (!minDay || dk < minDay) minDay = dk;
+      if (!maxDay || dk > maxDay) maxDay = dk;
+    }
+    return { minDay, maxDay };
+  }
+
   function renderStats() {
     const selectEl = document.getElementById("stats-report-select");
     const containerEl = document.getElementById("stats-table-container");
@@ -1496,6 +1566,7 @@
     if (mode !== "singscales_levels" && mode !== "singscales_notes") return;
 
     const records = dayLogs;
+    const range = getMinMaxDay(records);
     if (mode === "singscales_levels") {
       const byLvl = new Map();
       SING_SCALE_LEVELS.forEach((l) => {
@@ -1537,23 +1608,22 @@
       const totNotes = records.reduce((s, r) => s + (r.totalNotes || 0), 0);
       const totGreen = records.reduce((s, r) => s + (r.greenCount || 0), 0);
       const gPct = totNotes ? Math.round((totGreen / totNotes) * 100) : 0;
-      footerEl.innerHTML = `Pasadas evaluadas: <strong>${records.length}</strong> · Notas cantadas: <strong>${totNotes}</strong><br>Bien afinadas: <strong>${gPct}%</strong>`;
+      const periodLine =
+        range.minDay && range.maxDay
+          ? `<br>Durante el periodo del ${formatDayKeyDMY(range.minDay)} al ${formatDayKeyDMY(range.maxDay)}`
+          : "";
+      footerEl.innerHTML = `Pasadas evaluadas: <strong>${records.length}</strong> · Notas cantadas: <strong>${totNotes}</strong> · Bien afinadas: <strong>${gPct}%</strong>${periodLine}`;
       return;
     }
 
-    // singscales_notes: desglose por nota (Do..Si)
-    const byPc = SOLFEO.map((name) => ({ name, total: 0, green: 0, orange: 0, red: 0 }));
-    for (const r of records) {
-      if (!Array.isArray(r.noteDetails)) continue;
-      for (const nd of r.noteDetails) {
-        const pc = ((nd.midi % 12) + 12) % 12;
-        const b = byPc[pc];
-        b.total += 1;
-        if (nd.color === "green") b.green += 1;
-        else if (nd.color === "orange") b.orange += 1;
-        else b.red += 1;
-      }
-    }
+    // singscales_notes: desglose acumulado por nota (Do..Si) desde progress.pcStats
+    const byPc = SOLFEO.map((name, pc) => {
+      const triple = Array.isArray(progress.pcStats[pc]) ? progress.pcStats[pc] : [0, 0, 0];
+      const green = Number(triple[0]) || 0;
+      const orange = Number(triple[1]) || 0;
+      const red = Number(triple[2]) || 0;
+      return { name, total: green + orange + red, green, orange, red };
+    });
 
     const rows = byPc
       .map((b) => {
@@ -1579,7 +1649,13 @@
 
     const tot = byPc.reduce((s, b) => s + b.total, 0);
     const totG = byPc.reduce((s, b) => s + b.green, 0);
-    footerEl.innerHTML = `Total notas registradas: <strong>${tot}</strong> · Bien: <strong>${tot ? Math.round((totG / tot) * 100) : 0}%</strong>`;
+    const noteMinDay = progress.pcStatsFirstDay || range.minDay;
+    const noteMaxDay = progress.pcStatsLastDay || range.maxDay;
+    const notePeriodLine =
+      tot > 0 && noteMinDay && noteMaxDay
+        ? `<br>Durante el periodo del ${formatDayKeyDMY(noteMinDay)} al ${formatDayKeyDMY(noteMaxDay)}`
+        : "";
+    footerEl.innerHTML = `Total notas registradas: <strong>${tot}</strong> · Bien: <strong>${tot ? Math.round((totG / tot) * 100) : 0}%</strong>${notePeriodLine}`;
   }
 
   /* ==================== INICIALIZACIÓN Y CICLO DE VIDA ==================== */

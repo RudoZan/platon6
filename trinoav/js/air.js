@@ -70,7 +70,7 @@
 
   const SCROLL_WINDOW_SEC = 6.0;
   const SCROLL_MAX_POINTS = Math.round(SCROLL_WINDOW_SEC / 0.02); // 300 frames a 50 Hz
-  const MAX_LOG_RECORDS = 2000;
+  const MAX_LOG_RECORDS = 500;
   const NOISE_CALIBRATION_SEC = 1.0;
   const SILENCE_RESET_SEC = 0.16; // > 150 ms de silencio reinicia conteo sin detener
   const OUT_OF_TARGET_RESET_SEC = 0.26; // > 260 ms fuera de banda/sonido reinicia conteo
@@ -90,6 +90,24 @@
   function midiToSolfeoWithOct(midi) {
     const oct = Math.floor(midi / 12) - 1;
     return `${midiToSolfeoNoOct(midi)}${oct}`;
+  }
+
+  function formatDayKeyDMY(dayKey) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey || ""));
+    if (!m) return String(dayKey || "");
+    return `${m[3]}/${m[2]}/${m[1]}`;
+  }
+
+  function getLogPeriodLine(logs) {
+    let minDay = null;
+    let maxDay = null;
+    for (const r of logs) {
+      const dk = r && typeof r.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.dayKey) ? r.dayKey : null;
+      if (!dk) continue;
+      if (!minDay || dk < minDay) minDay = dk;
+      if (!maxDay || dk > maxDay) maxDay = dk;
+    }
+    return minDay && maxDay ? `<br>Durante el periodo del ${formatDayKeyDMY(minDay)} al ${formatDayKeyDMY(maxDay)}` : "";
   }
 
   function getBusinessDayKey(dateObj = new Date()) {
@@ -918,7 +936,13 @@
     }
 
     function saveAll() {
-      if (dayLogs.length > MAX_LOG_RECORDS) dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
+      if (dayLogs.length > MAX_LOG_RECORDS) {
+        const overflow = dayLogs.slice(0, dayLogs.length - MAX_LOG_RECORDS);
+        if (window.TrinoUsageTracker && window.TrinoUsageTracker.recordExerciseOverflow) {
+          window.TrinoUsageTracker.recordExerciseOverflow("air", overflow);
+        }
+        dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
+      }
       saveJSON(KEYS.settings, settings);
       saveJSON(KEYS.progress, progress);
       saveJSON(KEYS.logs, dayLogs);
@@ -1232,9 +1256,6 @@
 
       dayLogs.push({
         dayKey: getBusinessDayKey(),
-        timestamp: new Date().toISOString(),
-        block: 1,
-        exerciseId: currentSound.id,
         soundId: result.sound.id,
         label: `${result.sound.symbol} ${targetDur}s`,
         targetDur,
@@ -1627,9 +1648,11 @@
         <tbody>${rowsHtml}</tbody>
       </table>`;
       const ok = dayLogs.filter((r) => r.correct).length;
-      footerEl.textContent = dayLogs.length
-        ? `Práctica de Sonidos Sostenidos: ${dayLogs.length} intento${dayLogs.length === 1 ? "" : "s"} (${ok} aprobados).`
-        : "Sin intentos registrados en Práctica de Sonidos Sostenidos aún.";
+      if (dayLogs.length) {
+        footerEl.innerHTML = `Control de Aire: ${dayLogs.length} intento${dayLogs.length === 1 ? "" : "s"} (${ok} aprobados).${getLogPeriodLine(dayLogs)}`;
+      } else {
+        footerEl.textContent = "Sin intentos registrados en Control de Aire aún.";
+      }
     }
 
     function init() {
@@ -1865,7 +1888,13 @@
     }
 
     function saveAll() {
-      if (dayLogs.length > MAX_LOG_RECORDS) dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
+      if (dayLogs.length > MAX_LOG_RECORDS) {
+        const overflow = dayLogs.slice(0, dayLogs.length - MAX_LOG_RECORDS);
+        if (window.TrinoUsageTracker && window.TrinoUsageTracker.recordExerciseOverflow) {
+          window.TrinoUsageTracker.recordExerciseOverflow("airvol", overflow);
+        }
+        dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
+      }
       saveJSON(KEYS.settings, settings);
       saveJSON(KEYS.progress, progress);
       saveJSON(KEYS.logs, dayLogs);
@@ -2285,9 +2314,6 @@
 
       dayLogs.push({
         dayKey: getBusinessDayKey(),
-        timestamp: new Date().toISOString(),
-        block: 2,
-        exerciseId: result.dyn.id,
         dynId: result.dyn.id,
         label: `${result.dyn.symbol} ${targetDur}s`,
         targetMidi: result.targetMidi,
@@ -2296,7 +2322,6 @@
         achievedDur: Number(result.achievedDur.toFixed(2)),
         stabilityDb: Number(result.stabilityDb.toFixed(2)),
         driftDbPerSec: Number(result.driftDbPerSec.toFixed(2)),
-        subGrades: result.subGrades,
         grade: result.finalGrade,
         correct: result.passed,
       });
@@ -2892,9 +2917,11 @@
         <tbody>${rowsHtml}</tbody>
       </table>`;
       const ok = dayLogs.filter((r) => r.correct).length;
-      footerEl.textContent = dayLogs.length
-        ? `Altura e Intensidad: ${dayLogs.length} intento${dayLogs.length === 1 ? "" : "s"} (${ok} aprobados).`
-        : "Sin intentos registrados en Práctica de Altura e Intensidad aún.";
+      if (dayLogs.length) {
+        footerEl.innerHTML = `Intensidad y Altura: ${dayLogs.length} intento${dayLogs.length === 1 ? "" : "s"} (${ok} aprobados).${getLogPeriodLine(dayLogs)}`;
+      } else {
+        footerEl.textContent = "Sin intentos registrados en Intensidad y Altura aún.";
+      }
     }
 
     function init() {

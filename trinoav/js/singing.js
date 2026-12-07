@@ -106,7 +106,7 @@
     logs: "trino_singing_day_logs_v1",
   };
 
-  const MAX_LOG_RECORDS = 2000;
+  const MAX_LOG_RECORDS = 500;
   const VALID_TIMBRES = new Set(["piano", "electric", "organ", "pure"]);
 
   const DEFAULT_SETTINGS = {
@@ -238,6 +238,10 @@
 
   function saveAllState() {
     if (dayLogs.length > MAX_LOG_RECORDS) {
+      const overflow = dayLogs.slice(0, dayLogs.length - MAX_LOG_RECORDS);
+      if (window.TrinoUsageTracker && window.TrinoUsageTracker.recordExerciseOverflow) {
+        window.TrinoUsageTracker.recordExerciseOverflow("singing", overflow);
+      }
       dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
     }
     saveJSON(STORAGE_KEYS.settings, settings);
@@ -1672,17 +1676,20 @@
     const isPass = GRADE_ORDER.indexOf(result.overallGrade) <= 2; // admirable, bueno, aceptable
     const isRegular = result.overallGrade === "casi";
     const today = getBusinessDayKey();
-    dayLogs.push({
+    const newEntry = {
       dayKey: today,
       levelId: activeLevelId,
       subCode: currentExercise.subCode || "S1",
       notes: currentExercise.notes.map(midiToSolfeoWithOct).join("→"),
       intervalKey: currentExercise.intervalKey,
-      intervalDisplay: currentExercise.intervalDisplay || currentExercise.intervalKey,
       bpm: settings.bpm,
       grade: result.overallGrade,
       correct: isPass,
-    });
+    };
+    if (currentExercise.intervalDisplay && currentExercise.intervalDisplay !== currentExercise.intervalKey) {
+      newEntry.intervalDisplay = currentExercise.intervalDisplay;
+    }
+    dayLogs.push(newEntry);
 
     subAttempts += 1;
     if (isPass) {
@@ -1769,6 +1776,16 @@
   function renderLevelsList() {
     if (!dom) return;
     dom.levelsList.innerHTML = "";
+
+    const sep = document.createElement("hr");
+    sep.className = "iv-levels-sep";
+    dom.levelsList.appendChild(sep);
+
+    const heading = document.createElement("h3");
+    heading.className = "iv-levels-section-title";
+    heading.textContent = "Niveles";
+    dom.levelsList.appendChild(heading);
+
     for (let id = 1; id <= MAX_LEVEL; id++) {
       const lvl = LEVELS[id];
       const savedSub = Math.max(0, Math.min(lvl.sublevels.length - 1, Number(progress.subIdx[id]) || 0));

@@ -8,6 +8,7 @@
 
   const STORAGE_KEY = "trinoav_usage_v1";
   const GOALS_STORAGE_KEY = "trinoav_goals_v1";
+  const EXERCISE_ARCHIVE_KEY = "trinoav_exercise_daily_archive_v1";
   const STAR_DAILY_THRESHOLD = 100; // llegar a 100 o más ejercicios en un día (>= 100)
   const GOAL_PERIODS = {
     none: { key: "none", label: "Sin meta", short: "Sin meta" },
@@ -226,6 +227,53 @@
     } catch (_) {
       // Sin acceso a localStorage
     }
+  }
+
+  function loadExerciseArchive() {
+    try {
+      const raw = window.localStorage.getItem(EXERCISE_ARCHIVE_KEY);
+      if (!raw) return { version: 1, days: {} };
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || typeof parsed.days !== "object") {
+        return { version: 1, days: {} };
+      }
+      return { version: 1, days: parsed.days };
+    } catch (_) {
+      return { version: 1, days: {} };
+    }
+  }
+
+  function saveExerciseArchive(data) {
+    try {
+      window.localStorage.setItem(EXERCISE_ARCHIVE_KEY, JSON.stringify(data));
+    } catch (_) {
+      // Sin acceso a localStorage
+    }
+  }
+
+  let exerciseArchive = loadExerciseArchive();
+
+  function recordExerciseOverflow(moduleKey, overflowRecords) {
+    if (!moduleKey || !Array.isArray(overflowRecords) || !overflowRecords.length) return;
+    let changed = false;
+    for (const rec of overflowRecords) {
+      if (!rec || typeof rec !== "object") continue;
+      let dk = typeof rec.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rec.dayKey) ? rec.dayKey : null;
+      if (!dk) {
+        const rawDate = rec.timestamp || rec.date || rec.createdAt;
+        if (rawDate) {
+          const d = new Date(rawDate);
+          if (!Number.isNaN(d.getTime())) dk = toDayKey(d);
+        }
+      }
+      if (!dk) continue;
+      if (!exerciseArchive.days[dk] || typeof exerciseArchive.days[dk] !== "object") {
+        exerciseArchive.days[dk] = {};
+      }
+      exerciseArchive.days[dk][moduleKey] = (exerciseArchive.days[dk][moduleKey] || 0) + 1;
+      changed = true;
+    }
+    if (changed) saveExerciseArchive(exerciseArchive);
   }
 
   function ensureDayRecord(dayKey) {
@@ -502,6 +550,23 @@
         byDay[dk].modules[src.key] = (byDay[dk].modules[src.key] || 0) + 1;
       }
     }
+
+    // Sumar conteos históricos archivados de días que salieron del límite de dayLogs
+    const allowedKeys = new Set(
+      EXERCISE_LOG_SOURCES.filter((src) => !filterGroup || src.group === filterGroup).map((src) => src.key)
+    );
+    const archDays = exerciseArchive && exerciseArchive.days ? exerciseArchive.days : {};
+    for (const [dk, modCounts] of Object.entries(archDays)) {
+      if (!modCounts || typeof modCounts !== "object") continue;
+      for (const [modKey, cnt] of Object.entries(modCounts)) {
+        const n = Number(cnt) || 0;
+        if (n <= 0 || !allowedKeys.has(modKey)) continue;
+        if (!byDay[dk]) byDay[dk] = { total: 0, modules: {} };
+        byDay[dk].total += n;
+        byDay[dk].modules[modKey] = (byDay[dk].modules[modKey] || 0) + n;
+      }
+    }
+
     return byDay;
   }
 
@@ -1235,6 +1300,7 @@
     getTodayViewSeconds,
     getTodayTotalSeconds,
     getTodayVocalSeconds,
+    recordExerciseOverflow,
     getStore: () => store,
   };
 

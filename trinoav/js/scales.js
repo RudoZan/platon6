@@ -302,7 +302,7 @@
     diffArchive: "trino_scales_diff_archive_v1",
   };
 
-  const MAX_LOG_RECORDS = 2000;
+  const MAX_LOG_RECORDS = 1000;
   const VALID_TIMBRES = new Set(["piano", "electric", "organ", "pure"]);
 
   const DEFAULT_SETTINGS = {
@@ -433,6 +433,9 @@
           },
           (r) => window.TrinoDifficulty.normalizeDifficulty(r.difficulty, r.diffScale)
         );
+      }
+      if (window.TrinoUsageTracker && window.TrinoUsageTracker.recordExerciseOverflow) {
+        window.TrinoUsageTracker.recordExerciseOverflow("scales", overflow);
       }
       dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
     }
@@ -1681,27 +1684,29 @@
 
     const today = getBusinessDayKey();
     const todayCount = dayLogs.filter((r) => r.dayKey === today).length + 1;
-    dayLogs.push({
+    const newEntry = {
       dayKey: today,
       index: todayCount,
       tonicMidi: currentQuestion.tonicMidi,
-      tonic: midiToSolfeoWithOct(currentQuestion.tonicMidi),
       scale: currentQuestion.scaleKey,
       levelId: activeLevelId,
-      effectiveLevelId: currentQuestion.effectiveLevelId,
-      progressiveLabel: currentQuestion.progressiveLabel,
       answer: selectedKey,
       correct: isCorrect,
       seconds: Number(elapsedSec.toFixed(2)),
-      repeats: repeatCount,
-      fullRepeats: repeatCount,
-      singleNoteRepeats: 0,
       optionCount,
-      extraWrongClicks: 0,
-      priorSessionFails,
       difficulty,
       diffScale: 100,
-    });
+    };
+    if (currentQuestion.effectiveLevelId && currentQuestion.effectiveLevelId !== activeLevelId) {
+      newEntry.effectiveLevelId = currentQuestion.effectiveLevelId;
+    }
+    if (currentQuestion.progressiveLabel) newEntry.progressiveLabel = currentQuestion.progressiveLabel;
+    if (repeatCount > 0) {
+      newEntry.repeats = repeatCount;
+      newEntry.fullRepeats = repeatCount;
+    }
+    if (priorSessionFails > 0) newEntry.priorSessionFails = priorSessionFails;
+    dayLogs.push(newEntry);
 
     if (challengeState && challengeState.active) {
       challengeState.current += 1;

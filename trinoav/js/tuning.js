@@ -167,7 +167,7 @@
     diffArchive: "trino_tuning_diff_archive_v1",
   };
 
-  const MAX_LOG_RECORDS = 2000;
+  const MAX_LOG_RECORDS = 1000;
   const VALID_TIMBRES = new Set(["piano", "electric", "organ", "pure"]);
 
   const DEFAULT_SETTINGS = {
@@ -310,6 +310,9 @@
           },
           (r) => window.TrinoDifficulty.normalizeDifficulty(r.difficulty, r.diffScale)
         );
+      }
+      if (window.TrinoUsageTracker && window.TrinoUsageTracker.recordExerciseOverflow) {
+        window.TrinoUsageTracker.recordExerciseOverflow("tuning", overflow);
       }
       dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
     }
@@ -1126,9 +1129,19 @@
   function renderLevelsList() {
     if (!dom) return;
     if (dom.levelsDiff) {
-      dom.levelsDiff.innerHTML = renderDifficultyBarsHTML(settings.grade);
+      const g = GRADES[settings.grade] || GRADES[3];
+      dom.levelsDiff.innerHTML = `${renderDifficultyBarsHTML(settings.grade, false)}<strong>${g.name}</strong>`;
     }
     dom.levelsList.innerHTML = "";
+
+    const sep = document.createElement("hr");
+    sep.className = "iv-levels-sep";
+    dom.levelsList.appendChild(sep);
+
+    const heading = document.createElement("h3");
+    heading.className = "iv-levels-section-title";
+    heading.textContent = "Niveles";
+    dom.levelsList.appendChild(heading);
 
     for (let id = 1; id <= MAX_LEVEL; id++) {
       const lvl = LEVELS[id];
@@ -1758,32 +1771,25 @@
         : `${detunedCount} des.`;
 
     const today = getBusinessDayKey();
-    dayLogs.push({
+    const newEntry = {
       dayKey: today,
       stepCode: currentQuestion.stepCode,
       gradeId: currentQuestion.gradeId,
       levelId: currentQuestion.levelId,
-      subIdx: currentQuestion.subIdx,
       kind: currentQuestion.kind,
       patternKey: currentQuestion.patternKey,
-      detuneSign: currentQuestion.detuneSign,
-      mode: currentQuestion.mode,
-      centsRange: `±${GRADES[currentQuestion.gradeId].minCents}–${GRADES[currentQuestion.gradeId].maxCents}c`,
+      centsRange: `±${GRADES[currentQuestion.gradeId].minCents}-${GRADES[currentQuestion.gradeId].maxCents}c`,
       expected: expectedSummary,
       answer: respSummary,
       correct: isCorrect,
       seconds: Number(elapsedSec.toFixed(2)),
-      repeats: repeatCount,
-      evaluableCount,
-      detunedCount,
-      effectiveK,
-      missedDetuned,
-      falsePositives,
-      wrongDirection,
-      priorSessionFails,
       difficulty,
       diffScale: 100,
-    });
+    };
+    if (currentQuestion.detuneSign) newEntry.detuneSign = currentQuestion.detuneSign;
+    if (repeatCount > 0) newEntry.repeats = repeatCount;
+    if (priorSessionFails > 0) newEntry.priorSessionFails = priorSessionFails;
+    dayLogs.push(newEntry);
 
     const reinforceCfg = window.TrinoDifficulty
       ? window.TrinoDifficulty.getReinforceConfig()

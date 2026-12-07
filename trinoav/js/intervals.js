@@ -161,7 +161,7 @@
     diffArchive: "trino_interval_diff_archive_v1",
   };
 
-  const MAX_LOGS = 2000;
+  const MAX_LOGS = 1000;
 
   const VALID_TIMBRES = new Set(["piano", "electric", "organ", "pure"]);
 
@@ -396,6 +396,9 @@
           },
           (r) => window.TrinoDifficulty.normalizeDifficulty(r.difficulty, r.diffScale)
         );
+      }
+      if (window.TrinoUsageTracker && window.TrinoUsageTracker.recordExerciseOverflow) {
+        window.TrinoUsageTracker.recordExerciseOverflow("intervals", overflow);
       }
       dayLogs = dayLogs.slice(dayLogs.length - MAX_LOGS);
     }
@@ -2013,20 +2016,21 @@
       midi2: currentQuestion.midi2,
       interval: currentQuestion.interval,
       levelId: activeLevelId,
-      effectiveLevelId: currentQuestion.effectiveLevelId,
-      progressiveLabel: currentQuestion.progressiveLabel,
       answer: selectedKey,
       correct: isCorrect,
       seconds: Number(elapsedSec.toFixed(2)),
-      repeats: totalRepeats,
-      fullRepeats: fullRepeatCount,
-      singleNoteRepeats: singleNoteRepeatCount,
       optionCount,
-      extraWrongClicks: 0,
-      priorSessionFails,
       difficulty,
       diffScale: 100,
     };
+    if (currentQuestion.effectiveLevelId && currentQuestion.effectiveLevelId !== activeLevelId) {
+      newEntry.effectiveLevelId = currentQuestion.effectiveLevelId;
+    }
+    if (currentQuestion.progressiveLabel) newEntry.progressiveLabel = currentQuestion.progressiveLabel;
+    if (totalRepeats > 0) newEntry.repeats = totalRepeats;
+    if (fullRepeatCount > 0) newEntry.fullRepeats = fullRepeatCount;
+    if (singleNoteRepeatCount > 0) newEntry.singleNoteRepeats = singleNoteRepeatCount;
+    if (priorSessionFails > 0) newEntry.priorSessionFails = priorSessionFails;
     dayLogs.push(newEntry);
     currentLogEntry = newEntry;
 
