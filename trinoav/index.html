@@ -8102,7 +8102,7 @@
             <p class="about-app-name">Entrenamiento Auditivo y Práctica Vocal AVOCH</p>
             <div class="about-meta-row">
               <span>Versión de software</span>
-              <strong id="about-app-version">2.7.16</strong>
+              <strong id="about-app-version">2.10.01</strong>
             </div>
             <p class="about-credit">Desarrollado por Astutosoft 2026</p>
           </div>
@@ -8117,7 +8117,7 @@
   <script>
     (() => {
       /** Versión de la aplicación — incrementar el último número con cada cambio. */
-      const APP_VERSION = "2.7.16";
+      const APP_VERSION = "2.10.01";
 
       /* ==================== MENÚ SUPERIOR ==================== */
       const menuBtn = document.getElementById("menu-toggle");
@@ -9892,20 +9892,65 @@
         return `${pitchName}${octave}`;
       }
 
+      const MIN_EVAL_VOICED_FRAMES = 6;
+
+      function getNoteDurationTier(totalVoiced) {
+        if (totalVoiced <= 12) {
+          return {
+            key: "short",
+            trimStart: 1,
+            trimEnd: 0,
+            failMax: 0.35,
+            admMin: 0.75,
+            admMedMax: 13,
+            goodMin: 0.7,
+            goodMedMax: 23,
+            accMin: 0.7,
+          };
+        }
+        if (totalVoiced <= 25) {
+          return {
+            key: "medium",
+            trimStart: 2,
+            trimEnd: 1,
+            failMax: 0.3,
+            admMin: 0.8,
+            admMedMax: 12,
+            goodMin: 0.75,
+            goodMedMax: 22,
+            accMin: 0.75,
+          };
+        }
+        return {
+          key: "long",
+          trimStart: 3,
+          trimEnd: 2,
+          failMax: 0.25,
+          admMin: 0.85,
+          admMedMax: 10,
+          goodMin: 0.8,
+          goodMedMax: 20,
+          accMin: 0.8,
+        };
+      }
+
       function analyzeNotePitch(framesMidi, targetMidi) {
         const voicedMidis = framesMidi.filter((m) => m !== null);
         const totalVoiced = voicedMidis.length;
         const rawCents = framesMidi.map((m) => (m === null ? null : Math.round((m - targetMidi) * 100)));
 
-        if (totalVoiced < 2) {
+        if (totalVoiced < MIN_EVAL_VOICED_FRAMES) {
           return {
             totalVoiced,
+            evaluatedVoiced: 0,
+            insufficientData: true,
+            durationTier: "insufficient",
             voiceType: "sin-analisis",
             vibratoHz: null,
             glissando: false,
             tonalCenterLabel: "",
             sungNote: null,
-            zonePcts: { admirable: 0, bueno: 0, aceptable: 0, regular: 0, fallido: 0 },
+            zonePcts: { admirable: 0, bueno: 0, aceptable: 0, ok: 0, okGradeKey: "aceptable", regular: 0, fallido: 0 },
             grade: "malo",
             rawCents,
             rectifiedCents: rawCents.slice(),
@@ -10148,8 +10193,13 @@
           }
         }
 
-        // Paso 6: Clasificación de cada frame sobre la curva final (rectificada si hubo vibrato)
-        const finalVoiced = rectifiedCents.filter((c) => c !== null);
+        // Paso 6: Clasificación de cada frame sobre la curva final tras recorte de ataque y cola
+        const tier = getNoteDurationTier(totalVoiced);
+        const allFinalVoiced = rectifiedCents.filter((c) => c !== null);
+        const evalStart = Math.min(tier.trimStart, Math.max(0, allFinalVoiced.length - 1));
+        const evalEnd = Math.max(evalStart + 1, allFinalVoiced.length - tier.trimEnd);
+        const finalVoiced = allFinalVoiced.slice(evalStart, evalEnd);
+        const evaluatedVoiced = finalVoiced.length;
         const absFinal = finalVoiced.map((c) => Math.abs(c));
         let cntAdm = 0;
         let cntBue = 0;
@@ -10176,26 +10226,26 @@
                 : "aceptable";
 
         const zonePcts = {
-          admirable: Math.round((cntAdm / totalVoiced) * 100),
-          bueno: Math.round((cntBue / totalVoiced) * 100),
-          aceptable: Math.round((cntAce / totalVoiced) * 100),
-          ok: Math.round(((cntAdm + cntBue + cntAce) / totalVoiced) * 100),
+          admirable: Math.round((cntAdm / evaluatedVoiced) * 100),
+          bueno: Math.round((cntBue / evaluatedVoiced) * 100),
+          aceptable: Math.round((cntAce / evaluatedVoiced) * 100),
+          ok: Math.round(((cntAdm + cntBue + cntAce) / evaluatedVoiced) * 100),
           okGradeKey,
-          regular: Math.round((cntReg / totalVoiced) * 100),
-          fallido: Math.round((cntFal / totalVoiced) * 100),
+          regular: Math.round((cntReg / evaluatedVoiced) * 100),
+          fallido: Math.round((cntFal / evaluatedVoiced) * 100),
         };
 
-        // Paso 7: Calificación de la nota
+        // Paso 7: Calificación de la nota según rango de duración
         const medAbs = calcMedian(absFinal);
-        const pctFail = cntFal / totalVoiced;
-        const pctAdm = cntAdm / totalVoiced;
-        const pctAcc = (cntAdm + cntBue + cntAce) / totalVoiced;
+        const pctFail = cntFal / evaluatedVoiced;
+        const pctAdm = cntAdm / evaluatedVoiced;
+        const pctAcc = (cntAdm + cntBue + cntAce) / evaluatedVoiced;
 
         let grade = "casi";
-        if (pctFail >= 0.2) grade = "malo";
-        else if (pctAdm >= 0.85 && medAbs <= 10) grade = "admirable";
-        else if (pctAcc >= 0.85 && medAbs <= 20) grade = "bueno";
-        else if (pctAcc >= 0.85) grade = "aceptable";
+        if (pctFail >= tier.failMax) grade = "malo";
+        else if (pctAdm >= tier.admMin && medAbs <= tier.admMedMax) grade = "admirable";
+        else if (pctAcc >= tier.goodMin && medAbs <= tier.goodMedMax) grade = "bueno";
+        else if (pctAcc >= tier.accMin) grade = "aceptable";
 
         // Paso 8: Centro tonal (sobre cents crudos) y excepción "Muy irregular"
         const rawVoicedCents = rawCents.filter((c) => c !== null);
@@ -10229,6 +10279,9 @@
 
         return {
           totalVoiced,
+          evaluatedVoiced,
+          insufficientData: false,
+          durationTier: tier.key,
           voiceType,
           vibratoHz,
           glissando,
@@ -10247,10 +10300,15 @@
         pitchFeedbackEl.innerHTML = "";
         pitchFeedbackEl.classList.add("is-visible");
 
-        if (analysis.totalVoiced < 2) {
+        if (analysis.insufficientData || analysis.totalVoiced < MIN_EVAL_VOICED_FRAMES) {
+          staffGradeBadgeEl.innerHTML = "";
+          staffGradeBadgeEl.className = "staff-grade-badge";
           const p = document.createElement("div");
           p.className = "pf-empty-msg";
-          p.textContent = "No se detectó voz. Inténtalo de nuevo.";
+          p.textContent =
+            analysis.totalVoiced === 0
+              ? "Silencio detectado. Inténtalo de nuevo."
+              : "Silencio o poca información. Sostén la nota un poco más.";
           pitchFeedbackEl.appendChild(p);
           return;
         }
@@ -10358,11 +10416,11 @@
           renderPitchFeedbackUI(analysis, targetNoteObj);
         }
 
-        if (voiced.length === 0) {
+        if (voiced.length < MIN_EVAL_VOICED_FRAMES) {
           if (!hadTarget) {
-            pianoActiveNoteEl.textContent = "Sin voz";
+            pianoActiveNoteEl.textContent = voiced.length === 0 ? "Silencio" : "Poca información";
           }
-          return;
+          if (voiced.length === 0) return;
         }
 
         const xStart = hadTarget ? 92 : 54;

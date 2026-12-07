@@ -1728,7 +1728,13 @@
 
     const summaryParts = result.noteResults.map((nr) => {
       const a = nr.analysis;
-      const pctOk = (a.zonePcts.admirable || 0) + (a.zonePcts.bueno || 0) + (a.zonePcts.aceptable || 0);
+      if (a.insufficientData || a.totalVoiced < 6) {
+        return `N${nr.idx + 1} (${midiToSolfeoNoOct(nr.targetMidi)}): silencio / poca info`;
+      }
+      const pctOk =
+        typeof a.zonePcts.ok === "number"
+          ? a.zonePcts.ok
+          : (a.zonePcts.admirable || 0) + (a.zonePcts.bueno || 0) + (a.zonePcts.aceptable || 0);
       const extras = [];
       if (a.voiceType === "vibrato" && a.vibratoHz) extras.push(`vib ${a.vibratoHz}Hz`);
       if (a.glissando) extras.push("gliss");

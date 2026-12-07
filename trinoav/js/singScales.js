@@ -565,6 +565,7 @@
     return {
       grade: analysis.grade,
       color,
+      insufficientData: Boolean(analysis.insufficientData),
       meanCents: Number.isFinite(analysis.meanCents) ? Math.round(analysis.meanCents) : null,
     };
   }
@@ -576,13 +577,13 @@
       // Ventana con pequeño margen de ataque/cola (30 ms inicio, 45 ms final)
       if (frameCtxTime >= win.startCtx + 0.03 && frameCtxTime <= win.endCtx + 0.045) {
         win.frames.push(midiVal);
-        // Coloreado en vivo durante la nota cuando ya hay al menos 3 frames con voz
+        // Coloreado en vivo durante la nota cuando ya hay al menos 6 frames con voz
         if (noteIdx === i) {
           let voiced = 0;
           for (let k = 0; k < win.frames.length; k++) {
             if (win.frames[k] !== null) voiced++;
           }
-          if (voiced >= 3) {
+          if (voiced >= 6) {
             const liveEval = evaluateNoteFrames(win.frames, win.midi);
             const prevColor = noteColors[i];
             if (prevColor !== liveEval.color) {
@@ -1028,13 +1029,15 @@
     let greenCount = 0;
     let orangeCount = 0;
     let redCount = 0;
+    let insufficientCount = 0;
     const noteDetails = [];
 
     for (let i = 0; i < pass.midis.length; i++) {
       const win = noteWindows[i];
-      const res = win ? evaluateNoteFrames(win.frames, pass.midis[i]) : { color: "red", meanCents: null };
+      const res = win ? evaluateNoteFrames(win.frames, pass.midis[i]) : { color: "red", insufficientData: true, meanCents: null };
       noteColors[i] = res.color;
       triggerGradeRipple(i, res.grade);
+      if (res.insufficientData) insufficientCount++;
       if (res.color === "green") greenCount++;
       else if (res.color === "orange") orangeCount++;
       else redCount++;
@@ -1049,7 +1052,10 @@
     const pct = Math.round((greenCount / total) * 100);
     const overallColor = pct >= 75 && redCount / total <= 0.15 ? "green" : pct >= 45 ? "orange" : "red";
 
-    lastPassSummary = `Bien: ${greenCount}/${total} (${pct}%) · Regular: ${orangeCount} · Fallida: ${redCount}`;
+    lastPassSummary =
+      insufficientCount === total
+        ? "Silencio o poca información en esta pasada."
+        : `Bien: ${greenCount}/${total} (${pct}%) · Regular: ${orangeCount} · Fallida: ${redCount}`;
 
     const entry = {
       dayKey: getBusinessDayKey(),
