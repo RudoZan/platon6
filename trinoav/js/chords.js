@@ -870,6 +870,10 @@
   let activeAudioNodes = [];
 
   function ensureAudioCtx() {
+    if (window.TrinoAudio && window.TrinoAudio.getContext) {
+      audioCtx = window.TrinoAudio.getContext();
+      return audioCtx;
+    }
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     if (!audioCtx) audioCtx = new Ctx();

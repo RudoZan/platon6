@@ -495,6 +495,10 @@
   let captureSampleRate = 44100;
 
   function ensureAudioCtx() {
+    if (window.TrinoAudio && window.TrinoAudio.getContext) {
+      audioCtx = window.TrinoAudio.getContext();
+      return audioCtx;
+    }
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     if (!audioCtx) audioCtx = new Ctx();
@@ -527,28 +531,22 @@
       });
       captureSampleRate = ctx.sampleRate;
       micSource = ctx.createMediaStreamSource(micStream);
-      micProcessor = ctx.createScriptProcessor(2048, 1, 1);
-      micZeroGain = ctx.createGain();
-      micZeroGain.gain.value = 0;
+      micZeroGain = null;
+      micProcessor = await window.TrinoMicCapture.attach(ctx, micSource, {
+        chunkSize: 2048,
+        onChunk: (buf, sr, blockStartCtx, blockEndCtx) => {
+          if (!captureActive || !audioCtx) return;
+          const sampleSr = sr || audioCtx.sampleRate;
+          captureSampleRate = sampleSr;
+          const nowCtx = Number.isFinite(blockEndCtx) ? blockEndCtx : audioCtx.currentTime;
+          const startCtx = Number.isFinite(blockStartCtx) ? blockStartCtx : nowCtx - buf.length / sampleSr;
 
-      micProcessor.onaudioprocess = (e) => {
-        if (!captureActive || !audioCtx) return;
-        const nowCtx = audioCtx.currentTime;
-        const buf = e.inputBuffer.getChannelData(0);
-        const sr = e.inputBuffer.sampleRate || audioCtx.sampleRate;
-        captureSampleRate = sr;
-        const blockDur = buf.length / sr;
-        const blockStartCtx = nowCtx - blockDur;
-
-        if (nowCtx >= captureWindowStartCtx && blockStartCtx <= captureWindowEndCtx) {
-          if (captureFirstBlockCtx === null) captureFirstBlockCtx = blockStartCtx;
-          captureChunks.push(new Float32Array(buf));
-        }
-      };
-
-      micSource.connect(micProcessor);
-      micProcessor.connect(micZeroGain);
-      micZeroGain.connect(ctx.destination);
+          if (nowCtx >= captureWindowStartCtx && startCtx <= captureWindowEndCtx) {
+            if (captureFirstBlockCtx === null) captureFirstBlockCtx = startCtx;
+            captureChunks.push(new Float32Array(buf));
+          }
+        },
+      });
       return true;
     } catch (_) {
       return false;

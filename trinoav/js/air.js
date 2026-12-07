@@ -444,6 +444,10 @@
   let activeMicConsumer = null; // callback(Float32Array)
 
   function ensureAudioCtx() {
+    if (window.TrinoAudio && window.TrinoAudio.getContext) {
+      audioCtx = window.TrinoAudio.getContext();
+      return audioCtx;
+    }
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     if (!audioCtx) audioCtx = new Ctx();
@@ -469,19 +473,16 @@
       });
       micSampleRate = ctx.sampleRate;
       micSource = ctx.createMediaStreamSource(micStream);
-      micProcessor = ctx.createScriptProcessor(1024, 1, 1);
-      micZeroGain = ctx.createGain();
-      micZeroGain.gain.value = 0;
-
-      micProcessor.onaudioprocess = (e) => {
-        if (activeMicConsumer) {
-          activeMicConsumer(e.inputBuffer.getChannelData(0));
-        }
-      };
-
-      micSource.connect(micProcessor);
-      micProcessor.connect(micZeroGain);
-      micZeroGain.connect(ctx.destination);
+      micZeroGain = null;
+      micProcessor = await window.TrinoMicCapture.attach(ctx, micSource, {
+        chunkSize: 1024,
+        onChunk: (samples, sr) => {
+          if (sr) micSampleRate = sr;
+          if (activeMicConsumer) {
+            activeMicConsumer(samples);
+          }
+        },
+      });
       return true;
     } catch (_) {
       activeMicConsumer = null;

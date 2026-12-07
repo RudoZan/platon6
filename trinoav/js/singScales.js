@@ -477,6 +477,10 @@
 
   /* ==================== MOTOR DE AUDIO ==================== */
   function ensureAudioCtx() {
+    if (window.TrinoAudio && window.TrinoAudio.getContext) {
+      audioCtx = window.TrinoAudio.getContext();
+      return audioCtx;
+    }
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     if (!audioCtx) audioCtx = new Ctx();
@@ -663,44 +667,39 @@
       sampleAccum = 0;
 
       micSource = ctx.createMediaStreamSource(micStream);
-      micProcessor = ctx.createScriptProcessor(2048, 1, 1);
-      micZeroGain = ctx.createGain();
-      micZeroGain.gain.value = 0;
-
+      micZeroGain = null;
       const linearBuf = new Float32Array(2048);
 
-      micProcessor.onaudioprocess = (e) => {
-        if (!captureActive || !audioCtx) return;
-        const engine = window.TrinoPitchEngine;
-        if (!engine || !engine.detectPitchYIN) return;
+      micProcessor = await window.TrinoMicCapture.attach(ctx, micSource, {
+        chunkSize: 2048,
+        onChunk: (input, sampleSr, startTime, endTime) => {
+          if (!captureActive || !audioCtx) return;
+          const engine = window.TrinoPitchEngine;
+          if (!engine || !engine.detectPitchYIN) return;
 
-        const input = e.inputBuffer.getChannelData(0);
-        const sr = audioCtx.sampleRate;
-        const blockEndCtx = audioCtx.currentTime;
-        const blockStartCtx = blockEndCtx - input.length / sr;
+          const sr = sampleSr || audioCtx.sampleRate;
+          const blockEndCtx = Number.isFinite(endTime) ? endTime : audioCtx.currentTime;
+          const blockStartCtx = Number.isFinite(startTime) ? startTime : blockEndCtx - input.length / sr;
 
-        for (let i = 0; i < input.length; i++) {
-          ring2048[ringPos] = input[i];
-          ringPos = (ringPos + 1) & 2047;
-          sampleAccum++;
+          for (let i = 0; i < input.length; i++) {
+            ring2048[ringPos] = input[i];
+            ringPos = (ringPos + 1) & 2047;
+            sampleAccum++;
 
-          if (sampleAccum >= hopSamples) {
-            sampleAccum -= hopSamples;
-            const part1 = 2048 - ringPos;
-            linearBuf.set(ring2048.subarray(ringPos), 0);
-            linearBuf.set(ring2048.subarray(0, ringPos), part1);
+            if (sampleAccum >= hopSamples) {
+              sampleAccum -= hopSamples;
+              const part1 = 2048 - ringPos;
+              linearBuf.set(ring2048.subarray(ringPos), 0);
+              linearBuf.set(ring2048.subarray(0, ringPos), part1);
 
-            const freq = engine.detectPitchYIN(linearBuf, sr);
-            const midiVal = freq ? 69 + 12 * Math.log2(freq / 440) : null;
-            const frameCtx = blockStartCtx + i / sr - 1024 / sr;
-            processLivePitchSample(midiVal, frameCtx);
+              const freq = engine.detectPitchYIN(linearBuf, sr);
+              const midiVal = freq ? 69 + 12 * Math.log2(freq / 440) : null;
+              const frameCtx = blockStartCtx + i / sr - 1024 / sr;
+              processLivePitchSample(midiVal, frameCtx);
+            }
           }
-        }
-      };
-
-      micSource.connect(micProcessor);
-      micProcessor.connect(micZeroGain);
-      micZeroGain.connect(ctx.destination);
+        },
+      });
       return true;
     } catch (_) {
       releaseMicrophone();

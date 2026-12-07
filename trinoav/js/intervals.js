@@ -908,6 +908,10 @@
 
   /* ==================== AUDIO WEB AUDIO API ==================== */
   function ensureAudio() {
+    if (window.TrinoAudio && window.TrinoAudio.getContext) {
+      audioCtx = window.TrinoAudio.getContext();
+      return audioCtx;
+    }
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
