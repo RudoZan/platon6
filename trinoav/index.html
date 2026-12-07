@@ -3419,6 +3419,7 @@
     }
 
     .sg-staff-wrap {
+      position: relative;
       width: calc(100% + 28px);
       margin-left: -14px;
       margin-right: -14px;
@@ -3435,6 +3436,21 @@
       height: auto;
       aspect-ratio: 440 / 235;
       touch-action: manipulation;
+    }
+
+    .sg-playhead-line {
+      position: absolute;
+      top: 14%;
+      bottom: 18%;
+      width: 2px;
+      margin-left: -1px;
+      background-color: rgba(115, 115, 115, 0.78);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .sg-playhead-line[hidden] {
+      display: none !important;
     }
 
     .sg-grades-bar {
@@ -4013,10 +4029,73 @@
     }
 
     .config-body {
-      padding: 16px 16px 28px 16px;
+      padding: 14px 14px 28px 14px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 10px;
+    }
+
+    .config-acc-item {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: #121212;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .config-acc-item.is-open {
+      border-color: rgba(255, 255, 255, 0.44);
+    }
+
+    .config-acc-head {
+      appearance: none;
+      border: none;
+      width: 100%;
+      background: transparent;
+      color: var(--white);
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .config-acc-head:active {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .config-acc-head-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .config-acc-chevron {
+      flex: 0 0 auto;
+      font-size: 13px;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.7);
+      transition: transform 0.16s ease;
+    }
+
+    .config-acc-item.is-open .config-acc-chevron {
+      transform: rotate(180deg);
+      color: var(--white);
+    }
+
+    .config-acc-body {
+      padding: 12px 13px 14px 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .config-acc-body[hidden] {
+      display: none !important;
     }
 
     .config-section-head {
@@ -4029,20 +4108,21 @@
     }
 
     .config-section-title {
-      font-family: "Bodoni Moda", "Bodoni 72", Georgia, serif;
-      font-size: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       margin: 0;
+      color: var(--white);
     }
 
     .config-range-summary {
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--white);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: rgba(255, 255, 255, 0.72);
     }
 
     .config-desc {
@@ -4714,6 +4794,61 @@
         pointer-events: none;
       }
 
+      .staff-play-rec-btn {
+        position: absolute;
+        top: 2px;
+        right: 4px;
+        z-index: 4;
+        appearance: none;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: #111111;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.12s ease, opacity 0.12s ease, color 0.12s ease;
+      }
+
+      .staff-play-rec-btn[hidden] {
+        display: none !important;
+      }
+
+      .staff-play-rec-btn svg {
+        width: 22px;
+        height: 22px;
+        display: block;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: square;
+        stroke-linejoin: miter;
+      }
+
+      .staff-play-rec-btn:active {
+        opacity: 0.55;
+      }
+
+      .staff-play-rec-btn.is-playing {
+        color: #2eb84d;
+        transform: scale(1.08);
+      }
+
+      .staff-note-hit {
+        cursor: pointer;
+        touch-action: manipulation;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .staff-note-hit:focus {
+        outline: none;
+      }
+
       .staff-grade-badge {
         position: absolute;
         bottom: 5px;
@@ -5254,17 +5389,59 @@
         z-index: 20;
       }
 
-      /* Zona superior inactiva (30%) para evitar toques accidentales desde el teclado */
+      /* Zona superior inactiva (30%) solo en vista Teclado en modo completo */
       .bottombar::before {
         content: "";
         position: absolute;
         top: 0;
         left: 0;
         right: 0;
-        height: calc(var(--bottombar-height) * 0.3);
+        height: 0;
         z-index: 5;
-        pointer-events: auto;
+        pointer-events: none;
         cursor: default;
+      }
+
+      body.is-piano-view:not([data-nav-mode="icons"]):not([data-nav-mode="text"]) .bottombar::before {
+        height: calc(var(--bottombar-height) * 0.3);
+        pointer-events: auto;
+      }
+
+      body[data-nav-mode="icons"] {
+        --bottombar-height: 34px;
+      }
+
+      body[data-nav-mode="icons"] .bottombar .nav-item {
+        padding: 6px 2px;
+        gap: 0;
+      }
+
+      body[data-nav-mode="icons"] .bottombar .nav-item svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      body[data-nav-mode="icons"] .bottombar .nav-item span {
+        display: none;
+      }
+
+      body[data-nav-mode="text"] {
+        --bottombar-height: 34px;
+      }
+
+      body[data-nav-mode="text"] .bottombar .nav-item {
+        padding: 7px 2px;
+        gap: 0;
+        font-size: 10px;
+      }
+
+      body[data-nav-mode="text"] .bottombar .nav-item svg {
+        display: none;
+      }
+
+      body.is-piano-view[data-nav-mode="icons"] .bottombar,
+      body.is-piano-view[data-nav-mode="text"] .bottombar {
+        padding-top: 10px;
       }
 
       .nav-item {
@@ -6498,6 +6675,14 @@
             <div class="sg-phase-label" id="sg-phase-label" aria-live="polite">72 BPM · Pulsa Iniciar</div>
 
             <div class="sg-staff-wrap">
+              <button type="button" class="staff-play-rec-btn" id="sg-play-rec-btn" hidden aria-label="Reproducir grabación" title="Reproducir grabación">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor" stroke="none" />
+                  <path d="M17 9a4.5 4.5 0 0 1 0 6" />
+                  <path d="M19.5 6.5a8 8 0 0 1 0 11" />
+                </svg>
+              </button>
+              <div class="sg-playhead-line" id="sg-playhead-line" hidden aria-hidden="true"></div>
               <canvas class="sg-staff-canvas" id="sg-staff-canvas" width="440" height="235" role="img"
                 aria-label="Gran pentagrama de dos compases para cantar notas"></canvas>
             </div>
@@ -7298,6 +7483,13 @@
         <div class="staff-stage">
           <div class="staff-sheet">
             <span class="piano-active-note" id="piano-active-note" aria-live="polite">—</span>
+            <button type="button" class="staff-play-rec-btn" id="staff-play-rec-btn" hidden aria-label="Reproducir grabación" title="Reproducir grabación">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor" stroke="none" />
+                <path d="M17 9a4.5 4.5 0 0 1 0 6" />
+                <path d="M19.5 6.5a8 8 0 0 1 0 11" />
+              </svg>
+            </button>
             <span class="staff-grade-badge" id="staff-grade-badge" aria-live="polite"></span>
             <svg class="staff-svg" id="grand-staff" viewBox="0 18 360 180" role="img"
               aria-label="Partitura en llave de sol y llave de fa">
@@ -7331,9 +7523,12 @@
               <path fill="#000000"
                 d="M21.7 127.2 Q24.2 127.2 26.3 128.2 Q28.3 129.1 29.8 130.7 Q31.3 132.3 32.0 134.5 Q32.8 136.8 32.8 139.4 Q32.8 141.3 32.5 143.0 Q32.2 144.8 31.5 146.4 Q30.9 148.0 30.0 149.5 Q29.1 151.0 28.1 152.4 Q27.1 153.6 25.8 154.7 Q24.6 155.8 23.2 156.8 Q21.9 157.7 20.5 158.5 Q19.1 159.3 17.8 159.8 Q16.5 160.4 15.5 160.7 Q14.4 161.0 13.7 161.0 Q13.1 161.0 13.1 160.5 Q13.1 160.3 13.3 160.1 Q13.6 160.0 13.9 159.8 Q17.5 158.3 20.3 156.0 Q23.2 153.6 25.1 150.5 Q26.4 148.2 27.2 145.6 Q27.9 143.0 27.9 140.0 Q27.9 137.9 27.4 136.0 Q26.9 134.1 26.0 132.6 Q25.0 131.2 23.6 130.3 Q22.2 129.5 20.4 129.5 Q19.5 129.5 18.6 129.8 Q17.7 130.0 17.0 130.6 Q16.2 131.1 15.7 131.9 Q15.2 132.7 15.2 133.7 Q15.6 133.5 16.2 133.4 Q16.7 133.3 17.5 133.3 Q18.4 133.3 19.1 133.6 Q19.9 133.9 20.5 134.5 Q21.1 135.0 21.4 135.9 Q21.7 136.7 21.7 137.8 Q21.7 140.0 20.4 141.2 Q19.1 142.4 16.9 142.4 Q15.8 142.4 14.9 142.1 Q13.9 141.7 13.2 141.0 Q12.5 140.3 12.1 139.2 Q11.6 138.0 11.6 136.6 Q11.6 134.7 12.4 133.0 Q13.1 131.3 14.5 130.0 Q15.8 128.7 17.7 128.0 Q19.5 127.2 21.7 127.2 Z M35.1 133.0 Q35.1 133.9 35.7 134.5 Q36.3 135.1 37.2 135.1 Q38.1 135.1 38.8 134.5 Q39.4 133.9 39.4 133.0 Q39.4 132.1 38.8 131.5 Q38.1 130.9 37.2 130.9 Q36.3 130.9 35.7 131.5 Q35.1 132.1 35.1 133.0 Z M35.1 143.0 Q35.1 143.9 35.7 144.5 Q36.3 145.1 37.2 145.1 Q38.1 145.1 38.8 144.5 Q39.4 143.9 39.4 143.0 Q39.4 142.1 38.8 141.5 Q38.1 140.9 37.2 140.9 Q36.3 140.9 35.7 141.5 Q35.1 142.1 35.1 143.0 Z" />
 
-              <!-- Capa dinámica: nota objetivo y trazo de voz separados -->
+              <!-- Capa dinámica: nota objetivo, trazo de voz y cabezal de reproducción -->
               <g id="staff-target-layer"></g>
               <g id="staff-pitch-layer"></g>
+              <line id="staff-playhead-line" x1="92" y1="30" x2="92" y2="186"
+                stroke="rgba(115, 115, 115, 0.78)" stroke-width="1.6"
+                style="display: none; pointer-events: none;" />
             </svg>
           </div>
 
@@ -7528,190 +7723,232 @@
         </div>
 
         <div class="config-body">
-          <div class="config-section-head">
-            <h2 class="config-section-title">Metas de ejercicios</h2>
-            <span class="config-range-summary" id="goals-config-summary">Oído 100 · Canto 50</span>
-          </div>
+          <div class="config-acc-item">
+            <button type="button" class="config-acc-head" aria-expanded="false">
+              <div class="config-acc-head-main">
+                <h2 class="config-section-title">Metas de ejercicios</h2>
+                <span class="config-range-summary" id="goals-config-summary">Oído 100 · Canto 50</span>
+              </div>
+              <span class="config-acc-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="config-acc-body" hidden>
+              <p class="config-desc">
+                Define tus metas periódicas de práctica para ejercicios de oído y ejercicios de canto. Alcanzar 100 ejercicios en un día enciende tu estrella diaria.
+              </p>
 
-          <p class="config-desc">
-            Define tus metas periódicas de práctica para ejercicios de oído y ejercicios de canto. Superar 100 ejercicios en un día enciende tu estrella diaria.
-          </p>
+              <div class="goal-config-card">
+                <h3 class="goal-config-card-title">Ejercicios de oído</h3>
+                <div class="goal-config-row">
+                  <label class="config-sublabel" for="goal-ear-period">Periodo para cumplir la meta</label>
+                  <select class="range-select range-select--full" id="goal-ear-period" aria-label="Periodo para cumplir la meta de oído">
+                    <option value="none">Sin meta</option>
+                    <option value="daily">Diaria</option>
+                    <option value="every2days" selected>Cada 2 días (hoy y ayer)</option>
+                    <option value="weekly_mon">Semanal (desde lunes)</option>
+                    <option value="weekly_sun">Semanal (desde domingo)</option>
+                    <option value="monthly">Mensual (no recomendada)</option>
+                  </select>
+                </div>
+                <div class="goal-config-row" id="goal-ear-target-row">
+                  <span class="config-sublabel">Número de ejercicios a lograr</span>
+                  <div class="goal-stepper" role="group" aria-label="Meta de ejercicios de oído">
+                    <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="-100" aria-label="Restar 100 ejercicios de oído">-100</button>
+                    <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="-10" aria-label="Restar 10 ejercicios de oído">-10</button>
+                    <span class="goal-step-val" id="goal-ear-target" aria-live="polite">100</span>
+                    <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="10" aria-label="Sumar 10 ejercicios de oído">+10</button>
+                    <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="100" aria-label="Sumar 100 ejercicios de oído">+100</button>
+                  </div>
+                </div>
+              </div>
 
-          <div class="goal-config-card">
-            <h3 class="goal-config-card-title">Ejercicios de oído</h3>
-            <div class="goal-config-row">
-              <label class="config-sublabel" for="goal-ear-period">Frecuencia</label>
-              <select class="range-select range-select--full" id="goal-ear-period" aria-label="Frecuencia de meta de oído">
-                <option value="none">Sin meta</option>
-                <option value="daily">Diaria</option>
-                <option value="every2days" selected>Cada 2 días (hoy y ayer)</option>
-                <option value="weekly_mon">Semanal (desde lunes)</option>
-                <option value="weekly_sun">Semanal (desde domingo)</option>
-                <option value="monthly">Mensual (no recomendada)</option>
-              </select>
-            </div>
-            <div class="goal-config-row" id="goal-ear-target-row">
-              <span class="config-sublabel">Cantidad objetivo</span>
-              <div class="goal-stepper" role="group" aria-label="Meta de ejercicios de oído">
-                <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="-100" aria-label="Restar 100 ejercicios de oído">-100</button>
-                <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="-10" aria-label="Restar 10 ejercicios de oído">-10</button>
-                <span class="goal-step-val" id="goal-ear-target" aria-live="polite">100</span>
-                <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="10" aria-label="Sumar 10 ejercicios de oído">+10</button>
-                <button type="button" class="goal-step-btn" data-goal-step="ear" data-delta="100" aria-label="Sumar 100 ejercicios de oído">+100</button>
+              <div class="goal-config-card">
+                <h3 class="goal-config-card-title">Ejercicios de canto</h3>
+                <div class="goal-config-row">
+                  <label class="config-sublabel" for="goal-vocal-period">Periodo para cumplir la meta</label>
+                  <select class="range-select range-select--full" id="goal-vocal-period" aria-label="Periodo para cumplir la meta de canto">
+                    <option value="none">Sin meta</option>
+                    <option value="daily">Diaria</option>
+                    <option value="every2days" selected>Cada 2 días (hoy y ayer)</option>
+                    <option value="weekly_mon">Semanal (desde lunes)</option>
+                    <option value="weekly_sun">Semanal (desde domingo)</option>
+                    <option value="monthly">Mensual (no recomendada)</option>
+                  </select>
+                </div>
+                <div class="goal-config-row" id="goal-vocal-target-row">
+                  <span class="config-sublabel">Número de ejercicios a lograr</span>
+                  <div class="goal-stepper" role="group" aria-label="Meta de ejercicios de canto">
+                    <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="-100" aria-label="Restar 100 ejercicios de canto">-100</button>
+                    <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="-10" aria-label="Restar 10 ejercicios de canto">-10</button>
+                    <span class="goal-step-val" id="goal-vocal-target" aria-live="polite">50</span>
+                    <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="10" aria-label="Sumar 10 ejercicios de canto">+10</button>
+                    <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="100" aria-label="Sumar 100 ejercicios de canto">+100</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="goal-config-card">
-            <h3 class="goal-config-card-title">Ejercicios de canto</h3>
-            <div class="goal-config-row">
-              <label class="config-sublabel" for="goal-vocal-period">Frecuencia</label>
-              <select class="range-select range-select--full" id="goal-vocal-period" aria-label="Frecuencia de meta de canto">
-                <option value="none">Sin meta</option>
-                <option value="daily">Diaria</option>
-                <option value="every2days" selected>Cada 2 días (hoy y ayer)</option>
-                <option value="weekly_mon">Semanal (desde lunes)</option>
-                <option value="weekly_sun">Semanal (desde domingo)</option>
-                <option value="monthly">Mensual (no recomendada)</option>
-              </select>
+          <div class="config-acc-item">
+            <button type="button" class="config-acc-head" aria-expanded="false">
+              <div class="config-acc-head-main">
+                <h2 class="config-section-title">Rango Vocal</h2>
+                <span class="config-range-summary" id="vocal-range-summary">Do3 — Do5</span>
+              </div>
+              <span class="config-acc-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="config-acc-body" hidden>
+              <p class="config-desc">
+                Define las notas entre las que la aplicación adaptará los ejercicios, escalas cantadas y las notas al azar.
+              </p>
+
+              <div>
+                <label class="config-sublabel" for="vocal-preset-select" style="display: block;">Preset de voz</label>
+                <select class="range-select range-select--full" id="vocal-preset-select" aria-label="Preset de voz">
+                  <option value="bajo">Bajo (Mi2 – Mi4)</option>
+                  <option value="baritono">Barítono (Sol2 – Sol4)</option>
+                  <option value="tenor" selected>Tenor / Estándar (Do3 – Do5)</option>
+                  <option value="contralto">Contralto (Fa3 – Fa5)</option>
+                  <option value="mezzosoprano">Mezzosoprano (La3 – La5)</option>
+                  <option value="soprano">Soprano (Do4 – Do6)</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+              </div>
+
+              <div class="range-limit-card">
+                <div class="range-limit-top">
+                  <label class="range-limit-label" for="range-low-select">Nota más grave</label>
+                  <select class="range-select" id="range-low-select" aria-label="Nota más grave"></select>
+                </div>
+                <div class="range-limit-actions">
+                  <button type="button" class="range-action-btn" id="range-detect-low">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="11" />
+                      <path d="M5 11v2a7 7 0 0 0 14 0v-2" />
+                      <line x1="12" y1="20" x2="12" y2="22" />
+                    </svg>
+                    <span>Detectar</span>
+                  </button>
+                  <button type="button" class="range-action-btn" id="range-listen-low">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" />
+                      <path d="M17.5 8.5a5 5 0 0 1 0 7" />
+                    </svg>
+                    <span>Escuchar</span>
+                  </button>
+                </div>
+                <div class="range-detect-status" id="range-detect-low-status" aria-live="polite">
+                  <div class="range-detect-fill" id="range-detect-low-fill"></div>
+                  <span class="range-detect-text" id="range-detect-low-text"></span>
+                </div>
+              </div>
+
+              <div class="range-limit-card">
+                <div class="range-limit-top">
+                  <label class="range-limit-label" for="range-high-select">Nota más aguda</label>
+                  <select class="range-select" id="range-high-select" aria-label="Nota más aguda"></select>
+                </div>
+                <div class="range-limit-actions">
+                  <button type="button" class="range-action-btn" id="range-detect-high">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="11" />
+                      <path d="M5 11v2a7 7 0 0 0 14 0v-2" />
+                      <line x1="12" y1="20" x2="12" y2="22" />
+                    </svg>
+                    <span>Detectar</span>
+                  </button>
+                  <button type="button" class="range-action-btn" id="range-listen-high">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" />
+                      <path d="M17.5 8.5a5 5 0 0 1 0 7" />
+                    </svg>
+                    <span>Escuchar</span>
+                  </button>
+                </div>
+                <div class="range-detect-status" id="range-detect-high-status" aria-live="polite">
+                  <div class="range-detect-fill" id="range-detect-high-fill"></div>
+                  <span class="range-detect-text" id="range-detect-high-text"></span>
+                </div>
+              </div>
+
+              <p class="config-footnote">
+                Se mantiene al menos una octava entre la nota más grave y la más aguda. «Detectar» mide la nota predominante
+                durante 2,5 s como referencia (requiere micrófono). Los cambios se guardan automáticamente.
+              </p>
             </div>
-            <div class="goal-config-row" id="goal-vocal-target-row">
-              <span class="config-sublabel">Cantidad objetivo</span>
-              <div class="goal-stepper" role="group" aria-label="Meta de ejercicios de canto">
-                <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="-100" aria-label="Restar 100 ejercicios de canto">-100</button>
-                <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="-10" aria-label="Restar 10 ejercicios de canto">-10</button>
-                <span class="goal-step-val" id="goal-vocal-target" aria-live="polite">50</span>
-                <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="10" aria-label="Sumar 10 ejercicios de canto">+10</button>
-                <button type="button" class="goal-step-btn" data-goal-step="vocal" data-delta="100" aria-label="Sumar 100 ejercicios de canto">+100</button>
+          </div>
+
+          <div class="config-acc-item">
+            <button type="button" class="config-acc-head" aria-expanded="false">
+              <div class="config-acc-head-main">
+                <h2 class="config-section-title">Rango auditivo</h2>
+                <span class="config-range-summary" id="audio-range-mode-summary">Do2 a Do5</span>
+              </div>
+              <span class="config-acc-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="config-acc-body" hidden>
+              <p class="config-desc">
+                Define el rango de alturas para los módulos de reconocimiento auditivo que no dependen del rango vocal.
+              </p>
+
+              <div>
+                <label class="config-sublabel" for="audio-range-mode-select" style="display: block;">Rango de sonido</label>
+                <select class="range-select range-select--full" id="audio-range-mode-select" aria-label="Rango auditivo">
+                  <option value="wide" selected>Amplio · Do2 a Do5 (computador o audífonos)</option>
+                  <option value="mobile">Parlante de celular · La2 a La4</option>
+                  <option value="vocal">Mi rango vocal · Do3 a Do5</option>
+                </select>
               </div>
             </div>
           </div>
 
-          <hr class="iv-levels-sep" style="margin: 16px 0 12px;" />
+          <div class="config-acc-item">
+            <button type="button" class="config-acc-head" aria-expanded="false">
+              <div class="config-acc-head-main">
+                <h2 class="config-section-title">Reforzar lo que más me cuesta</h2>
+                <span class="config-range-summary" id="reinforce-mode-summary">Reforzar moderadamente</span>
+              </div>
+              <span class="config-acc-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="config-acc-body" hidden>
+              <p class="config-desc">
+                Define con qué intensidad toda la aplicación refuerza los ejercicios que más te cuestan en cada módulo.
+              </p>
 
-          <div class="config-section-head">
-            <h2 class="config-section-title">Rango Vocal</h2>
-            <span class="config-range-summary" id="vocal-range-summary">Do3 — Do5</span>
-          </div>
-
-          <p class="config-desc">
-            Define las notas entre las que la aplicación adaptará los ejercicios, escalas cantadas y las notas al azar.
-          </p>
-
-          <div>
-            <label class="config-sublabel" for="vocal-preset-select" style="display: block;">Preset de voz</label>
-            <select class="range-select range-select--full" id="vocal-preset-select" aria-label="Preset de voz">
-              <option value="bajo">Bajo (Mi2 – Mi4)</option>
-              <option value="baritono">Barítono (Sol2 – Sol4)</option>
-              <option value="tenor" selected>Tenor / Estándar (Do3 – Do5)</option>
-              <option value="contralto">Contralto (Fa3 – Fa5)</option>
-              <option value="mezzosoprano">Mezzosoprano (La3 – La5)</option>
-              <option value="soprano">Soprano (Do4 – Do6)</option>
-              <option value="custom">Personalizado</option>
-            </select>
-          </div>
-
-          <div class="range-limit-card">
-            <div class="range-limit-top">
-              <label class="range-limit-label" for="range-low-select">Nota más grave</label>
-              <select class="range-select" id="range-low-select" aria-label="Nota más grave"></select>
-            </div>
-            <div class="range-limit-actions">
-              <button type="button" class="range-action-btn" id="range-detect-low">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="9" y="3" width="6" height="11" />
-                  <path d="M5 11v2a7 7 0 0 0 14 0v-2" />
-                  <line x1="12" y1="20" x2="12" y2="22" />
-                </svg>
-                <span>Detectar</span>
-              </button>
-              <button type="button" class="range-action-btn" id="range-listen-low">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" />
-                  <path d="M17.5 8.5a5 5 0 0 1 0 7" />
-                </svg>
-                <span>Escuchar</span>
-              </button>
-            </div>
-            <div class="range-detect-status" id="range-detect-low-status" aria-live="polite">
-              <div class="range-detect-fill" id="range-detect-low-fill"></div>
-              <span class="range-detect-text" id="range-detect-low-text"></span>
+              <div>
+                <label class="config-sublabel" for="reinforce-mode-select" style="display: block;">Nivel de refuerzo</label>
+                <select class="range-select range-select--full" id="reinforce-mode-select" aria-label="Reforzar lo que más me cuesta">
+                  <option value="none">No reforzar</option>
+                  <option value="light">Reforzar levemente</option>
+                  <option value="moderate" selected>Reforzar moderadamente</option>
+                  <option value="strong">Reforzar bastante</option>
+                  <option value="extreme">Reforzar en extremo</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <div class="range-limit-card">
-            <div class="range-limit-top">
-              <label class="range-limit-label" for="range-high-select">Nota más aguda</label>
-              <select class="range-select" id="range-high-select" aria-label="Nota más aguda"></select>
+          <div class="config-acc-item">
+            <button type="button" class="config-acc-head" aria-expanded="false">
+              <div class="config-acc-head-main">
+                <h2 class="config-section-title">Barra de navegación</h2>
+                <span class="config-range-summary" id="nav-bar-mode-summary">Ícono y texto</span>
+              </div>
+              <span class="config-acc-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="config-acc-body" hidden>
+              <p class="config-desc">
+                Elige cómo mostrar la barra inferior para ajustar el espacio disponible en pantalla.
+              </p>
+
+              <div>
+                <label class="config-sublabel" for="nav-bar-mode-select" style="display: block;">Estilo de barra inferior</label>
+                <select class="range-select range-select--full" id="nav-bar-mode-select" aria-label="Estilo de barra inferior">
+                  <option value="both" selected>Ícono y texto</option>
+                  <option value="icons">Solo ícono</option>
+                  <option value="text">Solo texto</option>
+                </select>
+              </div>
             </div>
-            <div class="range-limit-actions">
-              <button type="button" class="range-action-btn" id="range-detect-high">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="9" y="3" width="6" height="11" />
-                  <path d="M5 11v2a7 7 0 0 0 14 0v-2" />
-                  <line x1="12" y1="20" x2="12" y2="22" />
-                </svg>
-                <span>Detectar</span>
-              </button>
-              <button type="button" class="range-action-btn" id="range-listen-high">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" />
-                  <path d="M17.5 8.5a5 5 0 0 1 0 7" />
-                </svg>
-                <span>Escuchar</span>
-              </button>
-            </div>
-            <div class="range-detect-status" id="range-detect-high-status" aria-live="polite">
-              <div class="range-detect-fill" id="range-detect-high-fill"></div>
-              <span class="range-detect-text" id="range-detect-high-text"></span>
-            </div>
-          </div>
-
-          <p class="config-footnote">
-            Se mantiene al menos una octava entre la nota más grave y la más aguda. «Detectar» mide la nota predominante
-            durante 2,5 s como referencia (requiere micrófono). Los cambios se guardan automáticamente.
-          </p>
-
-          <hr class="iv-levels-sep" style="margin: 16px 0 12px;" />
-
-          <div class="config-section-head">
-            <h2 class="config-section-title">Reforzar lo que más me cuesta</h2>
-            <span class="config-range-summary" id="reinforce-mode-summary">Reforzar moderadamente</span>
-          </div>
-
-          <p class="config-desc">
-            Define con qué intensidad toda la aplicación refuerza los ejercicios que más te cuestan en cada módulo.
-          </p>
-
-          <div>
-            <label class="config-sublabel" for="reinforce-mode-select" style="display: block;">Nivel de refuerzo</label>
-            <select class="range-select range-select--full" id="reinforce-mode-select" aria-label="Reforzar lo que más me cuesta">
-              <option value="none">No reforzar</option>
-              <option value="light">Reforzar levemente</option>
-              <option value="moderate" selected>Reforzar moderadamente</option>
-              <option value="strong">Reforzar bastante</option>
-              <option value="extreme">Reforzar en extremo</option>
-            </select>
-          </div>
-
-          <hr class="iv-levels-sep" style="margin: 16px 0 12px;" />
-
-          <div class="config-section-head">
-            <h2 class="config-section-title">Rango auditivo</h2>
-            <span class="config-range-summary" id="audio-range-mode-summary">Do2 a Do5</span>
-          </div>
-
-          <p class="config-desc">
-            Define el rango de alturas para los módulos de reconocimiento auditivo que no dependen del rango vocal.
-          </p>
-
-          <div>
-            <label class="config-sublabel" for="audio-range-mode-select" style="display: block;">Rango de sonido</label>
-            <select class="range-select range-select--full" id="audio-range-mode-select" aria-label="Rango auditivo">
-              <option value="wide" selected>Amplio · Do2 a Do5 (computador o audífonos)</option>
-              <option value="mobile">Parlante de celular · La2 a La4</option>
-              <option value="vocal">Mi rango vocal · Do3 a Do5</option>
-            </select>
           </div>
         </div>
       </section>
@@ -7734,7 +7971,7 @@
 
     <!-- BARRA INFERIOR FIJA -->
     <nav class="bottombar" role="navigation" aria-label="Navegación principal">
-      <button type="button" class="nav-item is-active" id="nav-inicio-btn" data-tab="inicio" aria-current="page">
+      <button type="button" class="nav-item is-active" id="nav-inicio-btn" data-tab="inicio" aria-current="page" aria-label="Inicio">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <polygon points="4,10 12,3 20,10 20,21 4,21" />
           <polyline points="9,21 9,13 15,13 15,21" />
@@ -7750,7 +7987,7 @@
         <span>Volver</span>
       </button>
 
-      <button type="button" class="nav-item" data-tab="modulos">
+      <button type="button" class="nav-item" data-tab="modulos" aria-label="Módulos">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="4" y="4" width="7" height="7" />
           <rect x="13" y="4" width="7" height="7" />
@@ -7760,7 +7997,7 @@
         <span>Módulos</span>
       </button>
 
-      <button type="button" class="nav-item" data-tab="piano">
+      <button type="button" class="nav-item" data-tab="piano" aria-label="Teclado">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" />
           <line x1="9" y1="4" x2="9" y2="20" />
@@ -7771,7 +8008,7 @@
         <span>Teclado</span>
       </button>
 
-      <button type="button" class="nav-item" data-tab="estadisticas">
+      <button type="button" class="nav-item" data-tab="estadisticas" aria-label="Progreso">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <line x1="3" y1="20" x2="21" y2="20" />
           <rect x="5" y="12" width="3" height="8" />
@@ -7904,9 +8141,74 @@
 
       window.TrinoNav = { setModulePlayMode, setActiveTab };
 
+      const NAV_BAR_MODE_KEY = "trinoav_navbar_mode_v1";
+      const NAV_BAR_MODE_LABELS = {
+        both: "Ícono y texto",
+        icons: "Solo ícono",
+        text: "Solo texto",
+      };
+      let navBarMode = "both";
+      const navBarModeSelect = document.getElementById("nav-bar-mode-select");
+      const navBarModeSummary = document.getElementById("nav-bar-mode-summary");
+      const navSaveBadge = document.getElementById("config-save-badge");
+      let navSaveBadgeTimer = null;
+
+      function applyNavBarMode(mode, persist = false) {
+        navBarMode = NAV_BAR_MODE_LABELS[mode] ? mode : "both";
+        document.body.dataset.navMode = navBarMode;
+        if (navBarModeSelect) navBarModeSelect.value = navBarMode;
+        if (navBarModeSummary) navBarModeSummary.textContent = NAV_BAR_MODE_LABELS[navBarMode];
+        if (persist) {
+          try {
+            window.localStorage.setItem(NAV_BAR_MODE_KEY, navBarMode);
+          } catch (_) {}
+          if (navSaveBadge) {
+            navSaveBadge.textContent = "Guardado ✓";
+            if (navSaveBadgeTimer) window.clearTimeout(navSaveBadgeTimer);
+            navSaveBadgeTimer = window.setTimeout(() => {
+              navSaveBadge.textContent = "Guardado";
+            }, 1400);
+          }
+        }
+      }
+
+      try {
+        applyNavBarMode(window.localStorage.getItem(NAV_BAR_MODE_KEY) || "both", false);
+      } catch (_) {
+        applyNavBarMode("both", false);
+      }
+
+      const configAccItems = document.querySelectorAll(".view-config .config-acc-item");
+      function collapseAllConfigSections() {
+        configAccItems.forEach((item) => {
+          item.classList.remove("is-open");
+          const head = item.querySelector(".config-acc-head");
+          const body = item.querySelector(".config-acc-body");
+          if (head) head.setAttribute("aria-expanded", "false");
+          if (body) body.hidden = true;
+        });
+      }
+      configAccItems.forEach((item) => {
+        const head = item.querySelector(".config-acc-head");
+        const body = item.querySelector(".config-acc-body");
+        if (!head || !body) return;
+        head.addEventListener("click", () => {
+          const opening = body.hidden;
+          item.classList.toggle("is-open", opening);
+          head.setAttribute("aria-expanded", opening ? "true" : "false");
+          body.hidden = !opening;
+        });
+      });
+
+      if (navBarModeSelect) {
+        navBarModeSelect.addEventListener("change", () => {
+          applyNavBarMode(navBarModeSelect.value, true);
+        });
+      }
+
       if (navBackBtn) {
         navBackBtn.addEventListener("click", (e) => {
-          if (e.detail !== 0) {
+          if (e.detail !== 0 && document.body.classList.contains("is-piano-view") && navBarMode === "both") {
             const rect = navBackBtn.getBoundingClientRect();
             const relY = (e.clientY - rect.top) / rect.height;
             if (relY < 0.3) return;
@@ -7952,7 +8254,13 @@
         views.forEach((view) => {
           view.classList.toggle("is-active", view.dataset.view === tabName);
         });
+        document.body.classList.toggle("is-piano-view", tabName === "piano");
 
+        if (tabName === "config") {
+          collapseAllConfigSections();
+          const cfgView = document.querySelector('.view[data-view="config"]');
+          if (cfgView) cfgView.scrollTop = 0;
+        }
         if (tabName !== "config") {
           stopRangeDetection();
         }
@@ -8040,6 +8348,7 @@
         if (tabName === "inicio") {
           cancelRandomFlow();
           finishMicRecording(true);
+          releasePianoMic();
           stopActiveVoice();
           openCoverWithShine(wasInicio);
         } else if (tabName === "piano") {
@@ -8050,13 +8359,14 @@
         } else {
           cancelRandomFlow();
           finishMicRecording(true);
+          if (tabName !== "config") releasePianoMic();
           stopActiveVoice();
         }
       }
 
       navButtons.forEach((btn) => {
         btn.addEventListener("click", (e) => {
-          if (e.detail !== 0) {
+          if (e.detail !== 0 && document.body.classList.contains("is-piano-view") && navBarMode === "both") {
             const rect = btn.getBoundingClientRect();
             const relY = (e.clientY - rect.top) / rect.height;
             if (relY < 0.3) return;
@@ -8439,6 +8749,8 @@
       const pianoRangeThumb = document.getElementById("piano-range-thumb");
       const pianoActiveNoteEl = document.getElementById("piano-active-note");
       const staffGradeBadgeEl = document.getElementById("staff-grade-badge");
+      const staffPlayRecBtn = document.getElementById("staff-play-rec-btn");
+      const staffPlayheadLine = document.getElementById("staff-playhead-line");
       const staffTargetLayer = document.getElementById("staff-target-layer");
       const staffPitchLayer = document.getElementById("staff-pitch-layer");
       const pitchFeedbackEl = document.getElementById("pitch-feedback");
@@ -8582,7 +8894,157 @@
         return audioCtx;
       }
 
+      let lastRecordingPcm = null;
+      let lastRecordingSampleRate = 44100;
+      let lastRecordingXStart = 92;
+      let lastRecordingXEnd = 350;
+      let recordingPlaybackSource = null;
+      let recordingPlayheadRaf = null;
+      let staffNotePreviewVoice = null;
+      let staffNotePreviewTimer = null;
+
+      function hideRecordingPlayhead() {
+        if (recordingPlayheadRaf) {
+          cancelAnimationFrame(recordingPlayheadRaf);
+          recordingPlayheadRaf = null;
+        }
+        if (staffPlayheadLine) {
+          staffPlayheadLine.style.display = "none";
+        }
+      }
+
+      function stopStaffNotePreview() {
+        if (staffNotePreviewTimer) {
+          window.clearTimeout(staffNotePreviewTimer);
+          staffNotePreviewTimer = null;
+        }
+        if (staffNotePreviewVoice) {
+          try { staffNotePreviewVoice.stop(); } catch (_) {}
+          staffNotePreviewVoice = null;
+        }
+      }
+
+      function stopRecordingPlayback() {
+        hideRecordingPlayhead();
+        if (recordingPlaybackSource) {
+          try {
+            recordingPlaybackSource.onended = null;
+            recordingPlaybackSource.stop();
+          } catch (_) {}
+          recordingPlaybackSource = null;
+        }
+        if (staffPlayRecBtn) {
+          staffPlayRecBtn.classList.remove("is-playing");
+          staffPlayRecBtn.setAttribute("aria-label", "Reproducir grabación");
+        }
+      }
+
+      function clearLastRecording() {
+        stopRecordingPlayback();
+        lastRecordingPcm = null;
+        if (staffPlayRecBtn) {
+          staffPlayRecBtn.hidden = true;
+        }
+      }
+
+      function toggleRecordingPlayback() {
+        if (recordingPlaybackSource) {
+          stopRecordingPlayback();
+          return;
+        }
+        if (!lastRecordingPcm || !lastRecordingPcm.length || micRecording) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        stopStaffNotePreview();
+        stopActiveVoice();
+
+        let peak = 0;
+        for (let i = 0; i < lastRecordingPcm.length; i++) {
+          const a = Math.abs(lastRecordingPcm[i]);
+          if (a > peak) peak = a;
+        }
+        const normGain = peak > 0.005 ? Math.min(4.0, 0.85 / peak) : 1.0;
+
+        const buf = ctx.createBuffer(1, lastRecordingPcm.length, lastRecordingSampleRate || ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < lastRecordingPcm.length; i++) {
+          ch[i] = Math.max(-1, Math.min(1, lastRecordingPcm[i] * normGain));
+        }
+
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const gainNode = ctx.createGain();
+        gainNode.gain.value = Math.max(0.2, pianoSoundConfig.volume);
+        src.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        recordingPlaybackSource = src;
+
+        if (staffPlayRecBtn) {
+          staffPlayRecBtn.classList.add("is-playing");
+          staffPlayRecBtn.setAttribute("aria-label", "Detener grabación");
+        }
+        src.onended = () => {
+          if (recordingPlaybackSource === src) {
+            hideRecordingPlayhead();
+            recordingPlaybackSource = null;
+            if (staffPlayRecBtn) {
+              staffPlayRecBtn.classList.remove("is-playing");
+              staffPlayRecBtn.setAttribute("aria-label", "Reproducir grabación");
+            }
+          }
+        };
+        const playbackStartCtxTime = ctx.currentTime;
+        const playbackDuration = buf.duration;
+        src.start(0);
+
+        if (staffPlayheadLine && playbackDuration > 0) {
+          staffPlayheadLine.setAttribute("x1", String(lastRecordingXStart));
+          staffPlayheadLine.setAttribute("x2", String(lastRecordingXStart));
+          staffPlayheadLine.style.display = "";
+          const tickPlayhead = () => {
+            if (recordingPlaybackSource !== src) return;
+            const elapsed = Math.max(0, ctx.currentTime - playbackStartCtxTime);
+            const ratio = Math.min(1, elapsed / playbackDuration);
+            const x = lastRecordingXStart + ratio * (lastRecordingXEnd - lastRecordingXStart);
+            const xStr = x.toFixed(1);
+            staffPlayheadLine.setAttribute("x1", xStr);
+            staffPlayheadLine.setAttribute("x2", xStr);
+            if (ratio < 1) {
+              recordingPlayheadRaf = requestAnimationFrame(tickPlayhead);
+            } else {
+              recordingPlayheadRaf = null;
+            }
+          };
+          recordingPlayheadRaf = requestAnimationFrame(tickPlayhead);
+        }
+      }
+
+      function playStaffTargetNote() {
+        if (!currentTargetNote || micRecording) return;
+        stopRecordingPlayback();
+        stopStaffNotePreview();
+        stopActiveVoice();
+        staffNotePreviewVoice = startPianoVoice(currentTargetNote.midi);
+        staffNotePreviewTimer = window.setTimeout(() => {
+          staffNotePreviewTimer = null;
+          if (staffNotePreviewVoice) {
+            try { staffNotePreviewVoice.stop(); } catch (_) {}
+            staffNotePreviewVoice = null;
+          }
+        }, 850);
+      }
+
+      if (staffPlayRecBtn) {
+        staffPlayRecBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleRecordingPlayback();
+        });
+      }
+
       function stopActiveVoice() {
+        stopStaffNotePreview();
+        stopRecordingPlayback();
         activeVoices.forEach((v) => v.stop());
         activeVoices.clear();
       }
@@ -8729,6 +9191,7 @@
         staffTargetLayer.innerHTML = "";
         staffPitchLayer.innerHTML = "";
         clearPitchFeedback();
+        clearLastRecording();
         currentTargetNote = noteObj;
 
         const stepPx = 5;
@@ -8813,6 +9276,26 @@
           stroke: "#000000",
           "stroke-width": "1.6",
         });
+
+        // Zona táctil sobre la nota del pentagrama para volver a escucharla
+        const hitTop = Math.min(noteY, stemY2) - 10;
+        const hitHeight = Math.abs(stemY2 - noteY) + 20;
+        const hitEl = document.createElementNS(SVG_NS, "rect");
+        hitEl.setAttribute("x", String(noteX - 24));
+        hitEl.setAttribute("y", String(hitTop));
+        hitEl.setAttribute("width", "42");
+        hitEl.setAttribute("height", String(hitHeight));
+        hitEl.setAttribute("fill", "transparent");
+        hitEl.setAttribute("stroke", "none");
+        hitEl.setAttribute("class", "staff-note-hit");
+        hitEl.setAttribute("aria-label", `Escuchar nota ${noteObj.label}`);
+        hitEl.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          e.preventDefault();
+          e.stopPropagation();
+          playStaffTargetNote();
+        });
+        staffTargetLayer.appendChild(hitEl);
 
         pianoActiveNoteEl.textContent = noteObj.label;
       }
@@ -9071,6 +9554,26 @@
             recProgressBar.classList.remove("is-visible");
             micHideTimer = null;
           }, durationMs);
+        }
+      }
+
+      function releasePianoMic() {
+        activeMicChunkSink = null;
+        if (micProcessor) {
+          try { micProcessor.disconnect(); } catch (_) {}
+          micProcessor = null;
+        }
+        if (micSource) {
+          try { micSource.disconnect(); } catch (_) {}
+          micSource = null;
+        }
+        if (micZeroGain) {
+          try { micZeroGain.disconnect(); } catch (_) {}
+          micZeroGain = null;
+        }
+        if (micStream) {
+          try { micStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+          micStream = null;
         }
       }
 
@@ -9591,10 +10094,23 @@
           else cntFal++;
         });
 
+        const okFrames = absFinal.filter((a) => a <= 40);
+        const okMedianCents = okFrames.length ? calcMedian(okFrames) : null;
+        const okGradeKey =
+          okMedianCents === null
+            ? "aceptable"
+            : okMedianCents <= 15
+              ? "admirable"
+              : okMedianCents <= 20
+                ? "bueno"
+                : "aceptable";
+
         const zonePcts = {
           admirable: Math.round((cntAdm / totalVoiced) * 100),
           bueno: Math.round((cntBue / totalVoiced) * 100),
           aceptable: Math.round((cntAce / totalVoiced) * 100),
+          ok: Math.round(((cntAdm + cntBue + cntAce) / totalVoiced) * 100),
+          okGradeKey,
           regular: Math.round((cntReg / totalVoiced) * 100),
           fallido: Math.round((cntFal / totalVoiced) * 100),
         };
@@ -9704,18 +10220,20 @@
         staffGradeBadgeEl.style.backgroundColor = gStyle.color;
         staffGradeBadgeEl.className = `staff-grade-badge is-visible ${gStyle.lightText ? "staff-grade-badge--light-text" : "staff-grade-badge--dark-text"}`;
 
-        // Fila 3: porcentajes por zona (admirable, bueno, aceptable, regular, fallido)
+        // Fila 3: 3 zonas (ticks agrupados según mediana solo de ticks, regular ≈, fallido ✕)
         const row3 = document.createElement("div");
         row3.className = "pf-row pf-row--zones";
+        const okStyle = GRADE_STYLE[analysis.zonePcts.okGradeKey || "aceptable"] || GRADE_STYLE.aceptable;
+        const okPct =
+          typeof analysis.zonePcts.ok === "number"
+            ? analysis.zonePcts.ok
+            : (analysis.zonePcts.admirable || 0) + (analysis.zonePcts.bueno || 0) + (analysis.zonePcts.aceptable || 0);
         const zonesOrder = [
-          { key: "admirable", pct: analysis.zonePcts.admirable, style: GRADE_STYLE.admirable, hideZero: true },
-          { key: "bueno", pct: analysis.zonePcts.bueno, style: GRADE_STYLE.bueno, hideZero: true },
-          { key: "aceptable", pct: analysis.zonePcts.aceptable, style: GRADE_STYLE.aceptable, hideZero: false },
-          { key: "regular", pct: analysis.zonePcts.regular, style: GRADE_STYLE.casi, hideZero: false },
-          { key: "fallido", pct: analysis.zonePcts.fallido, style: GRADE_STYLE.malo, hideZero: false },
+          { key: "ok", pct: okPct, style: okStyle },
+          { key: "regular", pct: analysis.zonePcts.regular, style: GRADE_STYLE.casi },
+          { key: "fallido", pct: analysis.zonePcts.fallido, style: GRADE_STYLE.malo },
         ];
         zonesOrder.forEach((z) => {
-          if (z.hideZero && z.pct === 0) return;
           const item = document.createElement("span");
           item.className = "pf-zone-item";
           item.style.color = z.style.color;
@@ -9878,6 +10396,11 @@
           const maxSamples = Math.round((micActiveMaxMs / 1000) * audioCtx.sampleRate);
           const pcm = concatPcmChunks(chunksSnapshot, maxSamples);
           if (pcm.length >= 2048) {
+            lastRecordingPcm = pcm;
+            lastRecordingSampleRate = audioCtx.sampleRate;
+            lastRecordingXStart = targetAtStart ? 92 : 54;
+            lastRecordingXEnd = 350;
+            if (staffPlayRecBtn) staffPlayRecBtn.hidden = false;
             renderPitchTrackOnStaff(pcm, audioCtx.sampleRate, targetAtStart);
           }
         }
@@ -9908,6 +10431,7 @@
       function launchRecordingCapture(maxMs, requireHold) {
         staffPitchLayer.innerHTML = "";
         clearPitchFeedback();
+        clearLastRecording();
         micActiveMaxMs = maxMs;
         micHasTargetAtStart = Boolean(currentTargetNote);
         micLevelSmooth = 0.05;

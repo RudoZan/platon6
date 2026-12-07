@@ -379,6 +379,45 @@
   let timers = [];
   let activeAudioNodes = [];
   let noteColors = []; // null | "green" | "orange" | "red"
+  let noteRipples = [];
+  let noteRippleRank = new Map(); // idx -> 1 ("bueno") | 2 ("admirable")
+  let noteRippleRaf = null;
+
+  function clearNoteRipples() {
+    if (noteRippleRaf) {
+      cancelAnimationFrame(noteRippleRaf);
+      noteRippleRaf = null;
+    }
+    noteRipples = [];
+    noteRippleRank = new Map();
+  }
+
+  function tickNoteRipples() {
+    noteRippleRaf = null;
+    const now = performance.now();
+    noteRipples = noteRipples.filter((rp) => now - rp.startMs < rp.durMs);
+    drawStaffCanvas();
+    if (noteRipples.length > 0) {
+      noteRippleRaf = requestAnimationFrame(tickNoteRipples);
+    }
+  }
+
+  function triggerGradeRipple(idx, grade) {
+    const rank = grade === "admirable" ? 2 : grade === "bueno" ? 1 : 0;
+    if (rank <= 0) return;
+    const prevRank = noteRippleRank.get(idx) || 0;
+    if (rank <= prevRank) return;
+    noteRippleRank.set(idx, rank);
+    noteRipples.push({
+      idx,
+      tier: rank === 2 ? "admirable" : "bueno",
+      startMs: performance.now(),
+      durMs: rank === 2 ? 680 : 440,
+    });
+    if (!noteRippleRaf) {
+      noteRippleRaf = requestAnimationFrame(tickNoteRipples);
+    }
+  }
   let noteWindows = []; // [{ idx, midi, startCtx, endCtx, frames: [] }]
   let lastPassSummary = "";
 
@@ -545,9 +584,13 @@
           }
           if (voiced >= 3) {
             const liveEval = evaluateNoteFrames(win.frames, win.midi);
-            if (noteColors[i] !== liveEval.color) {
+            const prevColor = noteColors[i];
+            if (prevColor !== liveEval.color) {
               noteColors[i] = liveEval.color;
               renderPassUi();
+            }
+            if (liveEval.grade === "admirable" || liveEval.grade === "bueno") {
+              triggerGradeRipple(i, liveEval.grade);
             }
           }
         }
@@ -798,6 +841,7 @@
       const rx = n > 11 ? 4.4 : 5.6;
       const ry = n > 11 ? 3.3 : 4.2;
 
+      const nowMs = performance.now();
       midis.forEach((midi, idx) => {
         const cx = getNoteX(idx, n);
         const isActive = idx === noteIdx;
@@ -811,6 +855,41 @@
         } else if (!settings.detectVoice && noteIdx > idx) {
           // Sin micrófono activo, comportamiento visual clásico de Trino
           colorHex = NOTE_COLOR_HEX.green;
+        }
+
+        // Destello expansivo en verde solo para notas "bueno" (tenue) y "admirable" (notorio)
+        for (let rIdx = 0; rIdx < noteRipples.length; rIdx++) {
+          const rp = noteRipples[rIdx];
+          if (rp.idx !== idx) continue;
+          const t = Math.min(1, Math.max(0, (nowMs - rp.startMs) / rp.durMs));
+          if (t >= 1) continue;
+          const easeOut = 1 - (1 - t) * (1 - t);
+          const pos = midiToStaffPos(midi);
+          ctx.save();
+          if (rp.tier === "admirable") {
+            const sc = 1 + 1.75 * easeOut;
+            const alpha = 0.68 * Math.pow(1 - t, 1.35);
+            ctx.globalAlpha = 0.45 * (1 - t);
+            ctx.strokeStyle = NOTE_COLOR_HEX.green;
+            ctx.lineWidth = 1.8 * (1 - t * 0.5);
+            ctx.beginPath();
+            ctx.arc(cx, pos.y, rx * (1.15 + 2.3 * easeOut), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = alpha;
+            ctx.translate(cx, pos.y);
+            ctx.scale(sc, sc);
+            ctx.translate(-cx, -pos.y);
+            drawQuarterNote(ctx, cx, midi, rx, ry, NOTE_COLOR_HEX.green, false);
+          } else {
+            const sc = 1 + 0.85 * easeOut;
+            const alpha = 0.42 * (1 - t);
+            ctx.globalAlpha = alpha;
+            ctx.translate(cx, pos.y);
+            ctx.scale(sc, sc);
+            ctx.translate(-cx, -pos.y);
+            drawQuarterNote(ctx, cx, midi, rx, ry, NOTE_COLOR_HEX.green, false);
+          }
+          ctx.restore();
         }
 
         drawQuarterNote(ctx, cx, midi, rx, ry, colorHex, isActive);
@@ -833,9 +912,9 @@
     if (settings.detectVoice) {
       const legendY = REF_H - 9;
       const items = [
-        { label: "Afinado", color: NOTE_COLOR_HEX.green },
-        { label: "Casi", color: NOTE_COLOR_HEX.orange },
-        { label: "Desafinado", color: NOTE_COLOR_HEX.red },
+        { label: "Bien", color: NOTE_COLOR_HEX.green },
+        { label: "Regular", color: NOTE_COLOR_HEX.orange },
+        { label: "Fallida", color: NOTE_COLOR_HEX.red },
       ];
       ctx.font = '600 9.5px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textBaseline = "middle";
@@ -888,6 +967,7 @@
 
   /* ==================== REPRODUCCIÓN Y EVALUACIÓN DE PASADAS ==================== */
   function stopPlayback(resetPause = true) {
+    clearNoteRipples();
     timers.forEach((id) => window.clearTimeout(id));
     timers = [];
     for (const node of activeAudioNodes) {
@@ -921,6 +1001,7 @@
     if (!win) return;
     const res = evaluateNoteFrames(win.frames, win.midi);
     noteColors[idx] = res.color;
+    triggerGradeRipple(idx, res.grade);
     renderPassUi();
   }
 
@@ -935,6 +1016,7 @@
       const win = noteWindows[i];
       const res = win ? evaluateNoteFrames(win.frames, pass.midis[i]) : { color: "red", meanCents: null };
       noteColors[i] = res.color;
+      triggerGradeRipple(i, res.grade);
       if (res.color === "green") greenCount++;
       else if (res.color === "orange") orangeCount++;
       else redCount++;
@@ -949,7 +1031,7 @@
     const pct = Math.round((greenCount / total) * 100);
     const overallColor = pct >= 75 && redCount / total <= 0.15 ? "green" : pct >= 45 ? "orange" : "red";
 
-    lastPassSummary = `Afinado: ${greenCount}/${total} (${pct}%) · Casi: ${orangeCount} · Desafinado: ${redCount}`;
+    lastPassSummary = `Bien: ${greenCount}/${total} (${pct}%) · Regular: ${orangeCount} · Fallida: ${redCount}`;
 
     const entry = {
       dayKey: getBusinessDayKey(),
@@ -1045,6 +1127,7 @@
     const audioStartTime = ctx.currentTime + scheduleLeadSec;
 
     // Reiniciar colores y ventanas de evaluación para la pasada
+    clearNoteRipples();
     noteColors = new Array(pass.midis.length).fill(null);
     noteWindows = pass.midis.map((midi, idx) => {
       const isLast = idx === pass.midis.length - 1;

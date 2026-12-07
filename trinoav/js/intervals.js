@@ -292,6 +292,22 @@
     return Array.from(set).sort((a, b) => a - b);
   }
 
+  function getCommonValidTonicsOfLevel(levelId) {
+    const lvl = LEVELS[levelId];
+    if (!lvl || !lvl.options || !lvl.options.length) return [];
+    let common = null;
+    lvl.options.forEach((opt) => {
+      const validSet = new Set(getValidTonicsFor(levelId, opt, null));
+      if (common === null) {
+        common = validSet;
+      } else {
+        common = new Set(Array.from(common).filter((t) => validSet.has(t)));
+      }
+    });
+    const res = common ? Array.from(common).sort((a, b) => a - b) : [];
+    return res.length ? res : getAllValidTonicsOfLevel(levelId);
+  }
+
   /* ==================== ESTADO PERSISTIDO ==================== */
   let settings = { ...DEFAULT_SETTINGS, ...safeLoad(STORAGE_KEYS.settings, {}) };
   settings.showInstructions = settings.showInstructions !== false;
@@ -563,7 +579,7 @@
     // 4 grupos de 5 preguntas con tónica fija; 5º grupo de 20 con tónica libre
     if (directCycle.groupIdx < 4) {
       if (directCycle.countInGroup === 0 || directCycle.fixedTonic === null) {
-        const allT = getAllValidTonicsOfLevel(levelId);
+        const allT = getCommonValidTonicsOfLevel(levelId);
         const unused = allT.filter((t) => !directCycle.usedTonics.includes(t));
         const pool = unused.length ? unused : allT;
         directCycle.fixedTonic = pool[Math.floor(Math.random() * pool.length)];

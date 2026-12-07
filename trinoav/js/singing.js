@@ -251,6 +251,10 @@
   let prevSig2 = null;
   let currentExercise = null;
   let lastResult = null;
+  let lastRecPcm = null;
+  let lastRecSampleRate = 44100;
+  let recPlaybackSource = null;
+  let recPlayheadRaf = null;
   let lastBar2Dur = 0;
   let activeBeat = null; // null cuando no aparece; 0..3 en Compás 1; 4..7 en Compás 2
   let isRunning = false;
@@ -485,6 +489,11 @@
   async function ensureMicrophoneReady() {
     const ctx = ensureAudioCtx();
     if (!ctx) return false;
+    if (ctx.state === "suspended") {
+      try {
+        await ctx.resume();
+      } catch (_) {}
+    }
     if (micStream && micStream.active && micProcessor) return true;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -510,7 +519,9 @@
         if (!captureActive || !audioCtx) return;
         const nowCtx = audioCtx.currentTime;
         const buf = e.inputBuffer.getChannelData(0);
-        const blockDur = buf.length / audioCtx.sampleRate;
+        const sr = e.inputBuffer.sampleRate || audioCtx.sampleRate;
+        captureSampleRate = sr;
+        const blockDur = buf.length / sr;
         const blockStartCtx = nowCtx - blockDur;
 
         if (nowCtx >= captureWindowStartCtx && blockStartCtx <= captureWindowEndCtx) {
@@ -555,7 +566,103 @@
     }
   }
 
+  function stopRecordingPlayback() {
+    if (recPlayheadRaf) {
+      cancelAnimationFrame(recPlayheadRaf);
+      recPlayheadRaf = null;
+    }
+    if (recPlaybackSource) {
+      try {
+        recPlaybackSource.onended = null;
+        recPlaybackSource.stop();
+      } catch (_) {}
+      recPlaybackSource = null;
+    }
+    if (dom && dom.playheadLine) {
+      dom.playheadLine.hidden = true;
+    }
+    if (dom && dom.playRecBtn) {
+      dom.playRecBtn.classList.remove("is-playing");
+      dom.playRecBtn.setAttribute("aria-label", "Reproducir grabación");
+    }
+  }
+
+  function clearLastRecording() {
+    stopRecordingPlayback();
+    lastRecPcm = null;
+    if (dom && dom.playRecBtn) {
+      dom.playRecBtn.hidden = true;
+    }
+  }
+
+  function toggleRecordingPlayback() {
+    if (recPlaybackSource) {
+      stopRecordingPlayback();
+      return;
+    }
+    if (!lastRecPcm || !lastRecPcm.length || isRunning || lastBar2Dur <= 0) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+
+    stopAllAudio();
+
+    let peak = 0;
+    for (let i = 0; i < lastRecPcm.length; i++) {
+      const a = Math.abs(lastRecPcm[i]);
+      if (a > peak) peak = a;
+    }
+    const normGain = peak > 0.005 ? Math.min(4.0, 0.85 / peak) : 1.0;
+
+    const buf = ctx.createBuffer(1, lastRecPcm.length, lastRecSampleRate || ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < lastRecPcm.length; i++) {
+      ch[i] = Math.max(-1, Math.min(1, lastRecPcm[i] * normGain));
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const gainNode = ctx.createGain();
+    gainNode.gain.value = Math.max(0.25, (settings.noteVolume || 75) / 100);
+    src.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    recPlaybackSource = src;
+
+    if (dom && dom.playRecBtn) {
+      dom.playRecBtn.classList.add("is-playing");
+      dom.playRecBtn.setAttribute("aria-label", "Detener grabación");
+    }
+
+    const playbackStartCtx = ctx.currentTime;
+    const segDur = buf.duration;
+
+    src.onended = () => {
+      if (recPlaybackSource === src) {
+        stopRecordingPlayback();
+      }
+    };
+    src.start(0);
+
+    if (dom && dom.playheadLine) {
+      dom.playheadLine.style.left = `${((BAR2_X0 + 1) / REF_W) * 100}%`;
+      dom.playheadLine.hidden = false;
+      const tickPlayhead = () => {
+        if (recPlaybackSource !== src) return;
+        const elapsed = Math.max(0, ctx.currentTime - playbackStartCtx);
+        const tNorm = Math.min(1, elapsed / lastBar2Dur);
+        const x = Math.max(BAR2_X0 + 1, Math.min(BAR2_X1 - 3, BAR2_X0 + tNorm * BAR_WIDTH));
+        dom.playheadLine.style.left = `${(x / REF_W) * 100}%`;
+        if (elapsed < segDur && tNorm < 1) {
+          recPlayheadRaf = requestAnimationFrame(tickPlayhead);
+        } else {
+          recPlayheadRaf = null;
+        }
+      };
+      recPlayheadRaf = requestAnimationFrame(tickPlayhead);
+    }
+  }
+
   function stopAllAudio() {
+    stopRecordingPlayback();
     if (introStartTimer) {
       window.clearTimeout(introStartTimer);
       introStartTimer = null;
@@ -1184,6 +1291,7 @@
         const dx = x - cx;
         const dy = y - cy;
         if (dx * dx + dy * dy <= 18 * 18) {
+          stopRecordingPlayback();
           playPreviewNote(sn.midi);
           return;
         }
@@ -1323,6 +1431,7 @@
     }
 
     lastResult = null;
+    clearLastRecording();
     lastBar2Dur = 0;
     activeBeat = null;
     drawStaffCanvas();
@@ -1364,27 +1473,39 @@
     dom.mainBtn.disabled = true;
     dom.repeatBtn.disabled = true;
 
+    let lastPhaseText = "";
     function tick() {
       if (!isRunning || !audioCtx) return;
       const now = audioCtx.currentTime;
+      let nextBeat = null;
+      let nextPhaseText = "";
       if (now < tBar1) {
         const prepBeat = now < tPrep1 ? 1 : 2;
-        dom.phaseLabel.textContent = `Preparación · ${prepBeat} / 2`;
-        activeBeat = null;
+        nextPhaseText = `Preparación · ${prepBeat} / 2`;
+        nextBeat = null;
       } else if (now < tBar2) {
         const beatIdx = Math.min(3, Math.floor((now - tBar1) / beatDur));
-        dom.phaseLabel.textContent = `Escucha · Compás 1 (pulso ${beatIdx + 1}/4)`;
-        activeBeat = beatIdx;
+        nextPhaseText = `Escucha · Compás 1 (pulso ${beatIdx + 1}/4)`;
+        nextBeat = beatIdx;
       } else if (now < tEnd) {
         const beatIdx = Math.min(3, Math.floor((now - tBar2) / beatDur));
-        dom.phaseLabel.textContent = `Canta · Compás 2 (pulso ${beatIdx + 1}/4)`;
-        activeBeat = 4 + beatIdx;
+        nextPhaseText = `Canta · Compás 2 (pulso ${beatIdx + 1}/4)`;
+        nextBeat = 4 + beatIdx;
       } else {
-        activeBeat = null;
-        drawStaffCanvas();
+        if (activeBeat !== null) {
+          activeBeat = null;
+          drawStaffCanvas();
+        }
         return;
       }
-      drawStaffCanvas();
+      if (nextPhaseText !== lastPhaseText) {
+        lastPhaseText = nextPhaseText;
+        dom.phaseLabel.textContent = nextPhaseText;
+      }
+      if (nextBeat !== activeBeat) {
+        activeBeat = nextBeat;
+        drawStaffCanvas();
+      }
       animRafId = requestAnimationFrame(tick);
     }
     animRafId = requestAnimationFrame(tick);
@@ -1431,6 +1552,16 @@
 
     lastResult = result;
     lastBar2Dur = 4 * beatDur;
+    const shiftSec = result.shiftSec || 0;
+    const segStartSample = Math.max(0, Math.round((shiftSec - firstOffsetSec) * captureSampleRate));
+    const segEndSample = Math.min(pcm.length, Math.round((shiftSec + lastBar2Dur - firstOffsetSec) * captureSampleRate));
+    if (segEndSample - segStartSample >= 1024) {
+      lastRecPcm = pcm.slice(segStartSample, segEndSample);
+      lastRecSampleRate = captureSampleRate;
+      if (dom && dom.playRecBtn) dom.playRecBtn.hidden = false;
+    } else {
+      clearLastRecording();
+    }
     drawStaffCanvas();
     renderEvaluationSummary(result);
 
@@ -1571,6 +1702,7 @@
     prevSig2 = null;
     currentExercise = generateExercise(activeLevelId, activeSubIdx);
     lastResult = null;
+    clearLastRecording();
     lastBar2Dur = 0;
     activeBeat = null;
     syncSublevelSelectorUI();
@@ -1588,6 +1720,7 @@
     activeScreen = "levels";
     if (window.TrinoNav) window.TrinoNav.setModulePlayMode(null);
     stopAllAudio();
+    clearLastRecording();
     currentExercise = null;
     if (!dom) return;
     dom.levelsScreen.classList.add("is-active");
@@ -1625,6 +1758,7 @@
     prevSig2 = null;
     currentExercise = generateExercise(activeLevelId, activeSubIdx);
     lastResult = null;
+    clearLastRecording();
     lastBar2Dur = 0;
     activeBeat = null;
 
@@ -1778,6 +1912,8 @@
       sublevelSelect: document.getElementById("sg-sublevel-select"),
       phaseLabel: document.getElementById("sg-phase-label"),
       staffCanvas: document.getElementById("sg-staff-canvas"),
+      playRecBtn: document.getElementById("sg-play-rec-btn"),
+      playheadLine: document.getElementById("sg-playhead-line"),
       gradesBar: document.getElementById("sg-grades-bar"),
       detailLine: document.getElementById("sg-detail-line"),
       mainBtn: document.getElementById("sg-main-btn"),
@@ -1834,6 +1970,12 @@
       startSingingExercise(!isFresh);
     });
     dom.repeatBtn.addEventListener("click", () => startSingingExercise(true));
+    if (dom.playRecBtn) {
+      dom.playRecBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleRecordingPlayback();
+      });
+    }
 
     dom.infoBtn.addEventListener("click", () => {
       if (activeScreen === "levels") openModuleInfoModal();
