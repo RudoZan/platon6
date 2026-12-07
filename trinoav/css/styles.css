@@ -178,6 +178,53 @@ body {
   color: var(--white);
 }
 
+.topbar-menu-item--with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.topbar-menu-tutor-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.topbar-menu-tutor-icon .tmt-ink,
+.topbar-menu-tutor-icon .tmt-smile {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.topbar-menu-tutor-icon .tmt-smile {
+  stroke-width: 1.5;
+}
+
+.topbar-menu-tutor-icon .tmt-accent {
+  fill: none;
+  stroke: #8a6830;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.topbar-menu-tutor-icon .tmt-accent-fill {
+  fill: #8a6830;
+}
+
+.topbar-menu-item:active .topbar-menu-tutor-icon .tmt-accent {
+  stroke: #e6cfa0;
+}
+
+.topbar-menu-item:active .topbar-menu-tutor-icon .tmt-accent-fill {
+  fill: #e6cfa0;
+}
+
 /* ==================== CONTENIDO CENTRAL ==================== */
 .content {
   flex: 1 1 auto;
@@ -1286,6 +1333,14 @@ body {
   --mod-tint: rgba(168, 100, 124, 0.22);
   --mod-base: #160f12;
   --mod-soft: #d19bad;
+}
+
+.modulo-card--theory {
+  --mod-accent: #94918a;
+  --mod-border: rgba(148, 145, 138, 0.5);
+  --mod-tint: rgba(148, 145, 138, 0.2);
+  --mod-base: #151514;
+  --mod-soft: #cac7c0;
 }
 
 /* === MODULOS 3D STACK START === */
@@ -5697,3 +5752,1930 @@ body {
     background-color: var(--white);
     color: var(--black);
   }
+
+
+/* ==========================================================================
+   TUTOR, MI PERFIL Y FRANJA DE CONSEJO EN MÓDULOS
+   ========================================================================== */
+.modulos-tutor-strip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 14px;
+  background-color: #0e0e0e;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+.modulos-tutor-strip:empty {
+  display: none;
+}
+
+.tutor-strip-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tutor-strip-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tutor-avatar {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.tutor-avatar--sm {
+  width: 30px;
+  height: 30px;
+  margin-top: 1px;
+}
+
+.tutor-avatar--lg {
+  width: 44px;
+  height: 44px;
+}
+
+.tutor-avatar-ring {
+  fill: rgba(196, 162, 101, 0.08);
+  stroke: rgba(196, 162, 101, 0.55);
+  stroke-width: 1.3;
+}
+
+.tutor-avatar-ink,
+.tutor-avatar-smile {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tutor-avatar-smile {
+  stroke-width: 1.25;
+}
+
+.tutor-avatar-accent {
+  fill: none;
+  stroke: #c4a265;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tutor-avatar-accent-fill {
+  fill: #c4a265;
+}
+
+.view-tutor .tutor-avatar-ring {
+  fill: #f6f5f2;
+  stroke: rgba(138, 104, 48, 0.55);
+}
+
+.view-tutor .tutor-avatar-ink,
+.view-tutor .tutor-avatar-smile {
+  stroke: var(--black);
+}
+
+.view-tutor .tutor-avatar-accent {
+  stroke: #8a6830;
+}
+
+.view-tutor .tutor-avatar-accent-fill {
+  fill: #8a6830;
+}
+
+.tutor-presence-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.tutor-presence-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tutor-presence-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.tutor-presence-sub {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.tutor-strip-tag {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c4a265;
+}
+
+.tutor-strip-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.tutor-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tutor-strip-btn {
+  padding: 5px 10px;
+  background: transparent;
+  border: 1px solid rgba(196, 162, 101, 0.65);
+  color: #e6cfa0;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.tutor-strip-btn:active {
+  background: rgba(196, 162, 101, 0.18);
+}
+
+.tutor-strip-link {
+  padding: 4px 2px;
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.view-tutor,
+.view-perfil {
+  background-color: var(--white);
+  color: var(--black);
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tutor-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+.tutor-advice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tutor-advice-card {
+  padding: 10px 12px;
+  background: #f6f5f2;
+  border-left: 2px solid rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tutor-advice-card--good {
+  border-left-color: #248a3d;
+}
+
+.tutor-advice-card--warn {
+  border-left-color: #9e7a3b;
+}
+
+.tutor-advice-type {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a6830;
+}
+
+.tutor-advice-card--good .tutor-advice-type {
+  color: #1e7a34;
+}
+
+.tutor-advice-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.tutor-benefits-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(0, 0, 0, 0.78);
+}
+
+.tutor-storage-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(0, 0, 0, 0.56);
+}
+
+.tutor-section {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tutor-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.tutor-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tutor-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a6830;
+}
+
+.tutor-status-chip {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.56);
+}
+
+.tutor-hero-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--black);
+}
+
+.tutor-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.tutor-primary-btn {
+  padding: 9px 14px;
+  background: var(--black);
+  color: var(--white);
+  border: 1px solid var(--black);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.tutor-primary-btn:active {
+  opacity: 0.85;
+}
+
+.tutor-secondary-btn {
+  padding: 9px 14px;
+  background: transparent;
+  color: var(--black);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.tutor-secondary-btn:active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.tutor-plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tutor-plan-step {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.tutor-plan-step:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.tutor-plan-step-num {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(138, 104, 48, 0.65);
+  color: #8a6830;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tutor-plan-step-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tutor-plan-step-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.tutor-plan-step-min {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.55);
+  margin-left: 6px;
+}
+
+.tutor-plan-step-sub {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.tutor-step-btn {
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  color: var(--black);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tutor-step-btn:active {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.tutor-schedule-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.tutor-meta-line strong {
+  color: var(--black);
+  font-weight: 600;
+}
+
+.tutor-section-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.tutor-goals-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  background: #f6f5f2;
+  border-left: 2px solid #9e7a3b;
+  font-size: 12px;
+  color: var(--black);
+}
+
+.tutor-inline-feedback {
+  font-size: 12px;
+  color: #1e7a34;
+}
+
+.tutor-diag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tutor-diag-row {
+  padding: 8px 0 8px 10px;
+  border-left: 2px solid rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tutor-diag-row--good {
+  border-left-color: #248a3d;
+}
+
+.tutor-diag-row--warn {
+  border-left-color: #9e7a3b;
+}
+
+.tutor-diag-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tutor-diag-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.62);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tutor-diag-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.tutor-diag-detail {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.76);
+}
+
+/* Formulario Mi perfil */
+.perfil-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.perfil-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.perfil-field[hidden],
+.perfil-subbox[hidden],
+.perfil-hours-row[hidden] {
+  display: none !important;
+}
+
+.perfil-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #8a6830;
+}
+
+.perfil-sublabel {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.perfil-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.perfil-choices--row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.perfil-choices--4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.perfil-choice-btn {
+  padding: 9px 10px;
+  background: #f6f5f2;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  color: rgba(0, 0, 0, 0.85);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.perfil-choices--row .perfil-choice-btn,
+.perfil-choices--4 .perfil-choice-btn {
+  text-align: center;
+}
+
+.perfil-choice-btn.is-selected {
+  background: var(--black);
+  color: var(--white);
+  border-color: var(--black);
+  font-weight: 700;
+}
+
+.perfil-subbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.view-perfil .range-select {
+  background-color: var(--white);
+  color: var(--black);
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+.perfil-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+
+.perfil-day-btn {
+  padding: 9px 0;
+  background: #f6f5f2;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  color: rgba(0, 0, 0, 0.82);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.perfil-day-btn.is-selected {
+  background: var(--black);
+  color: var(--white);
+  border-color: var(--black);
+}
+
+.perfil-hours-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.perfil-hour-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.perfil-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+
+/* Resumen y cuestionario ampliado de Mi perfil */
+.perfil-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.perfil-summary-date {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.6);
+  margin-top: 2px;
+}
+
+.perfil-sum-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.perfil-sum-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(138, 104, 48, 0.45);
+  font-size: 12px;
+}
+
+.perfil-sum-item span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.56);
+}
+
+.perfil-sum-item strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--black);
+  line-height: 1.4;
+}
+
+.perfil-sum-week {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.perfil-sum-day {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.perfil-sum-day span {
+  color: rgba(0, 0, 0, 0.68);
+}
+
+.perfil-sum-day strong {
+  color: var(--black);
+  font-weight: 600;
+}
+
+.perfil-intro-box {
+  padding: 12px;
+  background: #f6f5f2;
+  border-left: 2px solid #8a6830;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.perfil-intro-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: rgba(0, 0, 0, 0.82);
+}
+
+.perfil-question {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--black);
+}
+
+.perfil-subquestion {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--black);
+}
+
+.perfil-mt {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.perfil-theory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.perfil-theory-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.perfil-theory-row:first-child {
+  padding-top: 4px;
+}
+
+.perfil-theory-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+
+.perfil-choices--3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.perfil-choices--3 .perfil-choice-btn {
+  text-align: center;
+  padding: 8px 6px;
+  font-size: 11px;
+}
+
+.perfil-concepts-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.perfil-concept-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.perfil-chip-btn {
+  padding: 7px 10px;
+  background: #f6f5f2;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  color: rgba(0, 0, 0, 0.85);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.perfil-chip-btn.is-selected {
+  background: var(--black);
+  color: var(--white);
+  border-color: var(--black);
+}
+
+.perfil-staff-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+  background: #faf9f6;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.perfil-staff-svg {
+  width: 196px;
+  height: auto;
+  display: block;
+}
+
+.perfil-staff-svg--wide {
+  width: 230px;
+}
+
+.perfil-staff-svg .staff-ln {
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 1;
+}
+
+.perfil-staff-svg .staff-clef {
+  font-size: 46px;
+  fill: var(--black);
+  font-family: "Times New Roman", Times, Georgia, serif;
+}
+
+.perfil-staff-svg .staff-note {
+  fill: var(--black);
+}
+
+.perfil-staff-svg .staff-note.is-sel {
+  fill: #8a6830;
+}
+
+.perfil-staff-svg .staff-stem {
+  stroke: var(--black);
+  stroke-width: 1.5;
+}
+
+.perfil-staff-svg .staff-stem.is-sel {
+  stroke: #8a6830;
+}
+
+.perfil-staff-svg .staff-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  fill: rgba(0, 0, 0, 0.65);
+}
+
+.perfil-staff-svg .staff-lbl.is-sel {
+  fill: #8a6830;
+}
+
+.perfil-budget-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: #f6f5f2;
+  border-left: 2px solid #8a6830;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.78);
+}
+
+.perfil-budget-bar strong {
+  color: #8a6830;
+  font-size: 13px;
+}
+
+.perfil-prio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.perfil-prio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.perfil-prio-name {
+  font-size: 12px;
+  color: var(--black);
+}
+
+.perfil-prio-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.perfil-step-btn {
+  width: 28px;
+  height: 28px;
+  background: #f6f5f2;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  color: var(--black);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.perfil-step-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.perfil-prio-notes {
+  min-width: 44px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8a6830;
+  letter-spacing: 0.06em;
+}
+
+.perfil-week-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.perfil-week-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 86px;
+  align-items: center;
+  gap: 6px;
+}
+
+.perfil-week-day-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--black);
+}
+
+.perfil-week-row .range-select {
+  padding: 7px 6px;
+  font-size: 11px;
+}
+
+.perfil-week-row .range-select:disabled {
+  opacity: 0.4;
+}
+
+.perfil-tone-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.perfil-tone-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.perfil-tone-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.perfil-tone-copy strong {
+  font-size: 12px;
+}
+
+.perfil-tone-copy span {
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+
+/* Paginador del cuestionario Mi perfil (estilo lecciones) */
+.perfil-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100%;
+}
+
+.perfil-progress-track {
+  width: 100%;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.perfil-progress-fill {
+  display: block;
+  height: 100%;
+  background: #8a6830;
+  transition: width 0.2s ease;
+}
+
+.perfil-page-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.perfil-page-title {
+  margin: 0;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.perfil-intro-meta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a6830;
+}
+
+.perfil-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.perfil-pager-count {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(0, 0, 0, 0.56);
+}
+
+
+/* Botones de lecciones básicas en instrucciones del Teclado */
+.piano-info-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+
+.piano-info-lesson-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.piano-info-lesson-text {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.92);
+  text-align: left;
+}
+
+.piano-info-lesson-btn {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  background: #1a1a1a;
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.piano-info-lesson-btn:active {
+  background: var(--white);
+  color: var(--black);
+}
+
+/* Diagramas y quiz de opción múltiple en lecciones básicas */
+.learn-diagram-box {
+  margin: 8px -20px;
+  padding: 10px 6px;
+  background: #f6f5f2;
+  border-top: 1px solid rgba(0, 0, 0, 0.14);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.learn-diagram-svg {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  display: block;
+}
+
+.learn-symbols-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.learn-symbol-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 8px 6px;
+  background: var(--white);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+.learn-symbol-item svg {
+  width: 38px;
+  height: 44px;
+}
+
+.learn-symbol-item strong {
+  font-size: 12px;
+  color: var(--black);
+}
+
+.learn-symbol-item span {
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.learn-bpm-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+.learn-bpm-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid #8a6830;
+}
+
+.learn-bpm-row strong {
+  font-size: 12px;
+  color: var(--black);
+}
+
+.learn-bpm-row span {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.learn-mcq-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.learn-mcq-btn {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--white);
+  color: var(--black);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.learn-mcq-btn:active:not(:disabled) {
+  background: #f0efe9;
+}
+
+.learn-mcq-btn.is-correct {
+  background: #e7f6ec;
+  border-color: #248a3d;
+  color: #145c27;
+  font-weight: 700;
+}
+
+.learn-mcq-btn.is-wrong {
+  background: #fbeaea;
+  border-color: #b83b3b;
+  color: #8a1f1f;
+}
+
+
+/* Pentagramas interactivos con botón Escuchar en lecciones (ancho completo sin scroll) */
+.learn-staff-card {
+  margin: 8px -20px;
+  padding: 10px 4px 8px;
+  background: #f6f5f2;
+  border-top: 1px solid rgba(0, 0, 0, 0.16);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+.learn-staff-card .learn-piano-head {
+  padding: 0 10px 6px;
+}
+
+.learn-staff-svg {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  display: block;
+}
+
+.learn-piano-card:has(.learn-piano-svg--full) {
+  margin-left: -20px;
+  margin-right: -20px;
+  padding: 10px 4px 8px;
+  border-left: 0;
+  border-right: 0;
+}
+
+.learn-piano-card:has(.learn-piano-svg--full) .learn-piano-head {
+  padding: 0 10px;
+}
+
+.learn-piano-svg {
+  width: 100%;
+  height: auto;
+}
+
+.learn-staff-note.is-bridge .learn-staff-head,
+.learn-staff-note.is-bridge .learn-staff-lbl {
+  fill: #8a6830;
+}
+
+.learn-staff-line {
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 1;
+}
+
+.learn-staff-ledger {
+  stroke: rgba(0, 0, 0, 0.7);
+  stroke-width: 1.1;
+}
+
+.learn-staff-clef {
+  font-size: 46px;
+  fill: var(--black);
+  font-family: "Times New Roman", Times, Georgia, serif;
+}
+
+.learn-staff-clef--bass {
+  font-size: 36px;
+}
+
+.learn-staff-note {
+  cursor: pointer;
+}
+
+.learn-staff-head {
+  fill: var(--black);
+  transition: fill 0.12s ease;
+}
+
+.learn-staff-stem {
+  stroke: var(--black);
+  stroke-width: 1.4;
+  transition: stroke 0.12s ease;
+}
+
+.learn-staff-acc {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--black);
+  transition: fill 0.12s ease;
+}
+
+.learn-staff-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  fill: rgba(0, 0, 0, 0.68);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+.learn-staff-note.is-lit .learn-staff-head,
+.learn-staff-note.is-lit .learn-staff-acc,
+.learn-staff-note.is-lit .learn-staff-lbl {
+  fill: #8a6830;
+}
+
+.learn-staff-note.is-lit .learn-staff-stem,
+.learn-staff-note.is-bridge .learn-staff-stem {
+  stroke: #8a6830;
+}
+
+
+/* Teclado ancho completo de 24 teclas y test interactivo de Notas en el piano */
+.learn-piano-svg--full {
+  width: 100% !important;
+  max-width: none !important;
+  height: auto;
+  display: block;
+}
+
+.learn-pk-piano-wrap {
+  width: 100%;
+  margin: 10px 0;
+}
+
+.learn-key.is-quiz-ok .learn-key-bg {
+  fill: #38b856 !important;
+}
+
+.learn-key.is-quiz-err .learn-key-bg {
+  fill: #c94444 !important;
+}
+
+.learn-tf-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.learn-tf-row .learn-mcq-btn {
+  text-align: center;
+  font-weight: 700;
+}
+
+
+/* Mensaje bajo partituras de ejemplo */
+.learn-staff-hint {
+  margin: 4px 10px 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.56);
+  text-align: center;
+}
+
+/* Página 2: Llave de Sol y Fa grandes sin cuadro ni pentagrama junto al texto */
+.learn-clef-plain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 6px;
+}
+
+.learn-clef-plain-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.learn-clef-glyph {
+  flex: 0 0 56px;
+  text-align: center;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 72px;
+  line-height: 0.9;
+  color: var(--black);
+}
+
+.learn-clef-glyph--bass {
+  font-size: 56px;
+}
+
+/* Páginas 3 y 5: Llave de Sol y Fa grabadas alineadas a la izquierda */
+.learn-clef-ref-line {
+  stroke: #8a6830;
+  stroke-width: 1.5;
+}
+
+.learn-clef-origin-dot {
+  fill: #8a6830;
+}
+
+.learn-clef-callout {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 7.5px;
+  font-weight: 700;
+  fill: #8a6830;
+}
+
+/* Páginas 8 y 9: Demostraciones rítmicas de negras, corcheas y silencios */
+.learn-rhythm-item .rhythm-fill {
+  fill: var(--black);
+  transition: fill 0.1s ease;
+}
+
+.learn-rhythm-item .rhythm-stroke {
+  stroke: var(--black);
+  stroke-width: 1.8;
+  transition: stroke 0.1s ease;
+}
+
+.learn-rhythm-item .rhythm-rest {
+  fill: none;
+  stroke: var(--black);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.1s ease;
+}
+
+.learn-rhythm-lbl {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  fill: rgba(0, 0, 0, 0.62);
+}
+
+.learn-rhythm-item.is-lit .rhythm-fill,
+.learn-rhythm-item.is-lit .learn-rhythm-lbl {
+  fill: #8a6830;
+}
+
+.learn-rhythm-item.is-lit .rhythm-stroke,
+.learn-rhythm-item.is-lit .rhythm-rest {
+  stroke: #8a6830;
+}
+
+
+/* Ponte a prueba de pentagrama (3 negras en gran pentagrama) */
+.staff-quiz-svg {
+  background: var(--white);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.staff-quiz-note {
+  cursor: pointer;
+}
+
+.staff-quiz-head {
+  fill: var(--black);
+}
+
+.staff-quiz-stem {
+  stroke: var(--black);
+  stroke-width: 1.9;
+}
+
+.staff-quiz-acc {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--black);
+}
+
+.staff-quiz-note.is-quiz-ok .staff-quiz-head,
+.staff-quiz-note.is-quiz-ok .staff-quiz-acc {
+  fill: #248a3d;
+}
+
+.staff-quiz-note.is-quiz-ok .staff-quiz-stem {
+  stroke: #248a3d;
+}
+
+.staff-quiz-note.is-quiz-err .staff-quiz-head,
+.staff-quiz-note.is-quiz-err .staff-quiz-acc {
+  fill: #c94444;
+}
+
+.staff-quiz-note.is-quiz-err .staff-quiz-stem {
+  stroke: #c94444;
+}
+
+
+/* Resultado interactivo de octava en Notas en el piano */
+.learn-octave-result {
+  margin: 6px 10px 2px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a6830;
+  text-align: center;
+}
+
+
+/* Llaves grabadas grandes sin cuadro (Página 2), cuenta previa y compás interactivo */
+.learn-clef-svg-plain {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 76px;
+  color: var(--black);
+  display: block;
+}
+
+.learn-clef-svg-plain--bass {
+  height: 50px;
+}
+
+.learn-rhythm-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.learn-rhythm-countin {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8a6830;
+  min-width: 44px;
+  text-align: right;
+}
+
+.learn-meter-beat .rhythm-fill {
+  fill: var(--black);
+  transition: fill 0.1s ease;
+}
+
+.learn-meter-beat .rhythm-stroke {
+  stroke: var(--black);
+  stroke-width: 1.3;
+  transition: stroke 0.1s ease;
+}
+
+.learn-meter-num {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  fill: rgba(0, 0, 0, 0.56);
+}
+
+.learn-meter-beat.is-lit .rhythm-fill,
+.learn-meter-beat.is-lit .learn-meter-num {
+  fill: #8a6830;
+}
+
+.learn-meter-beat.is-lit .rhythm-stroke {
+  stroke: #8a6830;
+}
+
+
+/* ==========================================================================
+   ESTÉTICA EDITORIAL LIGERA PARA TUTOR, MI PERFIL Y LECCIONES TEÓRICAS
+   ========================================================================== */
+.tutor-advice-item {
+  padding: 10px 0 12px 12px;
+  border-left: 2px solid rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.tutor-advice-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+
+.tutor-advice-item--good {
+  border-left-color: #248a3d;
+}
+
+.tutor-advice-item--warn {
+  border-left-color: #9e7a3b;
+}
+
+.tutor-advice-item--good .tutor-advice-type {
+  color: #1e7a34;
+}
+
+.tutor-link-btn {
+  padding: 4px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(138, 104, 48, 0.55);
+  color: #8a6830;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tutor-link-btn:active {
+  color: var(--black);
+  border-bottom-color: var(--black);
+}
+
+.tutor-inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tutor-chip-action {
+  padding: 5px 10px;
+  background: transparent;
+  border: 1px solid rgba(0, 0, 0, 0.24);
+  color: var(--black);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tutor-chip-action:active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Filas limpias estilo radio (agrupadas por pregunta, selección sutil) */
+.perfil-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.perfil-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  background: transparent;
+  border: 0;
+  color: rgba(0, 0, 0, 0.78);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.perfil-radio-row.is-selected {
+  background: transparent;
+  color: var(--black);
+  font-weight: 500;
+}
+
+.perfil-radio-dot {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  position: relative;
+}
+
+.perfil-radio-row.is-selected .perfil-radio-dot {
+  border-color: #8a6830;
+}
+
+.perfil-radio-row.is-selected .perfil-radio-dot::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: #8a6830;
+  border-radius: 50%;
+}
+
+.perfil-radio-txt {
+  line-height: 1.35;
+}
+
+/* Barra segmentada fina (3-4 niveles en una sola línea, selección sutil) */
+.perfil-seg-bar {
+  display: flex;
+  width: 100%;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  background: transparent;
+}
+
+.perfil-seg-btn {
+  flex: 1 1 0;
+  padding: 8px 4px;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 2px solid transparent;
+  color: rgba(0, 0, 0, 0.56);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+
+.perfil-seg-btn:last-child {
+  border-right: 0;
+}
+
+.perfil-seg-btn.is-selected {
+  background: transparent;
+  color: var(--black);
+  font-weight: 600;
+  border-bottom-color: rgba(138, 104, 48, 0.8);
+}
+
+/* Chips ligeros para conceptos opcionales */
+.perfil-chip-btn {
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  color: rgba(0, 0, 0, 0.78);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.perfil-chip-btn.is-selected {
+  background: #faf9f6;
+  color: #8a6830;
+  border-color: #8a6830;
+  font-weight: 700;
+}
+
+/* Prioridades con notas musicales tocables sin recuadro (♪ ♪ ♪) */
+.perfil-budget-bar--compact {
+  justify-content: flex-end;
+  padding: 4px 8px;
+  background: transparent;
+  border-left: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.perfil-note-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.perfil-note-btn {
+  width: 26px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: rgba(0, 0, 0, 0.14);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.perfil-note-btn.is-on {
+  color: var(--black);
+  font-weight: 900;
+  -webkit-text-stroke: 0.65px var(--black);
+}
+
+.perfil-note-btn:disabled {
+  opacity: 0.18;
+  cursor: default;
+}
+
+.perfil-eval-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.perfil-eval-legend-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  padding: 2px 3px;
+}
+
+.perfil-eval-legend-col strong {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.perfil-eval-legend-col span {
+  font-size: 10px;
+  line-height: 1.3;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.perfil-eval-hint {
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(0, 0, 0, 0.56);
+  margin-top: -3px;
+}
+
+.perfil-sum-para {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--black);
+}
+
+.perfil-sum-prio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.perfil-sum-prio-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--black);
+}
+
+.perfil-sum-prio-row span {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--black);
+}
+
+.perfil-sum-notes {
+  color: #8a6830;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
+
+.perfil-step-error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a63434;
+}
+
+/* Pentagrama limpio dentro de Mi perfil (sin caja pesada) */
+.perfil-staff-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.perfil-staff-svg {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  display: block;
+}
+
+/* Vista: Lecciones Teóricas (módulo neutro) */
+.view-theory {
+  background-color: var(--black);
+  color: var(--white);
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.theory-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+.theory-intro {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.theory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theory-lesson-card {
+  width: 100%;
+  padding: 13px 14px;
+  background: #141413;
+  border: 1px solid rgba(148, 145, 138, 0.36);
+  border-left: 3px solid #94918a;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theory-lesson-card:active {
+  background: #1d1d1b;
+  border-color: #cac7c0;
+}
+
+.theory-lesson-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #cac7c0;
+}
+
+.theory-lesson-title {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.theory-lesson-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.72);
+}

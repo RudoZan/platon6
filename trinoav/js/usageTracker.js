@@ -847,6 +847,8 @@
     });
   }
 
+  let syncGoalsFormUI = null;
+
   function initGoalsConfigUI() {
     if (typeof document === "undefined") return;
     const earPeriodEl = document.getElementById("goal-ear-period");
@@ -894,6 +896,7 @@
         summaryEl.textContent = parts.length ? parts.join(" · ") : "Sin metas";
       }
     };
+    syncGoalsFormUI = syncForm;
 
     const persistAndSync = () => {
       saveGoals(goalsConfig);
@@ -1317,6 +1320,7 @@
         },
       };
       saveGoals(goalsConfig);
+      if (syncGoalsFormUI) syncGoalsFormUI();
       updateGoalsAndStarUI();
     },
     updateVocalHealthBanners,

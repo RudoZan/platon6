@@ -3,11 +3,13 @@
    ========================================================================== */
 (() => {
   /** Versión de la aplicación — incrementar el último número con cada cambio. */
-  const APP_VERSION = "2.10.17";
+  const APP_VERSION = "2.11.0";
 
   /* ==================== MENÚ SUPERIOR ==================== */
   const menuBtn = document.getElementById("menu-toggle");
   const menuWrap = document.getElementById("topbar-menu");
+  const menuOpenTutorBtn = document.getElementById("menu-open-tutor");
+  const menuOpenPerfilBtn = document.getElementById("menu-open-perfil");
   const menuOpenConfigBtn = document.getElementById("menu-open-config");
   const menuOpenAboutBtn = document.getElementById("menu-open-about");
   const aboutModal = document.getElementById("about-modal");
@@ -43,7 +45,11 @@
   menuWrap.querySelectorAll(".topbar-menu-item").forEach((item) => {
     item.addEventListener("click", () => {
       closeMenu();
-      if (item === menuOpenConfigBtn) {
+      if (item === menuOpenTutorBtn) {
+        setActiveTab("tutor");
+      } else if (item === menuOpenPerfilBtn) {
+        setActiveTab("perfil");
+      } else if (item === menuOpenConfigBtn) {
         setActiveTab("config");
       } else if (item === menuOpenAboutBtn) {
         setAboutModalOpen(true);
@@ -197,7 +203,7 @@
     navButtons.forEach((btn) => {
       const active =
         btn.dataset.tab === tabName ||
-        ((tabName === "intervals" || tabName === "chords" || tabName === "scales" || tabName === "tuning" || tabName === "singing" || tabName === "singscales" || tabName === "air" || tabName === "airvol" || tabName === "learn") &&
+        ((tabName === "intervals" || tabName === "chords" || tabName === "scales" || tabName === "tuning" || tabName === "singing" || tabName === "singscales" || tabName === "air" || tabName === "airvol" || tabName === "theory" || tabName === "learn") &&
           btn.dataset.tab === "modulos");
       btn.classList.toggle("is-active", active);
       if (active) {
@@ -295,6 +301,15 @@
     if (tabName === "estadisticas" && window.TrinoAirVol) {
       window.TrinoAirVol.renderStats();
     }
+    if (tabName === "modulos" && window.TrinoTutor) {
+      window.TrinoTutor.refreshModulosBanner(true);
+    }
+    if (tabName === "tutor" && window.TrinoTutor) {
+      window.TrinoTutor.onEnterTutor();
+    }
+    if (tabName === "perfil" && window.TrinoTutor) {
+      window.TrinoTutor.onEnterPerfil();
+    }
     if (tabName === "modulos" && window.TrinoModulos3D) {
       requestAnimationFrame(() => window.TrinoModulos3D.update());
     }
@@ -375,6 +390,24 @@
   if (openAirVolBtn) {
     openAirVolBtn.addEventListener("click", () => setActiveTab("airvol"));
   }
+
+  const openTheoryBtn = document.getElementById("open-theory-btn");
+  if (openTheoryBtn) {
+    openTheoryBtn.addEventListener("click", () => {
+      setActiveTab("theory");
+      const tb = document.querySelector("#theory-module-root .theory-body");
+      if (tb) tb.scrollTop = 0;
+    });
+  }
+
+  document.querySelectorAll("[data-open-lesson]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const topic = btn.getAttribute("data-open-lesson");
+      if (topic && window.TrinoLearn && window.TrinoLearn.open) {
+        window.TrinoLearn.open(topic, "theory");
+      }
+    });
+  });
 
   /* === MODULOS 3D STACK JS START === */
   (() => {
@@ -746,6 +779,24 @@
     setPianoInfoOpen(!pianoViewEl.classList.contains("is-info-open"));
   });
   pianoInfoStartBtn.addEventListener("click", () => setPianoInfoOpen(false));
+  const pianoLearnStaffBtn = document.getElementById("piano-learn-staff-btn");
+  const pianoLearnKeysBtn = document.getElementById("piano-learn-keys-btn");
+  if (pianoLearnStaffBtn) {
+    pianoLearnStaffBtn.addEventListener("click", () => {
+      setPianoInfoOpen(false);
+      if (window.TrinoLearn && window.TrinoLearn.open) {
+        window.TrinoLearn.open("staff", "piano");
+      }
+    });
+  }
+  if (pianoLearnKeysBtn) {
+    pianoLearnKeysBtn.addEventListener("click", () => {
+      setPianoInfoOpen(false);
+      if (window.TrinoLearn && window.TrinoLearn.open) {
+        window.TrinoLearn.open("piano_keys", "piano");
+      }
+    });
+  }
 
   function setPianoModalOpen(open) {
     if (open) setPianoInfoOpen(false);

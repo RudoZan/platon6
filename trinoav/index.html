@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#000000" />
   <title>Trino AV — Academia Vocal de Chile</title>
 
-  <link rel="stylesheet" href="css/styles.css?v=2.10.17" />
+  <link rel="stylesheet" href="css/styles.css?v=2.11.0" />
 </head>
 
 <body>
@@ -27,6 +27,18 @@
 
       <div class="topbar-menu-wrap" id="topbar-menu" role="menu" aria-label="Menú principal">
         <div class="topbar-menu">
+          <button type="button" class="topbar-menu-item topbar-menu-item--with-icon" id="menu-open-tutor" role="menuitem">
+            <span>Tutor</span>
+            <svg class="topbar-menu-tutor-icon" viewBox="9 10 31 30" aria-hidden="true">
+              <circle class="tmt-ink" cx="21.5" cy="18.5" r="5.8" />
+              <path class="tmt-smile" d="M19.4 20.1c.7.9 1.4 1.2 2.1 1.2s1.4-.3 2.1-1.2" />
+              <path class="tmt-ink" d="M11.5 38.2c1.4-6.2 5.2-9.4 10-9.4s8.6 3.2 10 9.4" />
+              <path class="tmt-accent" d="M33.5 14v8.2" />
+              <path class="tmt-accent" d="M33.5 14l4-1.2v2.4l-4 1.2" />
+              <circle class="tmt-accent-fill" cx="31.8" cy="22.6" r="1.9" />
+            </svg>
+          </button>
+          <button type="button" class="topbar-menu-item" id="menu-open-perfil" role="menuitem">Mi perfil</button>
           <button type="button" class="topbar-menu-item" id="menu-open-config" role="menuitem">Configuración</button>
           <button type="button" class="topbar-menu-item" id="menu-open-about" role="menuitem">Acerca de</button>
         </div>
@@ -252,6 +264,7 @@
           <span class="goal-star-badge" data-goal-star hidden aria-label="Estrella diaria">★</span>
         </div>
         <div class="goals-strip" data-goals-strip hidden></div>
+        <div class="modulos-tutor-strip" id="modulos-tutor-banner" aria-live="polite"></div>
         <div class="modulos-body">
           <div class="modulo-card-frame modulo-card--intervals">
             <button type="button" class="modulo-card-btn" id="open-intervals-btn">
@@ -381,6 +394,20 @@
               <div class="modulo-card-footer">
                 <span class="modulo-card-meta" id="mod-airvol-summary">Afinación y volumen simultáneos (6 niveles)</span>
                 <span class="modulo-card-usage" data-usage-card="airvol" hidden></span>
+              </div>
+            </button>
+          </div>
+
+          <div class="modulo-card-frame modulo-card--theory">
+            <button type="button" class="modulo-card-btn" id="open-theory-btn">
+              <svg class="modulo-card-watermark" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 5.5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H2z" />
+                <path d="M22 5.5h-7a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h8z" />
+              </svg>
+              <span class="modulo-card-kicker">Aprendizaje Teórico</span>
+              <h2 class="modulo-card-title">Lecciones Teóricas</h2>
+              <div class="modulo-card-footer">
+                <span class="modulo-card-meta">Conceptos básicos de lectura y música (6 lecciones)</span>
               </div>
             </button>
           </div>
@@ -2108,6 +2135,16 @@
               El botón <strong>«NOTA AL AZAR»</strong> reproduce una nota aleatoria dentro de tu rango vocal
               configurado y te da 3 segundos para grabar.
             </p>
+            <div class="piano-info-lessons">
+              <div class="piano-info-lesson-row">
+                <span class="piano-info-lesson-text">Si no sabes leer partituras, revisa la lección básica:</span>
+                <button type="button" class="piano-info-lesson-btn" id="piano-learn-staff-btn">Leer una partitura (Básico)</button>
+              </div>
+              <div class="piano-info-lesson-row">
+                <span class="piano-info-lesson-text">Si necesitas ubicarte en el teclado:</span>
+                <button type="button" class="piano-info-lesson-btn" id="piano-learn-keys-btn">Reconocer las notas en el piano</button>
+              </div>
+            </div>
             <button type="button" class="piano-info-start-btn" id="piano-info-start-btn">Comenzar</button>
           </div>
 
@@ -2274,6 +2311,22 @@
           <div class="stats-table-card" id="stats-table-container"></div>
           <div class="stats-footer" id="stats-footer"></div>
         </div>
+      </section>
+
+      <!-- VISTA: TUTOR (DESDE MENÚ SUPERIOR) -->
+      <section class="view view-tutor" data-view="tutor" aria-label="Tutor">
+        <div class="config-header">
+          <h1 class="config-title">Tutor</h1>
+        </div>
+        <div class="tutor-body" id="tutor-content"></div>
+      </section>
+
+      <!-- VISTA: MI PERFIL (DESDE MENÚ SUPERIOR) -->
+      <section class="view view-perfil" data-view="perfil" aria-label="Mi perfil">
+        <div class="config-header">
+          <h1 class="config-title">Mi perfil</h1>
+        </div>
+        <div class="tutor-body" id="perfil-content"></div>
       </section>
 
       <!-- VISTA: CONFIGURACIÓN (DESDE MENÚ SUPERIOR) -->
@@ -2514,6 +2567,52 @@
         </div>
       </section>
 
+      <!-- VISTA: MÓDULO LECCIONES TEÓRICAS -->
+      <section class="view view-theory" id="theory-module-root" data-view="theory" aria-label="Lecciones Teóricas">
+        <div class="piano-header">
+          <div class="iv-header-left">
+            <h1 class="piano-title">Lecciones Teóricas</h1>
+          </div>
+        </div>
+        <div class="theory-body">
+          <p class="theory-intro">
+            Estas son lecciones básicas pensadas para entregarte los conocimientos mínimos necesarios para usar esta aplicación y aprovechar sus ejercicios.
+          </p>
+          <div class="theory-list">
+            <button type="button" class="theory-lesson-card" data-open-lesson="staff">
+              <span class="theory-lesson-kicker">Lectura básica</span>
+              <strong class="theory-lesson-title">Leer una partitura (Básico)</strong>
+              <span class="theory-lesson-desc">Pentagrama, llaves de Sol y Fa, alteraciones, negras, corcheas, silencios y compás</span>
+            </button>
+            <button type="button" class="theory-lesson-card" data-open-lesson="piano_keys">
+              <span class="theory-lesson-kicker">Teclado básico</span>
+              <strong class="theory-lesson-title">Reconocer las notas en el piano</strong>
+              <span class="theory-lesson-desc">Grupos de teclas negras, Do y Fa, notas blancas, alteraciones y octavas</span>
+            </button>
+            <button type="button" class="theory-lesson-card" data-open-lesson="bpm">
+              <span class="theory-lesson-kicker">Pulso y ritmo</span>
+              <strong class="theory-lesson-title">Entender los BPM</strong>
+              <span class="theory-lesson-desc">Qué significan los pulsos por minuto y su relación con negras y corcheas</span>
+            </button>
+            <button type="button" class="theory-lesson-card" data-open-lesson="intervals">
+              <span class="theory-lesson-kicker">Entrenamiento auditivo</span>
+              <strong class="theory-lesson-title">Intervalos</strong>
+              <span class="theory-lesson-desc">Distancias entre dos notas, semitonos y referencias sonoras</span>
+            </button>
+            <button type="button" class="theory-lesson-card" data-open-lesson="chords">
+              <span class="theory-lesson-kicker">Entrenamiento auditivo</span>
+              <strong class="theory-lesson-title">Acordes</strong>
+              <span class="theory-lesson-desc">Tríadas mayores, menores, disminuidas, aumentadas y acordes con séptima</span>
+            </button>
+            <button type="button" class="theory-lesson-card" data-open-lesson="scales">
+              <span class="theory-lesson-kicker">Entrenamiento auditivo</span>
+              <strong class="theory-lesson-title">Escalas</strong>
+              <span class="theory-lesson-desc">Escalas mayores, menores, pentatónicas, blues y modos griegos</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- VISTA: GUÍA EDUCATIVA PAGINADA (INTERVALOS, ACORDES Y ESCALAS) -->
       <section class="view view-learn" id="learn-guide-view" data-view="learn" aria-label="Guía educativa">
         <div class="learn-topbar">
@@ -2593,7 +2692,7 @@
             <p class="about-app-name">Entrenamiento Auditivo y Práctica Vocal AVOCH</p>
             <div class="about-meta-row">
               <span>Versión de software</span>
-              <strong id="about-app-version">2.10.17</strong>
+              <strong id="about-app-version">2.11.0</strong>
             </div>
             <p class="about-credit">Desarrollado por Astutosoft 2026</p>
           </div>
@@ -2605,20 +2704,21 @@
     </div>
   </div>
 
-  <script src="js/core.js?v=2.10.17"></script>
-  <script src="js/app.js?v=2.10.17"></script>
-  <script src="js/difficulty.js?v=2.10.17"></script>
-  <script src="js/reinforcement.js?v=2.10.17"></script>
-  <script src="js/stars.js?v=2.10.17"></script>
-  <script src="js/intervals.js?v=2.10.17"></script>
-  <script src="js/chords.js?v=2.10.17"></script>
-  <script src="js/scales.js?v=2.10.17"></script>
-  <script src="js/tuning.js?v=2.10.17"></script>
-  <script src="js/singing.js?v=2.10.17"></script>
-  <script src="js/singScales.js?v=2.10.17"></script>
-  <script src="js/air.js?v=2.10.17"></script>
-  <script src="js/learn.js?v=2.10.17"></script>
-  <script src="js/usageTracker.js?v=2.10.17"></script>
+  <script src="js/core.js?v=2.11.0"></script>
+  <script src="js/app.js?v=2.11.0"></script>
+  <script src="js/difficulty.js?v=2.11.0"></script>
+  <script src="js/reinforcement.js?v=2.11.0"></script>
+  <script src="js/stars.js?v=2.11.0"></script>
+  <script src="js/intervals.js?v=2.11.0"></script>
+  <script src="js/chords.js?v=2.11.0"></script>
+  <script src="js/scales.js?v=2.11.0"></script>
+  <script src="js/tuning.js?v=2.11.0"></script>
+  <script src="js/singing.js?v=2.11.0"></script>
+  <script src="js/singScales.js?v=2.11.0"></script>
+  <script src="js/air.js?v=2.11.0"></script>
+  <script src="js/learn.js?v=2.11.0"></script>
+  <script src="js/usageTracker.js?v=2.11.0"></script>
+  <script src="js/tutor.js?v=2.11.0"></script>
 </body>
 
 </html>
