@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#000000" />
   <title>Trino AV — Academia Vocal de Chile</title>
 
-  <link rel="stylesheet" href="css/styles.css?v=2.11.1" />
+  <link rel="stylesheet" href="css/styles.css?v=2.11.2" />
 </head>
 
 <body>
@@ -2544,6 +2544,44 @@
           <div class="config-acc-item">
             <button type="button" class="config-acc-head" aria-expanded="false">
               <div class="config-acc-head-main">
+                <h2 class="config-section-title">Tutor</h2>
+                <span class="config-range-summary" id="tutor-config-summary">Equilibrado · 2 módulos</span>
+              </div>
+              <span class="config-acc-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="config-acc-body" hidden>
+              <p class="config-desc">
+                Ajusta el acompañamiento del Tutor, los consejos en el listado de Módulos y cuántos ejercicios recomienda por sesión.
+              </p>
+
+              <div>
+                <label class="config-sublabel" for="tutor-cfg-tone" style="display: block;">Intensidad del Tutor</label>
+                <select class="range-select range-select--full" id="tutor-cfg-tone" aria-label="Intensidad del Tutor">
+                  <option value="soft">Suave (solo orienta)</option>
+                  <option value="balanced" selected>Equilibrado (motiva y recuerda)</option>
+                  <option value="strict">Exigente (empuja metas y rezagos)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="config-sublabel" for="tutor-cfg-rec-count" style="display: block;">Recomendaciones para la sesión</label>
+                <select class="range-select range-select--full" id="tutor-cfg-rec-count" aria-label="Cantidad de módulos recomendados por sesión">
+                  <option value="0">No recomendar módulos</option>
+                  <option value="1">Recomendar 1 módulo</option>
+                  <option value="2" selected>Recomendar 2 módulos (oído y voz)</option>
+                </select>
+              </div>
+
+              <label class="piano-toggle-row" for="tutor-cfg-show-banner">
+                <input type="checkbox" class="piano-checkbox" id="tutor-cfg-show-banner" checked />
+                <span>Mostrar consejos en el listado de Módulos</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="config-acc-item">
+            <button type="button" class="config-acc-head" aria-expanded="false">
+              <div class="config-acc-head-main">
                 <h2 class="config-section-title">Barra de navegación</h2>
                 <span class="config-range-summary" id="nav-bar-mode-summary">Ícono y texto</span>
               </div>
@@ -2692,7 +2730,7 @@
             <p class="about-app-name">Entrenamiento Auditivo y Práctica Vocal AVOCH</p>
             <div class="about-meta-row">
               <span>Versión de software</span>
-              <strong id="about-app-version">2.11.1</strong>
+              <strong id="about-app-version">2.11.2</strong>
             </div>
             <p class="about-credit">Desarrollado por Astutosoft 2026</p>
           </div>
@@ -2704,21 +2742,21 @@
     </div>
   </div>
 
-  <script src="js/core.js?v=2.11.1"></script>
-  <script src="js/app.js?v=2.11.1"></script>
-  <script src="js/difficulty.js?v=2.11.1"></script>
-  <script src="js/reinforcement.js?v=2.11.1"></script>
-  <script src="js/stars.js?v=2.11.1"></script>
-  <script src="js/intervals.js?v=2.11.1"></script>
-  <script src="js/chords.js?v=2.11.1"></script>
-  <script src="js/scales.js?v=2.11.1"></script>
-  <script src="js/tuning.js?v=2.11.1"></script>
-  <script src="js/singing.js?v=2.11.1"></script>
-  <script src="js/singScales.js?v=2.11.1"></script>
-  <script src="js/air.js?v=2.11.1"></script>
-  <script src="js/learn.js?v=2.11.1"></script>
-  <script src="js/usageTracker.js?v=2.11.1"></script>
-  <script src="js/tutor.js?v=2.11.1"></script>
+  <script src="js/core.js?v=2.11.2"></script>
+  <script src="js/app.js?v=2.11.2"></script>
+  <script src="js/difficulty.js?v=2.11.2"></script>
+  <script src="js/reinforcement.js?v=2.11.2"></script>
+  <script src="js/stars.js?v=2.11.2"></script>
+  <script src="js/intervals.js?v=2.11.2"></script>
+  <script src="js/chords.js?v=2.11.2"></script>
+  <script src="js/scales.js?v=2.11.2"></script>
+  <script src="js/tuning.js?v=2.11.2"></script>
+  <script src="js/singing.js?v=2.11.2"></script>
+  <script src="js/singScales.js?v=2.11.2"></script>
+  <script src="js/air.js?v=2.11.2"></script>
+  <script src="js/learn.js?v=2.11.2"></script>
+  <script src="js/usageTracker.js?v=2.11.2"></script>
+  <script src="js/tutor.js?v=2.11.2"></script>
 </body>
 
 </html>

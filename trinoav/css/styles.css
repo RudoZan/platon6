@@ -5795,8 +5795,9 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
 
-.modulos-tutor-strip:empty {
-  display: none;
+.modulos-tutor-strip:empty,
+.modulos-tutor-strip[hidden] {
+  display: none !important;
 }
 
 .tutor-strip-body {

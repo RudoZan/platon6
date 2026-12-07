@@ -70,6 +70,8 @@
       vocalStartHour: 9,
       vocalEndHour: 22,
       tone: null,
+      showModulosBanner: true,
+      recommendCount: 2,
     };
   }
 
@@ -111,6 +113,8 @@
     vocalStartHour: 9,
     vocalEndHour: 22,
     tone: "balanced",
+    showModulosBanner: true,
+    recommendCount: 2,
   };
 
   const MODULES = [
@@ -552,6 +556,8 @@
       vocalStartHour: Math.min(23, Math.max(0, Math.floor(Number(src.vocalStartHour ?? 9) || 0))),
       vocalEndHour: Math.min(24, Math.max(1, Math.floor(Number(src.vocalEndHour ?? 22) || 22))),
       tone: TONE_LABELS[src.tone] ? src.tone : DEFAULT_PROFILE.tone,
+      showModulosBanner: typeof src.showModulosBanner === "boolean" ? src.showModulosBanner : true,
+      recommendCount: [0, 1, 2].includes(Number(src.recommendCount)) ? Number(src.recommendCount) : 2,
     };
     if (p.vocalEndHour <= p.vocalStartHour) {
       p.vocalEndHour = Math.min(24, p.vocalStartHour + 1);
@@ -604,11 +610,26 @@
   }
 
   let profile = normalizeProfile(safeLoad(PROFILE_STORAGE_KEY, null));
+  let syncTutorConfigUIFn = null;
 
   function saveProfile(next) {
-    profile = normalizeProfile({ ...next, completed: true, updatedAt: Date.now() });
+    profile = normalizeProfile({
+      ...next,
+      showModulosBanner: profile.showModulosBanner,
+      recommendCount: profile.recommendCount,
+      completed: true,
+      updatedAt: Date.now(),
+    });
     safeSave(PROFILE_STORAGE_KEY, profile);
+    if (syncTutorConfigUIFn) syncTutorConfigUIFn();
     return profile;
+  }
+
+  function updateTutorSettings(patch) {
+    profile = normalizeProfile({ ...profile, ...patch, completed: profile.completed, updatedAt: profile.updatedAt });
+    safeSave(PROFILE_STORAGE_KEY, profile);
+    if (syncTutorConfigUIFn) syncTutorConfigUIFn();
+    renderModulosBanner(false);
   }
 
   /* -------------------- Cálculos derivados -------------------- */
@@ -1475,9 +1496,12 @@
   /* -------------------- Etiqueta "Recomendado" en módulos y niveles -------------------- */
   function computeRecommendedList(prof, analysis, plan, advice) {
     if (!prof.completed) return [];
+    const maxRec = [0, 1, 2].includes(Number(prof.recommendCount)) ? Number(prof.recommendCount) : 2;
+    if (maxRec === 0) return [];
+
     const list = [];
     const addUnique = (mod) => {
-      if (!mod || list.some((x) => x.moduleId === mod.id)) return;
+      if (!mod || list.length >= maxRec || list.some((x) => x.moduleId === mod.id)) return;
       list.push({ moduleId: mod.id, level: mod.suggestedLevel || 1 });
     };
 
@@ -1487,6 +1511,8 @@
         ? analysis.modules.find((m) => m.id === advice.targetId)
         : plan.primary;
     addUnique(advisedMod || plan.primary);
+
+    if (maxRec === 1) return list;
 
     // 2. Asegurar al menos 1 de oído y 1 vocal cuando el enfoque incluye ambos
     const wantEar = prof.focus !== "vocal";
@@ -1502,7 +1528,6 @@
       if (bestVocal) {
         addUnique(bestVocal.mod);
       } else {
-        // Si horario fuerte está cerrado, recomendar el mejor vocal de menor volumen
         const softVocals = analysis.modules
           .filter((m) => m.category === "vocal" && !m.loudVocal)
           .sort((a, b) => (b.daysAgo ?? 999) - (a.daysAgo ?? 999));
@@ -1605,6 +1630,13 @@
     activeRecommended = computeRecommendedList(profile, analysis, plan, advice);
     syncModuleCardRecommendedBadge();
 
+    if (!profile.showModulosBanner) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+
+    box.hidden = false;
     box.innerHTML = `
       <div class="tutor-strip-body">
         ${getTutorAvatarSvg("tutor-avatar--sm")}
@@ -2455,8 +2487,63 @@
     }
   }
 
+  /* -------------------- Configuración General: Acordeón Tutor -------------------- */
+  function initTutorConfigUI() {
+    if (typeof document === "undefined") return;
+    const toneSel = document.getElementById("tutor-cfg-tone");
+    const recSel = document.getElementById("tutor-cfg-rec-count");
+    const showChk = document.getElementById("tutor-cfg-show-banner");
+    const sumEl = document.getElementById("tutor-config-summary");
+    const badgeEl = document.getElementById("config-save-badge");
+    if (!toneSel || !recSel || !showChk) return;
+
+    let badgeTimer = null;
+    const flashSaved = () => {
+      if (!badgeEl) return;
+      badgeEl.textContent = "Guardado ✓";
+      if (badgeTimer) window.clearTimeout(badgeTimer);
+      badgeTimer = window.setTimeout(() => {
+        badgeEl.textContent = "Guardado";
+      }, 1400);
+    };
+
+    const syncUI = () => {
+      toneSel.value = profile.tone || "balanced";
+      recSel.value = String(profile.recommendCount ?? 2);
+      showChk.checked = Boolean(profile.showModulosBanner);
+      if (sumEl) {
+        const recTxt =
+          profile.recommendCount === 0
+            ? "Sin recomendar"
+            : profile.recommendCount === 1
+              ? "1 módulo"
+              : "2 módulos";
+        const parts = [TONE_LABELS[profile.tone] || "Equilibrado", recTxt];
+        if (!profile.showModulosBanner) parts.push("Sin consejos");
+        sumEl.textContent = parts.join(" · ");
+      }
+    };
+    syncTutorConfigUIFn = syncUI;
+
+    toneSel.addEventListener("change", () => {
+      updateTutorSettings({ tone: toneSel.value });
+      flashSaved();
+    });
+    recSel.addEventListener("change", () => {
+      updateTutorSettings({ recommendCount: Number(recSel.value) });
+      flashSaved();
+    });
+    showChk.addEventListener("change", () => {
+      updateTutorSettings({ showModulosBanner: showChk.checked });
+      flashSaved();
+    });
+
+    syncUI();
+  }
+
   /* -------------------- Ciclo de vida y API pública -------------------- */
   function init() {
+    initTutorConfigUI();
     renderModulosBanner(false);
   }
 
