@@ -831,9 +831,11 @@
       }
       strip.hidden = false;
       strip.classList.toggle("is-single", items.length === 1);
-      strip.innerHTML = items
-        .map(
-          ({ title, data }) => `<div class="goal-pill${data.done ? " is-done" : ""}">
+      strip.innerHTML =
+        `<span class="goals-strip-label">META</span>` +
+        items
+          .map(
+            ({ title, data }) => `<div class="goal-pill${data.done ? " is-done" : ""}">
             <div class="goal-pill-top">
               <span class="goal-pill-name">${title} · ${data.periodShort}</span>
               <strong class="goal-pill-val">${data.count}/${data.target}${data.done ? " ✓" : ""}</strong>

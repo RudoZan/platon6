@@ -4036,36 +4036,54 @@ body {
 .goals-strip {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  padding: 8px 14px;
+  grid-template-columns: auto repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0;
+  padding: 7px 14px;
   background-color: #121212;
   border-bottom: 1px solid var(--muted-line-inv);
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
 
 .goals-strip.is-single {
-  grid-template-columns: 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .goals-strip[hidden] {
   display: none !important;
 }
 
+.goals-strip-label {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  padding-right: 10px;
+  margin-right: 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
 .goal-pill {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding: 6px 8px;
-  background: #181818;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-left: 3px solid #b89b72;
+  padding: 2px 0;
+  background: transparent;
+  border: 0;
 }
 
-.goal-pill.is-done {
-  border-color: rgba(56, 184, 86, 0.48);
-  border-left-color: #38b856;
-  background: rgba(56, 184, 86, 0.08);
+.goal-pill:not(:last-child) {
+  padding-right: 12px;
+}
+
+.goal-pill + .goal-pill {
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .goal-pill-top {
@@ -4095,8 +4113,8 @@ body {
 
 .goal-pill-bar {
   width: 100%;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.14);
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
 }
 
