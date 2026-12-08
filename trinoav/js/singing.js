@@ -222,6 +222,7 @@
     settings: "trino_singing_settings_v1",
     progress: "trino_singing_progress_v1",
     logs: "trino_singing_day_logs_v1",
+    archive: "trino_singing_stats_archive_v1",
   };
 
   const MAX_LOG_RECORDS = 500;
@@ -369,17 +370,58 @@
   let dayLogs = loadJSON(STORAGE_KEYS.logs, []);
   if (!Array.isArray(dayLogs)) dayLogs = [];
 
-  function saveAllState() {
+  const statsArchive = loadJSON(STORAGE_KEYS.archive, { total: 0, minDay: null, maxDay: null, byInterval: {} });
+  if (!statsArchive.byInterval || typeof statsArchive.byInterval !== "object") statsArchive.byInterval = {};
+  if (typeof statsArchive.total !== "number") statsArchive.total = 0;
+
+  function archiveOverflowStats(overflow) {
+    if (!Array.isArray(overflow) || !overflow.length) return;
+    let changed = false;
+    for (const r of overflow) {
+      if (!r || typeof r !== "object" || !r.intervalKey || !INTERVAL_META[r.intervalKey]) continue;
+      statsArchive.total += 1;
+      if (typeof r.dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.dayKey)) {
+        if (!statsArchive.minDay || r.dayKey < statsArchive.minDay) statsArchive.minDay = r.dayKey;
+        if (!statsArchive.maxDay || r.dayKey > statsArchive.maxDay) statsArchive.maxDay = r.dayKey;
+      }
+      let bucket = statsArchive.byInterval[r.intervalKey];
+      if (!bucket) {
+        bucket = { good: 0, bad: 0, bestGradeIdx: 99 };
+        statsArchive.byInterval[r.intervalKey] = bucket;
+      }
+      if (r.correct) bucket.good += 1;
+      else bucket.bad += 1;
+      const gi = GRADE_ORDER.indexOf(r.grade);
+      if (gi >= 0 && gi < bucket.bestGradeIdx) bucket.bestGradeIdx = gi;
+      changed = true;
+    }
+    if (changed) saveJSON(STORAGE_KEYS.archive, statsArchive);
+  }
+
+  function saveSettings() {
+    saveJSON(STORAGE_KEYS.settings, settings);
+  }
+
+  function saveProgress() {
+    saveJSON(STORAGE_KEYS.progress, progress);
+  }
+
+  function saveLogs() {
     if (dayLogs.length > MAX_LOG_RECORDS) {
       const overflow = dayLogs.slice(0, dayLogs.length - MAX_LOG_RECORDS);
+      archiveOverflowStats(overflow);
       if (window.TrinoUsageTracker && window.TrinoUsageTracker.recordExerciseOverflow) {
         window.TrinoUsageTracker.recordExerciseOverflow("singing", overflow);
       }
       dayLogs = dayLogs.slice(dayLogs.length - MAX_LOG_RECORDS);
     }
-    saveJSON(STORAGE_KEYS.settings, settings);
-    saveJSON(STORAGE_KEYS.progress, progress);
     saveJSON(STORAGE_KEYS.logs, dayLogs);
+  }
+
+  function saveAllState() {
+    saveSettings();
+    saveProgress();
+    saveLogs();
   }
 
   /* ==================== ESTADO DEL MÓDULO ==================== */
@@ -1912,7 +1954,7 @@
             settings.bpm = val;
             if (dom.setBpm) dom.setBpm.value = String(val);
             if (dom.setBpmVal) dom.setBpmVal.textContent = `${val} BPM`;
-            saveAllState();
+            saveSettings();
             updateModuleLauncherSummary();
             if (activeScreen === "play") {
               if (!isRunning && !lastResult) {
@@ -2081,8 +2123,12 @@
         prevSn && prevSn.midi !== sn.midi && Math.abs((prevSn.startBeat + prevSn.durBeats) - startB) < 0.01;
       const pitchChangedAfter =
         nextSn && nextSn.midi !== sn.midi && Math.abs((startB + durB) - nextSn.startBeat) < 0.01;
-      const startOffset = sn.idx === 0 ? -0.06 : pitchChangedBefore ? Math.min(0.03, noteDurSec * 0.08) : 0;
-      const endTrim = pitchChangedAfter ? Math.min(0.03, noteDurSec * 0.08) : Math.min(0.02, noteDurSec * 0.05);
+      const maxTrimPerSide = Math.max(0, (noteDurSec - 0.18) / 2);
+      const startOffset =
+        sn.idx === 0 ? -0.06 : pitchChangedBefore ? Math.min(0.03, noteDurSec * 0.08, maxTrimPerSide) : 0;
+      const endTrim = pitchChangedAfter
+        ? Math.min(0.03, noteDurSec * 0.08, maxTrimPerSide)
+        : Math.min(0.02, noteDurSec * 0.05, maxTrimPerSide);
       const winStart = shiftSec + startB * beatDur + startOffset;
       const winEnd = shiftSec + (startB + durB) * beatDur - endTrim;
       const noteFramesMidi = [];
@@ -2363,7 +2409,7 @@
     dom.repeatBtn.disabled = false;
     dom.mainBtn.textContent = "Siguiente";
 
-    // Combinar chunks PCM
+    // Combinar chunks PCM y liberar inmediatamente el arreglo temporal de captura
     const totalLen = captureChunks.reduce((acc, c) => acc + c.length, 0);
     const pcm = new Float32Array(totalLen);
     let offset = 0;
@@ -2371,6 +2417,7 @@
       pcm.set(c, offset);
       offset += c.length;
     }
+    captureChunks = [];
 
     const firstOffsetSec = captureFirstBlockCtx !== null ? captureFirstBlockCtx - tBar2 : -0.2;
     const result = analyzeRecordedSinging(pcm, captureSampleRate, firstOffsetSec, beatDur, currentExercise);
@@ -2443,7 +2490,8 @@
       openNextLevelPrompt(activeLevelId + 1);
     }
 
-    saveAllState();
+    saveProgress();
+    saveLogs();
     updateStarsForLevel(activeLevelId);
     renderLogsTable();
   }
@@ -2457,7 +2505,41 @@
 
     dom.phaseLabel.textContent = "";
 
-    const summaryParts = result.noteResults.map((nr) => {
+    const notesRes = result.noteResults || [];
+    if (notesRes.length >= 6) {
+      let okCount = 0;
+      let pctSum = 0;
+      const weakParts = [];
+      for (const nr of notesRes) {
+        const a = nr.analysis;
+        const isPassNote = GRADE_ORDER.indexOf(nr.grade) <= 2;
+        if (isPassNote) okCount += 1;
+        if (a.insufficientData || a.totalVoiced < 6) {
+          weakParts.push(`N${nr.idx + 1} (${midiToSolfeoNoOct(nr.targetMidi)}): poca info`);
+        } else {
+          const pctOk =
+            typeof a.zonePcts.ok === "number"
+              ? a.zonePcts.ok
+              : (a.zonePcts.admirable || 0) + (a.zonePcts.bueno || 0) + (a.zonePcts.aceptable || 0);
+          pctSum += pctOk;
+          if (!isPassNote) {
+            weakParts.push(`N${nr.idx + 1} (${midiToSolfeoNoOct(nr.targetMidi)}): ${pctOk}%`);
+          }
+        }
+      }
+      const avgPct = notesRes.length ? Math.round(pctSum / notesRes.length) : 0;
+      const head = `Aprobadas: ${okCount}/${notesRes.length} · Promedio: ${avgPct}%`;
+      if (weakParts.length > 0) {
+        const shown = weakParts.slice(0, 4).join(" · ");
+        const more = weakParts.length > 4 ? ` (+${weakParts.length - 4})` : "";
+        dom.detailLine.textContent = `${head} · Revisar: ${shown}${more}`;
+      } else {
+        dom.detailLine.textContent = head;
+      }
+      return;
+    }
+
+    const summaryParts = notesRes.map((nr) => {
       const a = nr.analysis;
       if (a.insufficientData || a.totalVoiced < 6) {
         return `N${nr.idx + 1} (${midiToSolfeoNoOct(nr.targetMidi)}): silencio / poca info`;
@@ -2484,7 +2566,7 @@
     else if (acc >= 0.8) stars = 2;
     else if (acc >= 0.7) stars = 1;
     progress.stars[levelId] = Math.max(progress.stars[levelId] || 0, stars);
-    saveAllState();
+    saveProgress();
     updateModuleLauncherSummary();
   }
 
@@ -2558,7 +2640,7 @@
     activeSubIdx = Math.max(0, Math.min(lvl.sublevels.length - 1, Number(newIdx) || 0));
     progress.subIdx[activeLevelId] = activeSubIdx;
     resetSubCounters();
-    saveAllState();
+    saveProgress();
     stopAllAudio();
     prevSig1 = null;
     prevSig2 = null;
@@ -2847,7 +2929,7 @@
       dom.introStart.addEventListener("click", () => {
         if (dom.introHide && dom.introHide.checked) {
           settings.showInstructions = false;
-          saveAllState();
+          saveSettings();
           if (dom.setShowInstructions) dom.setShowInstructions.checked = false;
         }
         setIntroGateVisible(false);
@@ -2910,7 +2992,7 @@
     dom.setBpm.addEventListener("input", () => {
       settings.bpm = Number(dom.setBpm.value);
       dom.setBpmVal.textContent = `${settings.bpm} BPM`;
-      saveAllState();
+      saveSettings();
       updateModuleLauncherSummary();
       if (activeScreen === "play") {
         if (!isRunning && !lastResult) {
@@ -2921,26 +3003,26 @@
     });
     dom.setOnlyFirst.addEventListener("change", () => {
       settings.onlyFirstNote = dom.setOnlyFirst.checked;
-      saveAllState();
+      saveSettings();
     });
     dom.setTimbre.addEventListener("change", () => {
       settings.timbre = dom.setTimbre.value;
-      saveAllState();
+      saveSettings();
     });
     dom.setNoteVol.addEventListener("input", () => {
       settings.noteVolume = Number(dom.setNoteVol.value);
       dom.setNoteVolVal.textContent = `${settings.noteVolume}%`;
-      saveAllState();
+      saveSettings();
     });
     dom.setClickVol.addEventListener("input", () => {
       settings.clickVolume = Number(dom.setClickVol.value);
       dom.setClickVolVal.textContent = `${settings.clickVolume}%`;
-      saveAllState();
+      saveSettings();
     });
     if (dom.setShowInstructions) {
       dom.setShowInstructions.addEventListener("change", () => {
         settings.showInstructions = dom.setShowInstructions.checked;
-        saveAllState();
+        saveSettings();
         const introEl = dom && dom.levelsScreen ? dom.levelsScreen.querySelector(".iv-module-intro") : null;
         if (introEl) introEl.hidden = !settings.showInstructions;
       });
@@ -2997,9 +3079,9 @@
     const report = selectEl.value;
     if (report !== "singing_abs" && report !== "singing_notes") return;
 
-    let total = 0;
-    let minDay = null;
-    let maxDay = null;
+    let total = report === "singing_abs" ? Number(statsArchive.total) || 0 : 0;
+    let minDay = report === "singing_abs" ? statsArchive.minDay || null : null;
+    let maxDay = report === "singing_abs" ? statsArchive.maxDay || null : null;
     const validLogs = [];
 
     for (const r of dayLogs) {
@@ -3015,13 +3097,15 @@
     if (report === "singing_notes") {
       const map = new Map();
       for (const r of validLogs) {
-        const notesLabel = typeof r.notes === "string" ? r.notes : "";
-        if (!notesLabel) continue;
-        const key = `${notesLabel}|${r.intervalKey}`;
+        const rawNotes = typeof r.notes === "string" ? r.notes : "";
+        if (!rawNotes) continue;
+        const compactLabel = formatCompactNotesDisplay(rawNotes);
+        const key = `${compactLabel}|${r.intervalKey}`;
         let row = map.get(key);
         if (!row) {
           row = {
-            notesLabel,
+            notesLabel: compactLabel,
+            rawSample: rawNotes,
             intervalKey: r.intervalKey,
             label: INTERVAL_META[r.intervalKey].label,
             semi: INTERVAL_META[r.intervalKey].semi,
@@ -3045,9 +3129,8 @@
         const bodyHtml = rows
           .map((row) => {
             const cls = getStatsRowClass(row.good, row.bad);
-            const compactNotes = formatCompactNotesDisplay(row.notesLabel);
             return `<tr${cls ? ` class="${cls}"` : ""}>
-              <td title="${row.notesLabel}"><strong>${compactNotes}</strong></td>
+              <td title="${row.rawSample}"><strong>${row.notesLabel}</strong></td>
               <td>${row.label}</td>
               <td>${formatGoodCell(row.good)}</td>
               <td>${formatBadCell(row.bad)}</td>
@@ -3072,12 +3155,13 @@
     } else {
       const map = new Map();
       for (const it of SING_INTERVAL_LIST) {
+        const arch = statsArchive.byInterval && statsArchive.byInterval[it.key];
         map.set(it.key, {
           key: it.key,
           label: it.label,
-          good: 0,
-          bad: 0,
-          bestGradeIdx: 99,
+          good: arch ? Number(arch.good) || 0 : 0,
+          bad: arch ? Number(arch.bad) || 0 : 0,
+          bestGradeIdx: arch && typeof arch.bestGradeIdx === "number" ? arch.bestGradeIdx : 99,
         });
       }
 
