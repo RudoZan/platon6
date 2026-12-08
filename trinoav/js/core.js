@@ -4,7 +4,7 @@
 (() => {
   "use strict";
 
-  const ASSET_VERSION = "2.12.0";
+  const ASSET_VERSION = "2.12.1";
   const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const MIC_HOP_MS = 20;
 
@@ -811,7 +811,7 @@
         );
       }
       parts.push(
-        `<span class="slog-stat-bad">${counts.bad} ${counts.bad === 1 ? "malo" : "malos"}</span>`
+        `<span class="slog-stat-bad">${counts.bad} ${counts.bad === 1 ? "fallido" : "fallidos"}</span>`
       );
       return parts.join(" · ");
     }

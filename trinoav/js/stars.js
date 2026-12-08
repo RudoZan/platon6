@@ -319,7 +319,7 @@
             <strong class="challenge-result-stat-val">${h}</strong>
           </div>
           <div class="challenge-result-stat is-bad">
-            <span class="challenge-result-stat-label">Malas</span>
+            <span class="challenge-result-stat-label">Fallos</span>
             <strong class="challenge-result-stat-val">${misses}</strong>
           </div>
         </div>

@@ -2724,6 +2724,51 @@
     return `<span class="log-grade-icon" style="color:${st.color};" title="${label}" aria-label="${label}">${st.svg}</span>`;
   }
 
+  function parseSolfeoToken(token) {
+    const m = /^([A-Za-z#♯]+)(-?\d+)$/.exec(String(token || "").trim());
+    if (!m) return null;
+    const rawName = m[1].replace("♯", "#");
+    const semi = SOLFEO.indexOf(rawName);
+    const oct = Number(m[2]);
+    if (semi < 0 || !Number.isFinite(oct)) return null;
+    return { name: rawName, oct, midi: (oct + 1) * 12 + semi };
+  }
+
+  function formatCompactNotesDisplay(notesStr) {
+    if (typeof notesStr !== "string" || !notesStr.trim()) return "";
+    const parts = notesStr
+      .split("→")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!parts.length) return notesStr;
+
+    const parsed = parts.map(parseSolfeoToken);
+    if (parsed.some((p) => !p)) return notesStr;
+
+    if (parsed.length >= 6) {
+      let minP = parsed[0];
+      let maxP = parsed[0];
+      for (const p of parsed) {
+        if (p.midi < minP.midi) minP = p;
+        if (p.midi > maxP.midi) maxP = p;
+      }
+      const rangeTxt =
+        minP.midi === maxP.midi
+          ? `${minP.name}${minP.oct}`
+          : `${minP.name}${minP.oct} a ${maxP.name}${maxP.oct}`;
+      return `${rangeTxt} (${parsed.length} n.)`;
+    }
+
+    let lastOct = null;
+    return parsed
+      .map((p) => {
+        const showOct = lastOct === null || p.oct !== lastOct;
+        lastOct = p.oct;
+        return showOct ? `${p.name}${p.oct}` : p.name;
+      })
+      .join(" ");
+  }
+
   function renderLogsTable() {
     if (!dom || !dom.inlineLogsBody || !window.TrinoSessionLog) return;
     window.TrinoSessionLog.render({
@@ -2739,10 +2784,11 @@
         const resIcon = renderGradeIconHTML(r.grade);
         const lvlCode = r.subCode ? `N${r.levelId}-${r.subCode}` : `N${r.levelId}`;
         const intTxt = r.intervalDisplay || r.intervalKey;
+        const compactNotes = formatCompactNotesDisplay(r.notes);
         return `<tr>
           <td>${idx}</td>
           <td>${lvlCode}</td>
-          <td>${r.notes}</td>
+          <td title="${r.notes}">${compactNotes}</td>
           <td>${intTxt}</td>
           <td>${r.bpm}</td>
           <td class="${resCls}">${resIcon}</td>
@@ -2999,8 +3045,9 @@
         const bodyHtml = rows
           .map((row) => {
             const cls = getStatsRowClass(row.good, row.bad);
+            const compactNotes = formatCompactNotesDisplay(row.notesLabel);
             return `<tr${cls ? ` class="${cls}"` : ""}>
-              <td><strong>${row.notesLabel}</strong></td>
+              <td title="${row.notesLabel}"><strong>${compactNotes}</strong></td>
               <td>${row.label}</td>
               <td>${formatGoodCell(row.good)}</td>
               <td>${formatBadCell(row.bad)}</td>
