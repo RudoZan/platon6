@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#000000" />
   <title>Trino AV — Academia Vocal de Chile</title>
 
-  <link rel="stylesheet" href="css/styles.css?v=2.12.3" />
+  <link rel="stylesheet" href="css/styles.css?v=2.13.0" />
 </head>
 
 <body>
@@ -1218,9 +1218,23 @@
           </div>
         </div>
 
-        <!-- Aviso de hidratación vocal (>30 min cantando o con sonidos sostenidos) -->
-        <div class="air-health-banner" id="sg-health-banner" data-vocal-health-banner hidden>
-          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+        <!-- Mensaje del Tutor: hidratación vocal (>30 min de canto real hoy) -->
+        <div class="air-health-banner tutor-health-banner" id="sg-health-banner" data-vocal-health-banner hidden>
+          <div class="tutor-strip-body">
+            <svg class="tutor-avatar tutor-avatar--sm" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="tutor-avatar-ring" cx="24" cy="24" r="22" />
+              <circle class="tutor-avatar-ink" cx="21.5" cy="18.5" r="5.8" />
+              <path class="tutor-avatar-smile" d="M19.4 20.1c.7.9 1.4 1.2 2.1 1.2s1.4-.3 2.1-1.2" />
+              <path class="tutor-avatar-ink" d="M11.5 38.2c1.4-6.2 5.2-9.4 10-9.4s8.6 3.2 10 9.4" />
+              <path class="tutor-avatar-accent" d="M33.5 14v8.2" />
+              <path class="tutor-avatar-accent" d="M33.5 14l4-1.2v2.4l-4 1.2" />
+              <circle class="tutor-avatar-accent-fill" cx="31.8" cy="22.6" r="1.9" />
+            </svg>
+            <div class="tutor-strip-copy">
+              <span class="tutor-strip-tag">TUTOR · CUIDADO VOCAL</span>
+              <p class="tutor-strip-text">Llevas más de 30 minutos cantando hoy. Toma una breve pausa e hidrata tu voz.</p>
+            </div>
+          </div>
           <button type="button" class="air-health-close" id="sg-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
         </div>
 
@@ -1403,8 +1417,22 @@
           </div>
         </div>
 
-        <div class="air-health-banner" id="ss-health-banner" data-vocal-health-banner hidden>
-          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+        <div class="air-health-banner tutor-health-banner" id="ss-health-banner" data-vocal-health-banner hidden>
+          <div class="tutor-strip-body">
+            <svg class="tutor-avatar tutor-avatar--sm" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="tutor-avatar-ring" cx="24" cy="24" r="22" />
+              <circle class="tutor-avatar-ink" cx="21.5" cy="18.5" r="5.8" />
+              <path class="tutor-avatar-smile" d="M19.4 20.1c.7.9 1.4 1.2 2.1 1.2s1.4-.3 2.1-1.2" />
+              <path class="tutor-avatar-ink" d="M11.5 38.2c1.4-6.2 5.2-9.4 10-9.4s8.6 3.2 10 9.4" />
+              <path class="tutor-avatar-accent" d="M33.5 14v8.2" />
+              <path class="tutor-avatar-accent" d="M33.5 14l4-1.2v2.4l-4 1.2" />
+              <circle class="tutor-avatar-accent-fill" cx="31.8" cy="22.6" r="1.9" />
+            </svg>
+            <div class="tutor-strip-copy">
+              <span class="tutor-strip-tag">TUTOR · CUIDADO VOCAL</span>
+              <p class="tutor-strip-text">Llevas más de 30 minutos cantando hoy. Toma una breve pausa e hidrata tu voz.</p>
+            </div>
+          </div>
           <button type="button" class="air-health-close" id="ss-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
         </div>
 
@@ -1586,8 +1614,22 @@
           </div>
         </div>
 
-        <div class="air-health-banner" id="air-health-banner" data-vocal-health-banner hidden>
-          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+        <div class="air-health-banner tutor-health-banner" id="air-health-banner" data-vocal-health-banner hidden>
+          <div class="tutor-strip-body">
+            <svg class="tutor-avatar tutor-avatar--sm" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="tutor-avatar-ring" cx="24" cy="24" r="22" />
+              <circle class="tutor-avatar-ink" cx="21.5" cy="18.5" r="5.8" />
+              <path class="tutor-avatar-smile" d="M19.4 20.1c.7.9 1.4 1.2 2.1 1.2s1.4-.3 2.1-1.2" />
+              <path class="tutor-avatar-ink" d="M11.5 38.2c1.4-6.2 5.2-9.4 10-9.4s8.6 3.2 10 9.4" />
+              <path class="tutor-avatar-accent" d="M33.5 14v8.2" />
+              <path class="tutor-avatar-accent" d="M33.5 14l4-1.2v2.4l-4 1.2" />
+              <circle class="tutor-avatar-accent-fill" cx="31.8" cy="22.6" r="1.9" />
+            </svg>
+            <div class="tutor-strip-copy">
+              <span class="tutor-strip-tag">TUTOR · CUIDADO VOCAL</span>
+              <p class="tutor-strip-text">Llevas más de 30 minutos cantando hoy. Toma una breve pausa e hidrata tu voz.</p>
+            </div>
+          </div>
           <button type="button" class="air-health-close" id="air-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
         </div>
 
@@ -1666,11 +1708,7 @@
               <div class="air-feedback-card" id="air-feedback-card" hidden aria-live="polite">
                 <div class="air-fb-row1" id="air-fb-row1"></div>
                 <div class="air-fb-row2" id="air-fb-row2"></div>
-                <div class="air-fb-row3" id="air-fb-row3"></div>
-                <button type="button" class="air-debug-toggle" id="air-debug-toggle">Ver frames (depuración)</button>
-                <div class="air-debug-wrap" id="air-debug-wrap" hidden>
-                  <table class="air-debug-table" id="air-debug-table"></table>
-                </div>
+                <div class="air-fb-row3" id="air-fb-row3" hidden></div>
               </div>
 
               <div class="iv-actions-row">
@@ -1690,8 +1728,7 @@
                       <th>#</th>
                       <th>Son.</th>
                       <th>Dur.</th>
-                      <th>Estab.</th>
-                      <th>Deriva</th>
+                      <th>Dif.</th>
                       <th>Res</th>
                     </tr>
                   </thead>
@@ -1738,7 +1775,7 @@
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="air-set-duration"><span>Meta de duración</span></label>
+                <label class="piano-setting-label" for="air-set-duration"><span>Mínimo a registrar</span></label>
                 <select class="range-select" id="air-set-duration">
                   <option value="5" selected>5 segundos</option>
                   <option value="10">10 segundos</option>
@@ -1746,7 +1783,6 @@
                   <option value="20">20 segundos</option>
                   <option value="30">30 segundos</option>
                   <option value="45">45 segundos</option>
-                  <option value="60">60 segundos</option>
                 </select>
               </div>
 
@@ -1788,8 +1824,22 @@
           </div>
         </div>
 
-        <div class="air-health-banner" id="av-health-banner" data-vocal-health-banner hidden>
-          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+        <div class="air-health-banner tutor-health-banner" id="av-health-banner" data-vocal-health-banner hidden>
+          <div class="tutor-strip-body">
+            <svg class="tutor-avatar tutor-avatar--sm" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="tutor-avatar-ring" cx="24" cy="24" r="22" />
+              <circle class="tutor-avatar-ink" cx="21.5" cy="18.5" r="5.8" />
+              <path class="tutor-avatar-smile" d="M19.4 20.1c.7.9 1.4 1.2 2.1 1.2s1.4-.3 2.1-1.2" />
+              <path class="tutor-avatar-ink" d="M11.5 38.2c1.4-6.2 5.2-9.4 10-9.4s8.6 3.2 10 9.4" />
+              <path class="tutor-avatar-accent" d="M33.5 14v8.2" />
+              <path class="tutor-avatar-accent" d="M33.5 14l4-1.2v2.4l-4 1.2" />
+              <circle class="tutor-avatar-accent-fill" cx="31.8" cy="22.6" r="1.9" />
+            </svg>
+            <div class="tutor-strip-copy">
+              <span class="tutor-strip-tag">TUTOR · CUIDADO VOCAL</span>
+              <p class="tutor-strip-text">Llevas más de 30 minutos cantando hoy. Toma una breve pausa e hidrata tu voz.</p>
+            </div>
+          </div>
           <button type="button" class="air-health-close" id="av-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
         </div>
 
@@ -1890,11 +1940,7 @@
                 <div class="air-fb-row1" id="av-fb-row1"></div>
                 <div class="air-fb-subgrades" id="av-fb-subgrades"></div>
                 <div class="air-fb-row2" id="av-fb-row2"></div>
-                <div class="air-fb-row3" id="av-fb-row3"></div>
-                <button type="button" class="air-debug-toggle" id="av-debug-toggle">Ver frames (depuración)</button>
-                <div class="air-debug-wrap" id="av-debug-wrap" hidden>
-                  <table class="air-debug-table" id="av-debug-table"></table>
-                </div>
+                <div class="air-fb-row3" id="av-fb-row3" hidden></div>
               </div>
 
               <div class="iv-actions-row">
@@ -1916,7 +1962,7 @@
                       <th>Din.</th>
                       <th>Nota</th>
                       <th>Dur.</th>
-                      <th>Estab.</th>
+                      <th>Dif.</th>
                       <th>Res</th>
                     </tr>
                   </thead>
@@ -1963,13 +2009,14 @@
               </div>
 
               <div class="piano-setting-group">
-                <label class="piano-setting-label" for="av-set-duration"><span>Meta de duración</span></label>
+                <label class="piano-setting-label" for="av-set-duration"><span>Mínimo a registrar</span></label>
                 <select class="range-select" id="av-set-duration">
-                  <option value="3">3 segundos</option>
                   <option value="5" selected>5 segundos</option>
                   <option value="10">10 segundos</option>
                   <option value="15">15 segundos</option>
                   <option value="20">20 segundos</option>
+                  <option value="30">30 segundos</option>
+                  <option value="45">45 segundos</option>
                 </select>
               </div>
 
@@ -2056,8 +2103,22 @@
           </div>
         </div>
 
-        <div class="air-health-banner" id="piano-health-banner" data-vocal-health-banner hidden>
-          <span>Llevas más de 30 minutos practicando hoy. Toma una breve pausa e hidrata tu voz.</span>
+        <div class="air-health-banner tutor-health-banner" id="piano-health-banner" data-vocal-health-banner hidden>
+          <div class="tutor-strip-body">
+            <svg class="tutor-avatar tutor-avatar--sm" viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="tutor-avatar-ring" cx="24" cy="24" r="22" />
+              <circle class="tutor-avatar-ink" cx="21.5" cy="18.5" r="5.8" />
+              <path class="tutor-avatar-smile" d="M19.4 20.1c.7.9 1.4 1.2 2.1 1.2s1.4-.3 2.1-1.2" />
+              <path class="tutor-avatar-ink" d="M11.5 38.2c1.4-6.2 5.2-9.4 10-9.4s8.6 3.2 10 9.4" />
+              <path class="tutor-avatar-accent" d="M33.5 14v8.2" />
+              <path class="tutor-avatar-accent" d="M33.5 14l4-1.2v2.4l-4 1.2" />
+              <circle class="tutor-avatar-accent-fill" cx="31.8" cy="22.6" r="1.9" />
+            </svg>
+            <div class="tutor-strip-copy">
+              <span class="tutor-strip-tag">TUTOR · CUIDADO VOCAL</span>
+              <p class="tutor-strip-text">Llevas más de 30 minutos cantando hoy. Toma una breve pausa e hidrata tu voz.</p>
+            </div>
+          </div>
           <button type="button" class="air-health-close" id="piano-health-close" data-vocal-health-close aria-label="Cerrar aviso">×</button>
         </div>
 
@@ -2136,16 +2197,6 @@
               El botón <strong>«NOTA AL AZAR»</strong> reproduce una nota aleatoria dentro de tu rango vocal
               configurado y te da 3 segundos para grabar.
             </p>
-            <div class="piano-info-lessons">
-              <div class="piano-info-lesson-row">
-                <span class="piano-info-lesson-text">Si no sabes leer partituras, revisa la lección básica:</span>
-                <button type="button" class="piano-info-lesson-btn" id="piano-learn-staff-btn">Leer una partitura (Básico)</button>
-              </div>
-              <div class="piano-info-lesson-row">
-                <span class="piano-info-lesson-text">Si necesitas ubicarte en el teclado:</span>
-                <button type="button" class="piano-info-lesson-btn" id="piano-learn-keys-btn">Reconocer las notas en el piano</button>
-              </div>
-            </div>
             <label class="piano-check-row" for="piano-intro-hide">
               <input type="checkbox" class="piano-checkbox" id="piano-intro-hide" />
               <span>No mostrar más esta instrucción</span>
@@ -2740,7 +2791,7 @@
             <p class="about-app-name">Entrenamiento Auditivo y Práctica Vocal AVOCH</p>
             <div class="about-meta-row">
               <span>Versión de software</span>
-              <strong id="about-app-version">2.12.3</strong>
+              <strong id="about-app-version">2.13.0</strong>
             </div>
             <p class="about-credit">Desarrollado por Astutosoft 2026</p>
           </div>
@@ -2752,21 +2803,21 @@
     </div>
   </div>
 
-  <script src="js/core.js?v=2.12.3"></script>
-  <script src="js/app.js?v=2.12.3"></script>
-  <script src="js/difficulty.js?v=2.12.3"></script>
-  <script src="js/reinforcement.js?v=2.12.3"></script>
-  <script src="js/stars.js?v=2.12.3"></script>
-  <script src="js/intervals.js?v=2.12.3"></script>
-  <script src="js/chords.js?v=2.12.3"></script>
-  <script src="js/scales.js?v=2.12.3"></script>
-  <script src="js/tuning.js?v=2.12.3"></script>
-  <script src="js/singing.js?v=2.12.3"></script>
-  <script src="js/singScales.js?v=2.12.3"></script>
-  <script src="js/air.js?v=2.12.3"></script>
-  <script src="js/learn.js?v=2.12.3"></script>
-  <script src="js/usageTracker.js?v=2.12.3"></script>
-  <script src="js/tutor.js?v=2.12.3"></script>
+  <script src="js/core.js?v=2.13.0"></script>
+  <script src="js/app.js?v=2.13.0"></script>
+  <script src="js/difficulty.js?v=2.13.0"></script>
+  <script src="js/reinforcement.js?v=2.13.0"></script>
+  <script src="js/stars.js?v=2.13.0"></script>
+  <script src="js/intervals.js?v=2.13.0"></script>
+  <script src="js/chords.js?v=2.13.0"></script>
+  <script src="js/scales.js?v=2.13.0"></script>
+  <script src="js/tuning.js?v=2.13.0"></script>
+  <script src="js/singing.js?v=2.13.0"></script>
+  <script src="js/singScales.js?v=2.13.0"></script>
+  <script src="js/air.js?v=2.13.0"></script>
+  <script src="js/learn.js?v=2.13.0"></script>
+  <script src="js/usageTracker.js?v=2.13.0"></script>
+  <script src="js/tutor.js?v=2.13.0"></script>
 </body>
 
 </html>

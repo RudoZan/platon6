@@ -2022,6 +2022,10 @@
     }
 
     const cleanedMidis = engine.despikeMidiFrames ? engine.despikeMidiFrames(rawMidis) : rawMidis;
+    const voicedFramesCount = cleanedMidis.filter((m) => m !== null).length;
+    if (voicedFramesCount > 0 && window.TrinoUsage && window.TrinoUsage.recordSingingSeconds) {
+      window.TrinoUsage.recordSingingSeconds(voicedFramesCount * 0.02);
+    }
     const frames = cleanedMidis.map((midi, idx) => ({ tRel: tRels[idx], midi }));
 
     // 1) Detectar tramos con voz y partirlos ante cambio sostenido >= 150 cents respecto a los 3 frames previos

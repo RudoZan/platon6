@@ -613,12 +613,17 @@
     };
   }
 
-  function processLivePitchSample(midiVal, frameCtxTime) {
+  function processLivePitchSample(midiVal, frameCtxTime, hopSec) {
     if (!captureActive || !noteWindows.length) return;
+    let countedVoice = false;
     for (let i = 0; i < noteWindows.length; i++) {
       const win = noteWindows[i];
       // Ventana con pequeño margen de ataque/cola (30 ms inicio, 45 ms final)
       if (frameCtxTime >= win.startCtx + 0.03 && frameCtxTime <= win.endCtx + 0.045) {
+        if (!countedVoice && midiVal !== null && hopSec > 0 && window.TrinoUsage && window.TrinoUsage.recordSingingSeconds) {
+          window.TrinoUsage.recordSingingSeconds(hopSec);
+          countedVoice = true;
+        }
         win.frames.push(midiVal);
         // Coloreado en vivo durante la nota cuando ya hay al menos 6 frames con voz
         if (noteIdx === i) {
@@ -695,7 +700,7 @@
               const freq = engine.detectPitchYIN(linearBuf, sr);
               const midiVal = freq ? 69 + 12 * Math.log2(freq / 440) : null;
               const frameCtx = blockStartCtx + i / sr - 1024 / sr;
-              processLivePitchSample(midiVal, frameCtx);
+              processLivePitchSample(midiVal, frameCtx, hopSamples / sr);
             }
           }
         },

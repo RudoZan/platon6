@@ -279,13 +279,14 @@
   function ensureDayRecord(dayKey) {
     let rec = store.days[dayKey];
     if (!rec || typeof rec !== "object") {
-      rec = { totalSec: 0, sessions: 0, views: {} };
+      rec = { totalSec: 0, sungSec: 0, sessions: 0, views: {} };
       store.days[dayKey] = rec;
     }
     if (!rec.views || typeof rec.views !== "object") {
       rec.views = {};
     }
     if (!Number.isFinite(rec.totalSec)) rec.totalSec = 0;
+    if (!Number.isFinite(rec.sungSec)) rec.sungSec = 0;
     if (!Number.isFinite(rec.sessions)) rec.sessions = 0;
     return rec;
   }
@@ -298,6 +299,7 @@
   let hiddenAt = null;
   let pendingMs = 0;
   let pianoCarryMs = 0;
+  let sungCarrySec = 0;
   let pianoRecording = false;
   let vocalHealthDismissedDay = null;
   let dirtySeconds = 0;
@@ -452,17 +454,67 @@
     return getDayPracticeTotal(store.days[getTodayKey()]);
   }
 
+  function getTodaySingingSeconds() {
+    const rec = store.days[getTodayKey()];
+    return Math.floor((rec && Number.isFinite(rec.sungSec) ? rec.sungSec : 0) + sungCarrySec);
+  }
+
   function getTodayVocalSeconds() {
-    return getDayVocalTotal(store.days[getTodayKey()]);
+    return getTodaySingingSeconds();
+  }
+
+  function isVocalHealthNoticeActive() {
+    const todayKey = getTodayKey();
+    return vocalHealthDismissedDay !== todayKey && getTodaySingingSeconds() >= VOCAL_HEALTH_NOTICE_SEC;
+  }
+
+  function recordSingingSeconds(deltaSec) {
+    if (!Number.isFinite(deltaSec) || deltaSec <= 0) return;
+    sungCarrySec += Math.min(deltaSec, 300);
+    const wholeSec = Math.floor(sungCarrySec);
+    if (wholeSec <= 0) return;
+    sungCarrySec -= wholeSec;
+
+    const todayKey = getTodayKey();
+    const rec = ensureDayRecord(todayKey);
+    const prevSec = rec.sungSec || 0;
+    rec.sungSec = prevSec + wholeSec;
+    dirtySeconds += wholeSec;
+
+    const justCrossed = prevSec < VOCAL_HEALTH_NOTICE_SEC && rec.sungSec >= VOCAL_HEALTH_NOTICE_SEC;
+    if (justCrossed || dirtySeconds >= FLUSH_INTERVAL_SEC) {
+      flushStore();
+    }
+    if (justCrossed) {
+      updateVocalHealthBanners();
+      if (window.TrinoTutor && window.TrinoTutor.refreshModulosBanner) {
+        window.TrinoTutor.refreshModulosBanner(false);
+      }
+    }
+  }
+
+  function flushSingingCarry() {
+    if (sungCarrySec >= 0.5) {
+      const todayKey = getTodayKey();
+      const rec = ensureDayRecord(todayKey);
+      rec.sungSec = (rec.sungSec || 0) + Math.round(sungCarrySec);
+      sungCarrySec = 0;
+      dirtySeconds += 1;
+    }
+  }
+
+  function dismissVocalHealthNotice() {
+    vocalHealthDismissedDay = getTodayKey();
+    updateVocalHealthBanners();
+    if (window.TrinoTutor && window.TrinoTutor.refreshModulosBanner) {
+      window.TrinoTutor.refreshModulosBanner(false);
+    }
   }
 
   function updateVocalHealthBanners() {
     const banners = document.querySelectorAll("[data-vocal-health-banner]");
     if (!banners.length) return;
-    const todayKey = getTodayKey();
-    const shouldShow =
-      vocalHealthDismissedDay !== todayKey &&
-      getTodayVocalSeconds() >= VOCAL_HEALTH_NOTICE_SEC;
+    const shouldShow = isVocalHealthNoticeActive();
     banners.forEach((el) => {
       el.hidden = !shouldShow;
     });
@@ -1175,6 +1227,7 @@
 
   function handleVisibilityChange() {
     if (document.hidden) {
+      flushSingingCarry();
       accumulateElapsed(true);
       hiddenAt = Date.now();
     } else {
@@ -1194,6 +1247,7 @@
   }
 
   function handlePageHide() {
+    flushSingingCarry();
     accumulateElapsed(true);
   }
 
@@ -1282,8 +1336,7 @@
 
     document.querySelectorAll("[data-vocal-health-close]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        vocalHealthDismissedDay = getTodayKey();
-        updateVocalHealthBanners();
+        dismissVocalHealthNotice();
       });
     });
 
@@ -1324,6 +1377,10 @@
       updateGoalsAndStarUI();
     },
     updateVocalHealthBanners,
+    recordSingingSeconds,
+    getTodaySingingSeconds,
+    isVocalHealthNoticeActive,
+    dismissVocalHealthNotice,
     getTodayViewSeconds,
     getTodayTotalSeconds,
     getTodayVocalSeconds,

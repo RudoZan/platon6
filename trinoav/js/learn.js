@@ -715,6 +715,235 @@
     return `<svg class="learn-piano-svg${fullCls}" viewBox="0 0 ${totalW} ${totalH}" role="img" aria-label="Teclado de ejemplo: ${example.label || "24 teclas"}">${defs}${whiteGroups}${blackGroups}</svg>`;
   }
 
+  function buildStaticKeyboardBaseSvg(opts) {
+    const whiteW = 28;
+    const whiteH = opts.whiteH || 94;
+    const blackW = 17;
+    const blackH = opts.blackH || 54;
+    const topPad = opts.topPad || 8;
+    const whitesCount = 14; // 2 octavas (Do a Si x 2)
+    const totalW = whitesCount * whiteW;
+    const totalH = topPad + whiteH + 6;
+    const highlightWhites = opts.highlightWhites || {};
+    const whiteLabels = opts.whiteLabels || {};
+
+    let whitesSvg = "";
+    for (let i = 0; i < whitesCount; i++) {
+      const x = i * whiteW;
+      const fill = highlightWhites[i] || "#ffffff";
+      whitesSvg += `<rect x="${x}" y="${topPad}" width="${whiteW}" height="${whiteH}" fill="${fill}" stroke="#1f2937" stroke-width="1"/>`;
+      if (whiteLabels[i]) {
+        const lbl = whiteLabels[i];
+        whitesSvg += `<text x="${x + whiteW / 2}" y="${topPad + whiteH - 8}" text-anchor="middle" fill="${lbl.color || "#0f172a"}" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800">${lbl.text}</text>`;
+      }
+    }
+
+    // Posiciones de teclas negras por octava (tras índice local 0=Do, 1=Re, 3=Fa, 4=Sol, 5=La)
+    const blackAfterLocal = [0, 1, 3, 4, 5];
+    let blacksSvg = "";
+    for (let oct = 0; oct < 2; oct++) {
+      for (const localIdx of blackAfterLocal) {
+        const wIdx = oct * 7 + localIdx;
+        const x = (wIdx + 1) * whiteW - blackW / 2;
+        blacksSvg += `<rect x="${x.toFixed(1)}" y="${topPad}" width="${blackW}" height="${blackH}" rx="1.5" fill="#181b22" stroke="#111827" stroke-width="1"/>`;
+      }
+    }
+
+    return { totalW, totalH, topPad, whiteW, whiteH, blackW, blackH, whitesSvg, blacksSvg };
+  }
+
+  function buildBlackGroupsDiagramHtml() {
+    const kb = buildStaticKeyboardBaseSvg({ topPad: 24, whiteH: 92, blackH: 54 });
+    const cy = kb.topPad + kb.blackH / 2;
+    const groups = [
+      { cx: 42, rx: 26.5, ry: 31, label: "2", stroke: "#0f766e", fill: "rgba(15, 118, 110, 0.14)" },
+      { cx: 140, rx: 40.5, ry: 31, label: "3", stroke: "#b45309", fill: "rgba(180, 83, 9, 0.14)" },
+      { cx: 238, rx: 26.5, ry: 31, label: "2", stroke: "#0f766e", fill: "rgba(15, 118, 110, 0.14)" },
+      { cx: 336, rx: 40.5, ry: 31, label: "3", stroke: "#b45309", fill: "rgba(180, 83, 9, 0.14)" },
+    ];
+    const overlay = groups
+      .map(
+        (g) => `
+        <ellipse cx="${g.cx}" cy="${cy}" rx="${g.rx}" ry="${g.ry}" fill="${g.fill}" stroke="${g.stroke}" stroke-width="2.2"/>
+        <text x="${g.cx}" y="14" text-anchor="middle" fill="${g.stroke}" font-family="system-ui, sans-serif" font-size="12" font-weight="800">${g.label}</text>`
+      )
+      .join("");
+
+    return `<div class="learn-staff-card">
+      <div class="learn-piano-head">
+        <span class="learn-piano-label">Grupos de 2 y 3 teclas negras en el teclado</span>
+      </div>
+      <svg class="learn-staff-svg" viewBox="0 0 ${kb.totalW} ${kb.totalH}" role="img" aria-label="Imagen del teclado con los grupos de 2 y 3 teclas negras encerrados en óvalos">
+        ${kb.whitesSvg}
+        ${kb.blacksSvg}
+        ${overlay}
+      </svg>
+    </div>`;
+  }
+
+  function buildBlackToWhiteArrowSvg(kb, bx, x2, y2, color) {
+    const dir = x2 < bx ? -1 : 1;
+    const x1 = bx + dir * 1;
+    const y1 = kb.topPad + 44;
+    const cx = bx + dir * 3;
+    const cy = y2 - 2;
+    const tx = x2 - cx;
+    const ty = y2 - cy;
+    const len = Math.hypot(tx, ty) || 1;
+    const ux = tx / len;
+    const uy = ty / len;
+    const tipX = (x2 + ux * 2.2).toFixed(1);
+    const tipY = (y2 + uy * 2.2).toFixed(1);
+    const baseX = x2 - ux * 4.2;
+    const baseY = y2 - uy * 4.2;
+    const w1X = (baseX - uy * 3.4).toFixed(1);
+    const w1Y = (baseY + ux * 3.4).toFixed(1);
+    const w2X = (baseX + uy * 3.4).toFixed(1);
+    const w2Y = (baseY - ux * 3.4).toFixed(1);
+    const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    return `
+      <path d="${d}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.2" fill="#ffffff" stroke="${color}" stroke-width="1.4"/>
+      <polygon points="${tipX},${tipY} ${w1X},${w1Y} ${w2X},${w2Y}" fill="${color}"/>`;
+  }
+
+  function buildDoFaDiagramHtml() {
+    const kb = buildStaticKeyboardBaseSvg({
+      topPad: 8,
+      whiteH: 98,
+      blackH: 54,
+      highlightWhites: {
+        0: "#d1fae5",
+        3: "#fef3c7",
+        7: "#d1fae5",
+        10: "#fef3c7",
+      },
+      whiteLabels: {
+        0: { text: "Do", color: "#0f766e" },
+        3: { text: "Fa", color: "#b45309" },
+        7: { text: "Do", color: "#0f766e" },
+        10: { text: "Fa", color: "#b45309" },
+      },
+    });
+
+    const arrowsSvg = [
+      { wIdx: 0, color: "#0f766e" },
+      { wIdx: 3, color: "#b45309" },
+      { wIdx: 7, color: "#0f766e" },
+      { wIdx: 10, color: "#b45309" },
+    ]
+      .map(({ wIdx, color }) =>
+        buildBlackToWhiteArrowSvg(kb, (wIdx + 1) * kb.whiteW, wIdx * kb.whiteW + 15, kb.topPad + 66, color)
+      )
+      .join("");
+
+    return `<div class="learn-staff-card">
+      <div class="learn-piano-head">
+        <span class="learn-piano-label">Referencias: Do y Fa</span>
+      </div>
+      <svg class="learn-staff-svg" viewBox="0 0 ${kb.totalW} ${kb.totalH}" role="img" aria-label="Imagen del teclado marcando Do y Fa con flechas desde Do sostenido hacia Do y desde Fa sostenido hacia Fa">
+        ${kb.whitesSvg}
+        ${kb.blacksSvg}
+        ${arrowsSvg}
+      </svg>
+    </div>`;
+  }
+
+  function buildMiSiDiagramHtml() {
+    const kb = buildStaticKeyboardBaseSvg({
+      topPad: 8,
+      whiteH: 98,
+      blackH: 54,
+      highlightWhites: {
+        2: "#d1fae5",
+        6: "#fef3c7",
+        9: "#d1fae5",
+        13: "#fef3c7",
+      },
+      whiteLabels: {
+        2: { text: "Mi", color: "#0f766e" },
+        6: { text: "Si", color: "#b45309" },
+        9: { text: "Mi", color: "#0f766e" },
+        13: { text: "Si", color: "#b45309" },
+      },
+    });
+
+    const arrowsSvg = [
+      { wIdx: 2, color: "#0f766e" },
+      { wIdx: 6, color: "#b45309" },
+      { wIdx: 9, color: "#0f766e" },
+      { wIdx: 13, color: "#b45309" },
+    ]
+      .map(({ wIdx, color }) =>
+        buildBlackToWhiteArrowSvg(kb, wIdx * kb.whiteW, wIdx * kb.whiteW + 13, kb.topPad + 66, color)
+      )
+      .join("");
+
+    return `<div class="learn-staff-card">
+      <div class="learn-piano-head">
+        <span class="learn-piano-label">Referencias: Mi y Si</span>
+      </div>
+      <svg class="learn-staff-svg" viewBox="0 0 ${kb.totalW} ${kb.totalH}" role="img" aria-label="Imagen del teclado marcando Mi y Si con flechas desde Re sostenido hacia Mi y desde La sostenido hacia Si">
+        ${kb.whitesSvg}
+        ${kb.blacksSvg}
+        ${arrowsSvg}
+      </svg>
+    </div>`;
+  }
+
+  function buildReSolLaDiagramHtml() {
+    const kb = buildStaticKeyboardBaseSvg({
+      topPad: 8,
+      whiteH: 98,
+      blackH: 54,
+      highlightWhites: {
+        1: "#d1fae5",
+        4: "#fef3c7",
+        5: "#fef3c7",
+        8: "#d1fae5",
+        11: "#fef3c7",
+        12: "#fef3c7",
+      },
+      whiteLabels: {
+        1: { text: "Re", color: "#0f766e" },
+        4: { text: "Sol", color: "#b45309" },
+        5: { text: "La", color: "#b45309" },
+        8: { text: "Re", color: "#0f766e" },
+        11: { text: "Sol", color: "#b45309" },
+        12: { text: "La", color: "#b45309" },
+      },
+    });
+
+    const arrowSpecs = [];
+    for (const oct of [0, 7]) {
+      const reIdx = oct + 1;
+      const solIdx = oct + 4;
+      const laIdx = oct + 5;
+      // 2 flechas hacia Re (desde Do# y Re#)
+      arrowSpecs.push({ bx: reIdx * kb.whiteW, x2: reIdx * kb.whiteW + 9.5, color: "#0f766e" });
+      arrowSpecs.push({ bx: (reIdx + 1) * kb.whiteW, x2: reIdx * kb.whiteW + 18.5, color: "#0f766e" });
+      // 2 flechas hacia Sol y La (desde Fa# y La#)
+      arrowSpecs.push({ bx: solIdx * kb.whiteW, x2: solIdx * kb.whiteW + 13, color: "#b45309" });
+      arrowSpecs.push({ bx: (laIdx + 1) * kb.whiteW, x2: laIdx * kb.whiteW + 15, color: "#b45309" });
+    }
+
+    const arrowsSvg = arrowSpecs
+      .map(({ bx, x2, color }) => buildBlackToWhiteArrowSvg(kb, bx, x2, kb.topPad + 66, color))
+      .join("");
+
+    return `<div class="learn-staff-card">
+      <div class="learn-piano-head">
+        <span class="learn-piano-label">Referencias: Re, Sol y La</span>
+      </div>
+      <svg class="learn-staff-svg" viewBox="0 0 ${kb.totalW} ${kb.totalH}" role="img" aria-label="Imagen del teclado marcando Re entre las 2 teclas negras y Sol y La entre las 3 teclas negras">
+        ${kb.whitesSvg}
+        ${kb.blacksSvg}
+        ${arrowsSvg}
+      </svg>
+    </div>`;
+  }
+
   /* ==================== HELPERS DE TECLADO Y ESCALAS ==================== */
   function whiteAtOrBelow(midi) {
     return WHITE_PCS.has(((midi % 12) + 12) % 12) ? midi : midi - 1;
@@ -1448,21 +1677,23 @@
             "A primera vista todas las teclas blancas parecen iguales, pero las teclas negras son el mapa. Siempre vienen agrupadas en bloques alternados de 2 teclas negras y 3 teclas negras.",
             "Con solo mirar esos dos grupos puedes encontrar cualquier nota en menos de un segundo.",
           ],
-          examples: [
-            { label: "Grupos de 2 teclas negras", midis: [49, 51, 61, 63], startMidi: 48, endMidi: 71, fullWidth: true, hideLabels: true, playMode: "scale" },
-            { label: "Grupos de 3 teclas negras", midis: [54, 56, 58, 66, 68, 70], startMidi: 48, endMidi: 71, fullWidth: true, hideLabels: true, playMode: "scale" },
-          ],
+          visualHtml: buildBlackGroupsDiagramHtml(),
         },
         {
-          title: "Reconocer Do y Fa",
+          title: "Ubicar las teclas blancas",
           paragraphs: [
-            "Con los grupos de teclas negras ya puedes ubicar dos notas clave en todo el teclado:",
-            "Regla 1: la tecla blanca inmediatamente a la izquierda de las 2 teclas negras siempre es Do.",
-            "Regla 2: la tecla blanca inmediatamente a la izquierda de las 3 teclas negras siempre es Fa.",
+            "A partir de los grupos de 2 teclas negras o de 3 teclas negras puedes ubicar las notas de las teclas blancas en todo el teclado:",
+            "La tecla blanca inmediatamente a la izquierda de las 2 teclas negras siempre es Do.",
+            "La tecla blanca inmediatamente a la izquierda de las 3 teclas negras siempre es Fa.",
           ],
-          examples: [
-            { label: "Puntos de referencia: Do y Fa en 2 octavas", midis: [48, 53, 60, 65], startMidi: 48, endMidi: 71, fullWidth: true, playMode: "scale" },
-          ],
+          visualHtml:
+            buildDoFaDiagramHtml() +
+            `<p class="slide-text">La tecla blanca inmediatamente a la derecha de las 2 teclas negras siempre es Mi.</p>
+            <p class="slide-text">La tecla blanca inmediatamente a la derecha de las 3 teclas negras siempre es Si.</p>` +
+            buildMiSiDiagramHtml() +
+            `<p class="slide-text">Entre el grupo de 2 teclas negras siempre está Re.</p>
+            <p class="slide-text">Dentro del grupo de 3 teclas negras siempre están Sol y La (Sol a la izquierda y La a la derecha).</p>` +
+            buildReSolLaDiagramHtml(),
         },
         {
           title: "Conocer todas las notas blancas",
@@ -2497,34 +2728,82 @@
         });
         const svgEl = pianoWrap.querySelector(".learn-piano-svg");
         if (svgEl) {
+          let pendingPress = null;
+
+          const evaluateQuizPress = (midi, keyEl) => {
+            if (answered) return;
+            answered = true;
+            const pc = ((midi % 12) + 12) % 12;
+            const isOk = pc === item.pc;
+            if (isOk) {
+              score++;
+              keyEl.classList.add("is-quiz-ok");
+            } else {
+              keyEl.classList.add("is-quiz-err");
+              svgEl.querySelectorAll(".learn-key[data-midi]").forEach((k) => {
+                const km = Number(k.getAttribute("data-midi"));
+                if (((km % 12) + 12) % 12 === item.pc) k.classList.add("is-quiz-ok");
+              });
+            }
+            if (metaEl) metaEl.textContent = `Pregunta ${totalAsked} · Aciertos: ${score}`;
+            if (fbEl) {
+              fbEl.hidden = false;
+              fbEl.className = `learn-quiz-feedback ${isOk ? "is-ok" : "is-err"}`;
+              fbEl.textContent = (isOk ? "Correcto. " : "No exactamente. ") + item.explain;
+            }
+            if (nextBtn) nextBtn.hidden = false;
+          };
+
           svgEl.querySelectorAll(".learn-key[data-midi]").forEach((keyEl) => {
-            keyEl.addEventListener("click", (e) => {
+            const onPress = (e) => {
+              if (e.button !== undefined && e.button !== 0) return;
               e.stopPropagation();
+              if (e.cancelable && e.type !== "touchstart") e.preventDefault();
               const midi = Number(keyEl.getAttribute("data-midi"));
               if (!Number.isFinite(midi)) return;
-              playSingleKey(midi, svgEl);
-              if (answered) return;
-              answered = true;
-              const pc = ((midi % 12) + 12) % 12;
-              const isOk = pc === item.pc;
-              if (isOk) {
-                score++;
-                keyEl.classList.add("is-quiz-ok");
-              } else {
-                keyEl.classList.add("is-quiz-err");
-                svgEl.querySelectorAll(".learn-key[data-midi]").forEach((k) => {
-                  const km = Number(k.getAttribute("data-midi"));
-                  if (((km % 12) + 12) % 12 === item.pc) k.classList.add("is-quiz-ok");
-                });
+              playSingleKey(midi, svgEl, keyEl);
+              const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+              pendingPress = {
+                midi,
+                keyEl,
+                startX: pt.clientX || 0,
+                startY: pt.clientY || 0,
+              };
+            };
+
+            const onRelease = (e) => {
+              keyEl.classList.remove("is-playing");
+              if (!pendingPress || pendingPress.keyEl !== keyEl) return;
+              const pt = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
+              const dx = Math.abs((pt.clientX || 0) - pendingPress.startX);
+              const dy = Math.abs((pt.clientY || 0) - pendingPress.startY);
+              const { midi } = pendingPress;
+              pendingPress = null;
+              if (dx <= 14 && dy <= 18) {
+                evaluateQuizPress(midi, keyEl);
               }
-              if (metaEl) metaEl.textContent = `Pregunta ${totalAsked} · Aciertos: ${score}`;
-              if (fbEl) {
-                fbEl.hidden = false;
-                fbEl.className = `learn-quiz-feedback ${isOk ? "is-ok" : "is-err"}`;
-                fbEl.textContent = (isOk ? "Correcto. " : "No exactamente. ") + item.explain;
+            };
+
+            const onCancel = () => {
+              keyEl.classList.remove("is-playing");
+              if (pendingPress && pendingPress.keyEl === keyEl) {
+                pendingPress = null;
               }
-              if (nextBtn) nextBtn.hidden = false;
-            });
+            };
+
+            if (window.PointerEvent) {
+              keyEl.addEventListener("pointerdown", onPress);
+              keyEl.addEventListener("pointerup", onRelease);
+              keyEl.addEventListener("pointercancel", onCancel);
+              keyEl.addEventListener("pointerleave", onCancel);
+            } else {
+              keyEl.addEventListener("touchstart", onPress, { passive: true });
+              keyEl.addEventListener("touchend", onRelease);
+              keyEl.addEventListener("touchcancel", onCancel);
+              keyEl.addEventListener("mousedown", onPress);
+              keyEl.addEventListener("mouseup", onRelease);
+              keyEl.addEventListener("mouseleave", onCancel);
+            }
           });
         }
       }
@@ -2797,19 +3076,13 @@
           playExample(blackMidis, "scale", svgEl);
         });
       }
-      svgEl.querySelectorAll(".learn-key[data-midi]").forEach((keyEl) => {
-        keyEl.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const midi = Number(keyEl.getAttribute("data-midi"));
-          if (!Number.isFinite(midi)) return;
-          playSingleKey(midi, svgEl, keyEl);
-          if (resEl) {
-            const isBlack = !WHITE_PCS.has(((midi % 12) + 12) % 12);
-            resEl.textContent = isBlack
-              ? `Tecla negra: ${formatMidiDualWithOct(midi)}`
-              : `Tecla blanca: ${formatMidiDualWithOct(midi)}`;
-          }
-        });
+      bindSvgManualKeys(svgEl, (midi) => {
+        if (resEl) {
+          const isBlack = !WHITE_PCS.has(((midi % 12) + 12) % 12);
+          resEl.textContent = isBlack
+            ? `Tecla negra: ${formatMidiDualWithOct(midi)}`
+            : `Tecla blanca: ${formatMidiDualWithOct(midi)}`;
+        }
       });
     });
 
@@ -2853,7 +3126,6 @@
         txt.setAttribute("x", x.toFixed(1));
         txt.setAttribute("y", y.toFixed(1));
         txt.setAttribute("text-anchor", "middle");
-        txt.setAttribute("fill", isBlack ? "#ffffff" : "#8a6830");
         txt.setAttribute("font-family", "-apple-system, BlinkMacSystemFont, sans-serif");
         txt.setAttribute("font-size", isBlack ? "6.2" : "8");
         txt.setAttribute("font-weight", "700");

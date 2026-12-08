@@ -1,8 +1,7 @@
 /* ==========================================================================
-   TRINO AV — PRÁCTICA VOCAL (TrinoAir) Y PRÁCTICA DE ALTURA E INTENSIDAD (TrinoAirVol)
-   Escucha continua sin detener el ejercicio: al cortar o salir de objetivo,
-   el conteo de segundos se reinicia automáticamente.
-   Meta de duración configurable (5 s / 10 s) con ascenso automático de 5 s → 10 s.
+   TRINO AV - PRÁCTICA VOCAL (TrinoAir) Y PRÁCTICA DE ALTURA E INTENSIDAD (TrinoAirVol)
+   Registro continuo: el usuario sostiene todo lo que puede y al detenerse
+   se registra automáticamente cualquier toma >= mínimo configurado (5 a 45 s).
    ========================================================================== */
 (() => {
   "use strict";
@@ -72,11 +71,10 @@
   const SCROLL_MAX_POINTS = Math.round(SCROLL_WINDOW_SEC / 0.02); // 300 frames a 50 Hz
   const MAX_LOG_RECORDS = 500;
   const NOISE_CALIBRATION_SEC = 1.0;
-  const SILENCE_RESET_SEC = 0.16; // > 150 ms de silencio reinicia conteo sin detener
-  const OUT_OF_TARGET_RESET_SEC = 0.26; // > 260 ms fuera de banda/sonido reinicia conteo
-  const POST_GOAL_BREATH_SEC = 2.5; // breve pausa automática de respiración tras completar una meta
-  const EXTRA_BONUS_SEC = 10; // tiempo adicional máximo tras lograr la meta en Altura e Intensidad
+  const SILENCE_RESET_SEC = 0.16; // > 160 ms de silencio cierra/reinicia toma sin detener
+  const POST_GOAL_BREATH_SEC = 2.0; // breve pausa automática de respiración tras registrar una toma
   const HEALTH_NOTICE_SEC = 1800; // 30 minutos de práctica vocal hoy
+  const MIN_RECORD_DURATIONS = [5, 10, 15, 20, 30, 45];
 
   /* ==================== UTILIDADES COMPARTIDAS ==================== */
   function midiToFreq(midi) {
@@ -375,62 +373,43 @@
     };
   }
 
-  function gradeVolumeDeviation(deviationsDb, bandMargin = 3) {
-    if (!deviationsDb.length) {
-      return { grade: "malo", zones: { z1: 0, z2: 0, z3: 0, z4: 0, over: 100 }, stabilityDb: 0 };
-    }
-    const z1Lim = bandMargin * (2 / 3);
-    const z2Lim = bandMargin;
-    const z3Lim = bandMargin + 1;
-    const z4Lim = bandMargin + 3;
+  function gradeByDurationAndPct(durationSec, inBandPct) {
+    const t = Math.min(60, Math.max(0, Number(durationSec) || 0));
+    const thAdm = Math.max(80, 100 - t / 3);
+    const thGood = Math.max(70, 98 - t / 2);
+    const thAcc = Math.max(55, 95 - (3 * t) / 4);
+    if (inBandPct >= thAdm) return "admirable";
+    if (inBandPct >= thGood) return "bueno";
+    if (inBandPct >= thAcc) return "aceptable";
+    return "casi";
+  }
 
-    let c1 = 0, c2 = 0, c3 = 0, c4 = 0, cOver = 0, absSum = 0;
-    for (const absD of deviationsDb) {
-      absSum += absD;
-      if (absD <= z1Lim) c1++;
-      else if (absD <= z2Lim) c2++;
-      else if (absD <= z3Lim) c3++;
-      else if (absD <= z4Lim) c4++;
-      else cOver++;
+  function computeRecordInfo(logs, matchFn, achievedDur, todayKey) {
+    let prevAllBest = 0;
+    let prevTodayBest = 0;
+    for (const r of logs || []) {
+      if (!r || !matchFn(r)) continue;
+      const d = Number(r.achievedDur);
+      if (!Number.isFinite(d) || d <= 0) continue;
+      if (d > prevAllBest) prevAllBest = d;
+      if (r.dayKey === todayKey && d > prevTodayBest) prevTodayBest = d;
     }
-    const n = deviationsDb.length;
-    const p1 = c1 / n, p2 = (c1 + c2) / n, p3 = (c1 + c2 + c3) / n, pOver = cOver / n;
-    let grade = "casi";
-    if (pOver >= 0.2) grade = "malo";
-    else if (p1 >= 0.85) grade = "admirable";
-    else if (p2 >= 0.85) grade = "bueno";
-    else if (p3 >= 0.85) grade = "aceptable";
-
+    let recordType = null;
+    if (prevAllBest > 0 && achievedDur > prevAllBest) recordType = "all";
+    else if (prevTodayBest > 0 && achievedDur > prevTodayBest) recordType = "today";
     return {
-      grade,
-      zones: {
-        z1: Math.round((c1 / n) * 100),
-        z2: Math.round((c2 / n) * 100),
-        z3: Math.round((c3 / n) * 100),
-        z4: Math.round((c4 / n) * 100),
-        over: Math.round((cOver / n) * 100),
-      },
-      stabilityDb: absSum / n,
+      prevAllBest,
+      prevTodayBest,
+      allBest: Math.max(prevAllBest, achievedDur),
+      todayBest: Math.max(prevTodayBest, achievedDur),
+      recordType,
     };
   }
 
-  function gradeDurationRatio(achievedDur, targetDur) {
-    const r = achievedDur / Math.max(0.1, targetDur);
-    if (r >= 0.98) return "admirable";
-    if (r >= 0.94) return "bueno";
-    if (r >= 0.9) return "aceptable";
-    if (r >= 0.8) return "casi";
-    return "malo";
-  }
-
-  function gradeDurationBySeconds(achievedDur, targetDur) {
-    if (achievedDur + 0.05 < targetDur) {
-      const r = achievedDur / Math.max(0.1, targetDur);
-      return r >= 0.8 ? "casi" : "malo";
-    }
-    if (achievedDur >= 20) return "admirable"; // 3 ticks
-    if (achievedDur > 5) return "bueno"; // 2 ticks (más de 5 s hasta < 20 s)
-    return "aceptable"; // 1 tick (hasta 5 s)
+  function renderRecordBadgeHTML(recordType) {
+    if (recordType === "all") return `<span class="air-record-badge air-record-badge--all">Récord histórico</span>`;
+    if (recordType === "today") return `<span class="air-record-badge">Récord del día</span>`;
+    return "";
   }
 
   /* ==================== MOTOR COMPARTIDO DE AUDIO Y MICRÓFONO ==================== */
@@ -638,13 +617,12 @@
     const tolDb = opts && Number.isFinite(opts.tolDb) ? opts.tolDb : 3;
     const hasRef = opts && Number.isFinite(opts.refDb);
     const centerDb = hasRef ? opts.refDb : -30;
-    const isFreeMode = Boolean(opts && opts.isFreeMode);
-    const labelText = (opts && opts.label) || (isFreeMode ? `Intensidad constante (±${fmtNum(tolDb, 1).replace(",0", "")} dB)` : `Intensidad (±${fmtNum(tolDb, 1).replace(",0", "")} dB)`);
+    const labelText = opts && typeof opts.label === "string" ? opts.label : "";
 
     ctx.fillStyle = "#0d1112";
     ctx.fillRect(0, 0, REF_W, REF_H);
 
-    const padL = 36, padR = 12, padT = 18, padB = 12;
+    const padL = 38, padR = 4, padT = labelText ? 22 : 10, padB = 10;
     const plotW = REF_W - padL - padR;
     const plotH = REF_H - padT - padB;
     const dbSpan = 12; // escala fija para que la franja verde cambie visiblemente al cambiar la tolerancia
@@ -680,19 +658,26 @@
     ctx.stroke();
     ctx.restore();
 
-    // Etiquetas eje Y y título superior
-    ctx.fillStyle = "rgba(255, 255, 255, 0.62)";
-    ctx.font = "600 9px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText(labelText, padL, 4);
+    if (labelText) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.font = "700 13px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(labelText, padL, 4);
+    }
 
+    // Números del eje Y alineados con la franja verde (sin solaparse en tolerancias estrechas)
+    ctx.font = "700 12.5px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     const tolTxt = fmtNum(tolDb, 1).replace(",0", "");
-    ctx.fillText(`+${tolTxt}`, padL - 5, yBandTop);
+    const yTopLbl = Math.max(padT + 6, Math.min(yBandTop, yCenter - 13));
+    const yBotLbl = Math.min(padT + plotH - 6, Math.max(yBandBot, yCenter + 13));
+    ctx.fillStyle = "#6ee7b7";
+    ctx.fillText(`+${tolTxt}`, padL - 5, yTopLbl);
+    ctx.fillText(`−${tolTxt}`, padL - 5, yBotLbl);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
     ctx.fillText("0", padL - 5, yCenter);
-    ctx.fillText(`−${tolTxt}`, padL - 5, yBandBot);
 
     // Línea vertical sutil en el borde derecho (presente = ahora)
     ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
@@ -766,7 +751,7 @@
     ctx.fillStyle = "#0d1112";
     ctx.fillRect(0, 0, REF_W, REF_H);
 
-    const padL = 36, padR = 12, padT = 18, padB = 12;
+    const padL = 44, padR = 4, padT = 22, padB = 10;
     const plotW = REF_W - padL - padR;
     const plotH = REF_H - padT - padB;
     const centsSpan = 100; // ±1 semitono visible
@@ -801,17 +786,22 @@
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.62)";
-    ctx.font = "600 9px system-ui, -apple-system, sans-serif";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+    ctx.font = "700 13px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText(`Altura · ${noteLabel} (±${tolCents} cents)`, padL, 4);
+    ctx.fillText(`Altura · ${noteLabel}`, padL, 4);
 
+    ctx.font = "700 12.5px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    ctx.fillText(`+${tolCents}c`, padL - 5, yBandTop);
+    const yTopLbl = Math.max(padT + 6, Math.min(yBandTop, yCenter - 13));
+    const yBotLbl = Math.min(padT + plotH - 6, Math.max(yBandBot, yCenter + 13));
+    ctx.fillStyle = "#6ee7b7";
+    ctx.fillText(`+${tolCents}c`, padL - 5, yTopLbl);
+    ctx.fillText(`−${tolCents}c`, padL - 5, yBotLbl);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
     ctx.fillText(noteLabel, padL - 5, yCenter);
-    ctx.fillText(`−${tolCents}c`, padL - 5, yBandBot);
 
     ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
     ctx.lineWidth = 1;
@@ -869,23 +859,6 @@
     }
   }
 
-  function renderDebugTable(tableEl, frames) {
-    if (!tableEl) return;
-    const sample = frames.slice(0, 500);
-    const tCols = sample.map((f) => `<td>${fmtNum(f.t, 2)}s</td>`).join("");
-    const dbCols = sample.map((f) => `<td>${fmtNum(f.db, 1)}</td>`).join("");
-    const pCols = sample.map((f) => `<td>${f.pitchHz ? `${Math.round(f.pitchHz)}Hz` : "—"}</td>`).join("");
-    const sCols = sample.map((f) => `<td>${f.sound}</td>`).join("");
-    tableEl.innerHTML = `
-      <tbody>
-        <tr><th>Tiempo</th>${tCols}</tr>
-        <tr><th>Nivel (dB)</th>${dbCols}</tr>
-        <tr><th>Afinación</th>${pCols}</tr>
-        <tr><th>Sonido</th>${sCols}</tr>
-      </tbody>
-    `;
-  }
-
   /* ==========================================================================
      MÓDULO 1: PRÁCTICA VOCAL (TrinoAir — Sonidos sostenidos m, z, f, sh, s, r)
      ========================================================================== */
@@ -896,12 +869,8 @@
       logs: "trino_air_logs_v1",
     };
 
-    const B1_DURATIONS = [5, 10, 15, 20, 30, 45, 60];
+    const B1_DURATIONS = MIN_RECORD_DURATIONS;
     const normalizeDur = (v) => (B1_DURATIONS.includes(Number(v)) ? Number(v) : 5);
-    const getNextDur = (d) => {
-      const i = B1_DURATIONS.indexOf(d);
-      return i >= 0 && i < B1_DURATIONS.length - 1 ? B1_DURATIONS[i + 1] : null;
-    };
 
     const settings = {
       duration: 5,
@@ -926,6 +895,20 @@
 
     let dayLogs = loadJSON(KEYS.logs, []);
     if (!Array.isArray(dayLogs)) dayLogs = [];
+
+    function getLevelBestStats(soundId) {
+      const today = getBusinessDayKey();
+      let allBest = 0;
+      let todayBest = 0;
+      for (const r of dayLogs) {
+        if (!r || r.soundId !== soundId) continue;
+        const d = Number(r.achievedDur);
+        if (!Number.isFinite(d) || d <= 0) continue;
+        if (d > allBest) allBest = d;
+        if (r.dayKey === today && d > todayBest) todayBest = d;
+      }
+      return { allBest, todayBest };
+    }
 
     function syncDay() {
       const today = getBusinessDayKey();
@@ -998,38 +981,17 @@
       const refWin = activeFrames.filter((f) => f.t >= 0.5 && f.t <= 2.0).map((f) => f.db);
       const refDb = refWin.length >= 5 ? calcMedian(refWin) : calcMedian(steadyDbs);
 
-      let attackSec = 0;
-      for (const f of activeFrames) {
-        if (f.db >= refDb - 3) {
-          attackSec = f.t;
-          break;
-        }
-      }
-
       const matchingCount = activeFrames.filter((f) => f.sound === soundObj.id).length;
       const soundMatchPct = activeFrames.length ? matchingCount / activeFrames.length : 0;
-      const correctSoundDur = achievedDur * soundMatchPct;
 
       const absDevs = steadyDbs.map((d) => Math.abs(d - refDb));
-      const volEval = gradeVolumeDeviation(absDevs, bandMargin);
-      let finalGrade = volEval.grade;
-
-      if (correctSoundDur < targetDur * 0.8 || soundMatchPct < 0.85) {
-        finalGrade = "malo";
-      } else if (correctSoundDur < targetDur * 0.9 && GRADE_ORDER.indexOf(finalGrade) < GRADE_ORDER.indexOf("casi")) {
+      const stabilityDb = absDevs.length ? absDevs.reduce((a, b) => a + b, 0) / absDevs.length : 0;
+      const inBandPct = absDevs.length
+        ? Math.round((absDevs.filter((d) => d <= bandMargin).length / absDevs.length) * 100)
+        : 0;
+      let finalGrade = gradeByDurationAndPct(achievedDur, inBandPct);
+      if (soundMatchPct < 0.7) {
         finalGrade = "casi";
-      }
-
-      let pitchStabilityCents = null;
-      if (soundObj.voiced) {
-        const engine = window.TrinoPitchEngine;
-        const rawMidis = steady.map((f) => f.midi);
-        const cleaned = engine && engine.despikeMidiFrames ? engine.despikeMidiFrames(rawMidis) : rawMidis;
-        const voicedMidis = cleaned.filter((m) => m !== null);
-        if (voicedMidis.length >= 5) {
-          const medM = calcMedian(voicedMidis);
-          pitchStabilityCents = calcMedian(voicedMidis.map((m) => Math.abs((m - medM) * 100)));
-        }
       }
 
       return {
@@ -1038,11 +1000,9 @@
         targetDur,
         achievedDur,
         soundMatchPct,
-        attackSec,
-        stabilityDb: volEval.stabilityDb,
+        inBandPct,
+        stabilityDb,
         driftDbPerSec,
-        pitchStabilityCents,
-        zones: volEval.zones,
         finalGrade,
         passed: isPassingGrade(finalGrade),
       };
@@ -1052,6 +1012,7 @@
       live.holdSec = 0;
       live.silenceRunSec = 0;
       live.outOfTargetSec = 0;
+      live.goalReached = false;
       live.holdFrames = [];
       live.refDb = null;
       live.indicatorState = indState;
@@ -1134,10 +1095,14 @@
         }
         live.silenceRunSec += 0.02;
         if (live.silenceRunSec > SILENCE_RESET_SEC) {
-          resetHold("", "idle", `Silencio · sostén «${currentSound.symbol}»`);
+          if (live.goalReached && live.holdSec >= settings.duration) {
+            completeHoldGoal(false);
+          } else {
+            resetHold("", "idle", `Silencio · sostén «${currentSound.symbol}»`);
+          }
         } else {
-          live.indicatorState = "warn";
-          live.indicatorText = "Corte breve…";
+          live.indicatorState = live.goalReached ? "ok" : "warn";
+          live.indicatorText = live.goalReached ? "Registrando toma…" : "Corte breve…";
         }
         return;
       }
@@ -1156,6 +1121,9 @@
       const spec = analyzeSpectrum(ring, micSampleRate);
       const trillMod = currentSound.id === "r" ? computeTrillModulation(live.env5msHistory) : 0;
       const soundCls = classifySoundFrame(true, pitchHz, spec, trillMod);
+      if ((pitchHz !== null || (currentSound.voiced && soundCls === currentSound.id)) && window.TrinoUsage && window.TrinoUsage.recordSingingSeconds) {
+        window.TrinoUsage.recordSingingSeconds(0.02);
+      }
 
       live.holdSec += 0.02;
       live.holdFrames.push({
@@ -1182,73 +1150,57 @@
       const outBand = dbDiff > diff.dbTol;
       const wrongSound = soundCls !== currentSound.id;
 
+      if (!live.goalReached && live.holdSec >= settings.duration) {
+        live.goalReached = true;
+        playGoalChime();
+      }
+
       if (live.holdSec > 0.35) {
         if (outBand || wrongSound) {
-          live.outOfTargetSec += 0.02;
           const severe = dbDiff > diff.dbTol * 1.65 || wrongSound;
           live.indicatorState = severe ? "bad" : "warn";
           live.indicatorText = wrongSound
             ? `Sonido distinto (${soundCls})`
-            : `Intensidad inestable (±${fmtNum(dbDiff, 1)} dB)`;
-          if (live.outOfTargetSec > OUT_OF_TARGET_RESET_SEC) {
-            resetHold("", severe ? "bad" : "warn", live.indicatorText);
-            return;
-          }
+            : `Ajusta intensidad (±${fmtNum(dbDiff, 1)} dB)`;
         } else {
-          live.outOfTargetSec = 0;
           live.indicatorState = "ok";
-          live.indicatorText = `Constante · Bien («${currentSound.symbol}»)`;
+          live.indicatorText = live.goalReached
+            ? `Registrando «${currentSound.symbol}» · sigue todo lo que puedas`
+            : `Bien · sostén «${currentSound.symbol}»`;
         }
       } else {
         live.indicatorState = "warn";
         live.indicatorText = `Estabilizando «${currentSound.symbol}»…`;
       }
-
-      if (live.holdSec >= settings.duration) {
-        completeHoldGoal();
-      }
     }
 
-    function completeHoldGoal() {
+    function completeHoldGoal(fromStop = false) {
       const captured = live.holdFrames.slice();
-      const targetDur = settings.duration;
+      const minDur = settings.duration;
       const diff = getDiff();
-      const result = evaluateHold(currentSound, captured, targetDur, diff.dbTol);
+      const result = evaluateHold(currentSound, captured, minDur, diff.dbTol);
       live.lastRefDb = result.refDb;
-      playGoalChime();
 
       syncDay();
+      const todayKey = getBusinessDayKey();
+      const recordInfo = computeRecordInfo(
+        dayLogs,
+        (r) => r.soundId === result.sound.id,
+        result.achievedDur,
+        todayKey
+      );
+
       let advMsg = "";
-      const compKey = `${currentSound.id}_${targetDur}`;
+      const compKey = `${currentSound.id}_${minDur}`;
       if (result.passed) {
         progress.completed[compKey] = (progress.completed[compKey] || 0) + 1;
-
         if (isProgressive) {
           progress.streak += 1;
           if (progress.streak >= 2) {
             progress.streak = 0;
-            if (progress.progIndex < B1_SOUNDS.length - 1) {
-              progress.progIndex += 1;
-              currentSound = B1_SOUNDS[progress.progIndex];
-              advMsg = ` · ¡Pasas a «${currentSound.symbol}»!`;
-            } else {
-              const nextDur = getNextDur(settings.duration);
-              if (nextDur) {
-                const prevDur = settings.duration;
-                settings.duration = nextDur;
-                progress.progIndex = 0;
-                currentSound = B1_SOUNDS[0];
-                advMsg = ` · ¡Todo superado en ${prevDur} segundos! Meta subida a ${nextDur} segundos`;
-              }
-            }
-          }
-        } else {
-          const nextDur = getNextDur(settings.duration);
-          const allDone = nextDur && B1_SOUNDS.every((s) => (progress.completed[`${s.id}_${settings.duration}`] || 0) > 0);
-          if (allDone) {
-            const prevDur = settings.duration;
-            settings.duration = nextDur;
-            advMsg = ` · ¡Todos los sonidos logrados en ${prevDur} segundos! Meta subida a ${nextDur} segundos`;
+            progress.progIndex = (progress.progIndex + 1) % B1_SOUNDS.length;
+            currentSound = B1_SOUNDS[progress.progIndex];
+            advMsg = `Pasas a «${currentSound.symbol}»`;
           }
         }
       } else if (isProgressive) {
@@ -1256,11 +1208,13 @@
       }
 
       dayLogs.push({
-        dayKey: getBusinessDayKey(),
+        dayKey: todayKey,
         soundId: result.sound.id,
-        label: `${result.sound.symbol} ${targetDur}s`,
-        targetDur,
+        label: result.sound.symbol,
+        targetDur: minDur,
         achievedDur: Number(result.achievedDur.toFixed(2)),
+        difficulty: diff.name,
+        inBandPct: result.inBandPct,
         stabilityDb: Number(result.stabilityDb.toFixed(2)),
         driftDbPerSec: Number(result.driftDbPerSec.toFixed(2)),
         grade: result.finalGrade,
@@ -1268,56 +1222,57 @@
       });
       saveAll();
 
-      renderFeedback(result, captured);
+      renderFeedback(result, diff, recordInfo);
       renderLogsTable();
       updatePromptUI();
       updateHeaderTitle();
       updateSummary();
       checkHealthNotice();
 
-      live.phase = "breath";
-      live.breathRemainingSec = POST_GOAL_BREATH_SEC;
       live.holdSec = 0;
+      live.silenceRunSec = 0;
+      live.goalReached = false;
       live.holdFrames = [];
       live.refDb = null;
-      live.indicatorState = "ok";
-      live.indicatorText = `¡${targetDur} segundos logrados! Respira…`;
-      if (dom) {
-        dom.phaseStatus.textContent = advMsg ? advMsg.replace(/^ · /, "") : "";
-        setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, "ok", live.indicatorText);
+
+      if (!fromStop) {
+        live.phase = "breath";
+        live.breathRemainingSec = POST_GOAL_BREATH_SEC;
+        live.indicatorState = "ok";
+        live.indicatorText = `Toma registrada (${fmtNum(result.achievedDur, 1)} s) · Respira…`;
+        if (dom) {
+          dom.phaseStatus.textContent = advMsg;
+          setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, "ok", live.indicatorText);
+        }
       }
     }
 
-    function renderFeedback(result, frames) {
+    function renderFeedback(result, diff, recordInfo) {
       if (!dom) return;
       dom.feedbackCard.hidden = false;
+      const recBadge = renderRecordBadgeHTML(recordInfo && recordInfo.recordType);
       dom.fbRow1.innerHTML = `
-        <span class="air-fb-title">Sonido «${result.sound.symbol}» · Meta ${result.targetDur} segundos</span>
-        <span class="air-fb-grade-pill">${renderGradeIconHTML(result.finalGrade)}</span>
+        <span class="air-fb-title">Sonido «${result.sound.symbol}» · ${fmtNum(result.achievedDur, 1)} s · ${diff.name}</span>
+        <span class="air-fb-grade-pill">${recBadge}${renderGradeIconHTML(result.finalGrade)}</span>
       `;
-      const z = result.zones;
-      const bm = getDiff().dbTol;
-      dom.fbRow2.textContent = `Constancia: ≤${fmtNum(bm * (2 / 3), 1).replace(",0", "")} dB ${z.z1}% · ≤${fmtNum(bm, 1).replace(",0", "")} dB ${z.z2}% · ≤${fmtNum(bm + 1, 1).replace(",0", "")} dB ${z.z3}% · ≤${fmtNum(bm + 3, 1).replace(",0", "")} dB ${z.z4}% · >${fmtNum(bm + 3, 1).replace(",0", "")} dB ${z.over}%`;
-
-      const driftSign = result.driftDbPerSec > 0 ? "+" : "";
-      const parts = [
-        `Duración ${fmtNum(result.achievedDur, 1)} / ${result.targetDur} s`,
-        `Estabilidad ±${fmtNum(result.stabilityDb, 1)} dB`,
-        `Deriva ${driftSign}${fmtNum(result.driftDbPerSec, 1)} dB/s`,
-        `Sonido ${Math.round(result.soundMatchPct * 100)}%`,
-        `Ataque ${fmtNum(result.attackSec, 2)} s`,
-      ];
-      if (result.pitchStabilityCents !== null) parts.push(`Altura ±${Math.round(result.pitchStabilityCents)}c`);
-      dom.fbRow3.textContent = parts.join(" · ");
-      renderDebugTable(dom.debugTable, frames);
+      const todayBestTxt = recordInfo ? `Mejor de hoy: ${fmtNum(recordInfo.todayBest, 1)} s` : "";
+      dom.fbRow2.textContent = `En banda: ${result.inBandPct}%${todayBestTxt ? ` · ${todayBestTxt}` : ""}`;
+      if (dom.fbRow3) {
+        dom.fbRow3.textContent = "";
+        dom.fbRow3.hidden = true;
+      }
     }
 
     function stopListening() {
+      if (live.listening && live.goalReached && live.holdSec >= settings.duration) {
+        completeHoldGoal(true);
+      }
       if (introStartTimer) { window.clearTimeout(introStartTimer); introStartTimer = null; }
       if (noiseTimer) { window.clearTimeout(noiseTimer); noiseTimer = null; }
       if (animRafId) { cancelAnimationFrame(animRafId); animRafId = null; }
       live.listening = false;
       live.phase = "idle";
+      live.goalReached = false;
       releaseSharedMic(onAudioBlock);
       if (dom) {
         dom.curveCanvas.classList.remove("is-recording");
@@ -1372,14 +1327,14 @@
           refDb: refToDraw,
           tolDb: diff.dbTol,
           isFreeMode: true,
-          label: `Constancia de intensidad (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB)`,
+          label: "",
         });
-        const dur = settings.duration;
-        const held = live.goalReached ? live.holdSec : Math.min(dur, live.holdSec);
+        const minDur = settings.duration;
+        const held = live.holdSec;
         dom.timerReadout.textContent = live.goalReached
-          ? `${fmtNum(held, 1)} s (meta ${dur} s)`
-          : `${fmtNum(held, 1)} / ${fmtNum(dur, 1)} s`;
-        dom.progressFill.style.width = `${Math.min(100, (held / dur) * 100).toFixed(1)}%`;
+          ? `${fmtNum(held, 1)} s`
+          : `${fmtNum(held, 1)} / ${fmtNum(minDur, 1)} s`;
+        dom.progressFill.style.width = `${Math.min(100, (held / minDur) * 100).toFixed(1)}%`;
         setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, live.indicatorState, live.indicatorText);
         animRafId = requestAnimationFrame(loop);
       }
@@ -1409,13 +1364,14 @@
 
     function updatePromptUI() {
       if (!dom) return;
+      const bests = getLevelBestStats(currentSound.id);
       if (dom.targetSymbol) dom.targetSymbol.textContent = currentSound.symbol;
+      const bestTxt = bests.todayBest > 0 ? ` Mejor de hoy: <strong>${fmtNum(bests.todayBest, 1)} s</strong>.` : "";
       dom.targetSub.innerHTML =
-        `Haz el sonido <strong>«${currentSound.symbol}»</strong> en forma constante. ` +
-        `Procura mantener un volumen estable (dentro de la franja verde). ` +
-        `La meta es lograr mantener <strong>${settings.duration} segundos</strong>.`;
+        `Sostén <strong>«${currentSound.symbol}»</strong> todo el tiempo que puedas dentro de la franja verde. ` +
+        `Se registra desde <strong>${settings.duration} s</strong>.${bestTxt}`;
       dom.timerReadout.textContent = `0,0 / ${fmtNum(settings.duration, 1)} s`;
-      if (dom.durIndicator) dom.durIndicator.textContent = `${settings.duration} segundos`;
+      if (dom.durIndicator) dom.durIndicator.textContent = `Mín. ${settings.duration} s`;
       updateDifficultyUI();
     }
 
@@ -1433,7 +1389,7 @@
       if (!dom) return;
       syncDay();
       checkHealthNotice();
-      if (dom.durIndicator) dom.durIndicator.textContent = `${settings.duration} segundos`;
+      if (dom.durIndicator) dom.durIndicator.textContent = `Mín. ${settings.duration} s`;
       updateDifficultyUI();
 
       const nextS = B1_SOUNDS[Math.min(progress.progIndex, B1_SOUNDS.length - 1)];
@@ -1443,7 +1399,7 @@
       progRow.className = "iv-level-card-row iv-block-0";
       progRow.innerHTML = `
         <button type="button" class="iv-level-card-main" data-air-prog="1">
-          <span class="iv-level-card-kicker">Progresivo · Meta ${settings.duration} segundos · Racha ${progress.streak}/2</span>
+          <span class="iv-level-card-kicker">Progresivo · Mín. ${settings.duration} s · Racha ${progress.streak}/2</span>
           <strong>Siguiente: ${nextS.title}</strong>
         </button>
         <button type="button" class="iv-level-card-info" data-air-info="${nextS.id}" aria-label="Información Progresivo">i</button>
@@ -1460,12 +1416,17 @@
       dom.b1List.appendChild(heading);
 
       B1_SOUNDS.forEach((s, idx) => {
-        const count = progress.completed[`${s.id}_${settings.duration}`] || 0;
+        const bests = getLevelBestStats(s.id);
+        const bestPart = bests.todayBest > 0
+          ? ` · Mejor hoy ${fmtNum(bests.todayBest, 1)} s`
+          : bests.allBest > 0
+            ? ` · Récord ${fmtNum(bests.allBest, 1)} s`
+            : "";
         const row = document.createElement("div");
         row.className = `iv-level-card-row iv-block-${(idx % 4) + 1}`;
         row.innerHTML = `
           <button type="button" class="iv-level-card-main" data-air-sound="${s.id}">
-            <span class="iv-level-card-kicker">Nivel ${idx + 1} · Meta ${settings.duration} segundos${count ? ` · ✓ ${count}` : ""}</span>
+            <span class="iv-level-card-kicker">Nivel ${idx + 1} · Mín. ${settings.duration} s${bestPart}</span>
             <strong>${s.title}</strong>
           </button>
           <button type="button" class="iv-level-card-info" data-air-info="${s.id}" aria-label="Información ${s.title}">i</button>
@@ -1505,8 +1466,8 @@
           <p>La curva avanza de derecha a izquierda en todo momento (incluso en silencio). Solo importa mantener una intensidad constante dentro de la dificultad elegida: <strong>${diff.name} (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB)</strong>.</p>
         </div>
         <div class="iv-info-block">
-          <p class="iv-info-sub">Meta de duración (editable en Configuración)</p>
-          <p>Meta actual: <strong>${settings.duration} segundos</strong> (opciones: 5, 10, 15, 20, 30, 45 o 60 s). Al completar todos los sonidos en una meta, asciende automáticamente a la siguiente.</p>
+          <p class="iv-info-sub">Registro continuo y mínimo (editable en Configuración)</p>
+          <p>Sostén el sonido todo el tiempo que puedas. Al detenerte se guarda automáticamente cualquier toma desde <strong>${settings.duration} segundos</strong> (opciones: 5, 10, 15, 20, 30 o 45 s) y la calificación depende del porcentaje en la franja verde ajustado a tu duración.</p>
         </div>
       `;
       dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-3";
@@ -1518,7 +1479,7 @@
       dom.infoTitle.textContent = soundObj.title;
       dom.infoBody.innerHTML = `
         <div class="iv-info-block">
-          <h3>${soundObj.title} (${settings.duration} segundos)</h3>
+          <h3>${soundObj.title} (mín. ${settings.duration} s)</h3>
           <p>${soundObj.desc}</p>
         </div>
         <div class="iv-info-block">
@@ -1569,7 +1530,6 @@
       live.scrollBuffer = [];
       live.refDb = null;
       dom.feedbackCard.hidden = true;
-      dom.debugWrap.hidden = true;
       dom.progressFill.style.width = "0%";
       dom.phaseStatus.textContent = "";
       setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, "idle", "Pulsa Iniciar");
@@ -1578,13 +1538,13 @@
       updatePromptUI();
 
       if (settings.showInstructions) {
-        dom.introText.textContent = `${isProgressive ? "Modo progresivo (avanzas con 2 metas aprobadas seguidas). " : ""}${soundObj.title}: ${soundObj.desc} No hay un volumen fijo: sostén una intensidad cómoda y constante durante ${settings.duration} segundos. Cuando el indicador esté en verde avanzará la barra de tiempo.`;
+        dom.introText.textContent = `${isProgressive ? "Modo progresivo (avanzas con 2 tomas con al menos 1 tick seguidas). " : ""}${soundObj.title}: ${soundObj.desc} Sostén una intensidad cómoda y estable todo el tiempo que puedas. Al detenerte se registrará cada toma desde ${settings.duration} segundos.`;
         setIntroGateVisible(true);
       } else {
         setIntroGateVisible(false);
         const diff = getDiff();
-        drawScrollingVolumeCanvas(dom.curveCanvas, [], { refDb: null, tolDb: diff.dbTol, isFreeMode: true });
-        requestAnimationFrame(() => drawScrollingVolumeCanvas(dom.curveCanvas, [], { refDb: null, tolDb: diff.dbTol, isFreeMode: true }));
+        drawScrollingVolumeCanvas(dom.curveCanvas, [], { refDb: null, tolDb: diff.dbTol, isFreeMode: true, label: "" });
+        requestAnimationFrame(() => drawScrollingVolumeCanvas(dom.curveCanvas, [], { refDb: null, tolDb: diff.dbTol, isFreeMode: true, label: "" }));
       }
       renderLogsTable();
     }
@@ -1608,16 +1568,15 @@
         classify: (r) => window.TrinoSessionLog.classifyGrade(r.grade, r.correct),
         renderRow: (r, idx) => {
           const cls = r.correct ? "iv-log-ok" : "iv-log-bad";
-          const sign = r.driftDbPerSec > 0 ? "+" : "";
           return `<tr>
             <td>${idx}</td>
             <td>${r.label}</td>
             <td>${fmtNum(r.achievedDur, 1)}s</td>
-            <td>±${fmtNum(r.stabilityDb, 1)}</td>
-            <td>${sign}${fmtNum(r.driftDbPerSec, 1)}</td>
+            <td>${r.difficulty || "-"}</td>
             <td class="${cls}">${renderLogGradeIconHTML(r.grade)}</td>
           </tr>`;
         },
+        colspan: 5,
       });
     }
 
@@ -1686,9 +1645,6 @@
         fbRow1: document.getElementById("air-fb-row1"),
         fbRow2: document.getElementById("air-fb-row2"),
         fbRow3: document.getElementById("air-fb-row3"),
-        debugToggle: document.getElementById("air-debug-toggle"),
-        debugWrap: document.getElementById("air-debug-wrap"),
-        debugTable: document.getElementById("air-debug-table"),
         mainBtn: document.getElementById("air-main-btn"),
         infoBtn: document.getElementById("air-info-btn"),
         infoModal: document.getElementById("air-info-modal"),
@@ -1721,7 +1677,7 @@
         }
         setIntroGateVisible(false);
         ensureAudioCtx();
-        drawScrollingVolumeCanvas(dom.curveCanvas, [], { refDb: null, tolDb: getDiff().dbTol, isFreeMode: true });
+        drawScrollingVolumeCanvas(dom.curveCanvas, [], { refDb: null, tolDb: getDiff().dbTol, isFreeMode: true, label: "" });
         if (introStartTimer) window.clearTimeout(introStartTimer);
         introStartTimer = window.setTimeout(() => {
           introStartTimer = null;
@@ -1730,10 +1686,6 @@
       });
 
       dom.mainBtn.addEventListener("click", () => startListening());
-      dom.debugToggle.addEventListener("click", () => {
-        dom.debugWrap.hidden = !dom.debugWrap.hidden;
-        dom.debugToggle.textContent = dom.debugWrap.hidden ? "Ver frames (depuración)" : "Ocultar frames (depuración)";
-      });
 
       dom.infoBtn.addEventListener("click", () => {
         if (activeScreen === "levels") openModuleInfoModal();
@@ -1774,7 +1726,7 @@
             refDb: refToDraw,
             tolDb: diff.dbTol,
             isFreeMode: true,
-            label: `Constancia de intensidad (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB)`,
+            label: "",
           });
         }
       });
@@ -1810,29 +1762,13 @@
         return false;
       },
       renderStats,
-      _test: { evaluateHold, analyzeSpectrum, classifySoundFrame, B1_SOUNDS, settings, progress },
+      _test: { evaluateHold, analyzeSpectrum, classifySoundFrame, gradeByDurationAndPct, computeRecordInfo, B1_SOUNDS, settings, progress },
     };
   }
 
   /* ==========================================================================
-     MÓDULO 2: PRÁCTICA DE ALTURA E INTENSIDAD (TrinoAirVol — Libre, pp, p, mp, mf, f)
+     MÓDULO 2: PRÁCTICA DE ALTURA E INTENSIDAD (TrinoAirVol - Libre, pp, p, mp, mf, f)
      ========================================================================== */
-  function gradePitchByTolerance(midis, targetMidi, tolCents) {
-    const valid = (midis || []).filter((m) => Number.isFinite(m));
-    if (valid.length < 3) return "malo";
-    const absC = valid.map((m) => Math.abs((m - targetMidi) * 100));
-    const n = absC.length;
-    const pAdm = absC.filter((c) => c <= tolCents * 0.55).length / n;
-    const pGood = absC.filter((c) => c <= tolCents).length / n;
-    const pAcc = absC.filter((c) => c <= tolCents * 1.35).length / n;
-    const pOver = absC.filter((c) => c > tolCents * 2.2).length / n;
-    if (pOver >= 0.25) return "malo";
-    if (pAdm >= 0.8) return "admirable";
-    if (pGood >= 0.8) return "bueno";
-    if (pAcc >= 0.8) return "aceptable";
-    return "casi";
-  }
-
   function createToneVolumeModule() {
     const KEYS = {
       settings: "trino_airvol_settings_v1",
@@ -1841,12 +1777,8 @@
       logs: "trino_airvol_logs_v1",
     };
 
-    const B2_DURATIONS = [3, 5, 10, 15, 20];
+    const B2_DURATIONS = MIN_RECORD_DURATIONS;
     const normalizeDur = (v) => (B2_DURATIONS.includes(Number(v)) ? Number(v) : 5);
-    const getNextDur = (d) => {
-      const i = B2_DURATIONS.indexOf(d);
-      return i >= 0 && i < B2_DURATIONS.length - 1 ? B2_DURATIONS[i + 1] : null;
-    };
 
     const settings = {
       duration: 5,
@@ -1876,6 +1808,20 @@
     let calibration = loadJSON(KEYS.calibration, null);
     let dayLogs = loadJSON(KEYS.logs, []);
     if (!Array.isArray(dayLogs)) dayLogs = [];
+
+    function getLevelBestStats(dynId) {
+      const today = getBusinessDayKey();
+      let allBest = 0;
+      let todayBest = 0;
+      for (const r of dayLogs) {
+        if (!r || r.dynId !== dynId) continue;
+        const d = Number(r.achievedDur);
+        if (!Number.isFinite(d) || d <= 0) continue;
+        if (d > allBest) allBest = d;
+        if (r.dayKey === today && d > todayBest) todayBest = d;
+      }
+      return { allBest, todayBest };
+    }
 
     function syncDay() {
       const today = getBusinessDayKey();
@@ -1986,7 +1932,7 @@
       return chosen;
     }
 
-    function evaluateHold(dynObj, frames, targetMidi, targetDur, dbTol, centsTol = 24) {
+    function evaluateHold(dynObj, frames, targetMidi, minDur, dbTol, centsTol = 24) {
       const activeFrames = frames.filter((f) => f.active);
       const achievedDur = activeFrames.length ? activeFrames[activeFrames.length - 1].t : 0;
       const steadyEnd = achievedDur * 0.9;
@@ -2003,29 +1949,33 @@
       }
 
       const absDevs = steadyDbs.map((d) => Math.abs(d - targetDb));
-      const volEval = gradeVolumeDeviation(absDevs, dbTol);
+      const stabilityDb = absDevs.length ? absDevs.reduce((a, b) => a + b, 0) / absDevs.length : 0;
       const driftDbPerSec = linearSlope(steady.map((f) => f.t), steadyDbs);
-
-      const pitchGrade = gradePitchByTolerance(steady.map((f) => f.midi), targetMidi, centsTol);
-      const volumeGrade = volEval.grade;
-      const durationGrade = gradeDurationBySeconds(achievedDur, targetDur);
-      const finalGrade = worstGrade([pitchGrade, volumeGrade, durationGrade]);
-
-      const inBandPct = absDevs.length
+      const volInBandPct = absDevs.length
         ? Math.round((absDevs.filter((d) => d <= dbTol).length / absDevs.length) * 100)
         : 0;
+
+      const pitchInBandCount = steady.filter(
+        (f) => Number.isFinite(f.midi) && Math.abs((f.midi - targetMidi) * 100) <= centsTol
+      ).length;
+      const pitchInBandPct = steady.length ? Math.round((pitchInBandCount / steady.length) * 100) : 0;
+
+      const pitchGrade = gradeByDurationAndPct(achievedDur, pitchInBandPct);
+      const volumeGrade = gradeByDurationAndPct(achievedDur, volInBandPct);
+      const finalGrade = worstGrade([pitchGrade, volumeGrade]);
 
       return {
         dyn: dynObj,
         targetMidi,
         targetDb,
-        targetDur,
+        targetDur: minDur,
         achievedDur,
-        stabilityDb: volEval.stabilityDb,
+        stabilityDb,
         driftDbPerSec,
-        inBandPct,
-        zones: volEval.zones,
-        subGrades: { pitch: pitchGrade, volume: volumeGrade, duration: durationGrade },
+        inBandPct: volInBandPct,
+        volInBandPct,
+        pitchInBandPct,
+        subGrades: { pitch: pitchGrade, volume: volumeGrade },
         finalGrade,
         passed: isPassingGrade(finalGrade),
       };
@@ -2117,14 +2067,14 @@
         }
         live.silenceRunSec += 0.02;
         if (live.silenceRunSec > SILENCE_RESET_SEC) {
-          if (live.goalReached) {
-            completeHoldGoal();
+          if (live.goalReached && live.holdSec >= settings.duration) {
+            completeHoldGoal(false);
           } else {
             resetHold("", "idle", `Silencio · canta ${midiToSolfeoWithOct(currentTargetMidi)} (${currentDyn.symbol})`);
           }
         } else {
           live.indicatorState = live.goalReached ? "ok" : "warn";
-          live.indicatorText = live.goalReached ? "¡Meta lograda! Cerrando…" : "Corte breve…";
+          live.indicatorText = live.goalReached ? "Cerrando toma…" : "Corte breve…";
         }
         return;
       }
@@ -2167,6 +2117,9 @@
         }
       }
       live.lastCents = cents;
+      if (pitchHz !== null && window.TrinoUsage && window.TrinoUsage.recordSingingSeconds) {
+        window.TrinoUsage.recordSingingSeconds(0.02);
+      }
 
       live.holdSec += 0.02;
       live.holdFrames.push({
@@ -2195,9 +2148,13 @@
       const outVol = dbDiff > diff.dbTol;
       const outPitch = !spikeRejected && (cents === null || Math.abs(cents) > diff.centsTol);
 
+      if (!live.goalReached && live.holdSec >= settings.duration) {
+        live.goalReached = true;
+        playGoalChime();
+      }
+
       if (live.holdSec > 0.35) {
         if (outVol || outPitch) {
-          live.outOfTargetSec += 0.02;
           const severeVol = dbDiff > diff.dbTol * 1.65;
           const severePitch = cents === null || Math.abs(cents) > diff.centsTol * 1.8;
           const state = severeVol || severePitch ? "bad" : "warn";
@@ -2207,104 +2164,44 @@
           else label = smoothDb > targetDb ? (isFree ? "Intensidad subió" : "Muy fuerte (baja)") : (isFree ? "Intensidad bajó" : "Muy suave (sube)");
           live.indicatorState = state;
           live.indicatorText = label;
-
-          if (live.outOfTargetSec > OUT_OF_TARGET_RESET_SEC) {
-            if (live.goalReached) {
-              completeHoldGoal();
-            } else {
-              resetHold("", state, label);
-            }
-            return;
-          }
         } else {
-          live.outOfTargetSec = 0;
-          live.cleanFramesCount = live.holdFrames.length;
           live.indicatorState = "ok";
-          if (live.goalReached) {
-            const extraSec = Math.max(0, live.holdSec - settings.duration);
-            live.indicatorText = `¡Meta lograda! Sigue (+${fmtNum(extraSec, 1)} / ${EXTRA_BONUS_SEC} s)`;
-          } else {
-            live.indicatorText = `Bien · ${midiToSolfeoWithOct(currentTargetMidi)} (${currentDyn.symbol})`;
-          }
+          live.indicatorText = live.goalReached
+            ? `Registrando ${midiToSolfeoWithOct(currentTargetMidi)} · sigue todo lo que puedas`
+            : `Bien · ${midiToSolfeoWithOct(currentTargetMidi)} (${currentDyn.symbol})`;
         }
       } else {
-        live.cleanFramesCount = live.holdFrames.length;
         live.indicatorState = "warn";
         live.indicatorText = `Estabilizando ${midiToSolfeoWithOct(currentTargetMidi)}…`;
       }
-
-      if (!live.goalReached && live.holdSec >= settings.duration) {
-        live.goalReached = true;
-        live.goalFrameCount = live.holdFrames.length;
-        live.cleanFramesCount = live.holdFrames.length;
-        playGoalChime();
-        live.indicatorState = "ok";
-        live.indicatorText = `¡Meta lograda! Sigue (+0,0 / ${EXTRA_BONUS_SEC} s)`;
-      }
-
-      if (live.goalReached && live.holdSec >= settings.duration + EXTRA_BONUS_SEC) {
-        completeHoldGoal();
-      }
     }
 
-    function completeHoldGoal() {
-      const cleanCount = Math.max(live.goalFrameCount, live.cleanFramesCount);
-      const captured = cleanCount > 0 ? live.holdFrames.slice(0, cleanCount) : live.holdFrames.slice();
-      const completedNoteLabel = midiToSolfeoWithOct(currentTargetMidi);
-      const completedDynSymbol = currentDyn.symbol;
-      const targetDur = settings.duration;
+    function completeHoldGoal(fromStop = false) {
+      const captured = live.holdFrames.slice();
+      const minDur = settings.duration;
       const diff = getDiff();
-      const result = evaluateHold(currentDyn, captured, currentTargetMidi, targetDur, diff.dbTol, diff.centsTol);
-
-      // Detener el registro inmediatamente y mostrar el aviso de logro con botón Continuar
-      clearTimers();
-      stopScheduledAudio();
-      live.listening = false;
-      live.phase = "idle";
-      live.goalReached = false;
-      live.goalFrameCount = 0;
-      live.cleanFramesCount = 0;
-      live.holdSec = 0;
-      live.holdFrames = [];
-      live.freeRefDb = null;
-      live.lastCents = null;
-      live.lastStableMidi = null;
-      live.pendingSpikeMidi = null;
-      live.pendingSpikeCount = 0;
-      releaseSharedMic(onAudioBlock);
+      const result = evaluateHold(currentDyn, captured, currentTargetMidi, minDur, diff.dbTol, diff.centsTol);
 
       syncDay();
+      const todayKey = getBusinessDayKey();
+      const recordInfo = computeRecordInfo(
+        dayLogs,
+        (r) => r.dynId === result.dyn.id,
+        result.achievedDur,
+        todayKey
+      );
+
       let advMsg = "";
-      const compKey = `${currentDyn.id}_${targetDur}`;
+      const compKey = `${currentDyn.id}_${minDur}`;
       if (result.passed) {
         progress.completed[compKey] = (progress.completed[compKey] || 0) + 1;
-
         if (isProgressive) {
           progress.streak += 1;
           if (progress.streak >= 2) {
             progress.streak = 0;
-            if (progress.progIndex < B2_DYNAMICS.length - 1) {
-              progress.progIndex += 1;
-              currentDyn = B2_DYNAMICS[progress.progIndex];
-              advMsg = ` · ¡Pasas a ${currentDyn.symbol}!`;
-            } else {
-              const nextDur = getNextDur(settings.duration);
-              if (nextDur) {
-                const prevDur = settings.duration;
-                settings.duration = nextDur;
-                progress.progIndex = 0;
-                currentDyn = B2_DYNAMICS[0];
-                advMsg = ` · ¡Todo superado en ${prevDur} segundos! Meta subida a ${nextDur} segundos`;
-              }
-            }
-          }
-        } else {
-          const nextDur = getNextDur(settings.duration);
-          const allDone = nextDur && B2_DYNAMICS.every((d) => (progress.completed[`${d.id}_${settings.duration}`] || 0) > 0);
-          if (allDone) {
-            const prevDur = settings.duration;
-            settings.duration = nextDur;
-            advMsg = ` · ¡Todos los niveles logrados en ${prevDur} segundos! Meta subida a ${nextDur} segundos`;
+            progress.progIndex = (progress.progIndex + 1) % B2_DYNAMICS.length;
+            currentDyn = B2_DYNAMICS[progress.progIndex];
+            advMsg = `Pasas a ${currentDyn.symbol}`;
           }
         }
       } else if (isProgressive) {
@@ -2312,13 +2209,16 @@
       }
 
       dayLogs.push({
-        dayKey: getBusinessDayKey(),
+        dayKey: todayKey,
         dynId: result.dyn.id,
-        label: `${result.dyn.symbol} ${targetDur}s`,
+        label: result.dyn.symbol,
         targetMidi: result.targetMidi,
         note: midiToSolfeoWithOct(result.targetMidi),
-        targetDur,
+        targetDur: minDur,
         achievedDur: Number(result.achievedDur.toFixed(2)),
+        difficulty: diff.name,
+        pitchInBandPct: result.pitchInBandPct,
+        volInBandPct: result.volInBandPct,
         stabilityDb: Number(result.stabilityDb.toFixed(2)),
         driftDbPerSec: Number(result.driftDbPerSec.toFixed(2)),
         grade: result.finalGrade,
@@ -2327,59 +2227,57 @@
       saveAll();
 
       currentTargetMidi = pickNextNote();
-      renderFeedback(result, captured);
+      renderFeedback(result, diff, recordInfo);
       renderLogsTable();
       updatePromptUI();
       updateHeaderTitle();
       updateSummary();
       checkHealthNotice();
 
-      live.indicatorState = "ok";
-      live.indicatorText = `¡Lo lograste! ${fmtNum(result.achievedDur, 1)} s`;
-      if (dom) {
-        dom.curveCanvas.classList.remove("is-recording");
-        dom.mainBtn.textContent = "Continuar";
-        dom.timerReadout.textContent = `${fmtNum(result.achievedDur, 1)} / ${fmtNum(targetDur, 1)} s`;
-        dom.progressFill.style.width = "100%";
-        dom.phaseStatus.textContent = "";
-        setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, "ok", live.indicatorText);
+      live.holdSec = 0;
+      live.silenceRunSec = 0;
+      live.goalReached = false;
+      live.holdFrames = [];
+      live.freeRefDb = null;
+      live.lastCents = null;
+      live.lastStableMidi = null;
+      live.pendingSpikeMidi = null;
+      live.pendingSpikeCount = 0;
 
-        const nextNoteLabel = midiToSolfeoWithOct(currentTargetMidi);
-        const nextVolDesc = currentDyn.freeVol
-          ? "con volumen constante"
-          : `en intensidad <strong>${currentDyn.symbol}</strong>`;
-        const durGrade = result.subGrades.duration;
-        const tickTxt = durGrade === "admirable" ? "3 ticks" : durGrade === "bueno" ? "2 ticks" : "1 tick";
-
-        if (dom.goalBanner) {
-          dom.goalTicks.innerHTML = `${renderGradeIconHTML(durGrade)} <span>${tickTxt}</span>`;
-          dom.goalMeta.textContent = `Sostuviste ${completedNoteLabel} (${completedDynSymbol}) durante ${fmtNum(result.achievedDur, 1)} segundos (meta: ${targetDur} segundos).`;
-          dom.goalNext.innerHTML =
-            `Ahora haz <strong>${nextNoteLabel}</strong> con la vocal «a» ${nextVolDesc} durante <strong>${settings.duration} segundos</strong>.` +
-            (advMsg ? ` <strong>${advMsg.replace(/^ · /, "")}</strong>` : "");
-          dom.goalBanner.hidden = false;
+      if (!fromStop) {
+        live.phase = "breath";
+        live.breathRemainingSec = POST_GOAL_BREATH_SEC;
+        live.indicatorState = "ok";
+        live.indicatorText = `Toma registrada (${fmtNum(result.achievedDur, 1)} s) · Escucha ${midiToSolfeoWithOct(currentTargetMidi)}…`;
+        const ctx = ensureAudioCtx();
+        if (ctx) {
+          scheduleRefNote(ctx, currentTargetMidi, ctx.currentTime + 0.25, 1.3, settings.timbre, settings.volume);
+        }
+        if (dom) {
+          if (dom.goalBanner) dom.goalBanner.hidden = true;
+          dom.phaseStatus.textContent = advMsg;
+          setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, "ok", live.indicatorText);
         }
       }
     }
 
-    function renderFeedback(result, frames) {
+    function renderFeedback(result, diff, recordInfo) {
       if (!dom) return;
       dom.feedbackCard.hidden = false;
+      const recBadge = renderRecordBadgeHTML(recordInfo && recordInfo.recordType);
       dom.fbRow1.innerHTML = `
-        <span class="air-fb-title">${midiToSolfeoWithOct(result.targetMidi)} · ${result.dyn.symbol} · Meta ${result.targetDur} segundos</span>
-        <span class="air-fb-grade-pill">${renderGradeIconHTML(result.finalGrade)}</span>
+        <span class="air-fb-title">${midiToSolfeoWithOct(result.targetMidi)} · ${result.dyn.symbol} · ${fmtNum(result.achievedDur, 1)} s · ${diff.name}</span>
+        <span class="air-fb-grade-pill">${recBadge}${renderGradeIconHTML(result.finalGrade)}</span>
       `;
       dom.fbSubgrades.innerHTML = `
-        <span class="air-fb-subgrade-item">Altura ${renderGradeIconHTML(result.subGrades.pitch)}</span>
-        <span class="air-fb-subgrade-item">Intensidad ${renderGradeIconHTML(result.subGrades.volume)}</span>
-        <span class="air-fb-subgrade-item">Duración ${renderGradeIconHTML(result.subGrades.duration)}</span>
+        <span class="air-fb-subgrade-item">Altura ${renderGradeIconHTML(result.subGrades.pitch)} ${result.pitchInBandPct}%</span>
+        <span class="air-fb-subgrade-item">Intensidad ${renderGradeIconHTML(result.subGrades.volume)} ${result.volInBandPct}%</span>
       `;
-      const z = result.zones;
-      const bm = getDiff().dbTol;
-      dom.fbRow2.textContent = `Intensidad: ≤${fmtNum(bm * (2 / 3), 1).replace(",0", "")} dB ${z.z1}% · ≤${fmtNum(bm, 1).replace(",0", "")} dB ${z.z2}% · ≤${fmtNum(bm + 1, 1).replace(",0", "")} dB ${z.z3}% · ≤${fmtNum(bm + 3, 1).replace(",0", "")} dB ${z.z4}% · >${fmtNum(bm + 3, 1).replace(",0", "")} dB ${z.over}%`;
-      const sign = result.driftDbPerSec > 0 ? "+" : "";
-      dom.fbRow3.textContent = `Duración ${fmtNum(result.achievedDur, 1)} / ${result.targetDur} s · Estabilidad ±${fmtNum(result.stabilityDb, 1)} dB · Deriva ${sign}${fmtNum(result.driftDbPerSec, 1)} dB/s · En banda ${result.inBandPct}%`;
-      renderDebugTable(dom.debugTable, frames);
+      dom.fbRow2.textContent = recordInfo ? `Mejor de hoy: ${fmtNum(recordInfo.todayBest, 1)} s` : "";
+      if (dom.fbRow3) {
+        dom.fbRow3.textContent = "";
+        dom.fbRow3.hidden = true;
+      }
     }
 
     function clearTimers() {
@@ -2390,10 +2288,14 @@
     }
 
     function stopListening() {
+      if (live.listening && live.goalReached && live.holdSec >= settings.duration) {
+        completeHoldGoal(true);
+      }
       clearTimers();
       stopScheduledAudio();
       live.listening = false;
       live.phase = "idle";
+      live.goalReached = false;
       live.lastCents = null;
       releaseSharedMic(onAudioBlock);
       if (dom) {
@@ -2467,21 +2369,19 @@
           refDb,
           tolDb: diff.dbTol,
           isFreeMode: isFree,
-          label: isFree
-            ? `Intensidad libre · constante (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB)`
-            : `Intensidad · ${currentDyn.symbol} (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB)`,
+          label: isFree ? "Intensidad" : `Intensidad · ${currentDyn.symbol}`,
         });
         drawScrollingPitchCanvas(dom.pitchCanvas, live.scrollBuffer, {
           noteLabel: midiToSolfeoWithOct(currentTargetMidi),
           tolCents: diff.centsTol,
         });
 
-        const dur = settings.duration;
-        const held = live.goalReached ? live.holdSec : Math.min(dur, live.holdSec);
+        const minDur = settings.duration;
+        const held = live.holdSec;
         dom.timerReadout.textContent = live.goalReached
-          ? `${fmtNum(held, 1)} s (meta ${dur} s)`
-          : `${fmtNum(held, 1)} / ${fmtNum(dur, 1)} s`;
-        dom.progressFill.style.width = `${Math.min(100, (held / dur) * 100).toFixed(1)}%`;
+          ? `${fmtNum(held, 1)} s`
+          : `${fmtNum(held, 1)} / ${fmtNum(minDur, 1)} s`;
+        dom.progressFill.style.width = `${Math.min(100, (held / minDur) * 100).toFixed(1)}%`;
         setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, live.indicatorState, live.indicatorText);
         animRafId = requestAnimationFrame(loop);
       }
@@ -2621,6 +2521,7 @@
               refDb: isFree ? null : getTargetDb(currentDyn.id),
               tolDb: diff.dbTol,
               isFreeMode: isFree,
+              label: isFree ? "Intensidad" : `Intensidad · ${currentDyn.symbol}`,
             });
           }
         }
@@ -2650,17 +2551,18 @@
 
     function updatePromptUI() {
       if (!dom) return;
+      const bests = getLevelBestStats(currentDyn.id);
       if (dom.targetSymbol) dom.targetSymbol.textContent = currentDyn.symbol;
       const noteName = midiToSolfeoWithOct(currentTargetMidi);
       const volText = currentDyn.freeVol
         ? "un volumen estable"
         : `la intensidad <strong>${currentDyn.symbol}</strong>`;
+      const bestTxt = bests.todayBest > 0 ? ` Mejor de hoy: <strong>${fmtNum(bests.todayBest, 1)} s</strong>.` : "";
       dom.targetSub.innerHTML =
-        `Canta <strong>${noteName}</strong> con la vocal «a» en forma constante. ` +
-        `Procura mantener ${volText} y la altura afinada (dentro de la franja verde). ` +
-        `La meta es lograr mantener <strong>${settings.duration} segundos</strong>.`;
+        `Canta <strong>${noteName}</strong> con la vocal «a» todo el tiempo que puedas, manteniendo ${volText} y afinación dentro de las franjas verdes. ` +
+        `Se registra desde <strong>${settings.duration} s</strong>.${bestTxt}`;
       dom.timerReadout.textContent = `0,0 / ${fmtNum(settings.duration, 1)} s`;
-      if (dom.durIndicator) dom.durIndicator.textContent = `${settings.duration} segundos`;
+      if (dom.durIndicator) dom.durIndicator.textContent = `Mín. ${settings.duration} s`;
       updateDifficultyUI();
     }
 
@@ -2679,7 +2581,7 @@
       syncDay();
       updateCalBanner();
       checkHealthNotice();
-      if (dom.durIndicator) dom.durIndicator.textContent = `${settings.duration} segundos`;
+      if (dom.durIndicator) dom.durIndicator.textContent = `Mín. ${settings.duration} s`;
       updateDifficultyUI();
 
       const nextD = B2_DYNAMICS[Math.min(progress.progIndex, B2_DYNAMICS.length - 1)];
@@ -2689,7 +2591,7 @@
       progRow.className = "iv-level-card-row iv-block-0";
       progRow.innerHTML = `
         <button type="button" class="iv-level-card-main" data-av-prog="1">
-          <span class="iv-level-card-kicker">Progresivo · Meta ${settings.duration} segundos · Racha ${progress.streak}/2</span>
+          <span class="iv-level-card-kicker">Progresivo · Mín. ${settings.duration} s · Racha ${progress.streak}/2</span>
           <strong>Siguiente: ${nextD.title}</strong>
         </button>
         <button type="button" class="iv-level-card-info" data-av-info="${nextD.id}" aria-label="Información Progresivo">i</button>
@@ -2706,12 +2608,17 @@
       dom.b2List.appendChild(heading);
 
       B2_DYNAMICS.forEach((d, idx) => {
-        const count = progress.completed[`${d.id}_${settings.duration}`] || 0;
+        const bests = getLevelBestStats(d.id);
+        const bestPart = bests.todayBest > 0
+          ? ` · Mejor hoy ${fmtNum(bests.todayBest, 1)} s`
+          : bests.allBest > 0
+            ? ` · Récord ${fmtNum(bests.allBest, 1)} s`
+            : "";
         const row = document.createElement("div");
         row.className = `iv-level-card-row iv-block-${(idx % 4) + 1}`;
         row.innerHTML = `
           <button type="button" class="iv-level-card-main" data-av-dyn="${d.id}">
-            <span class="iv-level-card-kicker">Nivel ${idx + 1} · Vocal «a» · Meta ${settings.duration} segundos${count ? ` · ✓ ${count}` : ""}</span>
+            <span class="iv-level-card-kicker">Nivel ${idx + 1} · Vocal «a» · Mín. ${settings.duration} s${bestPart}</span>
             <strong>${d.title}</strong>
           </button>
           <button type="button" class="iv-level-card-info" data-av-info="${d.id}" aria-label="Información ${d.title}">i</button>
@@ -2744,15 +2651,15 @@
       dom.infoBody.innerHTML = `
         <div class="iv-info-block">
           <h3>Intensidades sostenidas (Libre, pp, p, mp, mf, f)</h3>
-          <p>Mantén una nota natural del centro de tu rango vocal (20 %–80 %) con la vocal «a». El primer nivel (<strong>Libre</strong>) evalúa constancia sin calibración; los siguientes piden cada intensidad calibrada.</p>
+          <p>Mantén una nota natural del centro de tu rango vocal (20% a 80%) con la vocal «a». El primer nivel (<strong>Libre</strong>) evalúa constancia sin calibración, y los siguientes piden cada intensidad calibrada.</p>
         </div>
         <div class="iv-info-block">
           <p class="iv-info-sub">Gráficas continuas y tolerancia</p>
-          <p>Tanto la intensidad como la altura se dibujan a la derecha y avanzan hacia la izquierda incluso en silencio. Dificultad actual: <strong>${diff.name} (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB · ±${diff.centsTol} cents)</strong>.</p>
+          <p>Tanto la intensidad como la altura avanzan de derecha a izquierda incluso en silencio. Dificultad actual: <strong>${diff.name} (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB · ±${diff.centsTol} cents)</strong>.</p>
         </div>
         <div class="iv-info-block">
-          <p class="iv-info-sub">Meta de duración (editable en Configuración)</p>
-          <p>Meta actual: <strong>${settings.duration} segundos</strong> (opciones: 3, 5, 10, 15 o 20 s). Al completar todos los niveles en una meta, asciende automáticamente a la siguiente.</p>
+          <p class="iv-info-sub">Registro continuo y mínimo (editable en Configuración)</p>
+          <p>Sostén la nota todo el tiempo que puedas. Al detenerte se guarda automáticamente cualquier toma desde <strong>${settings.duration} segundos</strong> (opciones: 5, 10, 15, 20, 30 o 45 s), evaluando altura e intensidad por separado según tu duración y tomando el menor de ambos resultados.</p>
         </div>
       `;
       dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-4";
@@ -2764,12 +2671,12 @@
       dom.infoTitle.textContent = dynObj.title;
       dom.infoBody.innerHTML = `
         <div class="iv-info-block">
-          <h3>${dynObj.title} (${settings.duration} segundos)</h3>
+          <h3>${dynObj.title} (mín. ${settings.duration} s)</h3>
           <p>${dynObj.desc}</p>
         </div>
         <div class="iv-info-block">
           <p class="iv-info-sub">Tolerancia (${diff.name})</p>
-          <p>Se evalúan en simultáneo altura (±${diff.centsTol} cents), intensidad (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB) y duración sostenida.</p>
+          <p>Se evalúan por separado altura (±${diff.centsTol} cents) e intensidad (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB) según tu duración sostenida.</p>
         </div>
       `;
       dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-4";
@@ -2817,7 +2724,6 @@
       live.freeRefDb = null;
       if (dom.goalBanner) dom.goalBanner.hidden = true;
       dom.feedbackCard.hidden = true;
-      dom.debugWrap.hidden = true;
       dom.progressFill.style.width = "0%";
       dom.phaseStatus.textContent = "";
       setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, "idle", "Pulsa Iniciar");
@@ -2833,9 +2739,7 @@
           refDb: isFree ? null : getTargetDb(currentDyn.id),
           tolDb: diff.dbTol,
           isFreeMode: isFree,
-          label: isFree
-            ? `Intensidad libre · constante (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB)`
-            : `Intensidad · ${currentDyn.symbol} (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB)`,
+          label: isFree ? "Intensidad" : `Intensidad · ${currentDyn.symbol}`,
         });
         drawScrollingPitchCanvas(dom.pitchCanvas, [], {
           noteLabel: midiToSolfeoWithOct(currentTargetMidi),
@@ -2844,7 +2748,7 @@
       };
 
       if (settings.showInstructions) {
-        dom.introText.textContent = `${isProgressive ? "Modo progresivo (avanzas con 2 metas aprobadas seguidas). " : ""}${dynObj.title}: ${dynObj.desc} Escucharás la nota de referencia y luego ambas gráficas (intensidad y altura) avanzarán en continuo de derecha a izquierda. Mantén el indicador en verde durante ${settings.duration} segundos.`;
+        dom.introText.textContent = `${isProgressive ? "Modo progresivo (avanzas con 2 tomas con al menos 1 tick seguidas). " : ""}${dynObj.title}: ${dynObj.desc} Escucharás la nota de referencia y luego sostendrás la voz todo el tiempo que puedas. Al detenerte se registrará cada toma desde ${settings.duration} segundos.`;
         setIntroGateVisible(true);
       } else {
         setIntroGateVisible(false);
@@ -2881,10 +2785,11 @@
             <td>${r.label}</td>
             <td>${r.note || "-"}</td>
             <td>${fmtNum(r.achievedDur, 1)}s</td>
-            <td>±${fmtNum(r.stabilityDb, 1)}</td>
+            <td>${r.difficulty || "-"}</td>
             <td class="${cls}">${renderLogGradeIconHTML(r.grade)}</td>
           </tr>`;
         },
+        colspan: 6,
       });
     }
 
@@ -2963,9 +2868,6 @@
         fbSubgrades: document.getElementById("av-fb-subgrades"),
         fbRow2: document.getElementById("av-fb-row2"),
         fbRow3: document.getElementById("av-fb-row3"),
-        debugToggle: document.getElementById("av-debug-toggle"),
-        debugWrap: document.getElementById("av-debug-wrap"),
-        debugTable: document.getElementById("av-debug-table"),
         mainBtn: document.getElementById("av-main-btn"),
         refBtn: document.getElementById("av-ref-btn"),
         infoBtn: document.getElementById("av-info-btn"),
@@ -3019,6 +2921,7 @@
           refDb: isFree ? null : getTargetDb(currentDyn.id),
           tolDb: diff.dbTol,
           isFreeMode: isFree,
+          label: isFree ? "Intensidad" : `Intensidad · ${currentDyn.symbol}`,
         });
         drawScrollingPitchCanvas(dom.pitchCanvas, [], {
           noteLabel: midiToSolfeoWithOct(currentTargetMidi),
@@ -3038,11 +2941,6 @@
       dom.refBtn.addEventListener("click", () => {
         const ctx = ensureAudioCtx();
         if (ctx) scheduleRefNote(ctx, currentTargetMidi, ctx.currentTime + 0.02, 1.5, settings.timbre, settings.volume);
-      });
-
-      dom.debugToggle.addEventListener("click", () => {
-        dom.debugWrap.hidden = !dom.debugWrap.hidden;
-        dom.debugToggle.textContent = dom.debugWrap.hidden ? "Ver frames (depuración)" : "Ocultar frames (depuración)";
       });
 
       dom.infoBtn.addEventListener("click", () => {
@@ -3088,9 +2986,7 @@
             refDb,
             tolDb: diff.dbTol,
             isFreeMode: isFree,
-            label: isFree
-              ? `Intensidad libre · constante (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB)`
-              : `Intensidad · ${currentDyn.symbol} (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB)`,
+            label: isFree ? "Intensidad" : `Intensidad · ${currentDyn.symbol}`,
           });
           drawScrollingPitchCanvas(dom.pitchCanvas, live.scrollBuffer, {
             noteLabel: midiToSolfeoWithOct(currentTargetMidi),
@@ -3155,7 +3051,7 @@
         return false;
       },
       renderStats,
-      _test: { evaluateHold, computeTargetsFromCalibration, gradePitchByTolerance, DIFFICULTY_LEVELS, B2_DYNAMICS, settings, progress },
+      _test: { evaluateHold, computeTargetsFromCalibration, gradeByDurationAndPct, computeRecordInfo, DIFFICULTY_LEVELS, B2_DYNAMICS, settings, progress },
     };
   }
 

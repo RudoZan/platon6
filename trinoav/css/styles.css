@@ -1512,16 +1512,17 @@ body {
   flex: 0 0 auto;
   margin: 10px 14px 0 14px;
   padding: 9px 12px;
-  border: 1px solid rgba(245, 158, 11, 0.55);
-  background: rgba(245, 158, 11, 0.12);
-  color: #fde68a;
+  border: 1px solid rgba(196, 162, 101, 0.55);
+  border-left: 3px solid #c4a265;
+  background: #0e0e0e;
+  color: rgba(255, 255, 255, 0.9);
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .air-health-banner[hidden] {
@@ -1532,11 +1533,12 @@ body {
   appearance: none;
   border: none;
   background: transparent;
-  color: #fde68a;
+  color: #c4a265;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   padding: 0 4px;
+  line-height: 1;
 }
 
 .air-prompt-bar {
@@ -1807,6 +1809,24 @@ body {
   gap: 6px;
   font-size: 11.5px;
   font-weight: 700;
+}
+
+.air-record-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid rgba(251, 191, 36, 0.7);
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+
+.air-record-badge--all {
+  border-color: rgba(52, 211, 153, 0.8);
+  background: rgba(16, 185, 129, 0.22);
+  color: #a7f3d0;
 }
 
 .air-grade-icon {
@@ -2080,6 +2100,21 @@ body {
   margin: 2px 0 0 0;
 }
 
+.learn-slide .slide-text {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.learn-slide .slide-quote {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.learn-slide .slide-list li {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
 .learn-piano-card {
   border: 1px solid rgba(0, 0, 0, 0.16);
   background: #f6f6f6;
@@ -2161,6 +2196,23 @@ body {
 
 .learn-key.is-playing .learn-key-lbl {
   fill: #ffffff;
+}
+
+.learn-key-dyn-lbl {
+  fill: #000000;
+  pointer-events: none;
+}
+
+.learn-key.is-playing .learn-key-dyn-lbl {
+  fill: #ffffff;
+}
+
+.learn-key.is-black .learn-key-dyn-lbl {
+  fill: #ffffff;
+}
+
+.learn-key.is-black.is-playing .learn-key-dyn-lbl {
+  fill: #000000;
 }
 
 .learn-key.is-playing .learn-key-dot {
@@ -7099,6 +7151,34 @@ body {
 .learn-pk-piano-wrap {
   width: 100%;
   margin: 10px 0;
+}
+
+[data-learn-pk-quiz] .learn-quiz-box,
+.learn-quiz-box:has(.learn-piano-svg--full) {
+  margin-left: -20px;
+  margin-right: -20px;
+  padding: 12px 4px;
+  border-left: 0;
+  border-right: 0;
+}
+
+[data-learn-pk-quiz] .learn-quiz-meta,
+[data-learn-pk-quiz] .learn-quiz-prompt,
+[data-learn-pk-quiz] .learn-quiz-feedback,
+.learn-quiz-box:has(.learn-piano-svg--full) .learn-quiz-meta,
+.learn-quiz-box:has(.learn-piano-svg--full) .learn-quiz-prompt,
+.learn-quiz-box:has(.learn-piano-svg--full) .learn-quiz-hint,
+.learn-quiz-box:has(.learn-piano-svg--full) .learn-quiz-tapped,
+.learn-quiz-box:has(.learn-piano-svg--full) .learn-quiz-feedback {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+[data-learn-pk-quiz] [data-quiz-next],
+.learn-quiz-box:has(.learn-piano-svg--full) [data-quiz-next] {
+  margin-left: 10px;
+  margin-right: 10px;
+  width: calc(100% - 20px) !important;
 }
 
 .learn-key.is-quiz-ok .learn-key-bg {

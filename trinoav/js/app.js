@@ -3,7 +3,7 @@
    ========================================================================== */
 (() => {
   /** Versión de la aplicación — incrementar el último número con cada cambio. */
-  const APP_VERSION = "2.12.3";
+  const APP_VERSION = "2.13.0";
 
   /* ==================== MENÚ SUPERIOR ==================== */
   const menuBtn = document.getElementById("menu-toggle");
@@ -914,24 +914,6 @@
     setPianoInfoOpen(!pianoViewEl.classList.contains("is-info-open"));
   });
   pianoInfoStartBtn.addEventListener("click", () => setPianoInfoOpen(false));
-  const pianoLearnStaffBtn = document.getElementById("piano-learn-staff-btn");
-  const pianoLearnKeysBtn = document.getElementById("piano-learn-keys-btn");
-  if (pianoLearnStaffBtn) {
-    pianoLearnStaffBtn.addEventListener("click", () => {
-      setPianoInfoOpen(false);
-      if (window.TrinoLearn && window.TrinoLearn.open) {
-        window.TrinoLearn.open("staff", "piano");
-      }
-    });
-  }
-  if (pianoLearnKeysBtn) {
-    pianoLearnKeysBtn.addEventListener("click", () => {
-      setPianoInfoOpen(false);
-      if (window.TrinoLearn && window.TrinoLearn.open) {
-        window.TrinoLearn.open("piano_keys", "piano");
-      }
-    });
-  }
 
   function setPianoModalOpen(open) {
     if (open) setPianoInfoOpen(false);
@@ -1972,6 +1954,9 @@
 
     const framesMidi = extractMidiFramesFromPcm(pcm, sampleRate);
     const voiced = framesMidi.filter((m) => m !== null);
+    if (voiced.length > 0 && window.TrinoUsage && window.TrinoUsage.recordSingingSeconds) {
+      window.TrinoUsage.recordSingingSeconds(voiced.length * 0.02);
+    }
 
     if (hadTarget) {
       const analysis = analyzeNotePitch(framesMidi, targetMidi);

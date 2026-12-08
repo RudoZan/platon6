@@ -1617,6 +1617,25 @@
     btn.appendChild(badge);
   }
 
+  const VOCAL_HEALTH_NOTICE_SEC = 30 * 60;
+
+  function buildVocalHealthAdvice() {
+    const sungSec =
+      window.TrinoUsage && window.TrinoUsage.getTodaySingingSeconds
+        ? window.TrinoUsage.getTodaySingingSeconds()
+        : 0;
+    if (sungSec < VOCAL_HEALTH_NOTICE_SEC) return null;
+    const mins = Math.floor(sungSec / 60);
+    return {
+      type: "Cuidado vocal",
+      status: "warn",
+      text: `Llevas más de ${mins} minutos cantando hoy. Toma una breve pausa e hidrata tu voz antes de seguir.`,
+      actionType: null,
+      actionLabel: "",
+      targetId: "",
+    };
+  }
+
   /* -------------------- Render: Franja de consejo en Módulos -------------------- */
   function renderModulosBanner(rotate) {
     const box = document.getElementById("modulos-tutor-banner");
@@ -1630,19 +1649,26 @@
     activeRecommended = computeRecommendedList(profile, analysis, plan, advice);
     syncModuleCardRecommendedBadge();
 
-    if (!profile.showModulosBanner) {
+    const vocalHealthActive =
+      window.TrinoUsage && window.TrinoUsage.isVocalHealthNoticeActive
+        ? window.TrinoUsage.isVocalHealthNoticeActive()
+        : false;
+    const vocalHealthAdv = vocalHealthActive ? buildVocalHealthAdvice() : null;
+
+    if (!vocalHealthAdv && !profile.showModulosBanner) {
       box.hidden = true;
       box.innerHTML = "";
       return;
     }
 
+    const bannerAdvice = vocalHealthAdv || advice;
     box.hidden = false;
     box.innerHTML = `
       <div class="tutor-strip-body">
         ${getTutorAvatarSvg("tutor-avatar--sm")}
         <div class="tutor-strip-copy">
-          <span class="tutor-strip-tag">TUTOR</span>
-          <p class="tutor-strip-text">${escapeHtml(advice.text)}</p>
+          <span class="tutor-strip-tag">${vocalHealthAdv ? "TUTOR · CUIDADO VOCAL" : "TUTOR"}</span>
+          <p class="tutor-strip-text">${escapeHtml(bannerAdvice.text)}</p>
         </div>
       </div>
     `;
@@ -1676,9 +1702,12 @@
     const analysis = analyzeUserState(profile, new Date());
     const storageNoticeHtml = `<p class="tutor-storage-note">Nota: tu perfil, plan e historial se guardan solo en la memoria local de este navegador. En algunos sistemas (como Safari en iPhone o iPad), esa memoria puede borrarse automáticamente si pasan varios días sin abrir la aplicación.</p>`;
 
+    const vocalHealthAdv = buildVocalHealthAdvice();
+
     // Caso 1: Sin perfil -> solo consejo de perfil (sin enlaces a Mi perfil) y nota de memoria local
     if (!profile.completed) {
       const profileAdvice = buildProfileAdvice(profile, analysis);
+      const unconfiguredCards = vocalHealthAdv ? [vocalHealthAdv, profileAdvice] : [profileAdvice];
       root.innerHTML = `
         <div class="tutor-presence-head">
           ${getTutorAvatarSvg("tutor-avatar--lg")}
@@ -1692,7 +1721,7 @@
             <span class="tutor-kicker">Consejo del Tutor</span>
           </div>
           <div class="tutor-advice-list">
-            ${renderAdviceCardHtml(profileAdvice)}
+            ${unconfiguredCards.map(renderAdviceCardHtml).join("")}
           </div>
           ${storageNoticeHtml}
         </section>
@@ -1712,6 +1741,7 @@
         primary: true,
       },
     ];
+    if (vocalHealthAdv) adviceCards.unshift(vocalHealthAdv);
     const basicLessonsAdv = buildBasicLessonsAdvice(profile);
     if (basicLessonsAdv) adviceCards.push(basicLessonsAdv);
     const vocalRangeAdv = buildVocalRangeAdvice(profile, analysis);
@@ -2578,6 +2608,7 @@
       buildVocalRangeAdvice,
       buildGoalsAdvice,
       buildBasicLessonsAdvice,
+      buildVocalHealthAdvice,
       evaluateVocalWindow,
       getWeekStats,
       createBlankDraft,
