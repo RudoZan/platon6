@@ -3,7 +3,7 @@
    ========================================================================== */
 (() => {
   /** Versión de la aplicación — incrementar el último número con cada cambio. */
-  const APP_VERSION = "2.12.2";
+  const APP_VERSION = "2.12.3";
 
   /* ==================== MENÚ SUPERIOR ==================== */
   const menuBtn = document.getElementById("menu-toggle");

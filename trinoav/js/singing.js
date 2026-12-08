@@ -445,6 +445,7 @@
   let lastRecIsTwoBar = false;
   let activeSlot = null; // null o { key, bar: 0|1, startBeat, durBeats, isListen: boolean }
   let isRunning = false;
+  let isPreviewing = false;
   let animRafId = null;
   let finishTimer = null;
   let introStartTimer = null;
@@ -1083,10 +1084,17 @@
     }
     captureActive = false;
     isRunning = false;
+    isPreviewing = false;
     activeSlot = null;
     if (dom && dom.staffCanvas) {
       dom.staffCanvas.classList.remove("is-recording");
     }
+    if (dom && dom.listenBtn) {
+      dom.listenBtn.textContent = "Escuchar";
+      dom.listenBtn.disabled = false;
+    }
+    if (dom && dom.mainBtn) dom.mainBtn.disabled = false;
+    if (dom && dom.repeatBtn) dom.repeatBtn.disabled = false;
     for (const node of activeAudioNodes) {
       try {
         if (node.stop) node.stop();
@@ -1934,7 +1942,7 @@
   }
 
   function handleCanvasClick(e) {
-    if (!dom || !dom.staffCanvas || isRunning) return;
+    if (!dom || !dom.staffCanvas || isRunning || isPreviewing) return;
     const rect = dom.staffCanvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const x = ((e.clientX - rect.left) / rect.width) * REF_W;
@@ -2165,6 +2173,99 @@
     };
   }
 
+  function previewFullMelody() {
+    if (!dom || !currentExercise) return;
+    if (isPreviewing) {
+      stopAllAudio();
+      dom.phaseLabel.textContent = lastResult ? "" : `${settings.bpm} BPM · Toca una nota o pulsa Iniciar`;
+      drawStaffCanvas();
+      return;
+    }
+    if (isRunning) return;
+
+    stopAllAudio();
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+
+    const isTwoBar = Boolean(currentExercise.isTwoBar);
+    const totalBeats = currentExercise.totalBeats || (isTwoBar ? 8 : 4);
+    const beatDur = 60 / settings.bpm;
+    const tStart = ctx.currentTime + 0.05;
+    const tEnd = tStart + totalBeats * beatDur;
+
+    (currentExercise.sungNotes || []).forEach((sn) => {
+      const startB = typeof sn.startBeat === "number" ? sn.startBeat : sn.beatIdx;
+      const durB = typeof sn.durBeats === "number" ? sn.durBeats : 1;
+      scheduleNoteTone(ctx, sn.midi, tStart + startB * beatDur, durB * beatDur * 0.9);
+    });
+
+    isPreviewing = true;
+    dom.mainBtn.disabled = true;
+    dom.repeatBtn.disabled = true;
+    if (dom.listenBtn) {
+      dom.listenBtn.textContent = "Detener";
+      dom.listenBtn.disabled = false;
+    }
+
+    function findEv(localBeat) {
+      const evs = currentExercise && currentExercise.events;
+      if (evs && evs.length) {
+        for (const ev of evs) {
+          if (localBeat >= ev.startBeat && localBeat < ev.startBeat + ev.durBeats) {
+            return { startBeat: ev.startBeat, durBeats: ev.durBeats };
+          }
+        }
+      }
+      const b = Math.max(0, Math.min(totalBeats - 1, Math.floor(localBeat)));
+      return { startBeat: b, durBeats: 1 };
+    }
+
+    let lastPhaseText = "";
+    function tickPreview() {
+      if (!isPreviewing || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      if (now >= tEnd) {
+        stopAllAudio();
+        dom.phaseLabel.textContent = lastResult ? "" : `${settings.bpm} BPM · Toca una nota o pulsa Iniciar`;
+        drawStaffCanvas();
+        return;
+      }
+      const localBeat = Math.max(0, Math.min(totalBeats - 0.001, (now - tStart) / beatDur));
+      const evSlot = findEv(localBeat);
+      const barIdx = isTwoBar ? (evSlot.startBeat >= 4 ? 1 : 0) : 0;
+      const beatInBar = Math.min(3, Math.floor(localBeat % 4));
+      const nextPhaseText = isTwoBar
+        ? `Escucha previa · Compás ${barIdx + 1}/2 (pulso ${beatInBar + 1}/4)`
+        : `Escucha previa · pulso ${beatInBar + 1}/4`;
+      const nextSlot = {
+        key: `P:${barIdx}:${evSlot.startBeat}:${evSlot.durBeats}`,
+        bar: barIdx,
+        startBeat: barIdx === 1 ? evSlot.startBeat - 4 : evSlot.startBeat,
+        durBeats: evSlot.durBeats,
+        isListen: true,
+      };
+      if (nextPhaseText !== lastPhaseText) {
+        lastPhaseText = nextPhaseText;
+        dom.phaseLabel.textContent = nextPhaseText;
+      }
+      if (!activeSlot || activeSlot.key !== nextSlot.key) {
+        activeSlot = nextSlot;
+        drawStaffCanvas();
+      }
+      animRafId = requestAnimationFrame(tickPreview);
+    }
+    animRafId = requestAnimationFrame(tickPreview);
+
+    const endDelayMs = Math.max(50, Math.round((tEnd - ctx.currentTime + 0.06) * 1000));
+    finishTimer = window.setTimeout(() => {
+      finishTimer = null;
+      if (!isPreviewing) return;
+      stopAllAudio();
+      dom.phaseLabel.textContent = lastResult ? "" : `${settings.bpm} BPM · Toca una nota o pulsa Iniciar`;
+      drawStaffCanvas();
+    }, endDelayMs);
+  }
+
   /* ==================== EJECUCIÓN DEL EJERCICIO ==================== */
   async function startSingingExercise(useExisting = false) {
     stopAllAudio();
@@ -2229,6 +2330,7 @@
 
     dom.mainBtn.disabled = true;
     dom.repeatBtn.disabled = true;
+    if (dom.listenBtn) dom.listenBtn.disabled = true;
 
     function findActiveEventForBeat(localBeat) {
       const evs = currentExercise && currentExercise.events;
@@ -2395,10 +2497,17 @@
   function finishAndEvaluate(tBar2, beatDur) {
     captureActive = false;
     isRunning = false;
+    isPreviewing = false;
     activeSlot = null;
     if (dom && dom.staffCanvas) {
       dom.staffCanvas.classList.remove("is-recording");
     }
+    if (dom && dom.listenBtn) {
+      dom.listenBtn.textContent = "Escuchar";
+      dom.listenBtn.disabled = false;
+    }
+    if (dom && dom.mainBtn) dom.mainBtn.disabled = false;
+    if (dom && dom.repeatBtn) dom.repeatBtn.disabled = false;
     if (animRafId) {
       cancelAnimationFrame(animRafId);
       animRafId = null;
@@ -2407,6 +2516,7 @@
     if (!dom || !currentExercise) return;
     dom.mainBtn.disabled = false;
     dom.repeatBtn.disabled = false;
+    if (dom.listenBtn) dom.listenBtn.disabled = false;
     dom.mainBtn.textContent = "Siguiente";
 
     // Combinar chunks PCM y liberar inmediatamente el arreglo temporal de captura
@@ -2721,6 +2831,13 @@
     dom.mainBtn.disabled = false;
     dom.mainBtn.textContent = "Iniciar";
     dom.repeatBtn.disabled = false;
+    if (dom.listenBtn) {
+      const showListen = Boolean(lvl.isTwoBar);
+      dom.listenBtn.hidden = !showListen;
+      dom.listenBtn.disabled = false;
+      dom.listenBtn.textContent = "Escuchar";
+      if (dom.actionsRow) dom.actionsRow.classList.toggle("is-three-cols", showListen);
+    }
     dom.phaseLabel.textContent = `${settings.bpm} BPM · Toca una nota o pulsa Iniciar`;
     if (dom.gradesBar) {
       dom.gradesBar.innerHTML = "";
@@ -2901,7 +3018,9 @@
       playheadLine: document.getElementById("sg-playhead-line"),
       gradesBar: document.getElementById("sg-grades-bar"),
       detailLine: document.getElementById("sg-detail-line"),
+      actionsRow: document.getElementById("sg-actions-row"),
       mainBtn: document.getElementById("sg-main-btn"),
+      listenBtn: document.getElementById("sg-listen-btn"),
       repeatBtn: document.getElementById("sg-repeat-btn"),
       infoBtn: document.getElementById("sg-info-btn"),
       infoModal: document.getElementById("sg-info-modal"),
@@ -2954,6 +3073,9 @@
       const isFresh = dom.mainBtn.textContent === "Siguiente";
       startSingingExercise(!isFresh);
     });
+    if (dom.listenBtn) {
+      dom.listenBtn.addEventListener("click", () => previewFullMelody());
+    }
     dom.repeatBtn.addEventListener("click", () => startSingingExercise(true));
     if (dom.playRecBtn) {
       dom.playRecBtn.addEventListener("click", (e) => {

@@ -3776,6 +3776,10 @@ body {
   padding-top: 2px;
 }
 
+.iv-actions-row.is-three-cols {
+  grid-template-columns: 1.25fr 1fr 1fr;
+}
+
 .iv-inline-log {
   display: flex;
   flex-direction: column;

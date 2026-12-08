@@ -4,7 +4,7 @@
 (() => {
   "use strict";
 
-  const ASSET_VERSION = "2.12.2";
+  const ASSET_VERSION = "2.12.3";
   const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const MIC_HOP_MS = 20;
 
