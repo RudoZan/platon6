@@ -182,7 +182,7 @@
       id: "singing",
       name: "Cantar Notas",
       category: "vocal",
-      totalLevels: 3,
+      totalLevels: 6,
       loudVocal: false,
       priorityKey: "singing",
       theoryKey: "tuning",

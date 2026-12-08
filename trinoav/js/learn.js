@@ -240,39 +240,75 @@
   }
 
   function buildRhythmDemoCardHtml(cfg) {
-    // ViewBox ancho fijo (380) para que las figuras mantengan tamaño proporcional y elegante
+    // ViewBox ancho fijo (380) con espaciado proporcional a la duración real de cada figura
     const pat = cfg.pattern || [];
     const width = 380;
     const height = 84;
-    const startX = 28;
-    const usableW = width - 56;
-    const stepX = usableW / Math.max(1, pat.length);
+    const startX = 34;
+    const usableW = width - 68;
+    const totalBeats = pat.reduce((acc, it) => acc + (Number(it.beats) || 1), 0) || 1;
+    const beatW = usableW / totalBeats;
+
+    const coords = [];
+    let cursor = 0;
+    for (let i = 0; i < pat.length; i++) {
+      const b = Number(pat[i].beats) || 1;
+      coords.push(startX + cursor * beatW + Math.min(18, beatW * 0.25));
+      cursor += b;
+    }
+
+    const beamsSvg = [];
+    for (let i = 0; i < pat.length - 1; i++) {
+      if (pat[i].kind === "eb" && pat[i + 1].kind === "eb") {
+        const x1 = coords[i] + 2.2;
+        const x2 = coords[i + 1] + 3.4;
+        beamsSvg.push(`<rect x="${x1.toFixed(1)}" y="20" width="${Math.max(4, x2 - x1).toFixed(1)}" height="4" class="rhythm-beam" />`);
+        i += 1;
+      }
+    }
 
     const itemsSvg = pat
       .map((item, idx) => {
-        const cx = startX + idx * stepX + stepX / 2;
+        const cx = coords[idx];
+        const nextDist = idx < coords.length - 1 ? coords[idx + 1] - cx : beatW * (item.beats || 1);
         let glyph = "";
         let lbl = "";
-        if (item.kind === "q") {
+        if (item.kind === "h") {
+          glyph = `<ellipse cx="${cx - 1.5}" cy="46" rx="4.8" ry="3.4" transform="rotate(-18 ${cx - 1.5} 46)" class="rhythm-hollow" />
+            <line x1="${cx + 2.8}" y1="45" x2="${cx + 2.8}" y2="22" class="rhythm-stroke" />`;
+          lbl = "Blanca";
+        } else if (item.kind === "hr") {
+          glyph = `<rect x="${cx - 5.5}" y="41.5" width="11" height="4.5" class="rhythm-fill" />`;
+          lbl = "Sil. blanca";
+        } else if (item.kind === "qd") {
+          glyph = `<ellipse cx="${cx - 2.5}" cy="46" rx="4.8" ry="3.4" transform="rotate(-18 ${cx - 2.5} 46)" class="rhythm-fill" />
+            <line x1="${cx + 1.8}" y1="45" x2="${cx + 1.8}" y2="22" class="rhythm-stroke" />
+            <circle cx="${cx + 7.5}" cy="42" r="1.9" class="rhythm-fill" />`;
+          lbl = "Negra·";
+        } else if (item.kind === "q") {
           glyph = `<ellipse cx="${cx - 1.5}" cy="46" rx="4.8" ry="3.4" transform="rotate(-18 ${cx - 1.5} 46)" class="rhythm-fill" />
             <line x1="${cx + 2.8}" y1="45" x2="${cx + 2.8}" y2="22" class="rhythm-stroke" />`;
           lbl = "Negra";
         } else if (item.kind === "qr") {
           glyph = `<path d="M${cx - 2} 28 L${cx + 3} 35 L${cx - 3} 42 L${cx + 3} 49 C${cx - 1} 48 ${cx - 4} 51 ${cx - 1} 55" class="rhythm-rest" />`;
           lbl = "Silencio";
+        } else if (item.kind === "eb") {
+          glyph = `<ellipse cx="${cx - 1.5}" cy="46" rx="4.8" ry="3.4" transform="rotate(-18 ${cx - 1.5} 46)" class="rhythm-fill" />
+            <line x1="${cx + 2.8}" y1="45" x2="${cx + 2.8}" y2="22" class="rhythm-stroke" />`;
+          lbl = nextDist < 42 ? "Cor." : "Corchea";
         } else if (item.kind === "e") {
           glyph = `<ellipse cx="${cx - 2}" cy="46" rx="4.8" ry="3.4" transform="rotate(-18 ${cx - 2} 46)" class="rhythm-fill" />
             <line x1="${cx + 2.3}" y1="45" x2="${cx + 2.3}" y2="22" class="rhythm-stroke" />
             <path d="M${cx + 2.3} 22 C${cx + 8} 24 ${cx + 10.5} 28 ${cx + 8.5} 34" class="rhythm-rest" />`;
-          lbl = "Corchea";
+          lbl = nextDist < 42 ? "Cor." : "Corchea";
         } else {
           glyph = `<circle cx="${cx - 1.5}" cy="35" r="2.2" class="rhythm-fill" />
             <path d="M${cx - 0.5} 36 C${cx + 3} 37.5 ${cx + 5.5} 34.5 ${cx + 6.5} 31 L${cx} 52" class="rhythm-rest" />`;
-          lbl = "Silencio";
+          lbl = nextDist < 42 ? "Sil." : "Silencio";
         }
         return `<g class="learn-rhythm-item" data-rhythm-idx="${idx}">
           ${glyph}
-          <text x="${cx}" y="76" text-anchor="middle" class="learn-rhythm-lbl">${lbl}</text>
+          <text x="${cx.toFixed(1)}" y="76" text-anchor="middle" class="learn-rhythm-lbl">${lbl}</text>
         </g>`;
       })
       .join("");
@@ -292,6 +328,7 @@
         <line x1="6" y1="46" x2="${width - 6}" y2="46" class="learn-staff-line" />
         <line x1="6" y1="56" x2="${width - 6}" y2="56" class="learn-staff-line" />
         <line x1="6" y1="66" x2="${width - 6}" y2="66" class="learn-staff-line" />
+        ${beamsSvg.join("")}
         ${itemsSvg}
       </svg>
     </div>`;
@@ -1271,41 +1308,88 @@
             }),
         },
         {
-          title: "La corchea y el silencio de corchea",
+          title: "La blanca y el silencio de blanca",
           paragraphs: [
-            "La corchea dura medio pulso (caben 2 corcheas por pulso) y el silencio de corchea dura medio pulso sin sonido. Al presionar Escuchar oirás los mismos 2 clicks de entrada y luego sonarán las figuras al doble de velocidad que las negras:",
+            "La blanca tiene la cabeza hueca (sin rellenar) con plica y dura 2 pulsos de sonido, es decir, el doble que una negra.",
+            "El silencio de blanca es un rectángulo apoyado sobre la tercera línea del pentagrama y dura 2 pulsos sin sonido.",
           ],
           visualHtml:
             buildRhythmDemoCardHtml({
-              title: "6 corcheas al mismo pulso (2 por pulso)",
+              title: "2 blancas (2 pulsos cada una)",
               pattern: [
-                { kind: "e", beats: 0.5, sound: true },
-                { kind: "e", beats: 0.5, sound: true },
-                { kind: "e", beats: 0.5, sound: true },
-                { kind: "e", beats: 0.5, sound: true },
-                { kind: "e", beats: 0.5, sound: true },
-                { kind: "e", beats: 0.5, sound: true },
+                { kind: "h", beats: 2, sound: true },
+                { kind: "h", beats: 2, sound: true },
               ],
             }) +
             buildRhythmDemoCardHtml({
-              title: "Con silencios: 3 corcheas, 2 silencios, 1 corchea y silencio",
+              title: "Combinación: 1 blanca y 1 silencio de blanca",
               pattern: [
-                { kind: "e", beats: 0.5, sound: true },
-                { kind: "e", beats: 0.5, sound: true },
-                { kind: "e", beats: 0.5, sound: true },
-                { kind: "er", beats: 0.5, sound: false },
-                { kind: "er", beats: 0.5, sound: false },
-                { kind: "e", beats: 0.5, sound: true },
-                { kind: "er", beats: 0.5, sound: false },
+                { kind: "h", beats: 2, sound: true },
+                { kind: "hr", beats: 2, sound: false },
               ],
             }),
         },
         {
-          title: "Otras figuras y símbolos musicales",
-          quote: "Por razones prácticas y para simplificar la lectura, esta aplicación trabaja únicamente con negras, corcheas y sus silencios.",
+          title: "La corchea, las corcheas unidas y su silencio",
           paragraphs: [
-            "En la notación musical completa existen más figuras de duración, desde la redonda (4 pulsos) y la blanca (2 pulsos) hasta la semicorchea (1/4 de pulso) y figuras aún más rápidas, cada una con su respectivo silencio.",
-            "También existen otros símbolos habituales en partituras completas, como ligaduras (que unen notas), puntillos (que alargan una figura la mitad de su valor), matices de volumen y barras de repetición.",
+            "La corchea dura medio pulso (caben 2 corcheas en cada pulso). Cuando aparece aislada se dibuja con un corchete, y cuando van dos corcheas seguidas dentro del mismo pulso se unen con una barra horizontal para leer el ritmo de un vistazo.",
+            "En la partitura, la distancia horizontal entre corcheas es exactamente la mitad de la distancia de una negra. El silencio de corchea dura medio pulso sin sonido.",
+          ],
+          visualHtml:
+            buildRhythmDemoCardHtml({
+              title: "Corcheas unidas por barra y negras",
+              pattern: [
+                { kind: "eb", beats: 0.5, sound: true },
+                { kind: "eb", beats: 0.5, sound: true },
+                { kind: "q", beats: 1, sound: true },
+                { kind: "eb", beats: 0.5, sound: true },
+                { kind: "eb", beats: 0.5, sound: true },
+                { kind: "q", beats: 1, sound: true },
+              ],
+            }) +
+            buildRhythmDemoCardHtml({
+              title: "Corcheas sueltas con silencios de corchea",
+              pattern: [
+                { kind: "e", beats: 0.5, sound: true },
+                { kind: "e", beats: 0.5, sound: true },
+                { kind: "er", beats: 0.5, sound: false },
+                { kind: "e", beats: 0.5, sound: true },
+                { kind: "er", beats: 0.5, sound: false },
+                { kind: "e", beats: 0.5, sound: true },
+              ],
+            }),
+        },
+        {
+          title: "El puntillo (negra con puntillo)",
+          paragraphs: [
+            "Un punto colocado a la derecha de cualquier figura le suma la mitad de su propia duración. En esta aplicación verás sobre todo la negra con puntillo: dura 1,5 pulsos (1 pulso de la negra más 0,5 pulsos del puntillo).",
+            "Lo más habitual es que después de una negra con puntillo (1,5 pulsos) aparezca una corchea suelta (0,5 pulsos) para completar exactamente 2 pulsos.",
+          ],
+          visualHtml:
+            buildRhythmDemoCardHtml({
+              title: "Negra con puntillo (1,5) + corchea (0,5) + blanca (2)",
+              pattern: [
+                { kind: "qd", beats: 1.5, sound: true },
+                { kind: "e", beats: 0.5, sound: true },
+                { kind: "h", beats: 2, sound: true },
+              ],
+            }) +
+            buildRhythmDemoCardHtml({
+              title: "Dos grupos de negra con puntillo y corchea",
+              pattern: [
+                { kind: "qd", beats: 1.5, sound: true },
+                { kind: "e", beats: 0.5, sound: true },
+                { kind: "qd", beats: 1.5, sound: true },
+                { kind: "e", beats: 0.5, sound: true },
+              ],
+            }),
+        },
+        {
+          title: "Otras figuras y reglas dentro del compás",
+          quote: "En esta aplicación trabajarás con blancas, negras, negras con puntillo, corcheas (sueltas o unidas por barra) y sus silencios.",
+          paragraphs: [
+            "En la notación musical completa existen también la redonda (4 pulsos), la semicorchea (1/4 de pulso) y símbolos como ligaduras, matices de volumen y barras de repetición.",
+            "Además, cuando una nota lleva sostenido (♯) dentro de un compás, esa alteración se mantiene automáticamente para la misma nota hasta terminar ese compás, salvo que aparezca un becuadro (♮) que la devuelva a natural.",
           ],
         },
         {
@@ -1494,10 +1578,28 @@
         explain: "El sostenido (♯) sube la nota 1 semitono y el bemol (♭) la baja 1 semitono.",
       },
       {
-        prompt: "¿Qué figuras y silencios se usan en esta aplicación para simplificar la lectura?",
-        options: ["Solo negras, corcheas y sus silencios", "Redondas, blancas y fusas", "Solo silencios y semicorcheas", "Todas las figuras clásicas"],
+        prompt: "¿Cuánto dura una blanca en un compás de 4/4?",
+        options: ["2 pulsos (el doble de una negra)", "Medio pulso", "4 pulsos", "1,5 pulsos"],
         answer: 0,
-        explain: "Aunque existen redondas, blancas y más figuras, la app usa solo negras, corcheas y sus silencios.",
+        explain: "La blanca tiene cabeza hueca y dura 2 pulsos, igual que su silencio apoyado sobre la tercera línea.",
+      },
+      {
+        prompt: "¿Qué hace el puntillo a la derecha de una negra?",
+        options: ["La acorta a la mitad", "Le suma medio pulso (dura 1,5 pulsos)", "Sube la nota medio tono", "La convierte en silencio"],
+        answer: 1,
+        explain: "El puntillo suma la mitad del valor de la figura: una negra (1 pulso) con puntillo dura 1,5 pulsos.",
+      },
+      {
+        prompt: "¿Qué representan dos notas negras unidas por una barra horizontal arriba o abajo?",
+        options: ["Dos blancas seguidas", "Dos corcheas agrupadas dentro de un mismo pulso", "Un acorde simultáneo", "Dos silencios"],
+        answer: 1,
+        explain: "Dos corcheas seguidas dentro del mismo pulso se unen con una barra horizontal para facilitar la lectura del ritmo.",
+      },
+      {
+        prompt: "¿Qué pasa si una nota lleva sostenido (♯) y vuelve a aparecer más adelante en el mismo compás?",
+        options: ["Vuelve a ser natural automáticamente", "Sigue siendo sostenida hasta el final del compás salvo que aparezca un becuadro (♮)", "Sube otro semitono más", "Se vuelve silencio"],
+        answer: 1,
+        explain: "Una alteración rige para esa misma nota durante todo el compás y se cancela con un becuadro (♮) o al cruzar la línea divisoria.",
       },
       {
         prompt: "¿Cuánto dura una redonda en comparación con una negra?",

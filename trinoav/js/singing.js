@@ -88,9 +88,127 @@
         { code: "S13", title: "Mix completo · Todos los subniveles", pattern: "mix", isMix: true, intervals: [...COMMON_INTERVALS, ...UNCOMMON_INTERVALS] },
       ],
     },
+    4: {
+      id: 4,
+      block: 4,
+      group: "Nivel 4 · Corcheas (variantes)",
+      title: "Corcheas · Variantes",
+      description: "Canta pares de corcheas y negras combinando una tónica con una o dos variantes, avanzando de 3 a 4 tiempos con negra final.",
+      sublevels: [
+        { code: "S1", title: "Comunes ascendentes · T-T V T - (♫ ♩ ♩ -)", pattern: "e1_ttvt", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S2", title: "Comunes ascendentes · T V-T V - (♩ ♫ ♩ -)", pattern: "e1_tvtv", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S3", title: "Comunes ascendentes · T-V1 V2 V2-V1 T (♫ ♩ ♫ ♩)", pattern: "e2_4b_mix", direction: "up", intervals: COMMON_INTERVALS },
+        { code: "S4", title: "Comunes descendentes · T-T V T - (♫ ♩ ♩ -)", pattern: "e1_ttvt", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S5", title: "Comunes descendentes · T V-T V - (♩ ♫ ♩ -)", pattern: "e1_tvtv", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S6", title: "Comunes descendentes · T-V1 V2 V2-V1 T (♫ ♩ ♫ ♩)", pattern: "e2_4b_mix", direction: "down", intervals: COMMON_INTERVALS },
+        { code: "S7", title: "Menos comunes ascendentes · T-T V T - (♫ ♩ ♩ -)", pattern: "e1_ttvt", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S8", title: "Menos comunes ascendentes · T V-T T-V T (♩ ♫ ♫ ♩)", pattern: "e1_4b_qeeq", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S9", title: "Menos comunes ascendentes · T-T V1-V2 V2-V1 T (♫ ♫ ♫ ♩)", pattern: "e2_4b_full", direction: "up", intervals: UNCOMMON_INTERVALS },
+        { code: "S10", title: "Menos comunes descendentes · T-T V T - (♫ ♩ ♩ -)", pattern: "e1_ttvt", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S11", title: "Menos comunes descendentes · T V-T T-V T (♩ ♫ ♫ ♩)", pattern: "e1_4b_qeeq", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S12", title: "Menos comunes descendentes · T-T V1-V2 V2-V1 T (♫ ♫ ♫ ♩)", pattern: "e2_4b_full", direction: "down", intervals: UNCOMMON_INTERVALS },
+        { code: "S13", title: "Mix completo · Todos los subniveles", pattern: "mix", isMix: true, intervals: [...COMMON_INTERVALS, ...UNCOMMON_INTERVALS] },
+      ],
+    },
+    5: {
+      id: 5,
+      block: 4,
+      group: "Nivel 5 · Corcheas (pequeñas escalas)",
+      title: "Corcheas · Pequeñas escalas",
+      description: "Canta fragmentos cortos de escalas mayor, menor, pentatónica y cromática en corcheas y negras, hasta cubrir los 4 tiempos con negra final.",
+      sublevels: [
+        { code: "S1", title: "Mayor · Ida y vuelta 3 grados (♫ ♫ ♩ -)", pattern: "sc_maj_turn3", scaleOffsets: [0, 2, 4, 2, 0], rhythm: "ee_ee_q_r", intervalKey: "3M", intervalDisplay: "Esc. May 3ª", intervals: ["3M"] },
+        { code: "S2", title: "Mayor · Tetracordio ascendente (♫ ♩ ♩ -)", pattern: "sc_maj_tetra_up", scaleOffsets: [0, 2, 4, 5], rhythm: "ee_q_q_r", intervalKey: "4J", intervalDisplay: "Esc. May 4ª", intervals: ["4J"] },
+        { code: "S3", title: "Mayor · Tetracordio descendente (♫ ♩ ♩ -)", pattern: "sc_maj_tetra_down", scaleOffsets: [5, 4, 2, 0], rhythm: "ee_q_q_r", intervalKey: "4J", intervalDisplay: "Esc. May 4ª", intervals: ["4J"] },
+        { code: "S4", title: "Mayor · Ida y vuelta 4 grados (♫ ♫ ♫ ♩)", pattern: "sc_maj_turn4", scaleOffsets: [0, 2, 4, 5, 4, 2, 0], rhythm: "ee_ee_ee_q", intervalKey: "4J", intervalDisplay: "Esc. May 4ª", intervals: ["4J"] },
+        { code: "S5", title: "Mayor · Pentacordio y resolución (♫ ♫ ♫ ♩)", pattern: "sc_maj_penta_res", scaleOffsets: [0, 2, 4, 5, 7, 4, 0], rhythm: "ee_ee_ee_q", intervalKey: "5J", intervalDisplay: "Esc. May 5ª", intervals: ["5J"] },
+        { code: "S6", title: "Menor · Ida y vuelta 3 grados (♫ ♫ ♩ -)", pattern: "sc_min_turn3", scaleOffsets: [0, 2, 3, 2, 0], rhythm: "ee_ee_q_r", intervalKey: "3m", intervalDisplay: "Esc. Men 3ª", intervals: ["3m"] },
+        { code: "S7", title: "Menor · Tetracordio ascendente (♫ ♩ ♩ -)", pattern: "sc_min_tetra_up", scaleOffsets: [0, 2, 3, 5], rhythm: "ee_q_q_r", intervalKey: "4J", intervalDisplay: "Esc. Men 4ª", intervals: ["4J"] },
+        { code: "S8", title: "Menor · Tetracordio descendente (♫ ♩ ♩ -)", pattern: "sc_min_tetra_down", scaleOffsets: [5, 3, 2, 0], rhythm: "ee_q_q_r", intervalKey: "4J", intervalDisplay: "Esc. Men 4ª", intervals: ["4J"] },
+        { code: "S9", title: "Menor · Ida y vuelta 4 grados (♫ ♫ ♫ ♩)", pattern: "sc_min_turn4", scaleOffsets: [0, 2, 3, 5, 3, 2, 0], rhythm: "ee_ee_ee_q", intervalKey: "4J", intervalDisplay: "Esc. Men 4ª", intervals: ["4J"] },
+        { code: "S10", title: "Menor · Pentacordio y resolución (♫ ♫ ♫ ♩)", pattern: "sc_min_penta_res", scaleOffsets: [0, 2, 3, 5, 7, 3, 0], rhythm: "ee_ee_ee_q", intervalKey: "5J", intervalDisplay: "Esc. Men 5ª", intervals: ["5J"] },
+        { code: "S11", title: "Pentatónica mayor · 6 notas asc/desc (♩ ♫ ♫ ♩)", pattern: "sc_pent_maj", scaleOffsets: [0, 2, 4, 7, 9, 7], allowReverse: true, rhythm: "q_ee_ee_q", intervalKey: "6M", intervalDisplay: "Pent. May", intervals: ["6M"] },
+        { code: "S12", title: "Cromática · Ida y vuelta 4 semitonos (♫ ♫ ♫ ♩)", pattern: "sc_chrom_turn", scaleOffsets: [0, 1, 2, 3, 2, 1, 0], allowReverse: true, rhythm: "ee_ee_ee_q", intervalKey: "2m", intervalDisplay: "Cromática", intervals: ["2m"] },
+        { code: "S13", title: "Mix completo · Todos los subniveles", pattern: "mix", isMix: true, intervals: ["2m", "3m", "3M", "4J", "5J", "6M"] },
+      ],
+    },
+    6: {
+      id: 6,
+      block: 4,
+      isTwoBar: true,
+      group: "Nivel 6 · Melodías (2 compases)",
+      title: "Melodías · 2 compases",
+      description: "Escucha una melodía completa de 2 compases y luego cántala recorriendo nuevamente ambos compases al pulso.",
+      sublevels: [
+        { code: "S1", title: "Grados conjuntos · 2ªM y 2ªm (2 compases)", pattern: "mel_s1", intervals: ["2M"] },
+        { code: "S2", title: "Saltos de 3ª · 3ªm y 3ªM (2 compases)", pattern: "mel_s2", intervals: ["3m", "3M"] },
+        { code: "S3", title: "Saltos de 4ª justa (2 compases)", pattern: "mel_s3", intervals: ["4J"] },
+        { code: "S4", title: "Saltos de 5ª justa (2 compases)", pattern: "mel_s4", intervals: ["5J"] },
+        { code: "S5", title: "Saltos de 6ª · 6ªm y 6ªM (2 compases)", pattern: "mel_s5", intervals: ["6m", "6M"] },
+        { code: "S6", title: "Saltos de 8ª justa (2 compases)", pattern: "mel_s6", intervals: ["8J"] },
+        { code: "S7", title: "Intervalos menos comunes · 2ªm, 4ªA y 7ª (2 compases)", pattern: "mel_s7", intervals: ["2m", "4A", "7m", "7M"] },
+        { code: "S8", title: "Frases rítmicas en corcheas (2 compases)", pattern: "mel_s8", intervals: ["2M", "4J", "5J"] },
+        { code: "S9", title: "Mix completo · Todas las melodías", pattern: "mix", isMix: true, intervals: ["2m", "2M", "3m", "3M", "4J", "4A", "5J", "6m", "6M", "7m", "7M", "8J"] },
+      ],
+    },
   };
 
-  const MAX_LEVEL = 3;
+  // Catálogo interno anónimo de motivos melódicos de 2 compases (100% dominio público: obras clásicas y tradicionales)
+  // Cada evento: [startBeat, durBeats, semiOffset | null]
+  const MELODY_CATALOG = {
+    mel_s1: [
+      { id: "m1_1", intervalKey: "2M", intervalDisplay: "Mel. 2ª", seq: [[0, 1, 2], [1, 1, 2], [2, 1, 3], [3, 1, 5], [4, 1, 5], [5, 1, 3], [6, 1, 2], [7, 1, 0]] },
+      { id: "m1_2", intervalKey: "2M", intervalDisplay: "Mel. 2ª", seq: [[0, 1, 0], [1, 1, 2], [2, 1, 4], [3, 1, 0], [4, 1, 4], [5, 1, 5], [6, 2, 7]] },
+      { id: "m1_3", intervalKey: "2M", intervalDisplay: "Mel. 2ª", seq: [[0, 1, 4], [1, 1, 2], [2, 1, 0], [3, 1, 2], [4, 1, 4], [5, 1, 4], [6, 2, 4]] },
+      { id: "m1_4", intervalKey: "2M", intervalDisplay: "Mel. 2ª", seq: [[0, 1, 0], [1, 1, 0], [2, 1, 2], [3, 1, 4], [4, 1.5, 4], [5.5, 0.5, 2], [6, 2, 2]] },
+    ],
+    mel_s2: [
+      { id: "m2_1", intervalKey: "3M", intervalDisplay: "Mel. 3ªM", seq: [[0, 0.5, 0], [0.5, 0.5, 4], [1, 1, 5], [2, 2, 7], [4, 0.5, 0], [4.5, 0.5, 4], [5, 1, 5], [6, 2, 7]] },
+      { id: "m2_2", intervalKey: "3M", intervalDisplay: "Mel. 3ªM", seq: [[0, 1, 0], [1, 1, 4], [2, 1, 4], [3, 1, 4], [4, 0.5, 2], [4.5, 0.5, 0], [5, 2, 7], [7, 1, null]] },
+      { id: "m2_3", intervalKey: "3m", intervalDisplay: "Mel. 3ªm", seq: [[0, 0.5, 0], [0.5, 0.5, 0], [1, 2, 3], [3, 0.5, 0], [3.5, 0.5, 0], [4, 2, 3], [6, 0.5, 0], [6.5, 0.5, 3], [7, 1, 8]] },
+      { id: "m2_4", intervalKey: "3m", intervalDisplay: "Mel. 3ªm", seq: [[0, 1, 4], [1, 2, 7], [3, 1, 7], [4, 1.5, 4], [5.5, 0.5, 2], [6, 2, 0]] },
+    ],
+    mel_s3: [
+      { id: "m3_1", intervalKey: "4J", intervalDisplay: "Mel. 4ªJ", seq: [[0, 1, 0], [1, 1.5, 5], [2.5, 0.5, 5], [3, 1, 5], [4, 1, 0], [5, 1.5, 7], [6.5, 0.5, 4], [7, 1, 5]] },
+      { id: "m3_2", intervalKey: "4J", intervalDisplay: "Mel. 4ªJ", seq: [[0, 0.5, 0], [0.5, 0.5, 0], [1, 1, 2], [2, 1, 0], [3, 1, 5], [4, 2, 4], [6, 2, null]] },
+      { id: "m3_3", intervalKey: "4J", intervalDisplay: "Mel. 4ªJ", seq: [[0, 1, 0], [1, 2, 5], [3, 0.5, 9], [3.5, 0.5, 5], [4, 2, 9], [6, 1, 7], [7, 1, 5]] },
+      { id: "m3_4", intervalKey: "4J", intervalDisplay: "Mel. 4ªJ", seq: [[0, 1.5, 5], [1.5, 0.5, 0], [2, 1.5, 5], [3.5, 0.5, 0], [4, 0.5, 5], [4.5, 0.5, 0], [5, 0.5, 5], [5.5, 0.5, 9], [6, 2, 12]] },
+    ],
+    mel_s4: [
+      { id: "m4_1", intervalKey: "5J", intervalDisplay: "Mel. 5ªJ", seq: [[0, 2, 0], [2, 1, 0], [3, 1, 7], [4, 1, 7], [5, 1, 2], [6, 1, 3], [7, 1, 2]] },
+      { id: "m4_2", intervalKey: "5J", intervalDisplay: "Mel. 5ªJ", seq: [[0, 1, 0], [1, 1, 0], [2, 1, 7], [3, 1, 7], [4, 1, 9], [5, 1, 9], [6, 2, 7]] },
+      { id: "m4_3", intervalKey: "5J", intervalDisplay: "Mel. 5ªJ", seq: [[0, 2, 0], [2, 1, 7], [3, 1, 7], [4, 1, 7], [5, 1, 9], [6, 1, 7], [7, 1, 5]] },
+      { id: "m4_4", intervalKey: "5J", intervalDisplay: "Mel. 5ªJ", seq: [[0, 1, 7], [1, 0.5, 0], [1.5, 0.5, 2], [2, 0.5, 4], [2.5, 0.5, 5], [3, 1, 7], [4, 1, 0], [5, 1, 0], [6, 2, null]] },
+    ],
+    mel_s5: [
+      { id: "m5_1", intervalKey: "6M", intervalDisplay: "Mel. 6ªM", seq: [[0, 1, 0], [1, 1, 9], [2, 1, 7], [3, 1, 5], [4, 1, 7], [5, 1, 5], [6, 1, 2], [7, 1, 0]] },
+      { id: "m5_2", intervalKey: "6M", intervalDisplay: "Mel. 6ªM", seq: [[0, 1, 0], [1, 1, 9], [2, 1, 7], [3, 1, 5], [4, 2, 0], [6, 2, null]] },
+      { id: "m5_3", intervalKey: "6m", intervalDisplay: "Mel. 6ªm", seq: [[0, 0.5, 0], [0.5, 0.5, 8], [1, 1, 0], [2, 1, 8], [3, 1, 0], [4, 1, 8], [5, 1, 7], [6, 2, 5]] },
+      { id: "m5_4", intervalKey: "6m", intervalDisplay: "Mel. 6ªm", seq: [[0, 0.5, 1], [0.5, 0.5, 0], [1, 1, 0], [2, 0.5, 1], [2.5, 0.5, 0], [3, 1, 0], [4, 0.5, 1], [4.5, 0.5, 0], [5, 1, 0], [6, 2, 8]] },
+    ],
+    mel_s6: [
+      { id: "m6_1", intervalKey: "8J", intervalDisplay: "Mel. 8ªJ", seq: [[0, 2, 0], [2, 2, 7], [4, 2, 12], [6, 2, null]] },
+      { id: "m6_2", intervalKey: "8J", intervalDisplay: "Mel. 8ªJ", seq: [[0, 1, 0], [1, 1, 4], [2, 1, 7], [3, 1, 12], [4, 1, 12], [5, 1, 7], [6, 2, 4]] },
+      { id: "m6_3", intervalKey: "8J", intervalDisplay: "Mel. 8ªJ", seq: [[0, 2, 0], [2, 2, 12], [4, 1, 9], [5, 1, 7], [6, 2, 4]] },
+      { id: "m6_4", intervalKey: "8J", intervalDisplay: "Mel. 8ªJ", seq: [[0, 1, 12], [1, 1, 11], [2, 1, 9], [3, 1, 7], [4, 1, 5], [5, 1, 4], [6, 1, 2], [7, 1, 0]] },
+    ],
+    mel_s7: [
+      { id: "m7_1", intervalKey: "2m", intervalDisplay: "Mel. 2ªm", seq: [[0, 1, 7], [1, 1, 6], [2, 1, 5], [3, 1, 4], [4, 1, 3], [5, 1, 2], [6, 2, 0]] },
+      { id: "m7_2", intervalKey: "2m", intervalDisplay: "Mel. 2ªm", seq: [[0, 0.5, 7], [0.5, 0.5, 6], [1, 0.5, 7], [1.5, 0.5, 6], [2, 1, 7], [3, 1, 2], [4, 1, 5], [5, 1, 3], [6, 2, 0]] },
+      { id: "m7_3", intervalKey: "4A", intervalDisplay: "Mel. 4ªA", seq: [[0, 1, 0], [1, 1, 6], [2, 1, 0], [3, 1, 6], [4, 1, 5], [5, 1, 3], [6, 2, 1]] },
+      { id: "m7_4", intervalKey: "4A", intervalDisplay: "Mel. 4ªA", seq: [[0, 1.5, 0], [1.5, 0.5, 6], [2, 1, 7], [3, 1, 9], [4, 1, 6], [5, 1, 7], [6, 2, 0]] },
+      { id: "m7_5", intervalKey: "7m", intervalDisplay: "Mel. 7ªm", seq: [[0, 1, 0], [1, 1, 10], [2, 1, 9], [3, 1, 7], [4, 1, 5], [5, 1, 4], [6, 1, 2], [7, 1, 0]] },
+      { id: "m7_6", intervalKey: "7M", intervalDisplay: "Mel. 7ªM", seq: [[0, 1, 0], [1, 1, 11], [2, 2, 12], [4, 1, 7], [5, 1, 4], [6, 2, 0]] },
+    ],
+    mel_s8: [
+      { id: "m8_1", intervalKey: "3m", intervalDisplay: "Mel. Rítm.", seq: [[0, 0.5, 3], [0.5, 0.5, 1], [1, 0.5, 0], [1.5, 0.5, 1], [2, 2, 4], [4, 0.5, 6], [4.5, 0.5, 4], [5, 0.5, 3], [5.5, 0.5, 4], [6, 2, 8]] },
+      { id: "m8_2", intervalKey: "4J", intervalDisplay: "Mel. Rítm.", seq: [[0, 0.5, 0], [0.5, 0.5, 0], [1, 1, 0], [2, 0.5, 0], [2.5, 0.5, 0], [3, 1, 0], [4, 0.5, 0], [4.5, 0.5, 0], [5, 1, 5], [6, 1, 7], [7, 1, 9]] },
+      { id: "m8_3", intervalKey: "5J", intervalDisplay: "Mel. Rítm.", seq: [[0, 0.5, 0], [0.5, 0.5, 0], [1, 1, 2], [2, 0.5, 0], [2.5, 0.5, 5], [3, 1, 4], [4, 0.5, 0], [4.5, 0.5, 0], [5, 1, 2], [6, 0.5, 0], [6.5, 0.5, 7], [7, 1, 5]] },
+      { id: "m8_4", intervalKey: "5J", intervalDisplay: "Mel. Rítm.", seq: [[0, 2, 0], [2, 0.5, 2], [2.5, 0.5, 5], [3, 0.5, 4], [3.5, 0.5, 2], [4, 1, 7], [5, 1, 7], [6, 0.5, 7], [6.5, 0.5, 9], [7, 0.5, 4], [7.5, 0.5, 5]] },
+    ],
+  };
+
+  const MAX_LEVEL = 6;
   const GRADE_ORDER = ["admirable", "bueno", "aceptable", "casi", "malo"];
   const GRADE_LABEL = {
     admirable: "Admirable",
@@ -134,8 +252,23 @@
   const BAR_MID_X = MEASURES_X0 + BAR_WIDTH; // 237
   const BAR2_X0 = BAR_MID_X; // 237
   const BAR2_X1 = MEASURES_X1; // 440
-  const COL_W = BAR_WIDTH / 4; // 50.75 px por pulso
+  const BAR_PAD_LEFT = 17;
+  const BAR_PAD_RIGHT = 5;
+  const BAR_INNER_W = BAR_WIDTH - BAR_PAD_LEFT - BAR_PAD_RIGHT; // 181 px útiles por compás
+  const BEAT_W = BAR_INNER_W / 4; // 45.25 px por negra; 22.625 px por corchea
   const NOTE_ICON_Y = 196; // Icono por nota bajo el pentagrama inferior
+
+  function getNoteX(barX0, startBeat) {
+    return barX0 + BAR_PAD_LEFT + startBeat * BEAT_W;
+  }
+
+  function getEventX(startBeat, isTwoBar, fallbackBarX0) {
+    if (isTwoBar) {
+      const isBar2 = startBeat >= 4;
+      return getNoteX(isBar2 ? BAR2_X0 : BAR1_X0, isBar2 ? startBeat - 4 : startBeat);
+    }
+    return getNoteX(fallbackBarX0, startBeat);
+  }
 
   // Trazados vectoriales grabados de Clave de Sol y Clave de Fa
   const TREBLE_CLEF_D =
@@ -267,7 +400,8 @@
   let recPlaybackSource = null;
   let recPlayheadRaf = null;
   let lastBar2Dur = 0;
-  let activeBeat = null; // null cuando no aparece; 0..3 en Compás 1; 4..7 en Compás 2
+  let lastRecIsTwoBar = false;
+  let activeSlot = null; // null o { key, bar: 0|1, startBeat, durBeats, isListen: boolean }
   let isRunning = false;
   let animRafId = null;
   let finishTimer = null;
@@ -321,26 +455,210 @@
     return items[items.length - 1];
   }
 
+  const RHYTHM_TEMPLATES = {
+    ee_q_q_r: {
+      notes: [
+        { startBeat: 0, durBeats: 0.5 },
+        { startBeat: 0.5, durBeats: 0.5 },
+        { startBeat: 1, durBeats: 1 },
+        { startBeat: 2, durBeats: 1 },
+      ],
+      hasEndRest: true,
+    },
+    q_ee_q_r: {
+      notes: [
+        { startBeat: 0, durBeats: 1 },
+        { startBeat: 1, durBeats: 0.5 },
+        { startBeat: 1.5, durBeats: 0.5 },
+        { startBeat: 2, durBeats: 1 },
+      ],
+      hasEndRest: true,
+    },
+    ee_ee_q_r: {
+      notes: [
+        { startBeat: 0, durBeats: 0.5 },
+        { startBeat: 0.5, durBeats: 0.5 },
+        { startBeat: 1, durBeats: 0.5 },
+        { startBeat: 1.5, durBeats: 0.5 },
+        { startBeat: 2, durBeats: 1 },
+      ],
+      hasEndRest: true,
+    },
+    ee_q_ee_q: {
+      notes: [
+        { startBeat: 0, durBeats: 0.5 },
+        { startBeat: 0.5, durBeats: 0.5 },
+        { startBeat: 1, durBeats: 1 },
+        { startBeat: 2, durBeats: 0.5 },
+        { startBeat: 2.5, durBeats: 0.5 },
+        { startBeat: 3, durBeats: 1 },
+      ],
+      hasEndRest: false,
+    },
+    q_ee_ee_q: {
+      notes: [
+        { startBeat: 0, durBeats: 1 },
+        { startBeat: 1, durBeats: 0.5 },
+        { startBeat: 1.5, durBeats: 0.5 },
+        { startBeat: 2, durBeats: 0.5 },
+        { startBeat: 2.5, durBeats: 0.5 },
+        { startBeat: 3, durBeats: 1 },
+      ],
+      hasEndRest: false,
+    },
+    ee_ee_ee_q: {
+      notes: [
+        { startBeat: 0, durBeats: 0.5 },
+        { startBeat: 0.5, durBeats: 0.5 },
+        { startBeat: 1, durBeats: 0.5 },
+        { startBeat: 1.5, durBeats: 0.5 },
+        { startBeat: 2, durBeats: 0.5 },
+        { startBeat: 2.5, durBeats: 0.5 },
+        { startBeat: 3, durBeats: 1 },
+      ],
+      hasEndRest: false,
+    },
+  };
+
+  function buildRhythmEvents(rhythmKey, midis) {
+    const tpl = RHYTHM_TEMPLATES[rhythmKey] || RHYTHM_TEMPLATES.ee_q_q_r;
+    const events = tpl.notes.map((slot, i) => ({
+      type: "note",
+      startBeat: slot.startBeat,
+      durBeats: slot.durBeats,
+      midi: midis[i],
+    }));
+    if (tpl.hasEndRest) {
+      events.push({ type: "rest", startBeat: 3, durBeats: 1, midi: null });
+    }
+    return events;
+  }
+
   function generateExercise(levelId, subIdx = activeSubIdx) {
     const { lvl, sub: outerSub, subIdx: safeSubIdx } = getActiveSublevel(levelId, subIdx);
     const baseSubs = lvl.sublevels.filter((s) => !s.isMix);
     const sub =
       outerSub.isMix && baseSubs.length
-        ? baseSubs[Math.floor(Math.random() * baseSubs.length)]
+        ? levelId === 5
+          ? pickWeightedSingingItem(baseSubs, levelId, (s) => getIntervalFailWeight(s.intervalKey))
+          : baseSubs[Math.floor(Math.random() * baseSubs.length)]
         : outerSub;
     const { lowMidi, highMidi } = getVocalRange();
     const span = Math.max(2, highMidi - lowMidi);
 
-    const validIntervals = sub.intervals.filter((k) => INTERVAL_META[k].semi <= span);
+    const validIntervals = (sub.intervals || COMMON_INTERVALS).filter((k) => INTERVAL_META[k].semi <= span);
     const pool = validIntervals.length ? validIntervals : ["2M"];
 
     let chosen = null;
     for (let attempt = 0; attempt < 28; attempt++) {
       let slots = [60, 62, null, null];
+      let events = null;
+      let isTwoBar = Boolean(lvl.isTwoBar);
+      let totalBeats = isTwoBar ? 8 : 4;
       let intervalKey = pool[0];
       let intervalDisplay = intervalKey;
 
-      if (sub.pattern.startsWith("v2_")) {
+      if (sub.pattern.startsWith("mel_")) {
+        // Nivel 6: melodías de 2 compases (8 pulsos) transportadas al rango vocal
+        const groupItems = MELODY_CATALOG[sub.pattern] || MELODY_CATALOG.mel_s1;
+        const fitting = groupItems.filter((item) => {
+          const offs = item.seq.filter((e) => e[2] !== null).map((e) => e[2]);
+          const maxO = Math.max(...offs);
+          const minO = Math.min(...offs);
+          return maxO - minO <= span;
+        });
+        const melPool = fitting.length ? fitting : groupItems;
+        const picked = pickWeightedSingingItem(melPool, levelId, (item) => getIntervalFailWeight(item.intervalKey));
+        const offs = picked.seq.filter((e) => e[2] !== null).map((e) => e[2]);
+        const minO = Math.min(...offs);
+        const maxO = Math.max(...offs);
+        const minRoot = lowMidi - minO;
+        const maxRoot = Math.max(minRoot, highMidi - maxO);
+        const root = randInt(minRoot, maxRoot);
+        events = picked.seq.map(([startBeat, durBeats, off]) => ({
+          type: off !== null ? "note" : "rest",
+          startBeat,
+          durBeats,
+          midi: off !== null ? Math.max(lowMidi, Math.min(highMidi, root + off)) : null,
+        }));
+        slots = [events[0] ? events[0].midi : root, null, null, null];
+        isTwoBar = true;
+        totalBeats = 8;
+        intervalKey = picked.intervalKey;
+        intervalDisplay = picked.intervalDisplay;
+      } else if (sub.pattern.startsWith("sc_")) {
+        // Nivel 5: pequeñas escalas en corcheas y negras dentro de 1 compás
+        const baseOffsets = sub.scaleOffsets || [0, 2, 4, 2, 0];
+        const offsets =
+          sub.allowReverse && Math.random() < 0.5 ? baseOffsets.slice().reverse() : baseOffsets.slice();
+        const maxOff = Math.max(...offsets);
+        const maxStart = Math.max(lowMidi, highMidi - maxOff);
+        const root = randInt(lowMidi, maxStart);
+        const midis = offsets.map((off) => Math.max(lowMidi, Math.min(highMidi, root + off)));
+        events = buildRhythmEvents(sub.rhythm || "ee_ee_q_r", midis);
+        slots = [midis[0], midis[Math.min(2, midis.length - 1)], midis[midis.length - 1], null];
+        intervalKey = sub.intervalKey || "5J";
+        intervalDisplay = sub.intervalDisplay || intervalKey;
+      } else if (sub.pattern.startsWith("e1_") || sub.pattern.startsWith("e2_")) {
+        // Nivel 4: variantes con corcheas y negras en 1 compás (3 o 4 tiempos, siempre negra si hay tiempo 4)
+        if (sub.pattern.startsWith("e2_")) {
+          const pairs = [];
+          for (let a = 0; a < pool.length; a++) {
+            for (let b = 0; b < pool.length; b++) {
+              if (INTERVAL_META[pool[a]].semi < INTERVAL_META[pool[b]].semi) {
+                pairs.push([pool[a], pool[b]]);
+              }
+            }
+          }
+          const [k1, k2] = pairs.length
+            ? pickWeightedSingingItem(pairs, levelId, ([a, b]) => (getIntervalFailWeight(a) + getIntervalFailWeight(b)) / 2)
+            : [pool[0], pool[pool.length - 1]];
+          const s1 = INTERVAL_META[k1].semi;
+          const s2 = Math.min(span, Math.max(s1 + 1, INTERVAL_META[k2].semi));
+          let tonic, v1, v2;
+          if (sub.direction === "up") {
+            tonic = randInt(lowMidi, Math.max(lowMidi, highMidi - s2));
+            v1 = tonic + s1;
+            v2 = tonic + s2;
+          } else {
+            tonic = randInt(Math.min(highMidi, lowMidi + s2), highMidi);
+            v1 = tonic - s1;
+            v2 = tonic - s2;
+          }
+          if (sub.pattern === "e2_4b_mix") {
+            events = buildRhythmEvents("ee_q_ee_q", [tonic, v1, v2, v2, v1, tonic]);
+            slots = [tonic, v2, v1, tonic];
+          } else {
+            events = buildRhythmEvents("ee_ee_ee_q", [tonic, tonic, v1, v2, v2, v1, tonic]);
+            slots = [tonic, v1, v2, tonic];
+          }
+          intervalKey = k1;
+          intervalDisplay = `${k1}·${k2}`;
+        } else {
+          const key = pickWeightedSingingItem(pool, levelId, getIntervalFailWeight);
+          const semi = INTERVAL_META[key].semi;
+          let tonic, variant;
+          if (sub.direction === "up") {
+            tonic = randInt(lowMidi, Math.max(lowMidi, highMidi - semi));
+            variant = tonic + semi;
+          } else {
+            tonic = randInt(Math.min(highMidi, lowMidi + semi), highMidi);
+            variant = tonic - semi;
+          }
+          if (sub.pattern === "e1_ttvt") {
+            events = buildRhythmEvents("ee_q_q_r", [tonic, tonic, variant, tonic]);
+            slots = [tonic, variant, tonic, null];
+          } else if (sub.pattern === "e1_4b_qeeq") {
+            events = buildRhythmEvents("q_ee_ee_q", [tonic, variant, tonic, tonic, variant, tonic]);
+            slots = [tonic, variant, tonic, tonic];
+          } else {
+            events = buildRhythmEvents("q_ee_q_r", [tonic, variant, tonic, variant]);
+            slots = [tonic, variant, variant, null];
+          }
+          intervalKey = key;
+          intervalDisplay = key;
+        }
+      } else if (sub.pattern.startsWith("v2_")) {
         // Nivel 3: 3 notas con 2 variantes distintas
         if (sub.pattern === "v2_asc_asc" || sub.pattern === "v2_desc_desc") {
           const pairs = [];
@@ -454,19 +772,41 @@
         intervalDisplay = key;
       }
 
+      if (!events) {
+        events = slots.map((midi, beatIdx) => ({
+          type: midi !== null ? "note" : "rest",
+          startBeat: beatIdx,
+          durBeats: 1,
+          midi,
+        }));
+      }
+
       const sungNotes = [];
-      slots.forEach((midi, beatIdx) => {
-        if (midi !== null) sungNotes.push({ idx: sungNotes.length, beatIdx, midi });
+      events.forEach((ev) => {
+        if (ev.type === "note" && ev.midi !== null) {
+          sungNotes.push({
+            idx: sungNotes.length,
+            beatIdx: ev.startBeat,
+            startBeat: ev.startBeat,
+            durBeats: ev.durBeats,
+            midi: ev.midi,
+          });
+        }
       });
       const notes = sungNotes.map((n) => n.midi);
-      const sig = `${outerSub.code}|${sub.code}|${intervalDisplay}|${slots.map((s) => (s === null ? "_" : s)).join(",")}`;
+      const sig = `${outerSub.code}|${sub.code}|${intervalDisplay}|${events
+        .map((e) => (e.midi === null ? "_" : `${e.midi}@${e.startBeat}`))
+        .join(",")}`;
       chosen = {
         levelId,
         subIdx: safeSubIdx,
         subCode: outerSub.code,
+        isTwoBar,
+        totalBeats,
         intervalKey,
         intervalDisplay,
         slots,
+        events,
         sungNotes,
         notes,
         sig,
@@ -657,13 +997,23 @@
     src.start(0);
 
     if (dom && dom.playheadLine) {
-      dom.playheadLine.style.left = `${((BAR2_X0 + 1) / REF_W) * 100}%`;
+      const startX = lastRecIsTwoBar ? BAR1_X0 + BAR_PAD_LEFT : BAR2_X0 + BAR_PAD_LEFT;
+      dom.playheadLine.style.left = `${(startX / REF_W) * 100}%`;
       dom.playheadLine.hidden = false;
       const tickPlayhead = () => {
         if (recPlaybackSource !== src) return;
         const elapsed = Math.max(0, ctx.currentTime - playbackStartCtx);
         const tNorm = Math.min(1, elapsed / lastBar2Dur);
-        const x = Math.max(BAR2_X0 + 1, Math.min(BAR2_X1 - 3, BAR2_X0 + tNorm * BAR_WIDTH));
+        let x;
+        if (lastRecIsTwoBar) {
+          const beatPos = tNorm * 8;
+          x =
+            beatPos < 4
+              ? Math.max(BAR1_X0 + 1, Math.min(BAR_MID_X - 3, BAR1_X0 + BAR_PAD_LEFT + beatPos * BEAT_W))
+              : Math.max(BAR2_X0 + 1, Math.min(BAR2_X1 - 3, BAR2_X0 + BAR_PAD_LEFT + (beatPos - 4) * BEAT_W));
+        } else {
+          x = Math.max(BAR2_X0 + 1, Math.min(BAR2_X1 - 3, BAR2_X0 + BAR_PAD_LEFT + tNorm * BAR_INNER_W));
+        }
         dom.playheadLine.style.left = `${(x / REF_W) * 100}%`;
         if (elapsed < segDur && tNorm < 1) {
           recPlayheadRaf = requestAnimationFrame(tickPlayhead);
@@ -691,7 +1041,7 @@
     }
     captureActive = false;
     isRunning = false;
-    activeBeat = null;
+    activeSlot = null;
     if (dom && dom.staffCanvas) {
       dom.staffCanvas.classList.remove("is-recording");
     }
@@ -762,7 +1112,7 @@
         activeAudioNodes.push(o);
       });
       masterGain.gain.linearRampToValueAtTime(vol, startTime + 0.012);
-      masterGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol * 0.5), stopAt - 0.05);
+      masterGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol * 0.5), Math.max(startTime + 0.025, stopAt - 0.05));
       masterGain.gain.exponentialRampToValueAtTime(0.0001, stopAt);
     } else if (timbre === "organ") {
       const filter = ctx.createBiquadFilter();
@@ -877,59 +1227,101 @@
     ctx.restore();
   }
 
-  function drawQuarterNote(ctx, cx, midi) {
-    const { degree, isSharp, y } = midiToStaffPos(midi);
+  function drawHalfRest(ctx, cx, restY) {
+    ctx.save();
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(cx - 5.5, restY - 4, 11, 4.2);
+    ctx.restore();
+  }
+
+  function resolveMeasureAccidental(accState, midi) {
+    const semi = ((midi % 12) + 12) % 12;
+    const oct = Math.floor(midi / 12) - 1;
+    const diatonicAbs = oct * 7 + NOTE_LETTER_IDX[semi];
+    const desired = IS_SHARP_SEMI.has(semi) ? 1 : 0;
+    const current = accState.has(diatonicAbs) ? accState.get(diatonicAbs) : 0;
+    if (desired === current) return "";
+    accState.set(diatonicAbs, desired);
+    return desired === 1 ? "♯" : "♮";
+  }
+
+  function drawNoteHeadAndLedger(ctx, cx, midi, accidentalSymbol, opts = {}) {
+    const { degree, y } = midiToStaffPos(midi);
+    const hollow = Boolean(opts.hollow);
+    const dotted = Boolean(opts.dotted);
 
     // Líneas adicionales: Do4 (grado 0) y notas fuera de ambos pentagramas
     ctx.strokeStyle = "#111827";
     ctx.lineWidth = 1.1;
     if (degree === 0) {
       ctx.beginPath();
-      ctx.moveTo(cx - 9, Y_C4);
-      ctx.lineTo(cx + 9, Y_C4);
+      ctx.moveTo(cx - 8.5, Y_C4);
+      ctx.lineTo(cx + 8.5, Y_C4);
       ctx.stroke();
     } else if (degree >= 12) {
       for (let d = 12; d <= degree; d += 2) {
         const ly = Y_C4 - d * STEP_PX;
         ctx.beginPath();
-        ctx.moveTo(cx - 9, ly);
-        ctx.lineTo(cx + 9, ly);
+        ctx.moveTo(cx - 8.5, ly);
+        ctx.lineTo(cx + 8.5, ly);
         ctx.stroke();
       }
     } else if (degree <= -12) {
       for (let d = -12; d >= degree; d -= 2) {
         const ly = Y_C4 - d * STEP_PX;
         ctx.beginPath();
-        ctx.moveTo(cx - 9, ly);
-        ctx.lineTo(cx + 9, ly);
+        ctx.moveTo(cx - 8.5, ly);
+        ctx.lineTo(cx + 8.5, ly);
         ctx.stroke();
       }
     }
 
-    // Sostenido a la izquierda
-    if (isSharp) {
+    // Alteración a la izquierda solo si corresponde en el compás (♯ o ♮)
+    if (accidentalSymbol) {
       ctx.save();
       ctx.fillStyle = "#111827";
-      ctx.font = '700 13px "Times New Roman", Georgia, serif';
+      ctx.font = '700 12px "Times New Roman", Georgia, serif';
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillText("♯", cx - 7, y + 0.5);
+      ctx.fillText(accidentalSymbol, cx - 6.5, y + 0.5);
       ctx.restore();
     }
 
-    // Cabeza rellena inclinada
+    // Cabeza inclinada (rellena para negra/corchea, hueca para blanca)
     ctx.save();
     ctx.translate(cx, y);
     ctx.rotate((-20 * Math.PI) / 180);
-    ctx.fillStyle = "#111827";
     ctx.beginPath();
-    ctx.ellipse(0, 0, 5.4, 4.0, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.ellipse(0, 0, 5.2, 3.9, 0, 0, Math.PI * 2);
+    if (hollow) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#111827";
+      ctx.fill();
+    }
     ctx.restore();
 
+    // Puntillo a la derecha (ligeramente elevado si cae sobre línea)
+    if (dotted) {
+      const dotY = Math.abs(degree) % 2 === 0 ? y - 2.6 : y;
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(cx + 8.2, dotY, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    return y;
+  }
+
+  function drawQuarterNote(ctx, cx, midi, accidentalSymbol, opts = {}) {
+    const y = drawNoteHeadAndLedger(ctx, cx, midi, accidentalSymbol, opts);
     // Plica hacia arriba si midi >= 60 (Do4 o más aguda), hacia abajo si más grave
     const stemUp = midi >= 60;
-    const stemX = stemUp ? cx + 4.8 : cx - 4.8;
+    const stemX = stemUp ? cx + 4.6 : cx - 4.6;
     const stemY2 = stemUp ? y - 27 : y + 27;
     ctx.strokeStyle = "#111827";
     ctx.lineWidth = 1.3;
@@ -939,75 +1331,201 @@
     ctx.stroke();
   }
 
+  function drawSingleEighthNote(ctx, cx, midi, accidentalSymbol) {
+    const y = drawNoteHeadAndLedger(ctx, cx, midi, accidentalSymbol);
+    const stemUp = midi >= 60;
+    const stemX = stemUp ? cx + 4.6 : cx - 4.6;
+    const stemY2 = stemUp ? y - 27 : y + 27;
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(stemX, y);
+    ctx.lineTo(stemX, stemY2);
+    ctx.stroke();
+
+    // Corchete simple
+    ctx.beginPath();
+    ctx.lineWidth = 1.7;
+    ctx.lineCap = "round";
+    if (stemUp) {
+      ctx.moveTo(stemX, stemY2);
+      ctx.quadraticCurveTo(stemX + 8.5, stemY2 + 4.5, stemX + 5.2, stemY2 + 13.5);
+    } else {
+      ctx.moveTo(stemX, stemY2);
+      ctx.quadraticCurveTo(stemX + 8.5, stemY2 - 4.5, stemX + 5.2, stemY2 - 13.5);
+    }
+    ctx.stroke();
+  }
+
+  function drawBeamedEighthPair(ctx, cx1, midi1, acc1, cx2, midi2, acc2) {
+    const y1 = drawNoteHeadAndLedger(ctx, cx1, midi1, acc1);
+    const y2 = drawNoteHeadAndLedger(ctx, cx2, midi2, acc2);
+
+    const stemUp = (midi1 + midi2) / 2 >= 60;
+    const stemX1 = stemUp ? cx1 + 4.6 : cx1 - 4.6;
+    const stemX2 = stemUp ? cx2 + 4.6 : cx2 - 4.6;
+
+    const idealLen = 26;
+    let tip1 = stemUp ? y1 - idealLen : y1 + idealLen;
+    let tip2 = stemUp ? y2 - idealLen : y2 + idealLen;
+
+    const maxSlope = 10;
+    if (Math.abs(tip2 - tip1) > maxSlope) {
+      if (stemUp) {
+        if (tip1 < tip2) tip2 = tip1 + maxSlope;
+        else tip1 = tip2 + maxSlope;
+      } else {
+        if (tip1 > tip2) tip2 = tip1 - maxSlope;
+        else tip1 = tip2 - maxSlope;
+      }
+    }
+
+    // Garantizar que ninguna plica quede demasiado corta tras ajustar pendiente
+    if (stemUp) {
+      const minY1 = y1 - 21;
+      const minY2 = y2 - 21;
+      if (tip1 > minY1 || tip2 > minY2) {
+        const shift = Math.max(tip1 - minY1, tip2 - minY2);
+        tip1 -= shift;
+        tip2 -= shift;
+      }
+    } else {
+      const maxY1 = y1 + 21;
+      const maxY2 = y2 + 21;
+      if (tip1 < maxY1 || tip2 < maxY2) {
+        const shift = Math.max(maxY1 - tip1, maxY2 - tip2);
+        tip1 += shift;
+        tip2 += shift;
+      }
+    }
+
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(stemX1, y1);
+    ctx.lineTo(stemX1, tip1);
+    ctx.moveTo(stemX2, y2);
+    ctx.lineTo(stemX2, tip2);
+    ctx.stroke();
+
+    const beamThick = 4.2;
+    const dyBeam = stemUp ? beamThick : -beamThick;
+    ctx.fillStyle = "#111827";
+    ctx.beginPath();
+    ctx.moveTo(stemX1 - 0.6, tip1);
+    ctx.lineTo(stemX2 + 0.6, tip2);
+    ctx.lineTo(stemX2 + 0.6, tip2 + dyBeam);
+    ctx.lineTo(stemX1 - 0.6, tip1 + dyBeam);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawTicksBadge(ctx, cx, cy, r, bgColor, viewW, polylines, strokeColor) {
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    const targetW = r * (viewW >= 22 ? 1.62 : viewW >= 18 ? 1.48 : 1.18);
+    const scale = targetW / viewW;
+    const ox = cx - (viewW * scale) / 2;
+    const oy = cy - (12 * scale) / 2;
+
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = Math.max(1.35, Math.min(2.1, r * (viewW >= 22 ? 0.175 : 0.2)));
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const pts of polylines) {
+      ctx.beginPath();
+      ctx.moveTo(ox + pts[0][0] * scale, oy + pts[0][1] * scale);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(ox + pts[i][0] * scale, oy + pts[i][1] * scale);
+      }
+      ctx.stroke();
+    }
+  }
+
   function drawEvaluationIcon(ctx, cx, cy, r, grade) {
     const g = grade === "regular" ? "casi" : grade === "fallido" ? "malo" : grade;
     ctx.save();
 
     if (g === "admirable") {
-      // Fondo #059669 + anillo claro #34d399 + rombo estrellado
-      ctx.fillStyle = "#059669";
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#34d399";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r - 0.9, 0, Math.PI * 2);
-      ctx.stroke();
-
-      const outer = r * 0.56;
-      const inner = r * 0.2;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - outer);
-      ctx.quadraticCurveTo(cx + inner * 0.45, cy - inner * 0.45, cx + outer, cy);
-      ctx.quadraticCurveTo(cx + inner * 0.45, cy + inner * 0.45, cx, cy + outer);
-      ctx.quadraticCurveTo(cx - inner * 0.45, cy + inner * 0.45, cx - outer, cy);
-      ctx.quadraticCurveTo(cx - inner * 0.45, cy - inner * 0.45, cx, cy - outer);
-      ctx.closePath();
-      ctx.fill();
+      // 3 ticks canónicos de GRADE_STYLE (#9ef58e)
+      drawTicksBadge(
+        ctx,
+        cx,
+        cy,
+        r,
+        "#9ef58e",
+        22,
+        [
+          [
+            [1.5, 6.5],
+            [4.8, 10],
+            [11, 2.5],
+          ],
+          [
+            [5.8, 6.5],
+            [9.1, 10],
+            [15.3, 2.5],
+          ],
+          [
+            [10.1, 6.5],
+            [13.4, 10],
+            [19.6, 2.5],
+          ],
+        ],
+        "#000000"
+      );
     } else if (g === "bueno") {
-      // #10b981 con tick
-      ctx.fillStyle = "#10b981";
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = Math.max(1.8, r * 0.22);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(cx - r * 0.38, cy + r * 0.04);
-      ctx.lineTo(cx - r * 0.08, cy + r * 0.34);
-      ctx.lineTo(cx + r * 0.42, cy - r * 0.3);
-      ctx.stroke();
+      // 2 ticks canónicos de GRADE_STYLE (#56db6c)
+      drawTicksBadge(
+        ctx,
+        cx,
+        cy,
+        r,
+        "#56db6c",
+        18,
+        [
+          [
+            [1.5, 6.5],
+            [5, 10],
+            [11.2, 2.5],
+          ],
+          [
+            [6.2, 6.5],
+            [9.7, 10],
+            [15.9, 2.5],
+          ],
+        ],
+        "#000000"
+      );
     } else if (g === "aceptable") {
-      // #22c55e con círculo con punto
-      ctx.fillStyle = "#22c55e";
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = Math.max(1.5, r * 0.17);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.46, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.17, 0, Math.PI * 2);
-      ctx.fill();
+      // 1 tick canónico de GRADE_STYLE (#38b856)
+      drawTicksBadge(
+        ctx,
+        cx,
+        cy,
+        r,
+        "#38b856",
+        14,
+        [
+          [
+            [2, 6.5],
+            [5.5, 10],
+            [12, 2.5],
+          ],
+        ],
+        "#000000"
+      );
     } else if (g === "casi") {
-      // #f59e0b con onda doble
-      ctx.fillStyle = "#f59e0b";
+      // #d97706 con onda doble
+      ctx.fillStyle = "#d97706";
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "#ffffff";
+      ctx.strokeStyle = "#000000";
       ctx.lineWidth = Math.max(1.5, r * 0.18);
       ctx.lineCap = "round";
       const hw = r * 0.46;
@@ -1026,8 +1544,8 @@
         ctx.stroke();
       });
     } else {
-      // #ef4444 con cruz
-      ctx.fillStyle = "#ef4444";
+      // #dc2626 con cruz blanca
+      ctx.fillStyle = "#dc2626";
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
@@ -1047,48 +1565,77 @@
     ctx.restore();
   }
 
-  function drawVoiceCurve(ctx, result, totalBar2Dur, exercise) {
-    if (!result || !result.frames || !result.frames.length || !exercise || totalBar2Dur <= 0) return;
+  function drawVoiceCurve(ctx, result, totalRecDur, exercise) {
+    if (!result || !result.frames || !result.frames.length || !exercise || totalRecDur <= 0) return;
 
-    const beatDur = totalBar2Dur / 4;
+    const isTwoBar = Boolean(exercise.isTwoBar);
+    const totalBeats = exercise.totalBeats || (isTwoBar ? 8 : 4);
+    const beatDur = totalRecDur / totalBeats;
     const shiftSec = result.shiftSec || 0;
     const runs = [];
     let currentRun = null;
+    let prevBarIdx = null;
 
     for (const fr of result.frames) {
       if (fr.midi === null) {
         if (currentRun) {
           runs.push(currentRun);
           currentRun = null;
+          prevBarIdx = null;
         }
         continue;
       }
 
       const relT = fr.tRel - shiftSec;
-      const tNorm = relT / totalBar2Dur;
+      const tNorm = relT / totalRecDur;
       if (tNorm < 0 || tNorm > 1) {
         if (currentRun) {
           runs.push(currentRun);
           currentRun = null;
+          prevBarIdx = null;
         }
         continue;
       }
 
-      const x = Math.max(BAR2_X0 + 1, Math.min(BAR2_X1 - 5, BAR2_X0 + tNorm * BAR_WIDTH));
-      const pulseIdx = Math.max(0, Math.min(3, Math.floor(relT / beatDur)));
-      let targetMidi = exercise.slots && exercise.slots[pulseIdx] !== null ? exercise.slots[pulseIdx] : null;
-      if (targetMidi === null && exercise.sungNotes && exercise.sungNotes.length) {
-        // Si cantó sobre un pulso de silencio, usar la nota cantada más cercana (preferentemente la anterior)
-        let best = exercise.sungNotes[0];
-        let bestDist = Infinity;
+      const beatPos = relT / beatDur;
+      const curBarIdx = isTwoBar ? (beatPos < 4 ? 0 : 1) : 1;
+      if (prevBarIdx !== null && curBarIdx !== prevBarIdx && currentRun) {
+        runs.push(currentRun);
+        currentRun = null;
+      }
+      prevBarIdx = curBarIdx;
+
+      const x = isTwoBar
+        ? beatPos < 4
+          ? Math.max(BAR1_X0 + 1, Math.min(BAR_MID_X - 4, BAR1_X0 + BAR_PAD_LEFT + beatPos * BEAT_W))
+          : Math.max(BAR2_X0 + 1, Math.min(BAR2_X1 - 5, BAR2_X0 + BAR_PAD_LEFT + (beatPos - 4) * BEAT_W))
+        : Math.max(BAR2_X0 + 1, Math.min(BAR2_X1 - 5, BAR2_X0 + BAR_PAD_LEFT + tNorm * BAR_INNER_W));
+      let targetMidi = null;
+      if (exercise.sungNotes && exercise.sungNotes.length) {
         for (const sn of exercise.sungNotes) {
-          const dist = Math.abs(sn.beatIdx - pulseIdx);
-          if (dist < bestDist || (dist === bestDist && sn.beatIdx <= pulseIdx)) {
-            bestDist = dist;
-            best = sn;
+          const sStart = typeof sn.startBeat === "number" ? sn.startBeat : sn.beatIdx;
+          const sDur = typeof sn.durBeats === "number" ? sn.durBeats : 1;
+          if (beatPos >= sStart && beatPos < sStart + sDur) {
+            targetMidi = sn.midi;
+            break;
           }
         }
-        targetMidi = best.midi;
+        if (targetMidi === null) {
+          // Si cantó sobre un silencio, usar la nota cantada más cercana (preferentemente la anterior)
+          let best = exercise.sungNotes[0];
+          let bestDist = Infinity;
+          for (const sn of exercise.sungNotes) {
+            const sStart = typeof sn.startBeat === "number" ? sn.startBeat : sn.beatIdx;
+            const sDur = typeof sn.durBeats === "number" ? sn.durBeats : 1;
+            const center = sStart + sDur * 0.5;
+            const dist = Math.abs(center - beatPos);
+            if (dist < bestDist || (dist === bestDist && sStart <= beatPos)) {
+              bestDist = dist;
+              best = sn;
+            }
+          }
+          targetMidi = best.midi;
+        }
       }
       if (targetMidi === null) targetMidi = exercise.notes[0];
       const targetY = midiToStaffPos(targetMidi).y;
@@ -1154,20 +1701,20 @@
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, REF_W, REF_H);
 
-    // 1) Bloque de color del pulso activo (pulsos 0..3 Compás 1, 4..7 Compás 2)
-    if (activeBeat !== null && activeBeat >= 0 && activeBeat <= 7) {
-      const isBar1 = activeBeat < 4;
-      const colIdx = isBar1 ? activeBeat : activeBeat - 4;
-      const cx = (isBar1 ? BAR1_X0 : BAR2_X0) + (colIdx + 0.5) * COL_W;
-      const blockW = Math.min(26, COL_W);
+    // 1) Bloque de color de la figura activa (azul en escucha, ámbar en canto)
+    if (activeSlot !== null) {
+      const isBar1 = activeSlot.bar === 0;
+      const isListen = typeof activeSlot.isListen === "boolean" ? activeSlot.isListen : isBar1;
+      const cx = getNoteX(isBar1 ? BAR1_X0 : BAR2_X0, activeSlot.startBeat);
+      const blockW = activeSlot.durBeats < 1 ? 14 : 22;
       const bx = cx - blockW / 2;
       const yTop = TREBLE_TOP - 6;
       const yBot = BASS_BOT + 6;
 
-      ctx.fillStyle = isBar1 ? "rgba(2, 132, 199, 0.16)" : "rgba(245, 158, 11, 0.20)";
+      ctx.fillStyle = isListen ? "rgba(2, 132, 199, 0.16)" : "rgba(245, 158, 11, 0.20)";
       ctx.fillRect(bx, yTop, blockW, yBot - yTop);
 
-      ctx.fillStyle = isBar1 ? "#0284c7" : "#d97706";
+      ctx.fillStyle = isListen ? "#0284c7" : "#d97706";
       ctx.fillRect(bx, yTop, blockW, 4);
       ctx.fillRect(bx, yBot - 4, blockW, 4);
     }
@@ -1236,41 +1783,94 @@
     }
 
     // 4) Rótulos superiores centrados sobre cada compás
+    const isTwoBar = Boolean(currentExercise && currentExercise.isTwoBar);
     ctx.fillStyle = "#334155";
     ctx.font = '600 10px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillText("Compás 1 (Escucha)", BAR1_X0 + BAR_WIDTH / 2, 10);
-    ctx.fillText("Compás 2 (Canta)", BAR2_X0 + BAR_WIDTH / 2, 10);
+    if (isTwoBar) {
+      const phaseTag =
+        activeSlot !== null
+          ? activeSlot.isListen
+            ? " (Escucha)"
+            : " (Canta)"
+          : lastResult
+            ? " (Grabado)"
+            : "";
+      ctx.fillText(`Compás 1${phaseTag}`, BAR1_X0 + BAR_WIDTH / 2, 10);
+      ctx.fillText(`Compás 2${phaseTag}`, BAR2_X0 + BAR_WIDTH / 2, 10);
+    } else {
+      ctx.fillText("Compás 1 (Escucha)", BAR1_X0 + BAR_WIDTH / 2, 10);
+      ctx.fillText("Compás 2 (Canta)", BAR2_X0 + BAR_WIDTH / 2, 10);
+    }
 
-    // 5) Notas y silencios idénticos en ambos compases (usando los 4 pulsos exactos de slots)
-    if (currentExercise && currentExercise.slots && currentExercise.slots.length === 4) {
-      const slots = currentExercise.slots;
+    // 5) Notas y silencios (1 compás repetido en ambos, o melodía continua de 2 compases)
+    if (currentExercise && currentExercise.events && currentExercise.events.length) {
+      const evs = currentExercise.events;
       const firstNoteMidi = currentExercise.notes && currentExercise.notes.length ? currentExercise.notes[0] : 60;
       const firstIsTreble = firstNoteMidi >= 60;
       const restY = firstIsTreble ? Y_C4 - 6 * STEP_PX : Y_C4 + 6 * STEP_PX;
 
-      [BAR1_X0, BAR2_X0].forEach((barX0) => {
-        for (let beat = 0; beat < 4; beat++) {
-          const cx = barX0 + (beat + 0.5) * COL_W;
-          if (slots[beat] !== null) {
-            drawQuarterNote(ctx, cx, slots[beat]);
+      const drawBarEvents = (barEvents, barX0, beatOffset) => {
+        const accState = new Map();
+        for (let i = 0; i < barEvents.length; i++) {
+          const ev = barEvents[i];
+          const nextEv = barEvents[i + 1];
+          const localStart = ev.startBeat - beatOffset;
+          const nextLocalStart = nextEv ? nextEv.startBeat - beatOffset : -1;
+          if (
+            ev.type === "note" &&
+            ev.durBeats === 0.5 &&
+            nextEv &&
+            nextEv.type === "note" &&
+            nextEv.durBeats === 0.5 &&
+            Math.floor(localStart) === Math.floor(nextLocalStart)
+          ) {
+            const cx1 = getNoteX(barX0, localStart);
+            const cx2 = getNoteX(barX0, nextLocalStart);
+            const acc1 = resolveMeasureAccidental(accState, ev.midi);
+            const acc2 = resolveMeasureAccidental(accState, nextEv.midi);
+            drawBeamedEighthPair(ctx, cx1, ev.midi, acc1, cx2, nextEv.midi, acc2);
+            i += 1;
+          } else if (ev.type === "note" && ev.midi !== null) {
+            const cx = getNoteX(barX0, localStart);
+            const acc = resolveMeasureAccidental(accState, ev.midi);
+            if (ev.durBeats === 0.5) {
+              drawSingleEighthNote(ctx, cx, ev.midi, acc);
+            } else {
+              drawQuarterNote(ctx, cx, ev.midi, acc, {
+                hollow: ev.durBeats >= 2,
+                dotted: ev.durBeats === 1.5 || ev.durBeats === 3,
+              });
+            }
           } else {
-            drawQuarterRest(ctx, cx, restY);
+            const cx = getNoteX(barX0, localStart);
+            if (ev.durBeats >= 2) drawHalfRest(ctx, cx, restY);
+            else drawQuarterRest(ctx, cx, restY);
           }
         }
-      });
+      };
+
+      if (isTwoBar) {
+        drawBarEvents(evs.filter((e) => e.startBeat < 4), BAR1_X0, 0);
+        drawBarEvents(evs.filter((e) => e.startBeat >= 4), BAR2_X0, 4);
+      } else {
+        drawBarEvents(evs, BAR1_X0, 0);
+        drawBarEvents(evs, BAR2_X0, 0);
+      }
     }
 
     // 6) Curva de voz e iconos de evaluación después de cantar
     if (lastResult && currentExercise) {
       drawVoiceCurve(ctx, lastResult, lastBar2Dur, currentExercise);
 
-      // Icono por nota (radio 9 px, bajo el pentagrama inferior, centrado en el pulso real de cada nota en Compás 2)
+      // Icono por nota (radio 9 px para negras/blancas, 7.5 px para corcheas)
       lastResult.noteResults.forEach((nr) => {
-        const beatPos = typeof nr.beatIdx === "number" ? nr.beatIdx : nr.idx;
-        const cx = BAR2_X0 + (beatPos + 0.5) * COL_W;
-        drawEvaluationIcon(ctx, cx, NOTE_ICON_Y, 9, nr.grade);
+        const startB = typeof nr.startBeat === "number" ? nr.startBeat : typeof nr.beatIdx === "number" ? nr.beatIdx : nr.idx;
+        const durB = typeof nr.durBeats === "number" ? nr.durBeats : 1;
+        const cx = getEventX(startB, isTwoBar, BAR2_X0);
+        const iconR = durB < 1 ? 7.5 : 9;
+        drawEvaluationIcon(ctx, cx, NOTE_ICON_Y, iconR, nr.grade);
       });
 
       // Icono del ejercicio (radio 11 px, centrado entre ambos compases y pegado al borde inferior del pentagrama)
@@ -1328,18 +1928,29 @@
 
     if (!currentExercise) return;
 
-    for (const barX0 of [BAR1_X0, BAR2_X0]) {
+    let bestMidi = null;
+    let bestDistSq = Infinity;
+    const isTwoBar = Boolean(currentExercise.isTwoBar);
+    const barOffsets = isTwoBar ? [null] : [BAR1_X0, BAR2_X0];
+    for (const barX0 of barOffsets) {
       for (const sn of currentExercise.sungNotes || []) {
-        const cx = barX0 + (sn.beatIdx + 0.5) * COL_W;
+        const startB = typeof sn.startBeat === "number" ? sn.startBeat : sn.beatIdx;
+        const durB = typeof sn.durBeats === "number" ? sn.durBeats : 1;
+        const cx = getEventX(startB, isTwoBar, barX0);
         const cy = midiToStaffPos(sn.midi).y;
         const dx = x - cx;
         const dy = y - cy;
-        if (dx * dx + dy * dy <= 18 * 18) {
-          stopRecordingPlayback();
-          playPreviewNote(sn.midi);
-          return;
+        const distSq = dx * dx + dy * dy;
+        const maxR = durB < 1 ? 16 : 18;
+        if (distSq <= maxR * maxR && distSq < bestDistSq) {
+          bestDistSq = distSq;
+          bestMidi = sn.midi;
         }
       }
+    }
+    if (bestMidi !== null) {
+      stopRecordingPlayback();
+      playPreviewNote(bestMidi);
     }
   }
 
@@ -1411,22 +2022,69 @@
       mergedSegments.push({ ...seg, midis: seg.midis.slice() });
     }
 
-    // 3) Si el usuario empieza tarde (> 0.2 s respecto al pulso 0 del compás 2), desplazar pulsos
-    const meaningfulSegs = mergedSegments.filter((s) => s.midis.length >= 2);
+    // 3) Alinear globalmente la grabación con el contorno esperado (absorbe latencia de mic/ataque en 1 o 2 compases)
+    const totalBeats = exercise.totalBeats || (exercise.isTwoBar ? 8 : 4);
+    const sungList =
+      exercise.sungNotes || exercise.notes.map((midi, idx) => ({ idx, beatIdx: idx, startBeat: idx, durBeats: 1, midi }));
+    const hasEndBeatNote = sungList.some((sn) => (sn.startBeat || 0) + (sn.durBeats || 1) > totalBeats - 0.99);
+    const minShift = hasEndBeatNote ? -0.06 : -0.18;
+    const maxShift = 0.55;
+    const solidSegs = mergedSegments.filter((s) => s.midis.length >= 3 && frames[s.startIdx].tRel >= minShift);
     let shiftSec = 0;
-    if (meaningfulSegs.length > 0) {
-      const firstStartSec = frames[meaningfulSegs[0].startIdx].tRel;
-      if (firstStartSec > 0.2) {
-        shiftSec = firstStartSec;
+    if (solidSegs.length > 0) {
+      const firstOnset = frames[solidSegs[0].startIdx].tRel;
+      const anchor = Math.max(minShift, Math.min(maxShift, firstOnset));
+      const voicedFrames = frames.filter((fr) => fr.midi !== null);
+
+      let bestShift = anchor;
+      let bestScore = -Infinity;
+      const stepSec = 0.01;
+      for (let cand = minShift; cand <= maxShift + 0.0001; cand += stepSec) {
+        let score = -2.0 * Math.abs(cand - anchor);
+        for (const fr of voicedFrames) {
+          const beatPos = (fr.tRel - cand) / beatDur;
+          if (beatPos < -0.05 || beatPos > totalBeats + 0.05) continue;
+          let matched = null;
+          for (const sn of sungList) {
+            const sStart = typeof sn.startBeat === "number" ? sn.startBeat : sn.beatIdx;
+            const sDur = typeof sn.durBeats === "number" ? sn.durBeats : 1;
+            if (beatPos >= sStart && beatPos < sStart + sDur) {
+              matched = sn;
+              break;
+            }
+          }
+          if (matched) {
+            const err = Math.abs(fr.midi - matched.midi);
+            if (err <= 0.45) score += 2.2;
+            else if (err <= 0.85) score += 1.0;
+            else score += 0.2;
+          } else {
+            score -= 0.4;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestShift = cand;
+        }
       }
+      shiftSec = Math.round(bestShift * 1000) / 1000;
     }
 
-    // 4) Evaluar cada nota en su pulso real (respetando silencios intermedios como ♩ 𝄽 ♩ 𝄽)
-    const sungList = exercise.sungNotes || exercise.notes.map((midi, idx) => ({ idx, beatIdx: idx, midi }));
+    // 4) Evaluar cada nota en su tiempo y duración real (negras y corcheas) sin contaminar bordes en cambios de altura
     const noteResults = sungList.map((sn) => {
-      const k = sn.beatIdx;
-      const winStart = shiftSec + k * beatDur - (sn.idx === 0 ? 0.2 : 0.04);
-      const winEnd = shiftSec + (k + 1) * beatDur - 0.02;
+      const startB = typeof sn.startBeat === "number" ? sn.startBeat : sn.beatIdx;
+      const durB = typeof sn.durBeats === "number" ? sn.durBeats : 1;
+      const noteDurSec = durB * beatDur;
+      const prevSn = sn.idx > 0 ? sungList[sn.idx - 1] : null;
+      const nextSn = sn.idx < sungList.length - 1 ? sungList[sn.idx + 1] : null;
+      const pitchChangedBefore =
+        prevSn && prevSn.midi !== sn.midi && Math.abs((prevSn.startBeat + prevSn.durBeats) - startB) < 0.01;
+      const pitchChangedAfter =
+        nextSn && nextSn.midi !== sn.midi && Math.abs((startB + durB) - nextSn.startBeat) < 0.01;
+      const startOffset = sn.idx === 0 ? -0.06 : pitchChangedBefore ? Math.min(0.03, noteDurSec * 0.08) : 0;
+      const endTrim = pitchChangedAfter ? Math.min(0.03, noteDurSec * 0.08) : Math.min(0.02, noteDurSec * 0.05);
+      const winStart = shiftSec + startB * beatDur + startOffset;
+      const winEnd = shiftSec + (startB + durB) * beatDur - endTrim;
       const noteFramesMidi = [];
       for (const fr of frames) {
         if (fr.tRel >= winStart && fr.tRel <= winEnd) {
@@ -1436,7 +2094,9 @@
       const analysis = engine.analyzeNotePitch(noteFramesMidi, sn.midi);
       return {
         idx: sn.idx,
-        beatIdx: sn.beatIdx,
+        beatIdx: startB,
+        startBeat: startB,
+        durBeats: durB,
         targetMidi: sn.midi,
         analysis,
         grade: analysis.grade,
@@ -1477,7 +2137,7 @@
     lastResult = null;
     clearLastRecording();
     lastBar2Dur = 0;
-    activeBeat = null;
+    activeSlot = null;
     drawStaffCanvas();
     if (dom.gradesBar) {
       dom.gradesBar.innerHTML = "";
@@ -1486,28 +2146,35 @@
     dom.detailLine.textContent = "";
 
     const ctx = ensureAudioCtx();
+    const isTwoBar = Boolean(currentExercise.isTwoBar);
+    const totalBeats = currentExercise.totalBeats || (isTwoBar ? 8 : 4);
     const beatDur = 60 / settings.bpm;
     const tPrep0 = ctx.currentTime + 0.05; // Pulso -2
     const tPrep1 = tPrep0 + beatDur;       // Pulso -1
-    const tBar1 = tPrep0 + 2 * beatDur;    // Pulso 0 (Compás 1)
-    const tBar2 = tBar1 + 4 * beatDur;     // Pulso 4 (Compás 2)
-    const tEnd = tBar1 + 8 * beatDur;      // Pulso 8 (Fin)
+    const tBar1 = tPrep0 + 2 * beatDur;    // Inicio Escucha
+    const tBar2 = tBar1 + totalBeats * beatDur; // Inicio Canto / Grabación
+    const tEnd = tBar2 + totalBeats * beatDur;  // Fin
 
     // Preparación: 2 clics agudos
     scheduleMetronomeClick(ctx, tPrep0);
     scheduleMetronomeClick(ctx, tPrep1);
 
-    // Compás 1: notas en su pulso exacto (90% del pulso) — si onlyFirstNote, solo la primera nota
+    // Fase Escucha: notas en su tiempo y duración exacta (90% de la figura) — si onlyFirstNote, solo la primera nota
     (currentExercise.sungNotes || []).forEach((sn) => {
       if (settings.onlyFirstNote && sn.idx > 0) return;
-      scheduleNoteTone(ctx, sn.midi, tBar1 + sn.beatIdx * beatDur, beatDur * 0.9);
+      const startB = typeof sn.startBeat === "number" ? sn.startBeat : sn.beatIdx;
+      const durB = typeof sn.durBeats === "number" ? sn.durBeats : 1;
+      scheduleNoteTone(ctx, sn.midi, tBar1 + startB * beatDur, durB * beatDur * 0.9);
     });
 
-    // Ventana de grabación: 200 ms antes del Compás 2 hasta el final del Compás 2
+    // Ventana de grabación: margen previo y posterior suficiente (ampliado si el último tiempo lleva nota)
+    const hasEndBeatNote = (currentExercise.sungNotes || []).some(
+      (sn) => (sn.startBeat || 0) + (sn.durBeats || 1) > totalBeats - 0.99
+    );
     captureChunks = [];
     captureFirstBlockCtx = null;
-    captureWindowStartCtx = tBar2 - 0.2;
-    captureWindowEndCtx = tEnd + 0.08;
+    captureWindowStartCtx = tBar2 - 0.25;
+    captureWindowEndCtx = tEnd + (hasEndBeatNote ? 0.5 : 0.35);
     captureActive = true;
     isRunning = true;
     if (dom.staffCanvas) {
@@ -1517,27 +2184,82 @@
     dom.mainBtn.disabled = true;
     dom.repeatBtn.disabled = true;
 
+    function findActiveEventForBeat(localBeat) {
+      const evs = currentExercise && currentExercise.events;
+      if (evs && evs.length) {
+        for (const ev of evs) {
+          if (localBeat >= ev.startBeat && localBeat < ev.startBeat + ev.durBeats) {
+            return { startBeat: ev.startBeat, durBeats: ev.durBeats };
+          }
+        }
+      }
+      const b = Math.max(0, Math.min(totalBeats - 1, Math.floor(localBeat)));
+      return { startBeat: b, durBeats: 1 };
+    }
+
     let lastPhaseText = "";
     function tick() {
       if (!isRunning || !audioCtx) return;
       const now = audioCtx.currentTime;
-      let nextBeat = null;
+      let nextSlot = null;
       let nextPhaseText = "";
       if (now < tBar1) {
         const prepBeat = now < tPrep1 ? 1 : 2;
         nextPhaseText = `Preparación · ${prepBeat} / 2`;
-        nextBeat = null;
+        nextSlot = null;
       } else if (now < tBar2) {
-        const beatIdx = Math.min(3, Math.floor((now - tBar1) / beatDur));
-        nextPhaseText = `Escucha · Compás 1 (pulso ${beatIdx + 1}/4)`;
-        nextBeat = beatIdx;
+        const localBeat = Math.max(0, Math.min(totalBeats - 0.001, (now - tBar1) / beatDur));
+        const evSlot = findActiveEventForBeat(localBeat);
+        if (isTwoBar) {
+          const barIdx = evSlot.startBeat >= 4 ? 1 : 0;
+          const beatInBar = Math.min(3, Math.floor(localBeat % 4));
+          nextPhaseText = `Escucha · Compás ${barIdx + 1}/2 (pulso ${beatInBar + 1}/4)`;
+          nextSlot = {
+            key: `L:${barIdx}:${evSlot.startBeat}:${evSlot.durBeats}`,
+            bar: barIdx,
+            startBeat: barIdx === 1 ? evSlot.startBeat - 4 : evSlot.startBeat,
+            durBeats: evSlot.durBeats,
+            isListen: true,
+          };
+        } else {
+          const beatIdx = Math.min(3, Math.floor(localBeat));
+          nextPhaseText = `Escucha · Compás 1 (pulso ${beatIdx + 1}/4)`;
+          nextSlot = {
+            key: `L:0:${evSlot.startBeat}:${evSlot.durBeats}`,
+            bar: 0,
+            startBeat: evSlot.startBeat,
+            durBeats: evSlot.durBeats,
+            isListen: true,
+          };
+        }
       } else if (now < tEnd) {
-        const beatIdx = Math.min(3, Math.floor((now - tBar2) / beatDur));
-        nextPhaseText = `Canta · Compás 2 (pulso ${beatIdx + 1}/4)`;
-        nextBeat = 4 + beatIdx;
+        const localBeat = Math.max(0, Math.min(totalBeats - 0.001, (now - tBar2) / beatDur));
+        const evSlot = findActiveEventForBeat(localBeat);
+        if (isTwoBar) {
+          const barIdx = evSlot.startBeat >= 4 ? 1 : 0;
+          const beatInBar = Math.min(3, Math.floor(localBeat % 4));
+          nextPhaseText = `Canta · Compás ${barIdx + 1}/2 (pulso ${beatInBar + 1}/4)`;
+          nextSlot = {
+            key: `S:${barIdx}:${evSlot.startBeat}:${evSlot.durBeats}`,
+            bar: barIdx,
+            startBeat: barIdx === 1 ? evSlot.startBeat - 4 : evSlot.startBeat,
+            durBeats: evSlot.durBeats,
+            isListen: false,
+          };
+        } else {
+          const beatIdx = Math.min(3, Math.floor(localBeat));
+          nextPhaseText = `Canta · Compás 2 (pulso ${beatIdx + 1}/4)`;
+          nextSlot = {
+            key: `S:1:${evSlot.startBeat}:${evSlot.durBeats}`,
+            bar: 1,
+            startBeat: evSlot.startBeat,
+            durBeats: evSlot.durBeats,
+            isListen: false,
+          };
+        }
       } else {
-        if (activeBeat !== null) {
-          activeBeat = null;
+        if (activeSlot !== null) {
+          activeSlot = null;
           drawStaffCanvas();
         }
         return;
@@ -1546,15 +2268,17 @@
         lastPhaseText = nextPhaseText;
         dom.phaseLabel.textContent = nextPhaseText;
       }
-      if (nextBeat !== activeBeat) {
-        activeBeat = nextBeat;
+      const prevKey = activeSlot ? activeSlot.key : null;
+      const nextKey = nextSlot ? nextSlot.key : null;
+      if (nextKey !== prevKey) {
+        activeSlot = nextSlot;
         drawStaffCanvas();
       }
       animRafId = requestAnimationFrame(tick);
     }
     animRafId = requestAnimationFrame(tick);
 
-    const finishDelayMs = Math.max(50, Math.round((tEnd - ctx.currentTime + 0.1) * 1000));
+    const finishDelayMs = Math.max(50, Math.round((tEnd - ctx.currentTime + (hasEndBeatNote ? 0.42 : 0.3)) * 1000));
     finishTimer = window.setTimeout(() => {
       finishTimer = null;
       finishAndEvaluate(tBar2, beatDur);
@@ -1625,7 +2349,7 @@
   function finishAndEvaluate(tBar2, beatDur) {
     captureActive = false;
     isRunning = false;
-    activeBeat = null;
+    activeSlot = null;
     if (dom && dom.staffCanvas) {
       dom.staffCanvas.classList.remove("is-recording");
     }
@@ -1656,7 +2380,9 @@
     }
 
     lastResult = result;
-    lastBar2Dur = 4 * beatDur;
+    const totalBeats = currentExercise.totalBeats || (currentExercise.isTwoBar ? 8 : 4);
+    lastBar2Dur = totalBeats * beatDur;
+    lastRecIsTwoBar = Boolean(currentExercise.isTwoBar);
     const shiftSec = result.shiftSec || 0;
     const segStartSample = Math.max(0, Math.round((shiftSec - firstOffsetSec) * captureSampleRate));
     const segEndSample = Math.min(pcm.length, Math.round((shiftSec + lastBar2Dur - firstOffsetSec) * captureSampleRate));
@@ -1840,7 +2566,7 @@
     lastResult = null;
     clearLastRecording();
     lastBar2Dur = 0;
-    activeBeat = null;
+    activeSlot = null;
     syncSublevelSelectorUI();
     if (dom) {
       dom.mainBtn.disabled = false;
@@ -1873,6 +2599,9 @@
 
   function getLevelIntroText(levelId) {
     const { lvl, sub } = getActiveSublevel(levelId, activeSubIdx);
+    if (lvl.isTwoBar) {
+      return `Nivel ${lvl.id} · ${lvl.title} (${sub.code}: ${sub.title}). ${lvl.description} Tras 2 clics de preparación, primero sonarán los 2 compases completos y luego volverá a pasar por ambos compases para grabar tu voz.`;
+    }
     return `Nivel ${lvl.id} · ${lvl.title} (${sub.code}: ${sub.title}). ${lvl.description} Escucha los 2 clics de preparación, oye las notas en el Compás 1 y cántalas siguiendo el pulso en el Compás 2.`;
   }
 
@@ -1897,7 +2626,7 @@
     lastResult = null;
     clearLastRecording();
     lastBar2Dur = 0;
-    activeBeat = null;
+    activeSlot = null;
 
     if (!dom) return;
     const lvl = LEVELS[activeLevelId];

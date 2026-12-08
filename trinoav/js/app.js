@@ -3,7 +3,7 @@
    ========================================================================== */
 (() => {
   /** Versión de la aplicación — incrementar el último número con cada cambio. */
-  const APP_VERSION = "2.11.3";
+  const APP_VERSION = "2.12.0";
 
   /* ==================== MENÚ SUPERIOR ==================== */
   const menuBtn = document.getElementById("menu-toggle");
@@ -191,6 +191,19 @@
     });
   }
 
+  const MODULO_VIEW_NAMES = new Set([
+    "intervals",
+    "chords",
+    "scales",
+    "tuning",
+    "singing",
+    "singscales",
+    "air",
+    "airvol",
+    "theory",
+  ]);
+  let lastOpenedModuleTab = null;
+
   function setActiveTab(tabName) {
     if (window.TrinoStars && window.TrinoStars.hasActiveChallenge()) {
       window.TrinoStars.requestExitIfChallenge(() => setActiveTab(tabName));
@@ -198,6 +211,19 @@
     }
     closeMenu();
     setModulePlayMode(null);
+    const activeViewEl = document.querySelector(".view.is-active");
+    const prevTab = activeViewEl ? activeViewEl.dataset.view : null;
+    if (MODULO_VIEW_NAMES.has(tabName)) {
+      lastOpenedModuleTab = tabName;
+    }
+    const returnModuleToFocus =
+      tabName === "modulos"
+        ? MODULO_VIEW_NAMES.has(prevTab)
+          ? prevTab
+          : prevTab === "learn" && lastOpenedModuleTab
+            ? lastOpenedModuleTab
+            : null
+        : null;
     const wasInicio = document.querySelector('.view[data-view="inicio"]').classList.contains("is-active");
     const wasPiano = document.querySelector('.view[data-view="piano"]').classList.contains("is-active");
     navButtons.forEach((btn) => {
@@ -324,8 +350,19 @@
     if (tabName === "perfil" && window.TrinoTutor) {
       window.TrinoTutor.onEnterPerfil();
     }
+    if (tabName !== "modulos" && window.TrinoModulos3D && window.TrinoModulos3D.onLeave) {
+      window.TrinoModulos3D.onLeave();
+    }
     if (tabName === "modulos" && window.TrinoModulos3D) {
-      requestAnimationFrame(() => window.TrinoModulos3D.update());
+      if (returnModuleToFocus && window.TrinoModulos3D.focusModule) {
+        window.TrinoModulos3D.focusModule(returnModuleToFocus);
+        requestAnimationFrame(() => window.TrinoModulos3D.focusModule(returnModuleToFocus));
+      } else if (window.TrinoModulos3D.restoreScroll) {
+        window.TrinoModulos3D.restoreScroll();
+        requestAnimationFrame(() => window.TrinoModulos3D.restoreScroll());
+      } else {
+        requestAnimationFrame(() => window.TrinoModulos3D.update());
+      }
     }
     if (window.TrinoUsage) {
       window.TrinoUsage.setView(tabName);
@@ -431,13 +468,26 @@
     const cards = Array.from(modulosView.querySelectorAll(".modulo-card-frame"));
     if (!scroller || !cards.length) return;
 
+    const MODULOS_SCROLL_KEY = "trinoav_modulos_scroll_v1";
     let rafId = null;
     let maxFocusScroll = 0;
+    let canPersist = false;
+    let savedScrollTop = 0;
+    try {
+      const rawScroll = Number(window.localStorage.getItem(MODULOS_SCROLL_KEY));
+      if (Number.isFinite(rawScroll) && rawScroll > 0) savedScrollTop = Math.round(rawScroll);
+    } catch (_) {}
 
-    function updateStack() {
-      rafId = null;
-      if (!modulosView.classList.contains("is-active")) return;
+    function persistScroll(val) {
+      const rounded = Math.max(0, Math.round(val));
+      if (rounded === savedScrollTop) return;
+      savedScrollTop = rounded;
+      try {
+        window.localStorage.setItem(MODULOS_SCROLL_KEY, String(savedScrollTop));
+      } catch (_) {}
+    }
 
+    function measureStackMetrics() {
       const firstCard = cards[0];
       const secondCard = cards[1];
       const lastCard = cards[cards.length - 1];
@@ -445,16 +495,25 @@
       const stride = secondCard
         ? Math.max(80, secondCard.offsetTop - firstCard.offsetTop)
         : Math.max(100, cardH + 14);
-
-      // Ajusta el padding inferior exacto para que el scroll se detenga justo cuando el último módulo toma el foco central
       maxFocusScroll = (cards.length - 1) * stride;
       const contentEnd = lastCard.offsetTop + lastCard.offsetHeight;
       const exactPadBottom = Math.max(20, Math.round(maxFocusScroll + scroller.clientHeight - contentEnd));
       if (scroller.style.paddingBottom !== `${exactPadBottom}px`) {
         scroller.style.paddingBottom = `${exactPadBottom}px`;
       }
+      return { cardH, stride };
+    }
+
+    function updateStack() {
+      rafId = null;
+      if (!modulosView.classList.contains("is-active")) return;
+
+      const { cardH, stride } = measureStackMetrics();
       if (scroller.scrollTop > maxFocusScroll) {
         scroller.scrollTop = maxFocusScroll;
+      }
+      if (canPersist) {
+        persistScroll(scroller.scrollTop);
       }
 
       const focusIdx = Math.max(0, Math.min(cards.length - 1, scroller.scrollTop / stride));
@@ -546,9 +605,41 @@
       }
     }, true);
 
+    function restoreScroll() {
+      if (!modulosView.classList.contains("is-active")) return;
+      canPersist = false;
+      measureStackMetrics();
+      scroller.scrollTop = Math.max(0, Math.min(maxFocusScroll, savedScrollTop));
+      updateStack();
+      canPersist = true;
+    }
+
+    function focusModule(moduleName) {
+      if (!moduleName || !modulosView.classList.contains("is-active")) return;
+      const idx = cards.findIndex((c) => c.classList.contains(`modulo-card--${moduleName}`));
+      if (idx < 0) {
+        restoreScroll();
+        return;
+      }
+      canPersist = false;
+      const { stride } = measureStackMetrics();
+      const target = Math.max(0, Math.min(maxFocusScroll, Math.round(idx * stride)));
+      scroller.scrollTop = target;
+      persistScroll(target);
+      updateStack();
+      canPersist = true;
+    }
+
+    function onLeave() {
+      canPersist = false;
+    }
+
     scroller.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
-    window.TrinoModulos3D = { update: updateStack };
+    window.TrinoModulos3D = { update: updateStack, focusModule, restoreScroll, onLeave };
+    if (modulosView.classList.contains("is-active")) {
+      restoreScroll();
+    }
   })();
   /* === MODULOS 3D STACK JS END === */
 
