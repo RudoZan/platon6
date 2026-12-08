@@ -1587,6 +1587,30 @@ body {
   margin-left: auto;
 }
 
+.air-prompt-bar--tutor {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid rgba(196, 162, 101, 0.5);
+  border-left: 3px solid #c4a265;
+  background: #0e0e0e;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+.air-prompt-tutor-body {
+  width: 100%;
+}
+
+.air-prompt-tutor-body .tutor-strip-copy {
+  flex: 1 1 auto;
+}
+
+.air-prompt-tutor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .air-timer-readout {
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   font-size: 14px;
@@ -1611,6 +1635,97 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: #0d1112;
   overflow: hidden;
+}
+
+.air-chart-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #14191b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.air-chart-bar-title {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+
+.air-chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 78%;
+}
+
+.air-chart-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: #0d1112;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 3px 20px 3px 7px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.8) 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.8) 50%, transparent 50%);
+  background-position: calc(100% - 10px) 50%, calc(100% - 5px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.air-chart-select--note {
+  flex: 0 0 auto;
+}
+
+.air-tutor-strip {
+  margin: 10px 14px 0 14px;
+  padding: 10px 12px;
+  background: #0e0e0e;
+  border: 1px solid rgba(196, 162, 101, 0.5);
+  border-left: 3px solid #c4a265;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.air-tutor-strip:empty,
+.air-tutor-strip[hidden] {
+  display: none;
+}
+
+.air-tutor-strip--play {
+  margin: 0;
+}
+
+.air-tutor-strip-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.air-tutor-apply-btn {
+  appearance: none;
+  border: 1px solid rgba(196, 162, 101, 0.7);
+  background: rgba(196, 162, 101, 0.14);
+  color: #f3dfb6;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  cursor: pointer;
 }
 
 .air-curve-canvas {
@@ -2515,6 +2630,15 @@ body {
 
 .iv-module-intro[hidden] {
   display: none;
+}
+
+.iv-module-intro-text {
+  margin: 0;
+}
+
+.iv-module-intro-check {
+  margin-top: 10px;
+  text-align: left;
 }
 
 .iv-levels-list {
@@ -4174,7 +4298,7 @@ body {
 .goals-strip {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: auto repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: 0;
   padding: 7px 14px;
@@ -4184,26 +4308,11 @@ body {
 }
 
 .goals-strip.is-single {
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .goals-strip[hidden] {
   display: none !important;
-}
-
-.goals-strip-label {
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-  padding-right: 10px;
-  margin-right: 10px;
-  border-right: 1px solid rgba(255, 255, 255, 0.14);
-  align-self: stretch;
-  display: flex;
-  align-items: center;
 }
 
 .goal-pill {

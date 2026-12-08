@@ -883,9 +883,7 @@
       }
       strip.hidden = false;
       strip.classList.toggle("is-single", items.length === 1);
-      strip.innerHTML =
-        `<span class="goals-strip-label">META</span>` +
-        items
+      strip.innerHTML = items
           .map(
             ({ title, data }) => `<div class="goal-pill${data.done ? " is-done" : ""}">
             <div class="goal-pill-top">

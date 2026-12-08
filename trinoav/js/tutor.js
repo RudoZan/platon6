@@ -227,7 +227,7 @@
       id: "airvol",
       name: "Práctica de Altura e Intensidad",
       category: "vocal",
-      totalLevels: 6,
+      totalLevels: 4,
       loudVocal: true,
       priorityKey: "air",
       theoryKey: "air",

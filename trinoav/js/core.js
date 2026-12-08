@@ -4,7 +4,7 @@
 (() => {
   "use strict";
 
-  const ASSET_VERSION = "2.13.0";
+  const ASSET_VERSION = "2.14.0";
   const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const MIC_HOP_MS = 20;
 
@@ -28,14 +28,14 @@
   })();
 
   // Detector de frecuencia fundamental (YIN con interpolación parabólica, ventana 2048, 65–1000 Hz, umbral 0.18)
-  function detectPitchYIN(buf, sampleRate) {
+  function detectPitchYIN(buf, sampleRate, minRms = 0.01) {
     const size = buf.length;
     const half = 1024;
 
     let rms = 0;
     for (let i = 0; i < size; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / size);
-    if (rms < 0.01) return null;
+    if (rms < minRms) return null;
 
     const minTau = Math.max(2, Math.floor(sampleRate / 1000));
     const maxTau = Math.min(1023, Math.floor(sampleRate / 65));

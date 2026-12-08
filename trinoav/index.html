@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#000000" />
   <title>Trino AV — Academia Vocal de Chile</title>
 
-  <link rel="stylesheet" href="css/styles.css?v=2.13.0" />
+  <link rel="stylesheet" href="css/styles.css?v=2.14.0" />
 </head>
 
 <body>
@@ -392,7 +392,7 @@
               <span class="modulo-card-kicker">Práctica Vocal</span>
               <h2 class="modulo-card-title">Práctica de Altura e Intensidad</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-airvol-summary">Afinación y volumen simultáneos (6 niveles)</span>
+                <span class="modulo-card-meta" id="mod-airvol-summary">Afinación y volumen simultáneos (4 niveles)</span>
                 <span class="modulo-card-usage" data-usage-card="airvol" hidden></span>
               </div>
             </button>
@@ -440,11 +440,17 @@
 
         <!-- Pantalla 1: Selección de niveles -->
         <div class="iv-screen is-active" id="iv-levels-screen">
-          <p class="iv-module-intro">
-            Domina la distancia entre dos notas de oído, practicando en 14 niveles desde los intervalos más comunes y
-            fáciles de reconocer hasta los más desafiantes. Aprende en las lecciones, avanza en práctica progresiva o
-            refuerza justo lo que más te cuesta.
-          </p>
+          <div class="iv-module-intro">
+            <p class="iv-module-intro-text">
+              Domina la distancia entre dos notas de oído, practicando en 14 niveles desde los intervalos más comunes y
+              fáciles de reconocer hasta los más desafiantes. Aprende en las lecciones, avanza en práctica progresiva o
+              refuerza justo lo que más te cuesta.
+            </p>
+            <label class="mod-intro-check iv-module-intro-check" for="iv-lvl-intro-hide">
+              <input type="checkbox" class="piano-checkbox" id="iv-lvl-intro-hide" data-hide-module-intro="iv-set-show-instructions" />
+              <span>No mostrar más esta instrucción</span>
+            </label>
+          </div>
           <div class="iv-levels-list" id="iv-levels-list"></div>
         </div>
 
@@ -628,11 +634,17 @@
 
         <!-- Pantalla 1: Selección de niveles de acordes -->
         <div class="iv-screen is-active" id="ch-levels-screen">
-          <p class="iv-module-intro">
-            Reconoce de oído el color de cada acorde a lo largo de 9 niveles, desde las tríadas más básicas hasta
-            acordes aumentados, disminuidos y con séptima. Empieza por las lecciones, sigue la práctica progresiva o
-            trabaja tus retos en el refuerzo personalizado.
-          </p>
+          <div class="iv-module-intro">
+            <p class="iv-module-intro-text">
+              Reconoce de oído el color de cada acorde a lo largo de 9 niveles, desde las tríadas más básicas hasta
+              acordes aumentados, disminuidos y con séptima. Empieza por las lecciones, sigue la práctica progresiva o
+              trabaja tus retos en el refuerzo personalizado.
+            </p>
+            <label class="mod-intro-check iv-module-intro-check" for="ch-lvl-intro-hide">
+              <input type="checkbox" class="piano-checkbox" id="ch-lvl-intro-hide" data-hide-module-intro="ch-set-show-instructions" />
+              <span>No mostrar más esta instrucción</span>
+            </label>
+          </div>
           <div class="iv-levels-list" id="ch-levels-list"></div>
         </div>
 
@@ -825,11 +837,17 @@
 
         <!-- Pantalla 1: Selección de niveles de escalas -->
         <div class="iv-screen is-active" id="sc-levels-screen">
-          <p class="iv-module-intro">
-            Distingue de oído escalas y modos en 14 niveles, desde las escalas mayores y menores más conocidas hasta
-            pentatónicas, blues y los siete modos griegos. Explora las lecciones, avanza en práctica progresiva o
-            consolida lo que más te cuesta en el refuerzo personalizado.
-          </p>
+          <div class="iv-module-intro">
+            <p class="iv-module-intro-text">
+              Distingue de oído escalas y modos en 14 niveles, desde las escalas mayores y menores más conocidas hasta
+              pentatónicas, blues y los siete modos griegos. Explora las lecciones, avanza en práctica progresiva o
+              consolida lo que más te cuesta en el refuerzo personalizado.
+            </p>
+            <label class="mod-intro-check iv-module-intro-check" for="sc-lvl-intro-hide">
+              <input type="checkbox" class="piano-checkbox" id="sc-lvl-intro-hide" data-hide-module-intro="sc-set-show-instructions" />
+              <span>No mostrar más esta instrucción</span>
+            </label>
+          </div>
           <div class="iv-levels-list" id="sc-levels-list"></div>
         </div>
 
@@ -1013,10 +1031,16 @@
 
         <!-- Pantalla 1: Selección de niveles de afinación -->
         <div class="iv-screen is-active" id="tn-levels-screen">
-          <p class="iv-module-intro">
-            Entrena tu precisión auditiva en 4 niveles que van desde notas repetidas hasta arpegios, escalas y frases
-            melódicas, con 5 grados de precisión cada vez más exigentes.
-          </p>
+          <div class="iv-module-intro">
+            <p class="iv-module-intro-text">
+              Entrena tu precisión auditiva en 4 niveles que van desde notas repetidas hasta arpegios, escalas y frases
+              melódicas, con 5 grados de precisión cada vez más exigentes.
+            </p>
+            <label class="mod-intro-check iv-module-intro-check" for="tn-lvl-intro-hide">
+              <input type="checkbox" class="piano-checkbox" id="tn-lvl-intro-hide" data-hide-module-intro="tn-set-show-instructions" />
+              <span>No mostrar más esta instrucción</span>
+            </label>
+          </div>
           <div class="air-dur-pill">
             <span>Dificultad</span>
             <span class="air-diff-inline" id="tn-levels-diff"></span>
@@ -1240,11 +1264,17 @@
 
         <!-- Pantalla 1: Selección de niveles de Cantar Notas -->
         <div class="iv-screen is-active" id="sg-levels-screen">
-          <p class="iv-module-intro">
-            Afina tu voz cantando secuencias en 3 niveles progresivos, desde pares de notas sencillas hasta
-            combinaciones de tres alturas con saltos más desafiantes, analizando tu afinación nota por nota dentro de tu
-            rango vocal.
-          </p>
+          <div class="iv-module-intro">
+            <p class="iv-module-intro-text">
+              Afina tu voz cantando secuencias en 3 niveles progresivos, desde pares de notas sencillas hasta
+              combinaciones de tres alturas con saltos más desafiantes, analizando tu afinación nota por nota dentro de tu
+              rango vocal.
+            </p>
+            <label class="mod-intro-check iv-module-intro-check" for="sg-lvl-intro-hide">
+              <input type="checkbox" class="piano-checkbox" id="sg-lvl-intro-hide" data-hide-module-intro="sg-set-show-instructions" />
+              <span>No mostrar más esta instrucción</span>
+            </label>
+          </div>
           <div class="iv-levels-list" id="sg-levels-list"></div>
         </div>
 
@@ -1438,10 +1468,16 @@
 
         <!-- Pantalla 1: Selección de niveles de Cantar Escalas -->
         <div class="iv-screen is-active" id="ss-levels-screen">
-          <p class="iv-module-intro">
-            Vocaliza en 8 niveles guiados de arpegios, escalas y patrones melódicos dentro de tu rango vocal al ritmo
-            del metrónomo, viendo tu afinación en vivo sobre el pentagrama.
-          </p>
+          <div class="iv-module-intro">
+            <p class="iv-module-intro-text">
+              Vocaliza en 8 niveles guiados de arpegios, escalas y patrones melódicos dentro de tu rango vocal al ritmo
+              del metrónomo, viendo tu afinación en vivo sobre el pentagrama.
+            </p>
+            <label class="mod-intro-check iv-module-intro-check" for="ss-lvl-intro-hide">
+              <input type="checkbox" class="piano-checkbox" id="ss-lvl-intro-hide" data-hide-module-intro="ss-set-show-instructions" />
+              <span>No mostrar más esta instrucción</span>
+            </label>
+          </div>
           <div class="iv-levels-list" id="ss-levels-list"></div>
         </div>
 
@@ -1635,13 +1671,19 @@
 
         <!-- Pantalla 1: Selección de sonidos -->
         <div class="iv-screen is-active" id="air-levels-screen">
-          <p class="iv-module-intro">
-            Fortalece el control del aire con distintos niveles de exigencia, manteniendo una intensidad constante
-            durante un tiempo determinado.
-          </p>
+          <div class="iv-module-intro">
+            <p class="iv-module-intro-text">
+              Fortalece el control del aire con distintos niveles de exigencia, manteniendo una intensidad constante
+              durante un tiempo determinado.
+            </p>
+            <label class="mod-intro-check iv-module-intro-check" for="air-lvl-intro-hide">
+              <input type="checkbox" class="piano-checkbox" id="air-lvl-intro-hide" data-hide-module-intro="air-set-show-instructions" />
+              <span>No mostrar más esta instrucción</span>
+            </label>
+          </div>
 
           <div class="air-dur-pill">
-            <span>Meta: <strong id="air-dur-indicator">5 segundos</strong></span>
+            <span>Mínimo: <strong id="air-dur-indicator">15 segundos</strong></span>
             <span class="air-diff-inline">
               <span class="tn-diff-bars is-g3" id="air-diff-bars" aria-hidden="true">
                 <span class="tn-diff-bar is-on"></span>
@@ -1766,20 +1808,20 @@
               <div class="piano-setting-group">
                 <label class="piano-setting-label" for="air-set-difficulty"><span>Dificultad (tolerancia)</span></label>
                 <select class="range-select" id="air-set-difficulty">
-                  <option value="1">Muy fácil (±8 dB)</option>
-                  <option value="2">Fácil (±5 dB)</option>
-                  <option value="3" selected>Regular (±3 dB)</option>
-                  <option value="4">Difícil (±2 dB)</option>
-                  <option value="5">Muy difícil (±1,2 dB)</option>
+                  <option value="1">Muy fácil (±3 dB)</option>
+                  <option value="2">Fácil (±2 dB)</option>
+                  <option value="3" selected>Regular (±1,2 dB)</option>
+                  <option value="4">Difícil (±0,8 dB)</option>
+                  <option value="5">Muy difícil (±0,5 dB)</option>
                 </select>
               </div>
 
               <div class="piano-setting-group">
                 <label class="piano-setting-label" for="air-set-duration"><span>Mínimo a registrar</span></label>
                 <select class="range-select" id="air-set-duration">
-                  <option value="5" selected>5 segundos</option>
+                  <option value="5">5 segundos</option>
                   <option value="10">10 segundos</option>
-                  <option value="15">15 segundos</option>
+                  <option value="15" selected>15 segundos</option>
                   <option value="20">20 segundos</option>
                   <option value="30">30 segundos</option>
                   <option value="45">45 segundos</option>
@@ -1845,13 +1887,19 @@
 
         <!-- Pantalla 1: Selección de intensidades -->
         <div class="iv-screen is-active" id="av-levels-screen">
-          <p class="iv-module-intro">
-            Entrena afinación y volumen al mismo tiempo cantando una nota de tu rango vocal en distintas dinámicas y
-            niveles de exigencia, buscando mantener la nota en altura e intensidad por un tiempo determinado.
-          </p>
+          <div class="iv-module-intro">
+            <p class="iv-module-intro-text">
+              Entrena afinación y volumen al mismo tiempo cantando una nota de tu rango vocal en distintas dinámicas y
+              niveles de exigencia, buscando mantener la nota en altura e intensidad por un tiempo determinado.
+            </p>
+            <label class="mod-intro-check iv-module-intro-check" for="av-lvl-intro-hide">
+              <input type="checkbox" class="piano-checkbox" id="av-lvl-intro-hide" data-hide-module-intro="av-set-show-instructions" />
+              <span>No mostrar más esta instrucción</span>
+            </label>
+          </div>
 
           <div class="air-dur-pill">
-            <span>Meta: <strong id="av-dur-indicator">5 segundos</strong></span>
+            <span>Mínimo: <strong id="av-dur-indicator">5 segundos</strong></span>
             <span class="air-diff-inline">
               <span class="tn-diff-bars is-g3" id="av-diff-bars" aria-hidden="true">
                 <span class="tn-diff-bar is-on"></span>
@@ -1868,6 +1916,8 @@
             <div class="air-cal-status" id="av-cal-status">Calibración de intensidad pendiente (pp / mf / f).</div>
             <button type="button" class="air-cal-btn" id="av-open-cal-btn">Calibrar</button>
           </div>
+
+          <div class="air-tutor-strip" id="av-tutor-strip" aria-live="polite"></div>
 
           <div class="iv-levels-list" id="av-b2-list"></div>
         </div>
@@ -1886,27 +1936,52 @@
             </div>
 
             <div class="mod-exercise-stage" id="av-exercise-stage">
-              <div class="air-prompt-bar">
-                <div class="air-prompt-main">
-                  <p class="air-target-sub" id="av-target-sub">Canta <strong>Do4</strong> con la vocal «a» en forma constante. Procura mantener un volumen estable y la altura afinada (dentro de la franja verde). La meta es lograr mantener <strong>5 segundos</strong>.</p>
+              <div class="air-prompt-bar air-prompt-bar--tutor">
+                <div class="tutor-strip-body air-prompt-tutor-body">
+                  <svg class="tutor-avatar tutor-avatar--sm" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle class="tutor-avatar-ring" cx="24" cy="24" r="22" />
+                    <circle class="tutor-avatar-ink" cx="21.5" cy="18.5" r="5.8" />
+                    <path class="tutor-avatar-smile" d="M19.4 20.1c.7.9 1.4 1.2 2.1 1.2s1.4-.3 2.1-1.2" />
+                    <path class="tutor-avatar-ink" d="M11.5 38.2c1.4-6.2 5.2-9.4 10-9.4s8.6 3.2 10 9.4" />
+                    <path class="tutor-avatar-accent" d="M33.5 14v8.2" />
+                    <path class="tutor-avatar-accent" d="M33.5 14l4-1.2v2.4l-4 1.2" />
+                    <circle class="tutor-avatar-accent-fill" cx="31.8" cy="22.6" r="1.9" />
+                  </svg>
+                  <div class="tutor-strip-copy">
+                    <div class="air-prompt-tutor-head">
+                      <span class="tutor-strip-tag">TUTOR</span>
+                      <span class="air-diff-inline">
+                        <span class="tn-diff-bars is-g3" id="av-play-diff-bars" aria-hidden="true">
+                          <span class="tn-diff-bar is-on"></span>
+                          <span class="tn-diff-bar is-on"></span>
+                          <span class="tn-diff-bar is-on"></span>
+                          <span class="tn-diff-bar"></span>
+                          <span class="tn-diff-bar"></span>
+                        </span>
+                      </span>
+                    </div>
+                    <p class="tutor-strip-text air-target-sub" id="av-target-sub">Canta <strong>Do4</strong> con la vocal «a» todo el tiempo que puedas, manteniendo un volumen estable y afinación dentro de las franjas verdes. Se registra desde <strong>5 segundos</strong>.</p>
+                  </div>
                 </div>
-                <span class="air-diff-inline">
-                  <span class="tn-diff-bars is-g3" id="av-play-diff-bars" aria-hidden="true">
-                    <span class="tn-diff-bar is-on"></span>
-                    <span class="tn-diff-bar is-on"></span>
-                    <span class="tn-diff-bar is-on"></span>
-                    <span class="tn-diff-bar"></span>
-                    <span class="tn-diff-bar"></span>
-                  </span>
-                </span>
               </div>
 
               <div class="air-dual-charts">
                 <div class="air-canvas-wrap">
+                  <div class="air-chart-bar">
+                    <span class="air-chart-bar-title" id="av-vol-bar-title">Intensidad</span>
+                    <select class="air-chart-select" id="av-vol-select" aria-label="Seleccionar intensidad"></select>
+                  </div>
                   <canvas class="air-curve-canvas air-curve-canvas--compact" id="av-curve-canvas" width="440" height="120" role="img"
                     aria-label="Curva continua de intensidad"></canvas>
                 </div>
                 <div class="air-canvas-wrap">
+                  <div class="air-chart-bar">
+                    <span class="air-chart-bar-title" id="av-pitch-bar-title">Altura</span>
+                    <div class="air-chart-controls">
+                      <select class="air-chart-select" id="av-pitch-select" aria-label="Seleccionar zona de altura"></select>
+                      <select class="air-chart-select air-chart-select--note" id="av-note-select" aria-label="Seleccionar nota"></select>
+                    </div>
+                  </div>
                   <canvas class="air-curve-canvas air-curve-canvas--compact" id="av-pitch-canvas" width="440" height="120" role="img"
                     aria-label="Curva continua de altura"></canvas>
                 </div>
@@ -1942,6 +2017,8 @@
                 <div class="air-fb-row2" id="av-fb-row2"></div>
                 <div class="air-fb-row3" id="av-fb-row3" hidden></div>
               </div>
+
+              <div class="air-tutor-strip air-tutor-strip--play" id="av-play-tutor-tip" hidden aria-live="polite"></div>
 
               <div class="iv-actions-row">
                 <button type="button" class="iv-main-btn" id="av-main-btn">Iniciar</button>
@@ -2000,11 +2077,11 @@
               <div class="piano-setting-group">
                 <label class="piano-setting-label" for="av-set-difficulty"><span>Dificultad (tolerancia)</span></label>
                 <select class="range-select" id="av-set-difficulty">
-                  <option value="1">Muy fácil (±8 dB · ±48c)</option>
-                  <option value="2">Fácil (±5 dB · ±36c)</option>
-                  <option value="3" selected>Regular (±3 dB · ±24c)</option>
-                  <option value="4">Difícil (±2 dB · ±12c)</option>
-                  <option value="5">Muy difícil (±1,2 dB · ±6c)</option>
+                  <option value="1">Muy fácil (±3 dB · ±48c)</option>
+                  <option value="2">Fácil (±2 dB · ±36c)</option>
+                  <option value="3" selected>Regular (±1,2 dB · ±24c)</option>
+                  <option value="4">Difícil (±0,8 dB · ±12c)</option>
+                  <option value="5">Muy difícil (±0,5 dB · ±6c)</option>
                 </select>
               </div>
 
@@ -2791,7 +2868,7 @@
             <p class="about-app-name">Entrenamiento Auditivo y Práctica Vocal AVOCH</p>
             <div class="about-meta-row">
               <span>Versión de software</span>
-              <strong id="about-app-version">2.13.0</strong>
+              <strong id="about-app-version">2.14.0</strong>
             </div>
             <p class="about-credit">Desarrollado por Astutosoft 2026</p>
           </div>
@@ -2803,21 +2880,21 @@
     </div>
   </div>
 
-  <script src="js/core.js?v=2.13.0"></script>
-  <script src="js/app.js?v=2.13.0"></script>
-  <script src="js/difficulty.js?v=2.13.0"></script>
-  <script src="js/reinforcement.js?v=2.13.0"></script>
-  <script src="js/stars.js?v=2.13.0"></script>
-  <script src="js/intervals.js?v=2.13.0"></script>
-  <script src="js/chords.js?v=2.13.0"></script>
-  <script src="js/scales.js?v=2.13.0"></script>
-  <script src="js/tuning.js?v=2.13.0"></script>
-  <script src="js/singing.js?v=2.13.0"></script>
-  <script src="js/singScales.js?v=2.13.0"></script>
-  <script src="js/air.js?v=2.13.0"></script>
-  <script src="js/learn.js?v=2.13.0"></script>
-  <script src="js/usageTracker.js?v=2.13.0"></script>
-  <script src="js/tutor.js?v=2.13.0"></script>
+  <script src="js/core.js?v=2.14.0"></script>
+  <script src="js/app.js?v=2.14.0"></script>
+  <script src="js/difficulty.js?v=2.14.0"></script>
+  <script src="js/reinforcement.js?v=2.14.0"></script>
+  <script src="js/stars.js?v=2.14.0"></script>
+  <script src="js/intervals.js?v=2.14.0"></script>
+  <script src="js/chords.js?v=2.14.0"></script>
+  <script src="js/scales.js?v=2.14.0"></script>
+  <script src="js/tuning.js?v=2.14.0"></script>
+  <script src="js/singing.js?v=2.14.0"></script>
+  <script src="js/singScales.js?v=2.14.0"></script>
+  <script src="js/air.js?v=2.14.0"></script>
+  <script src="js/learn.js?v=2.14.0"></script>
+  <script src="js/usageTracker.js?v=2.14.0"></script>
+  <script src="js/tutor.js?v=2.14.0"></script>
 </body>
 
 </html>

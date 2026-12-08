@@ -3,7 +3,7 @@
    ========================================================================== */
 (() => {
   /** Versión de la aplicación — incrementar el último número con cada cambio. */
-  const APP_VERSION = "2.13.0";
+  const APP_VERSION = "2.14.0";
 
   /* ==================== MENÚ SUPERIOR ==================== */
   const menuBtn = document.getElementById("menu-toggle");
@@ -2579,6 +2579,19 @@
       }
     });
   }
+
+  document.querySelectorAll("[data-hide-module-intro]").forEach((chk) => {
+    chk.addEventListener("change", () => {
+      if (!chk.checked) return;
+      const targetId = chk.getAttribute("data-hide-module-intro");
+      const setChk = targetId ? document.getElementById(targetId) : null;
+      if (setChk) {
+        setChk.checked = false;
+        setChk.dispatchEvent(new Event("change"));
+      }
+      chk.checked = false;
+    });
+  });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) releaseAudioAndMicOnBackground();
