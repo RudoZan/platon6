@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#000000" />
   <title>Trino AV — Academia Vocal de Chile</title>
 
-  <link rel="stylesheet" href="css/styles.css?v=2.14.1" />
+  <link rel="stylesheet" href="css/styles.css?v=2.14.2" />
 </head>
 
 <body>
@@ -114,8 +114,8 @@
                     rango vocal con lectura de afinación en vivo.</li>
                   <li><strong>Práctica de Sonidos Sostenidos:</strong> fortalece el control y la estabilidad del aire
                     manteniendo una intensidad constante durante un tiempo determinado.</li>
-                  <li><strong>Práctica de Altura e Intensidad:</strong> entrena afinación y volumen al mismo tiempo
-                    sosteniendo una nota en distintas dinámicas musicales.</li>
+                  <li><strong>Práctica de Altura e Intensidad:</strong> avanza desde una nota y una intensidad fijas,
+                    practica por separado los cambios de altura e intensidad y luego coordina ambos.</li>
                 </ul>
               </div>
             </article>
@@ -392,7 +392,7 @@
               <span class="modulo-card-kicker">Práctica Vocal</span>
               <h2 class="modulo-card-title">Práctica de Altura e Intensidad</h2>
               <div class="modulo-card-footer">
-                <span class="modulo-card-meta" id="mod-airvol-summary">Afinación y volumen simultáneos (4 niveles)</span>
+                <span class="modulo-card-meta" id="mod-airvol-summary">Afinación e intensidad · 4 módulos y 9 niveles</span>
                 <span class="modulo-card-usage" data-usage-card="airvol" hidden></span>
               </div>
             </button>
@@ -1889,8 +1889,8 @@
         <div class="iv-screen is-active" id="av-levels-screen">
           <div class="iv-module-intro">
             <p class="iv-module-intro-text">
-              Entrena afinación y volumen al mismo tiempo cantando una nota de tu rango vocal en distintas dinámicas y
-              niveles de exigencia, buscando mantener la nota en altura e intensidad por un tiempo determinado.
+              Avanza en 4 módulos: primero practica una nota y una intensidad fijas; luego separa los cambios de altura
+              y de intensidad; al final coordina ambas habilidades. Cada ejercicio se reconoce por su logro, no por el tiempo sostenido.
             </p>
             <label class="mod-intro-check iv-module-intro-check" for="av-lvl-intro-hide">
               <input type="checkbox" class="piano-checkbox" id="av-lvl-intro-hide" data-hide-module-intro="av-set-show-instructions" />
@@ -1899,7 +1899,7 @@
           </div>
 
           <div class="air-dur-pill">
-            <span>Mínimo: <strong id="av-dur-indicator">5 segundos</strong></span>
+            <span>Ejercicios guiados · <strong>12 segundos</strong></span>
             <span class="air-diff-inline">
               <span class="tn-diff-bars is-g3" id="av-diff-bars" aria-hidden="true">
                 <span class="tn-diff-bar is-on"></span>
@@ -1992,11 +1992,6 @@
                   <span class="air-live-dot" aria-hidden="true"></span>
                   <span id="av-live-text">Pulsa Iniciar</span>
                 </div>
-                <span class="air-timer-readout" id="av-timer-readout">0,0 / 5,0 s</span>
-              </div>
-
-              <div class="air-progress-track" aria-hidden="true">
-                <div class="air-progress-fill" id="av-progress-fill"></div>
               </div>
 
               <div class="air-phase-status" id="av-phase-status" aria-live="polite"></div>
@@ -2036,11 +2031,11 @@
                   <thead>
                     <tr>
                       <th>#</th>
-                      <th>Din.</th>
+                      <th>Nivel</th>
+                      <th>Ejercicio</th>
                       <th>Nota</th>
-                      <th>Dur.</th>
                       <th>Dif.</th>
-                      <th>Res</th>
+                      <th>Logro</th>
                     </tr>
                   </thead>
                   <tbody id="av-inline-logs-body"></tbody>
@@ -2082,18 +2077,6 @@
                   <option value="3" selected>Regular (±1,2 dB · ±24c)</option>
                   <option value="4">Difícil (±0,8 dB · ±12c)</option>
                   <option value="5">Muy difícil (±0,5 dB · ±6c)</option>
-                </select>
-              </div>
-
-              <div class="piano-setting-group">
-                <label class="piano-setting-label" for="av-set-duration"><span>Mínimo a registrar</span></label>
-                <select class="range-select" id="av-set-duration">
-                  <option value="5" selected>5 segundos</option>
-                  <option value="10">10 segundos</option>
-                  <option value="15">15 segundos</option>
-                  <option value="20">20 segundos</option>
-                  <option value="30">30 segundos</option>
-                  <option value="45">45 segundos</option>
                 </select>
               </div>
 
@@ -2868,7 +2851,7 @@
             <p class="about-app-name">Entrenamiento Auditivo y Práctica Vocal AVOCH</p>
             <div class="about-meta-row">
               <span>Versión de software</span>
-              <strong id="about-app-version">2.14.1</strong>
+              <strong id="about-app-version">2.14.2</strong>
             </div>
             <p class="about-credit">Desarrollado por Astutosoft 2026</p>
           </div>
@@ -2880,21 +2863,21 @@
     </div>
   </div>
 
-  <script src="js/core.js?v=2.14.1"></script>
-  <script src="js/app.js?v=2.14.1"></script>
-  <script src="js/difficulty.js?v=2.14.1"></script>
-  <script src="js/reinforcement.js?v=2.14.1"></script>
-  <script src="js/stars.js?v=2.14.1"></script>
-  <script src="js/intervals.js?v=2.14.1"></script>
-  <script src="js/chords.js?v=2.14.1"></script>
-  <script src="js/scales.js?v=2.14.1"></script>
-  <script src="js/tuning.js?v=2.14.1"></script>
-  <script src="js/singing.js?v=2.14.1"></script>
-  <script src="js/singScales.js?v=2.14.1"></script>
-  <script src="js/air.js?v=2.14.1"></script>
-  <script src="js/learn.js?v=2.14.1"></script>
-  <script src="js/usageTracker.js?v=2.14.1"></script>
-  <script src="js/tutor.js?v=2.14.1"></script>
+  <script src="js/core.js?v=2.14.2"></script>
+  <script src="js/app.js?v=2.14.2"></script>
+  <script src="js/difficulty.js?v=2.14.2"></script>
+  <script src="js/reinforcement.js?v=2.14.2"></script>
+  <script src="js/stars.js?v=2.14.2"></script>
+  <script src="js/intervals.js?v=2.14.2"></script>
+  <script src="js/chords.js?v=2.14.2"></script>
+  <script src="js/scales.js?v=2.14.2"></script>
+  <script src="js/tuning.js?v=2.14.2"></script>
+  <script src="js/singing.js?v=2.14.2"></script>
+  <script src="js/singScales.js?v=2.14.2"></script>
+  <script src="js/air.js?v=2.14.2"></script>
+  <script src="js/learn.js?v=2.14.2"></script>
+  <script src="js/usageTracker.js?v=2.14.2"></script>
+  <script src="js/tutor.js?v=2.14.2"></script>
 </body>
 
 </html>

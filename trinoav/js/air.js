@@ -33,30 +33,172 @@
 
   const AV_VOWELS = ["a", "e", "i", "o", "u"];
 
+  const AV_EXERCISE_DURATION_SEC = 12;
+
+  function makeAVExercise(id, label, steps) {
+    const count = steps.length;
+    const hasExplicitDurations = steps.every((step) => Number.isFinite(step.duration));
+    const firstDuration = count === 1 ? AV_EXERCISE_DURATION_SEC : Math.max(2, AV_EXERCISE_DURATION_SEC / count);
+    const lastDuration = count === 1 ? AV_EXERCISE_DURATION_SEC : Math.min(firstDuration, AV_EXERCISE_DURATION_SEC / count);
+    const middleCount = Math.max(0, count - 2);
+    const middleDuration = middleCount ? (AV_EXERCISE_DURATION_SEC - firstDuration - lastDuration) / middleCount : 0;
+    const phases = steps.map((step, index) => ({
+      ...step,
+      duration: hasExplicitDurations
+        ? step.duration
+        : count === 1
+          ? AV_EXERCISE_DURATION_SEC
+          : index === 0
+            ? firstDuration
+            : index === count - 1
+              ? lastDuration
+              : middleDuration,
+    }));
+    return { id, label, phases, duration: AV_EXERCISE_DURATION_SEC };
+  }
+
+  const AV_MODULES = [
+    { id: "reference", title: "1. Referencia: nota e intensidad fijas", description: "Identifica y reproduce una altura y una intensidad objetivo." },
+    { id: "pitch", title: "2. Altura variable, intensidad fija", description: "Cambia de nota sin cambiar la intensidad." },
+    { id: "dynamics", title: "3. Intensidad variable, altura fija", description: "Recorre un patrón de intensidades sin cambiar de nota." },
+    { id: "combined", title: "4. Coordinación de altura e intensidad", description: "Coordina cambios de nota e intensidad en un mismo patrón." },
+  ];
+
   const AV_LEVELS = [
     {
-      id: "sustain",
-      symbol: "Const.",
-      title: "Nota sostenida",
-      desc: "Mantén una nota afinada y una intensidad constante (libre, fija o mixta).",
+      id: "reference",
+      moduleId: "reference",
+      level: 1,
+      symbol: "Base",
+      title: "Nota e intensidad objetivo",
+      desc: "Canta una nota y una intensidad estables. Elige la altura y la dinámica antes de empezar.",
+      patterns: [
+        ...B2_DYNAMICS.slice(1).map((dynamic) => makeAVExercise(`target-${dynamic.id}`, `Intensidad ${dynamic.symbol}`, [{ pitch: 0, dyn: dynamic.id }])),
+      ],
     },
     {
-      id: "messa",
-      symbol: "Messa",
-      title: "Crescendo / Decrescendo",
-      desc: "Mantén la altura fija mientras la intensidad sube, baja o completa el arco (messa di voce).",
+      id: "pitch-1",
+      moduleId: "pitch",
+      level: 2,
+      symbol: "2 notas",
+      title: "Dos notas",
+      desc: "Alterna entre dos notas manteniendo una intensidad constante.",
+      patterns: [
+        makeAVExercise("ab-a", "Sube y vuelve", [{ pitch: 0 }, { pitch: 1 }, { pitch: 0 }]),
+        makeAVExercise("ba-b", "Baja y vuelve", [{ pitch: 1 }, { pitch: 0 }, { pitch: 1 }]),
+      ],
     },
     {
-      id: "steps",
-      symbol: "Escal.",
-      title: "Escalones de intensidad",
-      desc: "Mantén la misma nota afinada cambiando de dinámica por escalones (p ↔ f) sin desafinar.",
+      id: "pitch-2",
+      moduleId: "pitch",
+      level: 3,
+      symbol: "3–4 notas",
+      title: "Secuencias cortas",
+      desc: "Canta secuencias de tres o cuatro notas con intensidad constante.",
+      patterns: [
+        makeAVExercise("ascending", "Secuencia ascendente", [{ pitch: 0 }, { pitch: 1 }, { pitch: 2 }, { pitch: 3 }]),
+        makeAVExercise("descending", "Secuencia descendente", [{ pitch: 3 }, { pitch: 2 }, { pitch: 1 }, { pitch: 0 }]),
+      ],
     },
     {
-      id: "legato",
-      symbol: "Legato",
-      title: "Notas ligadas (igual volumen)",
-      desc: "Alterna entre dos notas manteniendo exactamente la misma intensidad dentro de la franja verde.",
+      id: "pitch-3",
+      moduleId: "pitch",
+      level: 4,
+      symbol: "Saltos",
+      title: "Saltos y direcciones combinadas",
+      desc: "Combina saltos y cambios de dirección sin variar la intensidad.",
+      patterns: [
+        makeAVExercise("mixed-a", "Saltos combinados A", [{ pitch: 0 }, { pitch: 3 }, { pitch: 1 }, { pitch: 4 }, { pitch: 2 }]),
+        makeAVExercise("mixed-b", "Saltos combinados B", [{ pitch: 4 }, { pitch: 1 }, { pitch: 3 }, { pitch: 0 }, { pitch: 2 }]),
+      ],
+    },
+    {
+      id: "dynamics-1",
+      moduleId: "dynamics",
+      level: 5,
+      symbol: "2 intens.",
+      title: "Dos intensidades",
+      desc: "Practica una o más variaciones entre dos intensidades en una nota fija.",
+      patterns: [
+        makeAVExercise("p-one-change", "Suave, sube y sostén", [
+          { pitch: 0, dyn: "p", duration: 4 },
+          { pitch: 0, fromDyn: "p", toDyn: "f", duration: 6 },
+          { pitch: 0, dyn: "f", duration: 2 },
+        ]),
+        makeAVExercise("f-one-change", "Fuerte, baja y sostén", [
+          { pitch: 0, dyn: "f", duration: 4 },
+          { pitch: 0, fromDyn: "f", toDyn: "p", duration: 6 },
+          { pitch: 0, dyn: "p", duration: 2 },
+        ]),
+        makeAVExercise("p-ramp-f", "Suave, sube y sostén", [{ pitch: 0, dyn: "p" }, { pitch: 0, fromDyn: "p", toDyn: "f" }, { pitch: 0, dyn: "f" }]),
+        makeAVExercise("f-ramp-p", "Fuerte, baja y sostén", [{ pitch: 0, dyn: "f" }, { pitch: 0, fromDyn: "f", toDyn: "p" }, { pitch: 0, dyn: "p" }]),
+        makeAVExercise("p-f-p", "Suave, fuerte y suave", [{ pitch: 0, dyn: "p" }, { pitch: 0, dyn: "f" }, { pitch: 0, dyn: "p" }]),
+        makeAVExercise("f-p-f", "Fuerte, suave y fuerte", [{ pitch: 0, dyn: "f" }, { pitch: 0, dyn: "p" }, { pitch: 0, dyn: "f" }]),
+        makeAVExercise("p-f-p-f", "Tres cambios entre suave y fuerte", [{ pitch: 0, dyn: "p" }, { pitch: 0, dyn: "f" }, { pitch: 0, dyn: "p" }, { pitch: 0, dyn: "f" }]),
+        makeAVExercise("f-p-f-p", "Tres cambios entre fuerte y suave", [{ pitch: 0, dyn: "f" }, { pitch: 0, dyn: "p" }, { pitch: 0, dyn: "f" }, { pitch: 0, dyn: "p" }]),
+        makeAVExercise("mf-mp-mf", "Cambia y vuelve con transiciones rápidas", [
+          { pitch: 0, dyn: "mf", duration: 4 },
+          { pitch: 0, fromDyn: "mf", toDyn: "mp", duration: 0.5 },
+          { pitch: 0, dyn: "mp", duration: 4 },
+          { pitch: 0, fromDyn: "mp", toDyn: "mf", duration: 0.5 },
+          { pitch: 0, dyn: "mf", duration: 3 },
+        ]),
+      ],
+    },
+    {
+      id: "dynamics-2",
+      moduleId: "dynamics",
+      level: 6,
+      symbol: "3 intens.",
+      title: "Tres intensidades",
+      desc: "Cambia entre tres intensidades con recorridos de dos a cuatro variaciones.",
+      patterns: [
+        makeAVExercise("p-mp-f", "Suave a fuerte", [{ pitch: 0, dyn: "p" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "f" }]),
+        makeAVExercise("f-mp-p", "Fuerte a suave", [{ pitch: 0, dyn: "f" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "p" }]),
+        makeAVExercise("p-f-mp-p", "Sube y vuelve por el medio", [{ pitch: 0, dyn: "p" }, { pitch: 0, dyn: "f" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "p" }]),
+        makeAVExercise("f-p-mp-f", "Baja y vuelve por el medio", [{ pitch: 0, dyn: "f" }, { pitch: 0, dyn: "p" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "f" }]),
+        makeAVExercise("p-f-mp-f-p", "Cuatro cambios con tres intensidades", [{ pitch: 0, dyn: "p" }, { pitch: 0, dyn: "f" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "f" }, { pitch: 0, dyn: "p" }]),
+      ],
+    },
+    {
+      id: "dynamics-3",
+      moduleId: "dynamics",
+      level: 7,
+      symbol: "4–5 intens.",
+      title: "Cuatro y cinco intensidades",
+      desc: "Recorre cuatro o cinco intensidades con tres o más variaciones.",
+      patterns: [
+        makeAVExercise("pp-p-mp-mf", "Escalera ascendente de cuatro", [{ pitch: 0, dyn: "pp" }, { pitch: 0, dyn: "p" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "mf" }]),
+        makeAVExercise("mf-mp-p-pp", "Escalera descendente de cuatro", [{ pitch: 0, dyn: "mf" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "p" }, { pitch: 0, dyn: "pp" }]),
+        makeAVExercise("pp-p-mp-mf-f", "Escalera ascendente de cinco", [{ pitch: 0, dyn: "pp" }, { pitch: 0, dyn: "p" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "mf" }, { pitch: 0, dyn: "f" }]),
+        makeAVExercise("f-mf-mp-p-pp", "Escalera descendente de cinco", [{ pitch: 0, dyn: "f" }, { pitch: 0, dyn: "mf" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "p" }, { pitch: 0, dyn: "pp" }]),
+        makeAVExercise("pp-mp-f-mf-p", "Sube dos niveles y baja", [{ pitch: 0, dyn: "pp" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "f" }, { pitch: 0, dyn: "mf" }, { pitch: 0, dyn: "p" }]),
+        makeAVExercise("pp-p-f-mp-mf-p", "Recorrido de cinco cambios", [{ pitch: 0, dyn: "pp" }, { pitch: 0, dyn: "p" }, { pitch: 0, dyn: "f" }, { pitch: 0, dyn: "mp" }, { pitch: 0, dyn: "mf" }, { pitch: 0, dyn: "p" }]),
+      ],
+    },
+    {
+      id: "combined-1",
+      moduleId: "combined",
+      level: 8,
+      symbol: "2 × 2",
+      title: "Dos notas y dos intensidades",
+      desc: "Coordina cambios sencillos de nota e intensidad.",
+      patterns: [
+        makeAVExercise("ab-p-f", "Alterna notas e intensidades", [{ pitch: 0, dyn: "p" }, { pitch: 1, dyn: "f" }, { pitch: 0, dyn: "f" }, { pitch: 1, dyn: "p" }]),
+        makeAVExercise("ba-f-p", "Alterna en sentido inverso", [{ pitch: 1, dyn: "f" }, { pitch: 0, dyn: "p" }, { pitch: 1, dyn: "p" }, { pitch: 0, dyn: "f" }]),
+      ],
+    },
+    {
+      id: "combined-2",
+      moduleId: "combined",
+      level: 9,
+      symbol: "Avanz.",
+      title: "Secuencia combinada",
+      desc: "Coordina varias notas con tres o más intensidades.",
+      patterns: [
+        makeAVExercise("a-mix-up", "Altura e intensidad ascendentes", [{ pitch: 0, dyn: "p" }, { pitch: 1, dyn: "mp" }, { pitch: 2, dyn: "mf" }, { pitch: 3, dyn: "f" }]),
+        makeAVExercise("mixed-contour", "Recorrido combinado", [{ pitch: 0, dyn: "pp" }, { pitch: 3, dyn: "mf" }, { pitch: 1, dyn: "f" }, { pitch: 4, dyn: "mp" }, { pitch: 2, dyn: "p" }]),
+      ],
     },
   ];
 
@@ -436,6 +578,14 @@
     if (inBandPct >= thGood) return "bueno";
     if (inBandPct >= thAcc) return "aceptable";
     return "casi";
+  }
+
+  function gradeByPatternPct(inBandPct) {
+    if (inBandPct >= 90) return "admirable";
+    if (inBandPct >= 80) return "bueno";
+    if (inBandPct >= 65) return "aceptable";
+    if (inBandPct >= 45) return "casi";
+    return "malo";
   }
 
   function computeRecordInfo(logs, matchFn, achievedDur, todayKey) {
@@ -2400,12 +2550,9 @@
       sessions: "trino_airvol_sessions_v1",
     };
 
-    const B2_DURATIONS = MIN_RECORD_DURATIONS;
-    const normalizeDur = (v) => (B2_DURATIONS.includes(Number(v)) ? Number(v) : 5);
     const VALID_ZONES = new Set(["full", "low", "mid", "high"]);
 
     const settings = {
-      duration: 5,
       difficulty: 3,
       timbre: "piano",
       volume: 75,
@@ -2415,7 +2562,6 @@
       volMode: "free",
       ...loadJSON(KEYS.settings, {}),
     };
-    settings.duration = normalizeDur(settings.duration);
     settings.difficulty = Math.max(1, Math.min(5, Math.round(Number(settings.difficulty) || 3)));
     settings.volume = Math.max(10, Math.min(100, Number(settings.volume) || 75));
     settings.showInstructions = settings.showInstructions !== false;
@@ -2446,18 +2592,46 @@
       return Boolean(calibration && calibration.targets && Number.isFinite(calibration.targets.mf));
     }
 
-    function getLevelBestStats(levelId) {
-      const today = getBusinessDayKey();
-      let allBest = 0;
-      let todayBest = 0;
-      for (const r of dayLogs) {
-        if (!r || (r.levelId || r.dynId) !== levelId) continue;
-        const d = Number(r.achievedDur);
-        if (!Number.isFinite(d) || d <= 0) continue;
-        if (d > allBest) allBest = d;
-        if (r.dayKey === today && d > todayBest) todayBest = d;
+    function getProgressionConfig() {
+      const reinforce = window.TrinoDifficulty && window.TrinoDifficulty.getReinforceConfig
+        ? window.TrinoDifficulty.getReinforceConfig()
+        : { retryRepeats: 1, extendCycle: false };
+      const retryRepeats = Number.isFinite(Number(reinforce.retryRepeats))
+        ? Math.max(0, Math.round(Number(reinforce.retryRepeats)))
+        : 1;
+      return {
+        streakGoal: reinforce.extendCycle ? 3 : 2,
+        maxFailsBeforeNewQuestion: retryRepeats + 1,
+      };
+    }
+
+    function chooseAVPattern(level, previousPatternId = null) {
+      const alternatives = previousPatternId === null
+        ? level.patterns
+        : level.patterns.filter((pattern) => pattern.id !== previousPatternId);
+      const choices = alternatives.length ? alternatives : level.patterns;
+      return choices[Math.floor(Math.random() * choices.length)] || level.patterns[0];
+    }
+
+    function getNextAVLevel(level) {
+      const index = AV_LEVELS.findIndex((item) => item.id === level.id);
+      return index >= 0 ? AV_LEVELS[index + 1] || null : null;
+    }
+
+    function getAVProgressionAfterSuccess(level, streak) {
+      const { streakGoal } = getProgressionConfig();
+      const nextStreak = streak + 1;
+      if (nextStreak < streakGoal) {
+        return { level, streak: nextStreak, streakGoal, advanced: false, atMax: false };
       }
-      return { allBest, todayBest };
+      const nextLevel = getNextAVLevel(level);
+      return {
+        level: nextLevel || level,
+        streak: 0,
+        streakGoal,
+        advanced: Boolean(nextLevel),
+        atMax: !nextLevel,
+      };
     }
 
     function syncDay() {
@@ -2537,25 +2711,13 @@
     }
 
     function getVolOptionsForLevel(levelId) {
-      if (levelId === "messa") {
-        return [
-          { id: "messa", label: "Arco (p → f → p)" },
-          { id: "cresc", label: "Crescendo (p → f)" },
-          { id: "decresc", label: "Decrescendo (f → p)" },
-          { id: "mix", label: "Mixto" },
-        ];
-      }
-      if (levelId === "steps") {
-        return [
-          { id: "p_f", label: "p ↔ f" },
-          { id: "mp_f", label: "mp ↔ f" },
-          { id: "pp_mf", label: "pp ↔ mf" },
-          { id: "mix", label: "Mixto" },
-        ];
+      const level = AV_LEVELS.find((item) => item.id === levelId);
+      if (level && level.moduleId !== "pitch") {
+        return [{ id: "pattern", label: "Según el patrón" }];
       }
       return [
         { id: "free", label: "Intensidad libre" },
-        { id: "mix", label: "Mixto (calibrado)" },
+        { id: "mix", label: "Rotar dinámicas" },
         { id: "pp", label: "pp (pianissimo)" },
         { id: "p", label: "p (piano)" },
         { id: "mp", label: "mp (mezzo piano)" },
@@ -2620,12 +2782,12 @@
       if (last && last.zone === "high" && zone === "high") zone = "mid";
 
       // Rotación de nivel e intensidad respetando calibración y saltando niveles recién dominados
-      let levelId = "sustain";
+      let levelId = "reference";
       let volMode = "free";
       if (!isCalibrated()) {
         const candidates = [
-          { levelId: "sustain", volMode: "free" },
-          { levelId: "legato", volMode: "free" },
+          { levelId: "reference", volMode: "free" },
+          { levelId: "pitch-1", volMode: "free" },
         ];
         const unmastered = candidates.find((c) => !isLevelRecentlyMastered(c.levelId));
         const picked = unmastered || candidates[countPrev % candidates.length];
@@ -2633,14 +2795,15 @@
         volMode = picked.volMode;
       } else {
         const planCycle = [
-          { levelId: "sustain", volMode: "mf" },
-          { levelId: "messa", volMode: "messa" },
-          { levelId: "legato", volMode: "free" },
-          { levelId: "steps", volMode: "p_f" },
-          { levelId: "sustain", volMode: "mix" },
-          { levelId: "messa", volMode: "cresc" },
-          { levelId: "legato", volMode: "mp" },
-          { levelId: "steps", volMode: "mp_f" },
+          { levelId: "reference", volMode: "mf" },
+          { levelId: "pitch-1", volMode: "mf" },
+          { levelId: "dynamics-1", volMode: "pattern" },
+          { levelId: "pitch-2", volMode: "p" },
+          { levelId: "dynamics-2", volMode: "pattern" },
+          { levelId: "pitch-3", volMode: "mp" },
+          { levelId: "dynamics-3", volMode: "pattern" },
+          { levelId: "combined-1", volMode: "pattern" },
+          { levelId: "combined-2", volMode: "pattern" },
         ];
         const startIdx = countPrev % planCycle.length;
         let picked = planCycle[startIdx];
@@ -2683,14 +2846,16 @@
     let dom = null;
     let activeScreen = "levels";
     let currentLevel = AV_LEVELS[0];
+    let currentExercise = chooseAVPattern(currentLevel);
+    let progressionStreak = 0;
+    let sameExerciseFails = 0;
+    let currentPatternNotes = [60];
     let isProgressive = false;
     let activeVowel = "a";
     let currentZone = settings.heightZone || "mid";
     let currentFixedNote = settings.fixedNote === "random" ? "random" : Number(settings.fixedNote);
     let currentVolMode = normalizeVolModeForLevel(currentLevel.id, settings.volMode);
     let activeSubDyn = "mf"; // dinámica resuelta cuando volMode === "mix" en sustain/legato
-    let activeMessaShape = "messa"; // messa | cresc | decresc
-    let activeStepPair = ["p", "f"]; // [lo, hi]
     let currentTargetMidi = 60;
     let currentTargetMidi2 = 64;
     let prevTargetMidi = null;
@@ -2733,52 +2898,55 @@
     };
 
     function resolveSubModesForNextTake() {
-      if (currentLevel.id === "sustain" || currentLevel.id === "legato") {
+      if (currentLevel.moduleId === "reference") {
+        activeSubDyn = currentExercise.phases[0].dyn || "mf";
+      } else if (currentLevel.moduleId === "pitch") {
         if (currentVolMode === "mix") {
           const pool = ["p", "mp", "mf", "f", "pp"].filter((d) => d !== activeSubDyn);
           activeSubDyn = pool[Math.floor(Math.random() * pool.length)] || "mf";
         } else {
           activeSubDyn = currentVolMode;
         }
-      } else if (currentLevel.id === "messa") {
-        if (currentVolMode === "mix") {
-          const pool = ["messa", "cresc", "decresc"].filter((s) => s !== activeMessaShape);
-          activeMessaShape = pool[Math.floor(Math.random() * pool.length)] || "messa";
-        } else {
-          activeMessaShape = currentVolMode;
-        }
-      } else if (currentLevel.id === "steps") {
-        const pairs = { p_f: ["p", "f"], mp_f: ["mp", "f"], pp_mf: ["pp", "mf"] };
-        if (currentVolMode === "mix") {
-          const keys = Object.keys(pairs);
-          activeStepPair = pairs[keys[Math.floor(Math.random() * keys.length)]];
-        } else {
-          activeStepPair = pairs[currentVolMode] || ["p", "f"];
-        }
+      } else {
+        activeSubDyn = "pattern";
       }
     }
 
     function getActiveDynamicSymbol() {
-      if (currentLevel.id === "sustain" || currentLevel.id === "legato") {
+      if (currentLevel.moduleId === "reference" || currentLevel.moduleId === "pitch") {
         return activeSubDyn === "free" ? "Libre" : activeSubDyn;
       }
-      if (currentLevel.id === "messa") {
-        return activeMessaShape === "cresc" ? "p→f" : activeMessaShape === "decresc" ? "f→p" : "p→f→p";
+      const dynamics = [];
+      for (const phase of currentExercise.phases) {
+        const keys = phase.fromDyn && phase.toDyn ? [phase.fromDyn, phase.toDyn] : [phase.dyn];
+        keys.filter(Boolean).forEach((key) => {
+          if (dynamics[dynamics.length - 1] !== key) dynamics.push(key);
+        });
       }
-      return `${activeStepPair[0]}↔${activeStepPair[1]}`;
+      return dynamics.join(" → ") || "Intensidad fija";
+    }
+
+    function getPatternNoteIndices() {
+      return [...new Set(currentExercise.phases.map((phase) => Number.isFinite(phase.pitch) ? phase.pitch : 0))];
+    }
+
+    function isVariableVolumeLevel() {
+      return currentLevel.moduleId === "dynamics" || currentLevel.moduleId === "combined";
+    }
+
+    function isVariablePitchLevel() {
+      return currentLevel.moduleId === "pitch" || currentLevel.moduleId === "combined";
     }
 
     function isCurrentFreeVolume() {
-      return (currentLevel.id === "sustain" || currentLevel.id === "legato") && activeSubDyn === "free";
+      return currentLevel.moduleId === "pitch" && activeSubDyn === "free";
     }
 
     function getDynamicBoundsDb() {
-      let loKey = "p";
-      let hiKey = "f";
-      if (currentLevel.id === "steps") {
-        loKey = activeStepPair[0];
-        hiKey = activeStepPair[1];
-      }
+      const order = ["pp", "p", "mp", "mf", "f"];
+      const keys = currentExercise.phases.flatMap((phase) => [phase.dyn, phase.fromDyn, phase.toDyn]).filter(Boolean);
+      const loKey = keys.length ? keys.reduce((lo, key) => order.indexOf(key) < order.indexOf(lo) ? key : lo, keys[0]) : "p";
+      const hiKey = keys.length ? keys.reduce((hi, key) => order.indexOf(key) > order.indexOf(hi) ? key : hi, keys[0]) : "f";
       let loDb = getTargetDb(loKey);
       let hiDb = getTargetDb(hiKey);
       if (hiDb - loDb < 6) {
@@ -2790,65 +2958,59 @@
     }
 
     function isFixedSweepLevel() {
-      return currentLevel.id !== "sustain";
+      return true;
     }
 
     function getSweepDurationSec() {
-      return Math.max(5, settings.duration);
+      return AV_EXERCISE_DURATION_SEC;
     }
 
-    function getFixedBlockCount(totalSec) {
-      return totalSec >= 10 ? 4 : 2;
+    function getExercisePhaseAtTime(t) {
+      let phaseStart = 0;
+      const phases = currentExercise.phases;
+      for (let index = 0; index < phases.length; index++) {
+        const phase = phases[index];
+        const phaseEnd = phaseStart + phase.duration;
+        if (t < phaseEnd || index === phases.length - 1) {
+          return { ...phase, index, phaseStart, elapsed: Math.max(0, t - phaseStart) };
+        }
+        phaseStart = phaseEnd;
+      }
+      return { ...phases[phases.length - 1], index: phases.length - 1, phaseStart, elapsed: 0 };
     }
 
     function getTargetDbAtTime(t) {
-      const totalSec = getSweepDurationSec();
-      if (currentLevel.id === "messa") {
-        const { loDb, hiDb } = getDynamicBoundsDb();
-        let frac;
-        if (activeMessaShape === "cresc") {
-          frac = Math.min(1, Math.max(0, t / totalSec));
-        } else if (activeMessaShape === "decresc") {
-          frac = Math.max(0, Math.min(1, 1 - t / totalSec));
-        } else {
-          const u = Math.max(0, Math.min(1, t / totalSec));
-          frac = u <= 0.5 ? u * 2 : (1 - u) * 2;
-        }
-        return { targetDb: loDb + frac * (hiDb - loDb), inVolTransition: false, dynTag: activeMessaShape };
-      }
-      if (currentLevel.id === "steps") {
-        const { loDb, hiDb, loKey, hiKey } = getDynamicBoundsDb();
-        const numBlocks = getFixedBlockCount(totalSec);
-        const stepSec = totalSec / numBlocks;
-        const stepIdx = Math.min(numBlocks - 1, Math.floor(Math.max(0, t) / stepSec));
-        const isHigh = stepIdx % 2 === 1;
-        const inVolTransition = stepIdx > 0 && (t - stepIdx * stepSec) < 0.35;
-        return {
-          targetDb: isHigh ? hiDb : loDb,
-          inVolTransition,
-          dynTag: isHigh ? hiKey : loKey,
-        };
-      }
       if (isCurrentFreeVolume()) {
         const ref = live.freeRefDb !== null ? live.freeRefDb : live.lastFreeRefDb;
         return { targetDb: ref, inVolTransition: false, dynTag: "Libre" };
       }
-      return { targetDb: getTargetDb(activeSubDyn), inVolTransition: false, dynTag: activeSubDyn };
+      const phase = getExercisePhaseAtTime(t);
+      if (phase.fromDyn && phase.toDyn) {
+        const fromDb = getTargetDb(phase.fromDyn);
+        const toDb = getTargetDb(phase.toDyn);
+        const frac = Math.min(1, phase.elapsed / phase.duration);
+        return { targetDb: fromDb + (toDb - fromDb) * frac, inVolTransition: false, dynTag: `${phase.fromDyn}→${phase.toDyn}` };
+      }
+      const dynTag = phase.dyn || activeSubDyn;
+      const previousPhase = currentExercise.phases[phase.index - 1];
+      const previousDyn = previousPhase
+        ? previousPhase.toDyn || previousPhase.dyn || previousPhase.fromDyn || activeSubDyn
+        : dynTag;
+      return {
+        targetDb: getTargetDb(dynTag),
+        inVolTransition: previousDyn !== dynTag && phase.elapsed < 0.35,
+        dynTag,
+      };
     }
 
     function getTargetMidiAtTime(t) {
-      if (currentLevel.id !== "legato") {
-        return { targetMidi: currentTargetMidi, inPitchTransition: false };
-      }
-      const totalSec = getSweepDurationSec();
-      const numBlocks = getFixedBlockCount(totalSec);
-      const stepSec = totalSec / numBlocks;
-      const stepIdx = Math.min(numBlocks - 1, Math.floor(Math.max(0, t) / stepSec));
-      const useB = stepIdx % 2 === 1;
-      const inPitchTransition = stepIdx > 0 && (t - stepIdx * stepSec) < 0.35;
+      const phase = getExercisePhaseAtTime(t);
+      const pitchIndex = Number.isFinite(phase.pitch) ? phase.pitch : 0;
+      const previousPhase = currentExercise.phases[phase.index - 1];
+      const previousPitchIndex = previousPhase && Number.isFinite(previousPhase.pitch) ? previousPhase.pitch : 0;
       return {
-        targetMidi: useB ? currentTargetMidi2 : currentTargetMidi,
-        inPitchTransition,
+        targetMidi: currentPatternNotes[pitchIndex] ?? currentTargetMidi,
+        inPitchTransition: previousPitchIndex !== pitchIndex && phase.elapsed < 0.35,
       };
     }
 
@@ -2906,21 +3068,35 @@
       return chosen;
     }
 
+    function resolvePatternNotes() {
+      const maxPitchIndex = currentExercise.phases.reduce(
+        (max, phase) => Math.max(max, Number.isFinite(phase.pitch) ? phase.pitch : 0),
+        0
+      );
+      let pool = getZoneNotes(currentZone).slice().sort((a, b) => a - b);
+      if (pool.length <= maxPitchIndex) pool = getZoneNotes("full").slice().sort((a, b) => a - b);
+      const firstIndex = Math.max(0, pool.indexOf(currentTargetMidi));
+      const start = Math.min(firstIndex, Math.max(0, pool.length - maxPitchIndex - 1));
+      currentPatternNotes = Array.from({ length: maxPitchIndex + 1 }, (_, index) => (
+        pool[(start + index) % pool.length] ?? currentTargetMidi
+      ));
+      currentTargetMidi = currentPatternNotes[0] ?? currentTargetMidi;
+      currentTargetMidi2 = currentPatternNotes[1] ?? currentTargetMidi;
+    }
+
     function evaluateHold(levelOrDyn, frames, targetMidi, minDur, dbTol, centsTol = 24) {
       const activeFrames = frames.filter((f) => f.active);
       const achievedDur = activeFrames.length ? activeFrames[activeFrames.length - 1].t : 0;
-      const steadyEnd = achievedDur * 0.9;
-      let steady = activeFrames.filter((f) => f.t >= 0.4 && f.t <= steadyEnd);
-      if (steady.length < 5) steady = activeFrames;
+      const steady = activeFrames.filter((f) => f.t >= 0.1);
 
       const isFreeMode = Boolean(
-        levelOrDyn && (levelOrDyn.freeVol || ((levelOrDyn.id === "sustain" || levelOrDyn.id === "legato") && activeSubDyn === "free"))
+        levelOrDyn && (levelOrDyn.freeVol || (["reference", "pitch"].includes(levelOrDyn.moduleId) && activeSubDyn === "free"))
       );
       const steadyDbs = steady.map((f) => f.db);
       const freeMedianDb = calcMedian(steadyDbs);
 
       const volEvalFrames = steady.filter((f) => !f.inVolTransition);
-      const volBase = volEvalFrames.length >= 5 ? volEvalFrames : steady;
+      const volBase = volEvalFrames.length ? volEvalFrames : steady;
       const absDevs = volBase.map((f) => {
         const ref = isFreeMode
           ? freeMedianDb
@@ -2936,15 +3112,15 @@
         : 0;
 
       const pitchEvalFrames = steady.filter((f) => !f.inPitchTransition);
-      const pitchBase = pitchEvalFrames.length >= 5 ? pitchEvalFrames : steady;
+      const pitchBase = pitchEvalFrames.length ? pitchEvalFrames : steady;
       const pitchInBandCount = pitchBase.filter((f) => {
         const tm = Number.isFinite(f.targetMidi) ? f.targetMidi : targetMidi;
         return Number.isFinite(f.midi) && Math.abs((f.midi - tm) * 100) <= centsTol;
       }).length;
       const pitchInBandPct = pitchBase.length ? Math.round((pitchInBandCount / pitchBase.length) * 100) : 0;
 
-      const pitchGrade = gradeByDurationAndPct(achievedDur, pitchInBandPct);
-      const volumeGrade = gradeByDurationAndPct(achievedDur, volInBandPct);
+      const pitchGrade = gradeByPatternPct(pitchInBandPct);
+      const volumeGrade = gradeByPatternPct(volInBandPct);
       const finalGrade = worstGrade([pitchGrade, volumeGrade]);
 
       const dynSym = getActiveDynamicSymbol();
@@ -2954,7 +3130,7 @@
         dynSymbol: dynSym,
         vowel: activeVowel,
         targetMidi,
-        targetMidi2: currentLevel.id === "legato" ? currentTargetMidi2 : null,
+        targetMidi2: currentPatternNotes.length > 1 ? currentTargetMidi2 : null,
         targetDb: isFreeMode ? freeMedianDb : getTargetDb(activeSubDyn),
         targetDur: minDur,
         achievedDur,
@@ -3016,18 +3192,19 @@
     }
 
     function getPromptNoteLabel() {
-      return currentLevel.id === "legato"
-        ? `${midiToSolfeoWithOct(currentTargetMidi)} ↔ ${midiToSolfeoWithOct(currentTargetMidi2)}`
-        : midiToSolfeoWithOct(currentTargetMidi);
+      const pitchIndices = [...new Set(currentExercise.phases.map((phase) => Number.isFinite(phase.pitch) ? phase.pitch : 0))];
+      return pitchIndices.map((index) => midiToSolfeoWithOct(currentPatternNotes[index] ?? currentTargetMidi)).join(" → ");
     }
 
     function scheduleCurrentRefNotes(ctx, startOffset = 0.03) {
       if (!ctx) return 1580;
       const t0 = ctx.currentTime + startOffset;
-      if (currentLevel.id === "legato") {
-        scheduleRefNote(ctx, currentTargetMidi, t0, 0.9, settings.timbre, settings.volume);
-        scheduleRefNote(ctx, currentTargetMidi2, t0 + 0.95, 0.9, settings.timbre, settings.volume);
-        return 1920;
+      const pitchIndices = [...new Set(currentExercise.phases.map((phase) => Number.isFinite(phase.pitch) ? phase.pitch : 0))];
+      if (pitchIndices.length > 1) {
+        pitchIndices.forEach((index, i) => {
+          scheduleRefNote(ctx, currentPatternNotes[index] ?? currentTargetMidi, t0 + i * 0.68, 0.58, settings.timbre, settings.volume);
+        });
+        return Math.round((pitchIndices.length * 0.68 + 0.2) * 1000);
       }
       scheduleRefNote(ctx, currentTargetMidi, t0, 1.5, settings.timbre, settings.volume);
       return 1580;
@@ -3084,7 +3261,7 @@
         }
         live.silenceRunSec += 0.02;
         if (live.silenceRunSec > SILENCE_RESET_SEC) {
-          if (live.goalReached && live.holdSec >= settings.duration) {
+          if (live.goalReached && live.holdSec >= getSweepDurationSec()) {
             completeHoldGoal(false);
           } else {
             resetHold("", "idle", `Silencio · canta ${getPromptNoteLabel()} (${getActiveDynamicSymbol()})`);
@@ -3109,7 +3286,7 @@
         const rawHz = engine.detectPitchYIN(ring, micSampleRate, computeDynamicMinRms(live.silenceThresholdDb));
         if (rawHz) {
           const rawMidi = 69 + 12 * Math.log2(rawHz / 440);
-          const jumpLim = currentLevel.id === "legato" ? 2.5 : 1.5;
+          const jumpLim = currentLevel.moduleId === "pitch" || currentLevel.moduleId === "combined" ? 7.5 : 1.5;
           if (live.lastStableMidi !== null && Math.abs(rawMidi - live.lastStableMidi) >= jumpLim) {
             if (live.pendingSpikeMidi !== null && Math.abs(rawMidi - live.pendingSpikeMidi) < 1.2) {
               live.pendingSpikeCount += 1;
@@ -3214,7 +3391,7 @@
         if (!fixedSweep && severeVol) {
           live.extremeBreakSec = (live.extremeBreakSec || 0) + 0.02;
           if (live.extremeBreakSec > EXTREME_BREAK_SEC) {
-            if (live.goalReached && live.holdSec >= settings.duration) {
+            if (live.goalReached && live.holdSec >= getSweepDurationSec()) {
               completeHoldGoal(false, true);
             } else {
               resetHold("", "warn", "Quiebre de intensidad · reacomodando…");
@@ -3238,7 +3415,7 @@
         } else {
           live.indicatorState = "ok";
           const curNoteTxt = midiToSolfeoWithOct(activeTargetMidi);
-          const curDynTxt = currentLevel.id === "steps" ? volTargetInfo.dynTag : getActiveDynamicSymbol();
+          const curDynTxt = volTargetInfo.dynTag || getActiveDynamicSymbol();
           live.indicatorText = fixedSweep
             ? `Sigue la franja · ${curNoteTxt} (${curDynTxt})`
             : live.goalReached
@@ -3257,36 +3434,27 @@
       const preCount = fromBreak && live.preBreakFrameCount > 0 ? live.preBreakFrameCount : live.holdFrames.length;
       const preSlice = live.holdFrames.slice(0, preCount);
       const preDur = preSlice.length ? preSlice[preSlice.length - 1].t : 0;
-      const captured = fromBreak && preDur >= settings.duration ? preSlice : live.holdFrames.slice();
-      const minDur = settings.duration;
+      const captured = fromBreak && preDur >= getSweepDurationSec() ? preSlice : live.holdFrames.slice();
+      const minDur = getSweepDurationSec();
       const diff = getDiff();
       const result = evaluateHold(currentLevel, captured, currentTargetMidi, minDur, diff.dbTol, diff.centsTol);
 
       syncDay();
       const todayKey = getBusinessDayKey();
-      const recordInfo = computeRecordInfo(
-        dayLogs,
-        (r) => (r.levelId || r.dynId) === currentLevel.id,
-        result.achievedDur,
-        todayKey
-      );
 
-      let advMsg = "";
-      const compKey = `${currentLevel.id}_${minDur}`;
-      if (result.passed) {
-        progress.completed[compKey] = (progress.completed[compKey] || 0) + 1;
-      }
-
-      const noteTxt = result.targetMidi2
-        ? `${midiToSolfeoWithOct(result.targetMidi)}-${midiToSolfeoWithOct(result.targetMidi2)}`
-        : midiToSolfeoWithOct(result.targetMidi);
+      const noteTxt = getPromptNoteLabel();
+      result.exerciseLabel = currentExercise.label;
+      result.noteLabel = noteTxt;
 
       dayLogs.push({
         dayKey: todayKey,
         levelId: currentLevel.id,
+        exerciseId: currentExercise.id,
         dynId: currentLevel.id,
         dynSymbol: result.dynSymbol,
-        label: `${currentLevel.symbol} · ${result.dynSymbol}`,
+        label: `${currentLevel.symbol} · ${currentExercise.label}`,
+        levelTitle: currentLevel.title,
+        exerciseLabel: result.exerciseLabel,
         vowel: result.vowel,
         zone: currentZone,
         targetMidi: result.targetMidi,
@@ -3302,12 +3470,47 @@
         correct: result.passed,
       });
       recordSessionUsage(currentLevel.id, activeVowel, currentZone, currentVolMode);
+      const progression = getProgressionConfig();
+      let progressionMessage;
+      if (result.passed) {
+        sameExerciseFails = 0;
+        const previousLevelId = currentLevel.id;
+        const nextProgression = getAVProgressionAfterSuccess(currentLevel, progressionStreak);
+        currentLevel = nextProgression.level;
+        progressionStreak = nextProgression.streak;
+        if (nextProgression.advanced) {
+          currentVolMode = normalizeVolModeForLevel(currentLevel.id, currentVolMode);
+          progressionMessage = `Avanzas al nivel ${currentLevel.level}.`;
+        } else if (nextProgression.atMax) {
+          progressionMessage = "Nivel máximo alcanzado; continúa practicando.";
+        } else {
+          progressionMessage = `Aciertos seguidos: ${progressionStreak}/${nextProgression.streakGoal}.`;
+        }
+        currentExercise = chooseAVPattern(currentLevel, currentLevel.id === previousLevelId ? currentExercise.id : null);
+        resolveSubModesForNextTake();
+        currentTargetMidi = pickNextNote();
+        resolvePatternNotes();
+      } else {
+        progressionStreak = 0;
+        sameExerciseFails += 1;
+        if (sameExerciseFails >= progression.maxFailsBeforeNewQuestion) {
+          sameExerciseFails = 0;
+          currentExercise = chooseAVPattern(currentLevel, currentExercise.id);
+          resolveSubModesForNextTake();
+          currentTargetMidi = pickNextNote();
+          resolvePatternNotes();
+          progressionMessage = "Se generó otra variación para este nivel.";
+        } else {
+          progressionMessage = "Repite el mismo patrón.";
+        }
+      }
       saveAll();
 
-      // Progresivo (solo Nivel 1): propone otro ejercicio tras cualquier toma registrada (incluso Regular)
-      // Niveles 1, 2, 3 y 4 directos: conservan el mismo ejercicio hasta que el usuario lo cambie
       if (isProgressive) {
         currentLevel = AV_LEVELS[0];
+        currentExercise = chooseAVPattern(currentLevel);
+        progressionStreak = 0;
+        sameExerciseFails = 0;
         if (isCalibrated()) {
           const dynCycle = ["mp", "mf", "p", "f", "pp"].filter((d) => d !== activeSubDyn);
           activeSubDyn = dynCycle[Math.floor(Math.random() * dynCycle.length)] || "mf";
@@ -3318,14 +3521,14 @@
         }
         currentFixedNote = "random";
         currentTargetMidi = pickNextNote();
+        resolvePatternNotes();
         syncChartCombos();
-        advMsg = `Siguiente propuesta: ${midiToSolfeoWithOct(currentTargetMidi)} (${getActiveDynamicSymbol()})`;
         hidePlayTutorTip();
       } else {
         maybeRenderPlayTutorMasteryTip(noteTxt, result.dynSymbol);
       }
 
-      renderFeedback(result, diff, recordInfo);
+      renderFeedback(result, diff, null);
       renderLogsTable();
       updatePromptUI();
       updateHeaderTitle();
@@ -3350,14 +3553,16 @@
         live.phase = "breath";
         live.breathRemainingSec = POST_GOAL_BREATH_SEC;
         live.indicatorState = "ok";
-        live.indicatorText = `Toma registrada (${fmtNum(result.achievedDur, 1)} s) · Escucha ${getPromptNoteLabel()}…`;
+        live.indicatorText = `${result.passed ? "Ejercicio logrado" : "Intento terminado"} · Escucha ${getPromptNoteLabel()}…`;
         const ctx = ensureAudioCtx();
         if (ctx) {
           scheduleCurrentRefNotes(ctx, 0.25);
         }
         if (dom) {
           if (dom.goalBanner) dom.goalBanner.hidden = true;
-          dom.phaseStatus.textContent = advMsg;
+          dom.phaseStatus.textContent = result.passed
+            ? `Ejercicio logrado. ${progressionMessage} Sigue con ${currentExercise.label}.`
+            : `Intento no logrado. ${progressionMessage}`;
           setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, "ok", live.indicatorText);
         }
       }
@@ -3366,19 +3571,16 @@
     function renderFeedback(result, diff, recordInfo) {
       if (!dom) return;
       dom.feedbackCard.hidden = false;
-      const recBadge = renderRecordBadgeHTML(recordInfo && recordInfo.recordType);
-      const noteTxt = result.targetMidi2
-        ? `${midiToSolfeoWithOct(result.targetMidi)}↔${midiToSolfeoWithOct(result.targetMidi2)}`
-        : midiToSolfeoWithOct(result.targetMidi);
+      const noteTxt = result.noteLabel || getPromptNoteLabel();
       dom.fbRow1.innerHTML = `
-        <span class="air-fb-title">${noteTxt} · ${result.dynSymbol} · «${result.vowel}» · ${fmtNum(result.achievedDur, 1)} s · ${diff.name}</span>
-        <span class="air-fb-grade-pill">${recBadge}${renderGradeIconHTML(result.finalGrade)}</span>
+        <span class="air-fb-title">${result.exerciseLabel} · ${noteTxt} · «${result.vowel}» · ${diff.name}</span>
+        <span class="air-fb-grade-pill">${renderGradeIconHTML(result.finalGrade)}</span>
       `;
       dom.fbSubgrades.innerHTML = `
         <span class="air-fb-subgrade-item">Altura ${renderGradeIconHTML(result.subGrades.pitch)} ${result.pitchInBandPct}%</span>
         <span class="air-fb-subgrade-item">Intensidad ${renderGradeIconHTML(result.subGrades.volume)} ${result.volInBandPct}%</span>
       `;
-      dom.fbRow2.textContent = recordInfo ? `Mejor de hoy: ${fmtNum(recordInfo.todayBest, 1)} s` : "";
+      dom.fbRow2.textContent = result.passed ? "Ejercicio logrado." : "Puedes volver a intentarlo.";
       if (dom.fbRow3) {
         dom.fbRow3.textContent = "";
         dom.fbRow3.hidden = true;
@@ -3393,7 +3595,7 @@
     }
 
     function stopListening() {
-      if (live.listening && live.goalReached && live.holdSec >= settings.duration) {
+      if (live.listening && live.goalReached && live.holdSec >= getSweepDurationSec()) {
         completeHoldGoal(true);
       }
       clearTimers();
@@ -3413,7 +3615,7 @@
 
     function buildChartRenderOpts(diff, isNoise, noiseBanner) {
       const isFree = isCurrentFreeVolume();
-      const isVariableVol = currentLevel.id === "messa" || currentLevel.id === "steps";
+      const isVariableVol = isVariableVolumeLevel();
 
       let volOpts;
       if (isNoise) {
@@ -3429,7 +3631,7 @@
         const { loDb, hiDb, loKey, hiKey } = getDynamicBoundsDb();
         const midDb = (loDb + hiDb) / 2;
         const dbSpan = Math.max(6, Math.ceil((hiDb - loDb) / 2 + diff.dbTol + 2));
-        const previewSec = Math.max(6, settings.duration);
+        const previewSec = getSweepDurationSec();
         volOpts = {
           compact: true,
           refDb: midDb,
@@ -3459,7 +3661,7 @@
       }
 
       let pitchOpts;
-      if (currentLevel.id === "legato") {
+      if (isVariablePitchLevel()) {
         const activeMidi = getTargetMidiAtTime(live.holdSec).targetMidi;
         pitchOpts = {
           hideTitle: true,
@@ -3469,7 +3671,7 @@
             noteA: currentTargetMidi,
             noteB: currentTargetMidi2,
             activeMidi,
-            previewStepFn: (frac) => (Math.floor(frac * 3) % 2 === 1 ? currentTargetMidi2 : currentTargetMidi),
+            previewStepFn: (frac) => getTargetMidiAtTime(frac * getSweepDurationSec()).targetMidi,
           },
         };
       } else {
@@ -3492,7 +3694,7 @@
         const { volOpts, pitchOpts } = buildChartRenderOpts(diff, isNoise, noiseBanner);
         drawScrollingVolumeCanvas(dom.curveCanvas, live.scrollBuffer, volOpts);
         if (fixedSweep) {
-          // Durante medición de ruido en niveles 2-4, la gráfica de altura ya muestra la figura fija
+          // La gráfica de altura muestra el patrón de notas mientras se calibra el ruido.
           const totalSec = getSweepDurationSec();
           drawFixedPitchCanvas(dom.pitchCanvas, [], {
             totalSec,
@@ -3500,17 +3702,16 @@
             targetMidi: currentTargetMidi,
             noteLabel: midiToSolfeoWithOct(currentTargetMidi),
             targetMidiAt: (t) => getTargetMidiAtTime(t).targetMidi,
-            dualNotes:
-              currentLevel.id === "legato"
-                ? { noteA: currentTargetMidi, noteB: currentTargetMidi2, activeMidi: currentTargetMidi }
-                : null,
+            dualNotes: isVariablePitchLevel()
+              ? { noteA: currentTargetMidi, noteB: currentTargetMidi2, activeMidi: currentTargetMidi }
+              : null,
           });
         } else {
           drawScrollingPitchCanvas(dom.pitchCanvas, live.scrollBuffer, pitchOpts);
         }
       } else {
         const totalSec = getSweepDurationSec();
-        const isVariableVol = currentLevel.id === "messa" || currentLevel.id === "steps";
+        const isVariableVol = isVariableVolumeLevel();
         let volOpts;
         if (isVariableVol) {
           const { loDb, hiDb, loKey, hiKey } = getDynamicBoundsDb();
@@ -3549,10 +3750,9 @@
           targetMidi: currentTargetMidi,
           noteLabel: midiToSolfeoWithOct(currentTargetMidi),
           targetMidiAt: (t) => getTargetMidiAtTime(t).targetMidi,
-          dualNotes:
-            currentLevel.id === "legato"
-              ? { noteA: currentTargetMidi, noteB: currentTargetMidi2, activeMidi }
-              : null,
+          dualNotes: isVariablePitchLevel()
+            ? { noteA: currentTargetMidi, noteB: currentTargetMidi2, activeMidi }
+            : null,
         });
       }
 
@@ -3624,13 +3824,7 @@
         }
         drawChartsSnapshot(isNoise, noiseBanner);
 
-        const minDur = settings.duration;
-        const held = live.holdSec;
-        dom.timerReadout.textContent = live.goalReached
-          ? `${fmtNum(held, 1)} s`
-          : `${fmtNum(held, 1)} / ${fmtNum(minDur, 1)} s`;
-        dom.progressFill.style.width = `${Math.min(100, (held / minDur) * 100).toFixed(1)}%`;
-        setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, live.indicatorState, live.indicatorText);
+        setLiveIndicatorUI(dom.liveIndicator, dom.liveText, null, live.indicatorState, live.indicatorText);
         animRafId = requestAnimationFrame(loop);
       }
       animRafId = requestAnimationFrame(loop);
@@ -3772,14 +3966,15 @@
     function updateSummary() {
       const el = document.getElementById("mod-airvol-summary");
       if (!el) return;
-      el.textContent = `Afinación y volumen simultáneos (${AV_LEVELS.length} niveles)`;
+      el.textContent = `Afinación e intensidad · ${AV_MODULES.length} módulos y ${AV_LEVELS.length} niveles`;
     }
 
     function updateHeaderTitle() {
       if (!dom || activeScreen !== "play") return;
+      const module = AV_MODULES.find((item) => item.id === currentLevel.moduleId);
       dom.headerTitle.textContent = isProgressive
-        ? "Progresivo · Nota sostenida"
-        : currentLevel.title;
+        ? "Progresivo · Nota e intensidad fijas"
+        : `${module ? module.title : "Práctica"} · ${currentLevel.title}`;
     }
 
     function hidePlayTutorTip() {
@@ -3797,7 +3992,7 @@
       const curIdx = AV_LEVELS.findIndex((l) => l.id === currentLevel.id);
       const nextLvl = AV_LEVELS[(curIdx + 1) % AV_LEVELS.length];
       const nextVol = normalizeVolModeForLevel(nextLvl.id, isCalibrated() ? "mix" : "free");
-      const canSwitchLevel = curIdx < AV_LEVELS.length - 1 && (nextLvl.id === "legato" || isCalibrated());
+      const canSwitchLevel = curIdx < AV_LEVELS.length - 1;
       const tipText = canSwitchLevel
         ? `Ya dominas ${noteTxt} (${dynSym}) con 3 tomas seguidas de 2+ ticks. Te sugiero cambiar de nota o probar ${nextLvl.title}.`
         : `Ya dominas ${noteTxt} (${dynSym}) con 3 tomas seguidas de 2+ ticks. Te sugiero cambiar a otra nota o dinámica en los selectores.`;
@@ -3833,6 +4028,7 @@
             settings.fixedNote = "random";
             resolveSubModesForNextTake();
             currentTargetMidi = pickNextNote();
+            resolvePatternNotes();
             syncChartCombos();
             hidePlayTutorTip();
             updatePromptUI();
@@ -3861,6 +4057,7 @@
           .map((o) => `<option value="${o.id}">${o.label}</option>`)
           .join("");
         dom.volSelect.value = currentVolMode;
+        dom.volSelect.hidden = !["reference", "pitch"].includes(currentLevel.moduleId);
       }
       if (dom.pitchSelect) {
         const zones = ["full", "low", "mid", "high"];
@@ -3879,6 +4076,7 @@
           `<option value="random">Al azar</option>` +
           pool.map((m) => `<option value="${m}">${midiToSolfeoWithOct(m)}</option>`).join("");
         dom.noteSelect.value = String(currentFixedNote);
+        dom.noteSelect.hidden = !["reference", "dynamics"].includes(currentLevel.moduleId);
       }
     }
 
@@ -3917,25 +4115,21 @@
 
     function updatePromptUI() {
       if (!dom) return;
-      const bests = getLevelBestStats(currentLevel.id);
       if (dom.targetSymbol) dom.targetSymbol.textContent = currentLevel.symbol;
       const noteName = getPromptNoteLabel();
-      const bestTxt = bests.todayBest > 0 ? ` Mejor de hoy: <strong>${fmtNum(bests.todayBest, 1)} s</strong>.` : "";
-      let bodyText = "";
-      if (currentLevel.id === "messa") {
-        bodyText = `Canta <strong>${noteName}</strong> con la vocal «${activeVowel}» siguiendo la franja verde fija de izquierda a derecha (<strong>${getActiveDynamicSymbol()}</strong> en ${settings.duration} segundos) sin mover la altura.`;
-      } else if (currentLevel.id === "steps") {
-        bodyText = `Canta <strong>${noteName}</strong> con la vocal «${activeVowel}» siguiendo los escalones de intensidad (<strong>${getActiveDynamicSymbol()}</strong> en ${settings.duration} segundos) de izquierda a derecha sin desafinar.`;
-      } else if (currentLevel.id === "legato") {
-        const volTxt = isCurrentFreeVolume() ? "la misma intensidad constante" : `intensidad constante <strong>${getActiveDynamicSymbol()}</strong>`;
-        bodyText = `Sigue las notas <strong>${noteName}</strong> de izquierda a derecha (${settings.duration} segundos) con la vocal «${activeVowel}» manteniendo ${volTxt}.`;
+      let bodyText;
+      if (currentLevel.moduleId === "reference") {
+        bodyText = `Canta la vocal «${activeVowel.toUpperCase()}» en <strong>${noteName}</strong>, manteniendo una intensidad <strong>${getActiveDynamicSymbol()}</strong> estable. La nota se puede cambiar en el selector; practicarás cada dinámica como un ejercicio distinto.`;
+      } else if (currentLevel.moduleId === "pitch") {
+        bodyText = `Canta la vocal «${activeVowel.toUpperCase()}», pasando por <strong>${noteName}</strong> y manteniendo una intensidad <strong>${getActiveDynamicSymbol()}</strong> constante. Sigue el patrón completo.`;
+      } else if (currentLevel.moduleId === "dynamics") {
+        bodyText = `Canta la vocal «${activeVowel.toUpperCase()}» en <strong>${noteName}</strong>. Sigue el patrón <strong>${currentExercise.label}</strong>: ${getActiveDynamicSymbol()}. Mantén estable el primer tramo antes de variar.`;
       } else {
-        const volTxt = isCurrentFreeVolume() ? "un volumen estable" : `la intensidad <strong>${getActiveDynamicSymbol()}</strong>`;
-        bodyText = `Canta <strong>${noteName}</strong> con la vocal «${activeVowel}» todo el tiempo que puedas, manteniendo ${volTxt} y afinación dentro de las franjas verdes. Se registra desde <strong>${settings.duration} segundos</strong>.`;
+        bodyText = `Canta la vocal «${activeVowel.toUpperCase()}» siguiendo las notas <strong>${noteName}</strong> y las intensidades <strong>${getActiveDynamicSymbol()}</strong>. Sigue el patrón completo.`;
       }
-      dom.targetSub.innerHTML = `${bodyText}${bestTxt}`;
-      dom.timerReadout.textContent = `0,0 / ${fmtNum(settings.duration, 1)} s`;
-      if (dom.durIndicator) dom.durIndicator.textContent = `${settings.duration} segundos`;
+      dom.targetSub.innerHTML = bodyText;
+      if (dom.timerReadout) dom.timerReadout.textContent = "";
+      if (dom.durIndicator) dom.durIndicator.textContent = "";
       updateDifficultyUI();
     }
 
@@ -3955,52 +4149,26 @@
       updateCalBanner();
       renderTutorStrip();
       checkHealthNotice();
-      if (dom.durIndicator) dom.durIndicator.textContent = `${settings.duration} segundos`;
       updateDifficultyUI();
 
       dom.b2List.innerHTML = "";
-
-      const progRow = document.createElement("div");
-      progRow.className = "iv-level-card-row iv-block-0";
-      progRow.innerHTML = `
-        <button type="button" class="iv-level-card-main" data-av-prog="1">
-          <span class="iv-level-card-kicker">Progresivo · Solo Nivel 1 · Cambia tras cada toma</span>
-          <strong>Nota sostenida variada</strong>
-        </button>
-        <button type="button" class="iv-level-card-info" data-av-info="sustain" aria-label="Información Progresivo">i</button>
-      `;
-      dom.b2List.appendChild(progRow);
-
-      const sep = document.createElement("hr");
-      sep.className = "iv-levels-sep";
-      dom.b2List.appendChild(sep);
-
       const heading = document.createElement("h3");
       heading.className = "iv-levels-section-title";
       heading.textContent = "Niveles";
       dom.b2List.appendChild(heading);
 
-      AV_LEVELS.forEach((lvl, idx) => {
-        const bests = getLevelBestStats(lvl.id);
-        const bestPart = bests.todayBest > 0
-          ? ` · Mejor hoy ${fmtNum(bests.todayBest, 1)} s`
-          : bests.allBest > 0
-            ? ` · Récord ${fmtNum(bests.allBest, 1)} s`
-            : "";
+      AV_LEVELS.forEach((level) => {
         const row = document.createElement("div");
-        row.className = `iv-level-card-row iv-block-${(idx % 4) + 1}`;
+        const moduleIndex = AV_MODULES.findIndex((module) => module.id === level.moduleId);
+        row.className = `iv-level-card-row iv-block-${moduleIndex + 1}`;
         row.innerHTML = `
-          <button type="button" class="iv-level-card-main" data-av-dyn="${lvl.id}">
-            <span class="iv-level-card-kicker">Nivel ${idx + 1} · Mín. ${settings.duration} s${bestPart}</span>
-            <strong>${lvl.title}</strong>
+          <button type="button" class="iv-level-card-main" data-av-dyn="${level.id}">
+            <span class="iv-level-card-kicker">Nivel ${level.level}</span>
+            <strong>${level.title}</strong>
           </button>
-          <button type="button" class="iv-level-card-info" data-av-info="${lvl.id}" aria-label="Información ${lvl.title}">i</button>
+          <button type="button" class="iv-level-card-info" data-av-info="${level.id}" aria-label="Información ${level.title}">i</button>
         `;
         dom.b2List.appendChild(row);
-      });
-
-      dom.b2List.querySelectorAll("[data-av-prog]").forEach((btn) => {
-        btn.addEventListener("click", () => openPlayScreen(AV_LEVELS[0], true));
       });
       dom.b2List.querySelectorAll("[data-av-dyn]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -4023,19 +4191,12 @@
       dom.infoTitle.textContent = "Práctica de Altura e Intensidad";
       dom.infoBody.innerHTML = `
         <div class="iv-info-block">
-          <h3>4 niveles de control simultáneo</h3>
-          <p><strong>1. Nota sostenida:</strong> afinación e intensidad constante (libre, fija o mixta).<br>
-          <strong>2. Crescendo / Decrescendo:</strong> altura fija mientras varía el volumen.<br>
-          <strong>3. Escalones de intensidad:</strong> cambios de dinámica por bloques sin desafinar.<br>
-          <strong>4. Notas ligadas:</strong> alterna dos notas manteniendo exactamente la misma intensidad.</p>
+          <h3>4 módulos · 9 niveles</h3>
+          <p>${AV_MODULES.map((module) => `<strong>${module.title}:</strong> ${module.description}`).join("<br>")}</p>
         </div>
         <div class="iv-info-block">
-          <p class="iv-info-sub">Selectores en pantalla y tolerancia</p>
-          <p>Puedes elegir la intensidad y la zona de tu rango vocal directamente en las barras sobre cada gráfica. Dificultad actual: <strong>${diff.name} (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB · ±${diff.centsTol} cents)</strong>.</p>
-        </div>
-        <div class="iv-info-block">
-          <p class="iv-info-sub">Registro continuo y mínimo (editable en Configuración)</p>
-          <p>Sostén la voz todo el tiempo que puedas. Al detenerte se guarda cualquier toma desde <strong>${settings.duration} segundos</strong>, evaluando altura e intensidad por separado según tu duración.</p>
+          <p class="iv-info-sub">Logros y errores</p>
+          <p>Cada patrón logrado queda marcado en su nivel. Los errores se registran como intentos y puedes repetir el mismo patrón; no hay récord ni calificación por duración. Dificultad actual: <strong>${diff.name} (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB · ±${diff.centsTol} cents)</strong>.</p>
         </div>
       `;
       dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-4";
@@ -4045,14 +4206,16 @@
       if (!dom) return;
       const diff = getDiff();
       dom.infoTitle.textContent = levelObj.title;
+      const moduleTitle = AV_MODULES.find((module) => module.id === levelObj.moduleId)?.title || levelObj.moduleId;
       dom.infoBody.innerHTML = `
         <div class="iv-info-block">
-          <h3>${levelObj.title} (mín. ${settings.duration} s)</h3>
+          <h3>${moduleTitle} · Nivel ${levelObj.level}</h3>
           <p>${levelObj.desc}</p>
+          <p>Variaciones: ${levelObj.patterns.map((pattern) => pattern.label).join(" · ")}.</p>
         </div>
         <div class="iv-info-block">
           <p class="iv-info-sub">Tolerancia (${diff.name})</p>
-          <p>Se evalúan por separado altura (±${diff.centsTol} cents) e intensidad (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB) según tu duración sostenida.</p>
+          <p>Se evalúan por separado la altura (±${diff.centsTol} cents) y la intensidad (±${fmtNum(diff.dbTol, 1).replace(",0", "")} dB). Se registra el logro del ejercicio, no un tiempo récord.</p>
         </div>
       `;
       dom.infoModal.className = "piano-modal-backdrop is-open iv-theme-4";
@@ -4086,6 +4249,9 @@
       if (window.TrinoNav) window.TrinoNav.setModulePlayMode("airvol");
       stopListening();
       currentLevel = levelObj || AV_LEVELS[0];
+      currentExercise = chooseAVPattern(currentLevel);
+      progressionStreak = 0;
+      sameExerciseFails = 0;
       isProgressive = Boolean(prog);
       if (preset) {
         if (preset.vowel && AV_VOWELS.includes(preset.vowel)) activeVowel = preset.vowel;
@@ -4104,6 +4270,7 @@
 
       resolveSubModesForNextTake();
       currentTargetMidi = pickNextNote();
+      resolvePatternNotes();
 
       if (!dom) return;
       dom.levelsScreen.classList.remove("is-active");
@@ -4117,7 +4284,7 @@
       if (dom.goalBanner) dom.goalBanner.hidden = true;
       dom.feedbackCard.hidden = true;
       hidePlayTutorTip();
-      dom.progressFill.style.width = "0%";
+      if (dom.progressFill) dom.progressFill.style.width = "0%";
       dom.phaseStatus.textContent = "";
       setLiveIndicatorUI(dom.liveIndicator, dom.liveText, dom.progressFill, "idle", "Pulsa Iniciar");
 
@@ -4126,9 +4293,7 @@
       updatePromptUI();
 
       if (settings.showInstructions) {
-        dom.introText.textContent = isProgressive
-          ? `Modo progresivo (Nivel 1): tras cada toma registrada (incluso Regular) propondrá una nueva nota o dinámica automáticamente. Se registra desde ${settings.duration} segundos.`
-          : `${currentLevel.title}: ${currentLevel.desc} Mantendrás este mismo ejercicio para repetirlo las veces que necesites hasta que elijas cambiarlo en los selectores.`;
+        dom.introText.textContent = `${currentLevel.title}: ${currentLevel.desc} Ejercicio actual: ${currentExercise.label}. El ejercicio dura 12 segundos; si fallas algún tramo, puedes repetirlo hasta lograrlo.`;
         setIntroGateVisible(true);
       } else {
         setIntroGateVisible(false);
@@ -4140,7 +4305,6 @@
 
     function syncSettingsUI() {
       if (!dom) return;
-      dom.setDuration.value = String(settings.duration);
       dom.setDifficulty.value = String(settings.difficulty);
       dom.setTimbre.value = settings.timbre;
       dom.setVolume.value = String(settings.volume);
@@ -4162,9 +4326,9 @@
           const cls = r.correct ? "iv-log-ok" : "iv-log-bad";
           return `<tr>
             <td>${idx}</td>
-            <td>${r.label}</td>
+            <td>${r.levelTitle || r.label}</td>
+            <td>${r.exerciseLabel || "-"}</td>
             <td>${r.note || "-"}</td>
-            <td>${fmtNum(r.achievedDur, 1)}s</td>
             <td>${r.difficulty || "-"}</td>
             <td class="${cls}">${renderLogGradeIconHTML(r.grade)}</td>
           </tr>`;
@@ -4182,25 +4346,21 @@
       const rowsHtml = AV_LEVELS.map((lvl) => {
         const recs = dayLogs.filter((r) => (r.levelId || r.dynId) === lvl.id || r.exerciseId === lvl.id);
         const passed = recs.filter((r) => r.correct).length;
-        const failed = recs.length - passed;
-        const bestDur = recs.length ? Math.max(...recs.map((r) => r.achievedDur || 0)) : null;
-        const avgStab = recs.length ? recs.reduce((a, r) => a + (r.stabilityDb || 0), 0) / recs.length : null;
+        const failed = recs.filter((r) => !r.correct).length;
         return `<tr>
           <td><strong>${lvl.title}</strong></td>
           <td>${passed > 0 ? `<span class="stats-val-good">${passed}</span>` : '<span class="stats-val-zero">-</span>'}</td>
           <td>${failed > 0 ? `<span class="stats-val-bad">${failed}</span>` : '<span class="stats-val-zero">-</span>'}</td>
-          <td>${bestDur !== null ? `${fmtNum(bestDur, 1)} s` : '<span class="stats-val-zero">-</span>'}</td>
-          <td>${avgStab !== null ? `±${fmtNum(avgStab, 1)} dB` : '<span class="stats-val-zero">-</span>'}</td>
         </tr>`;
       }).join("");
 
       containerEl.innerHTML = `<table class="stats-table">
-        <thead><tr><th>Nivel</th><th>Aprob.</th><th>Fall.</th><th>Mejor dur.</th><th>Estab.</th></tr></thead>
+        <thead><tr><th>Nivel</th><th>Aciertos</th><th>Fallos</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>`;
       const ok = dayLogs.filter((r) => r.correct).length;
       if (dayLogs.length) {
-        footerEl.innerHTML = `Altura e Intensidad: ${dayLogs.length} intento${dayLogs.length === 1 ? "" : "s"} (${ok} aprobados).${getLogPeriodLine(dayLogs)}`;
+        footerEl.innerHTML = `Altura e Intensidad: ${dayLogs.length} intento${dayLogs.length === 1 ? "" : "s"} (${ok} ejercicios logrados).${getLogPeriodLine(dayLogs)}`;
       } else {
         footerEl.textContent = "Sin intentos registrados en Altura e Intensidad aún.";
       }
@@ -4215,7 +4375,6 @@
         levelsScreen: document.getElementById("av-levels-screen"),
         healthBanner: document.getElementById("av-health-banner"),
         healthClose: document.getElementById("av-health-close"),
-        durIndicator: document.getElementById("av-dur-indicator"),
         diffBars: document.getElementById("av-diff-bars"),
         diffLabel: document.getElementById("av-diff-label"),
         playDiffBars: document.getElementById("av-play-diff-bars"),
@@ -4234,7 +4393,6 @@
         targetSub: document.getElementById("av-target-sub"),
         liveIndicator: document.getElementById("av-live-indicator"),
         liveText: document.getElementById("av-live-text"),
-        timerReadout: document.getElementById("av-timer-readout"),
         phaseStatus: document.getElementById("av-phase-status"),
         volBarTitle: document.getElementById("av-vol-bar-title"),
         volSelect: document.getElementById("av-vol-select"),
@@ -4243,7 +4401,6 @@
         noteSelect: document.getElementById("av-note-select"),
         curveCanvas: document.getElementById("av-curve-canvas"),
         pitchCanvas: document.getElementById("av-pitch-canvas"),
-        progressFill: document.getElementById("av-progress-fill"),
         goalBanner: document.getElementById("av-goal-banner"),
         goalTicks: document.getElementById("av-goal-ticks"),
         goalMeta: document.getElementById("av-goal-meta"),
@@ -4266,7 +4423,6 @@
         settingsModal: document.getElementById("av-settings-modal"),
         settingsClose: document.getElementById("av-settings-close"),
         settingsDone: document.getElementById("av-settings-done"),
-        setDuration: document.getElementById("av-set-duration"),
         setDifficulty: document.getElementById("av-set-difficulty"),
         setTimbre: document.getElementById("av-set-timbre"),
         setVolume: document.getElementById("av-set-volume"),
@@ -4318,6 +4474,7 @@
           saveAll();
           syncChartCombos();
           currentTargetMidi = pickNextNote();
+          resolvePatternNotes();
           hidePlayTutorTip();
           if (live.listening) {
             resetHold("", "idle", `Canta ${getPromptNoteLabel()} · ${getActiveDynamicSymbol()}`);
@@ -4336,6 +4493,7 @@
           settings.fixedNote = currentFixedNote;
           saveAll();
           currentTargetMidi = pickNextNote();
+          resolvePatternNotes();
           hidePlayTutorTip();
           if (live.listening) {
             resetHold("", "idle", `Canta ${getPromptNoteLabel()} · ${getActiveDynamicSymbol()}`);
@@ -4392,13 +4550,6 @@
         if (e.target === dom.settingsModal) closeSettings();
       });
 
-      dom.setDuration.addEventListener("change", () => {
-        settings.duration = normalizeDur(dom.setDuration.value);
-        saveAll();
-        updatePromptUI();
-        renderLevelsList();
-        updateSummary();
-      });
       dom.setDifficulty.addEventListener("change", () => {
         settings.difficulty = Math.max(1, Math.min(5, Math.round(Number(dom.setDifficulty.value) || 3)));
         saveAll();
@@ -4476,6 +4627,9 @@
         getZoneNotes,
         getTargetDbAtTime,
         getTargetMidiAtTime,
+        gradeByPatternPct,
+        makeAVExercise,
+        AV_MODULES,
         DIFFICULTY_LEVELS,
         AV_LEVELS,
         B2_DYNAMICS,
