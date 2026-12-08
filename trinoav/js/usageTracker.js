@@ -673,25 +673,40 @@
     return total;
   }
 
-  function computeStarState(allByDay, todayKey) {
-    const keys = Object.keys(allByDay || {})
-      .filter((dk) => dk <= todayKey && allByDay[dk] && allByDay[dk].total >= STAR_DAILY_THRESHOLD)
-      .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+  const STAR_STEP = 50;
 
-    if (!keys.length) {
-      return { visible: false, stage: 3, daysAgo: null, lastDayKey: null, count: 0 };
+  function computeStarTier(total) {
+    const n = Number(total) || 0;
+    if (n < STAR_DAILY_THRESHOLD) return 0;
+    return Math.floor(n / STAR_STEP) * STAR_STEP;
+  }
+
+  function computeStarState(allByDay, todayKey) {
+    const windowDays = [];
+    let best = null;
+    for (let daysAgo = 0; daysAgo <= 2; daysAgo++) {
+      const dk = daysAgo === 0 ? todayKey : shiftDayKey(todayKey, -daysAgo);
+      const total = allByDay && allByDay[dk] ? Number(allByDay[dk].total) || 0 : 0;
+      const tier = computeStarTier(total);
+      windowDays.push({ dayKey: dk, daysAgo, total, tier });
+      if (tier >= STAR_DAILY_THRESHOLD) {
+        if (!best || tier > best.tier) {
+          best = { dayKey: dk, daysAgo, total, tier };
+        }
+      }
     }
-    const lastDayKey = keys[0];
-    const daysAgo = Math.max(0, diffDayKeys(todayKey, lastDayKey));
-    if (daysAgo >= 3) {
-      return { visible: false, stage: 3, daysAgo, lastDayKey, count: allByDay[lastDayKey].total };
+
+    if (!best) {
+      return { visible: false, stage: 3, daysAgo: null, lastDayKey: null, count: 0, tier: 0, windowDays };
     }
     return {
       visible: true,
-      stage: daysAgo, // 0 = brillante, 1 = desvanecida, 2 = muy desvanecida
-      daysAgo,
-      lastDayKey,
-      count: allByDay[lastDayKey].total,
+      stage: best.daysAgo, // 0 = brillante, 1 = desvanecida, 2 = muy desvanecida
+      daysAgo: best.daysAgo,
+      lastDayKey: best.dayKey,
+      count: best.total,
+      tier: best.tier,
+      windowDays,
     };
   }
 
@@ -855,16 +870,18 @@
       el.classList.remove("is-stage-0", "is-stage-1", "is-stage-2");
       if (!status.star.visible) {
         el.hidden = true;
+        el.innerHTML = "";
         return;
       }
       el.hidden = false;
       el.classList.add(`is-stage-${status.star.stage}`);
+      el.innerHTML = `<span class="goal-star-num">${status.star.tier}</span><span class="goal-star-icon" aria-hidden="true">★</span>`;
       const titleTxt =
         status.star.stage === 0
-          ? `¡Estrella activa! Alcanzaste 100 ejercicios hoy (${status.star.count})`
+          ? `¡Estrella activa! Superaste ${status.star.tier} ejercicios hoy (${status.star.count}).`
           : status.star.stage === 1
-            ? "Tu estrella empieza a desvanecerse. Llega a 100 ejercicios hoy para mantenerla brillante."
-            : "Tu estrella está por desaparecer. Llega a 100 ejercicios hoy para renovarla.";
+            ? `Estrella de ${status.star.tier} ejercicios (hace 1 día). Empieza a desvanecerse.`
+            : `Estrella de ${status.star.tier} ejercicios (hace 2 días). Está por desaparecer.`;
       el.setAttribute("title", titleTxt);
       el.setAttribute("aria-label", titleTxt);
     });
@@ -1358,6 +1375,7 @@
     updateBadges,
     updateGoalsAndStarUI,
     getGoalsStatus,
+    computeStarState,
     getGoalsConfig: () => goalsConfig,
     setGoalsConfig: (next) => {
       goalsConfig = {

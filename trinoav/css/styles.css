@@ -4271,11 +4271,25 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  gap: 3px;
   line-height: 1;
   color: #f5c542;
   transition: opacity 0.25s ease;
   user-select: none;
+}
+
+.goal-star-num {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-star-icon {
+  font-size: 17px;
+  line-height: 1;
 }
 
 .goal-star-badge[hidden] {
